@@ -21,6 +21,7 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("deploy"), cardId, node }),
   z.object({ type: z.literal("relocate"), cardId, node }),
   z.object({ type: z.literal("undoPlanning") }),
+  z.object({ type: z.literal("undoLastPlanning") }),
   z.object({ type: z.literal("endTurn") }),
   z.object({ type: z.literal("undoEndTurn") }),
   z.object({ type: z.literal("choose"), selection: z.array(z.string().min(1).max(120)).max(32) }),

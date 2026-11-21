@@ -10,7 +10,7 @@ type Props = {
   disabled?: boolean;
 };
 
-/** Landing header Configure control: sliders icon opens the timer popover. VP rules come from the applied League epoch. */
+/** Landing Configure control beside the Circuit mode tabs: sliders icon opens the timer popover. VP rules come from the applied League epoch. */
 export function GameConfigure({ setup, onChange, opponent, disabled }: Props) {
   const [open, setOpen] = useState(false);
   const { turnSeconds, draftSeconds } = setup;

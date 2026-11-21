@@ -313,6 +313,8 @@ export type SessionState = {
   draftEndsAt: number | null; draftEnded: boolean;
   /** Cards moved this game by anyone, Location effects included. */
   movedTotal: number;
+  /** Locations won this Cycle, frozen when Draft begins; null outside Draft. The board is cleared by then. */
+  circuitLocations: [number, number] | null;
 };
 export type RuntimeEvent = {
   id: number; kind: "move" | "probability" | "trash" | "bank" | "choice" | "vp" | "deploy" | "reveal" | "draw" | "actions" | "crypto" | "drain" | "restore" | "morph" | "turn" | "collapse" | "location" | "power" | "reward" | "circuit" | "draft" | "purchase" | "cycle" | "gameover" | "runtimeHack";
@@ -496,6 +498,7 @@ export function mirrorView(view: SessionView): SessionView {
     circuitReward: { ...view.circuitReward, claimed: view.circuitReward.claimed.map(otherSeat) },
     draftReady: swapPair(view.draftReady),
     turnReady: swapPair(view.turnReady),
+    circuitLocations: view.circuitLocations ? swapPair(view.circuitLocations) : null,
     finalScore: view.finalScore ? swapPair(view.finalScore) : null,
     endGameStandings: view.endGameStandings.map(row => ({
       ...row,
@@ -549,6 +552,8 @@ export class RuntimeSession {
   private collapseResolvedNodes = new Set<number>();
   private collapseEffectCards = new Set<string>();
   private planningSnapshot: [PlanningSnapshot | null, PlanningSnapshot | null] = [null, null];
+  /** One snapshot per reversible planning action this turn, for step-by-step undo. */
+  private planningSteps: [PlanningSnapshot[], PlanningSnapshot[]] = [[], []];
   private relocatedThisTurn = new Set<string>();
   private relocatedThisCycle = new Set<string>();
   /**
@@ -601,7 +606,7 @@ export class RuntimeSession {
       market: config.strategicMarket ? [] : (config.practiceMarket ?? []).map((card, i) => ({ id: `practice-${i}`, card: { ...card }, category: "Base" as const, supply: 8 })),
       trash: [], choice: null, draftReady: [false, false], turnReady: [false, false],
       unresolved: [...(config.strategicMarket ? ["Market additions are provisional evaluation content, not final balance."] : ["Complete approved market content is unavailable."]), ...(config.evaluationContent ? [] : ["Location mechanics and Location Rewards are not implemented without approved content.", "Circuit Reward content is unavailable; only eligibility is computed."])],
-      endedReason: null, winner: null, draftEndsAt: null, draftEnded: false, movedTotal: 0,
+      endedReason: null, winner: null, draftEndsAt: null, draftEnded: false, movedTotal: 0, circuitLocations: null,
     };
     this.randomizeBoard();
     this.setupEvaluationLocations();
@@ -1091,9 +1096,11 @@ export class RuntimeSession {
     if (this.state.phase !== "runtime" || this.queue.length) throw new Error("Deployment is only available during Runtime.");
     this.assertHuman(owner);
     if (this.state.turnReady[owner]) throw new Error("This seat has committed its turn.");
-    const snapshot = this.planningSnapshot[owner] ?? this.takePlanningSnapshot(owner);
+    const step = this.takePlanningSnapshot(owner);
+    const snapshot = this.planningSnapshot[owner] ?? step;
     const event = this.place(owner, cardId, node);
     this.planningSnapshot[owner] = snapshot;
+    this.planningSteps[owner].push(step);
     return event;
   }
 
@@ -1110,6 +1117,25 @@ export class RuntimeSession {
   undoAllPlanning(owner: PlayerId = 0): RuntimeEvent {
     const snapshot = this.planningSnapshot[owner];
     if (this.state.phase !== "runtime" || this.queue.length || this.state.choice || !snapshot || this.state.turnReady[owner]) throw new Error("No reversible planning actions are available.");
+    this.restorePlanning(owner, snapshot);
+    this.planningSnapshot[owner] = null;
+    this.planningSteps[owner] = [];
+    this.recalculate();
+    return this.event("turn", "All planning actions undone. Moved cards return, and hand order is restored.", {owner});
+  }
+
+  /** Steps back one deploy or relocate; the last step back also clears the turn's planning snapshot. */
+  undoLastPlanning(owner: PlayerId = 0): RuntimeEvent {
+    const step = this.planningSteps[owner].at(-1);
+    if (this.state.phase !== "runtime" || this.queue.length || this.state.choice || !step || !this.planningSnapshot[owner] || this.state.turnReady[owner]) throw new Error("No reversible planning actions are available.");
+    this.planningSteps[owner].pop();
+    this.restorePlanning(owner, step);
+    if (!this.planningSteps[owner].length) this.planningSnapshot[owner] = null;
+    this.recalculate();
+    return this.event("turn", "Last planning action undone.", {owner});
+  }
+
+  private restorePlanning(owner: PlayerId, snapshot: PlanningSnapshot) {
     const player = this.state.players[owner];
     player.hand = [...snapshot.hand];
     this.state.nodes.forEach((node, index) => {
@@ -1122,9 +1148,6 @@ export class RuntimeSession {
     this.relocatedThisCycle = new Set(snapshot.relocatedThisCycle);
     player.moved = snapshot.moved;
     this.state.movedTotal = snapshot.movedTotal;
-    this.planningSnapshot[owner] = null;
-    this.recalculate();
-    return this.event("turn", "All planning actions undone. Moved cards return, and hand order is restored.", {owner});
   }
 
   /** Why a board card cannot relocate itself now, or null when it can. The movable mod allows once per Runtime turn;
@@ -1149,11 +1172,12 @@ export class RuntimeSession {
     if (!this.moveDestinations(placement).includes(destination)) throw new Error("Destination Node is unavailable.");
     if (this.state.turnReady[owner]) throw new Error("This seat has committed its turn.");
     const human = !this.aiSeats.includes(owner);
-    const snapshot = human ? this.planningSnapshot[owner] ?? this.takePlanningSnapshot(owner) : null;
+    const step = human ? this.takePlanningSnapshot(owner) : null;
+    const snapshot = human ? this.planningSnapshot[owner] ?? step : null;
     const event = this.movePlacement(placement, destination, placement);
     this.relocatedThisTurn.add(cardId);
     this.relocatedThisCycle.add(cardId);
-    if (snapshot) this.planningSnapshot[owner] = snapshot;
+    if (snapshot && step) { this.planningSnapshot[owner] = snapshot; this.planningSteps[owner].push(step); }
     // Location condition checks queued by the move must not block further planning relocates.
     this.flushSilentQueue();
     return { ...event, text: `${placement.card.name} relocates to Node ${destination + 1}.` };
@@ -1282,7 +1306,7 @@ export class RuntimeSession {
       const waiting = this.humanSeats.filter(seat => !this.state.turnReady[seat]);
       if (waiting.length) return this.event("turn", `${this.say(owner, "You commit", "commits")} the turn; waiting for ${this.subject(waiting[0])}.`, { owner });
     }
-    this.planningSnapshot = [null, null];
+    this.planningSnapshot = [null, null]; this.planningSteps = [[], []];
     for (const seat of this.aiSeats) this.aiDeploy(seat);
     this.state.phase = "reveal";
     this.enqueueRevealWindow();
@@ -4518,6 +4542,7 @@ export class RuntimeSession {
       player.hand = [];
     });
     // Retain resolved Node Power during Draft as a result record; nextCycle resets it.
+    this.state.circuitLocations = this.locationWins();
     this.state.phase = "draft";
     this.refreshScores();
     const [local, opponent] = this.state.players;
@@ -4527,7 +4552,7 @@ export class RuntimeSession {
       vp: [local.totalVP, opponent.totalVP],
       servers: [local.servers.primary + local.servers.backup, opponent.servers.primary + opponent.servers.backup],
       wallet: [local.wallet, opponent.wallet],
-      locationsWon: this.locationWins(),
+      locationsWon: [...this.state.circuitLocations],
       locations: this.state.nodes.filter(node => node.location).map(node => ({ id: node.location!.id, name: node.location!.name, winner: node.winner })),
       circuit: this.state.circuitReward.definition ? { rewardId: this.state.circuitReward.definition.id, name: this.state.circuitReward.definition.name, eligible: [...this.state.circuitEligible], claimed: [] } : null,
       particleNode,
@@ -4709,13 +4734,14 @@ export class RuntimeSession {
     this.state.selectedNode = null;
     this.state.circuitEligible = [];
     this.state.circuitReward = { definition: null, claimed: [] };
+    this.state.circuitLocations = null;
     this.randomizeBoard();
     this.setupEvaluationLocations();
     this.state.draftEndsAt = null;
     this.state.draftEnded = false;
     this.state.draftReady = [false, false];
     this.state.turnReady = [false, false];
-    this.planningSnapshot = [null, null];
+    this.planningSnapshot = [null, null]; this.planningSteps = [[], []];
     this.state.players.forEach(player => {
       player.wallet = 0;
       Object.assign(player, drawCards(player, 5, this.config.random));

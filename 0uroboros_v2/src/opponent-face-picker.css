@@ -82,3 +82,6 @@
 }
 .opponent-face.selected b{color:#e8fff6}
 .opponent-face.selected small{color:#9ff5d6}
+/* Difficulty label (Novice / Easy / …) goes white on hover, including the selected face. */
+.opponent-face:hover:not(:disabled) small,
+.opponent-face.selected:hover small{color:#fff}

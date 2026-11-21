@@ -1,21 +1,25 @@
 /* Setup screen: the intro card, then the AI agents panel beside it. Both scroll inside the backdrop when the window is short. */
 .setup-backdrop{gap:0}
 .setup-backdrop>.setup-card{margin:0}
-.setup-card h1{margin:14px 0 16px}
+/* Title sits 72px under the 66px header; the backdrop (and card) start at the top of the window, behind the header. */
+.setup-backdrop>.setup-card{justify-content:flex-start;padding-top:calc(66px + 72px)}
+.setup-card h1{margin:0 0 72px}
 .setup-note{margin:0}
 
-/* Configure: topline sliders icon left of Sign in; panel opens as a settings popover. */
+/* Configure: sliders icon at the end of the Circuit mode row; panel opens as a settings popover. */
 .topline nav{display:inline-flex;align-items:center;gap:8px}
-.game-configure{margin:0}
-.topline nav .game-configure-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;padding:0}
-.topline nav .game-configure-icon .icon{width:16px;height:16px;background:currentColor}
-.topline nav .game-configure-icon[aria-expanded='true']{border-color:#1fffb166;color:#9ff5d6;background:#1fffb114}
+.game-configure{margin:0;flex:none}
+.circuit-mode-row .game-configure-icon{--shell-cut:12px;display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:100%;min-height:36px;padding:0;border:0;border-radius:0;background:transparent;color:var(--green,#1fffb1)}
+.circuit-mode-row .game-configure-icon:hover:not(:disabled){border:0;background:transparent;color:#e8fff6}
+.circuit-mode-row .game-configure-icon:is(:hover:not(:disabled),[aria-expanded='true'])::after{background:color-mix(in srgb,var(--green,#1fffb1) 18%,var(--shell-fill))}
+.circuit-mode-row .game-configure-icon .icon{width:16px;height:16px;background:currentColor}
+/* Mirrored shell (cuts top-right and bottom-left); only the pseudo-elements flip, not the icon or popover. */
+.circuit-mode-row .game-configure-icon::before,.circuit-mode-row .game-configure-icon::after{transform:scaleX(-1)}
 .game-configure-popover{width:min(420px,92vw);padding:0;overflow:hidden}
 .game-configure-head{display:flex;flex-direction:column;gap:4px;padding:12px 12px 10px;border-bottom:1px solid #ffffff14}
 .game-configure-head b{font:600 12px Inter,sans-serif;color:#e8ecf4}
 .game-configure-head small{font-size:10px;line-height:1.35;color:#8b93a7}
 .game-configure-panel{display:flex;flex-direction:column;gap:14px;padding:12px;max-height:min(70vh,640px);overflow-y:auto;background:#ffffff05}
-.topline nav .game-configure-popover .game-mode-toggle>button{width:auto;padding:7px 11px;font-size:11px;text-align:center}
 .game-configure-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:0;border:0;min-width:0;font-size:12px;color:#c4bfd2}
 .game-configure-row>span{display:flex;flex-direction:column;gap:2px}
 .game-configure-row small{font-size:10px;color:#7f899e}
@@ -26,11 +30,21 @@
 .game-mode-toggle>button:hover:not(:disabled):not(.selected){background:#1fffb114}
 .game-mode-toggle>button.selected,.game-mode-toggle>button[aria-checked='true']{background:var(--green,#1fffb1);color:#04150f}
 .game-mode-toggle>button:disabled{opacity:.45}
-.circuit-mode{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
-.circuit-mode>small{font:600 10px Inter,sans-serif;letter-spacing:.12em;color:#8b93a7}
-.circuit-mode-tabs{display:flex;width:100%}
-.circuit-mode-tabs>button{flex:1 1 0;padding:8px 11px;font-size:12px}
-.circuit-mode-hint{margin:0;font-size:11px;color:#9ff5d6}
+/* Label sits above the tabs, inset to the top edge that starts after the shell's top-left chamfer. Gap below matches gallery. */
+.circuit-mode{--shell-cut:14px;display:flex;flex-direction:column;gap:6px;margin:0 0 20px}
+.circuit-mode-line{margin:0;padding-left:var(--shell-cut);font-size:11px;line-height:1.4;color:#9ff5d6}
+.circuit-mode-line>small{font:600 11px Inter,sans-serif;color:inherit}
+.circuit-mode-row{display:flex;align-items:stretch;gap:8px}
+.circuit-mode-tabs{--shell-cut:inherit;display:flex;flex:1 1 auto;min-width:0;padding:3px;gap:3px;border:0;border-radius:0;background:transparent}
+.circuit-mode-tabs>button{
+  --tab-cut:11px;flex:1 1 0;padding:8px 11px;font-size:12px;border-radius:0 4px 0 4px;
+  clip-path:polygon(var(--tab-cut) 0,100% 0,100% calc(100% - var(--tab-cut)),calc(100% - var(--tab-cut)) 100%,0 100%,0 var(--tab-cut));
+}
+.circuit-mode-tabs>button:last-child{
+  border-radius:0 4px 4px 4px;
+  clip-path:polygon(var(--tab-cut) 0,100% 0,100% 100%,0 100%,0 var(--tab-cut));
+}
+.circuit-mode-hint{color:#9ff5d6}
 .setup-actions{
   display:flex;align-items:stretch;gap:16px;margin:0 0 14px;width:100%;
 }
@@ -42,28 +56,13 @@
 .setup-gallery-button .icon{
   width:14px;height:14px;background:currentColor;
 }
-.setup-actions>.setup-gallery-button{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  flex:none;width:auto;margin:0;height:32px;min-height:32px;padding:0 16px;white-space:nowrap;
+.setup-card>.setup-gallery-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;
+  flex:none;width:auto;margin:20px 0 0;height:32px;min-height:32px;padding:0 16px;white-space:nowrap;
   font-size:14px;font-weight:400;background:transparent;
 }
-/*
- * Dual-layer chamfer stroke (same as other setup secondaries): ::before = green shell,
- * ::after = inset face. Face uses the frosted-card tint so default reads unfilled, not a dark slab.
- */
-.setup-actions>.setup-gallery-button::before{
-  content:'';display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:var(--green,#1fffb1);border-radius:0 5px 0 5px;padding:0;
-  clip-path:polygon(var(--btn-cut) 0,100% 0,100% calc(100% - var(--btn-cut)),calc(100% - var(--btn-cut)) 100%,0 100%,0 var(--btn-cut));
-  -webkit-mask:none;mask:none;box-shadow:none;
-}
-.setup-actions>.setup-gallery-button::after{
-  content:'';display:block;position:absolute;inset:2px;z-index:-1;pointer-events:none;
-  background:#0506148c;border-radius:0 4px 0 4px;
-  clip-path:polygon(calc(var(--btn-cut) - 2px) 0,100% 0,100% calc(100% - (var(--btn-cut) - 2px)),calc(100% - (var(--btn-cut) - 2px)) 100%,0 100%,0 calc(var(--btn-cut) - 2px));
-}
-.setup-actions>.setup-gallery-button:hover:not(:disabled)::before{background:var(--green,#1fffb1)}
-.setup-actions>.setup-gallery-button:hover:not(:disabled)::after{background:color-mix(in srgb,var(--green,#1fffb1) 14%,#0506148c)}
+/* Default look comes from the shared chamfer shell below (as the settings button); hover is a 2px green shell over a frosted face. */
+.setup-card>.setup-gallery-button{--shell-cut:var(--btn-cut);color:var(--green,#1fffb1)}
 .setup-actions>.primary-button .icon{
   width:16px;height:16px;background:currentColor;
 }
@@ -71,8 +70,148 @@
 
 @media(max-width:1100px){.setup-backdrop{flex-wrap:nowrap}}
 
+/*
+ * Chamfered shells: engagement card, Circuit mode tabs, settings, gallery.
+ * ::after = face (translucent — middle must stay a hole so the fill isn't tinted by green).
+ * ::before = green stroke ring grown OUTWARD: box is outset by --shell-stroke, outer path is the
+ * expanded shape, inner hole matches the face edge so the interior stays clear.
+ * drop-shadow sits on the host so the shadow falls outside the shape.
+ */
+:is(.engagement-card,.circuit-mode-tabs,.circuit-mode-row .game-configure-icon,.setup-card>.setup-gallery-button){
+  --shell-fill:rgba(0,110,104,.46);--shell-stroke:1px;position:relative;isolation:isolate;overflow:visible;
+}
+/* Drop-shadow on shell hosts only — not on Play online / Play AI tab buttons. */
+:is(.engagement-card,.circuit-mode-tabs,.circuit-mode-row .game-configure-icon,.setup-card>.setup-gallery-button){
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.44));
+}
+:is(.engagement-card,.circuit-mode-tabs,.circuit-mode-row .game-configure-icon,.setup-card>.setup-gallery-button)::after{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--shell-fill);border-radius:0 5px 0 5px;
+  clip-path:polygon(var(--shell-cut) 0,100% 0,100% calc(100% - var(--shell-cut)),calc(100% - var(--shell-cut)) 100%,0 100%,0 var(--shell-cut));
+}
+:is(.engagement-card,.circuit-mode-tabs,.circuit-mode-row .game-configure-icon,.setup-card>.setup-gallery-button)::before{
+  content:'';position:absolute;inset:calc(-1 * var(--shell-stroke));z-index:-2;pointer-events:none;background:var(--green,#1fffb1);border-radius:0 5px 0 5px;
+  clip-path:polygon(
+    var(--shell-cut) 0,calc(100% - 5px) 0,calc(100% - 2.5px) .67px,calc(100% - .67px) 2.5px,100% 5px,
+    100% calc(100% - var(--shell-cut)),calc(100% - var(--shell-cut)) 100%,
+    5px 100%,2.5px calc(100% - .67px),.67px calc(100% - 2.5px),0 calc(100% - 5px),0 var(--shell-cut),var(--shell-cut) 0,
+    var(--shell-cut) var(--shell-stroke),var(--shell-stroke) var(--shell-cut),
+    var(--shell-stroke) calc(100% - 5px),
+    calc(5px - (5px - var(--shell-stroke)) * .866) calc(100% - 5px + (5px - var(--shell-stroke)) * .5),
+    calc(5px - (5px - var(--shell-stroke)) * .5) calc(100% - 5px + (5px - var(--shell-stroke)) * .866),
+    5px calc(100% - var(--shell-stroke)),
+    calc(100% - var(--shell-cut)) calc(100% - var(--shell-stroke)),calc(100% - var(--shell-stroke)) calc(100% - var(--shell-cut)),
+    calc(100% - var(--shell-stroke)) 5px,
+    calc(100% - 5px + (5px - var(--shell-stroke)) * .5) calc(5px - (5px - var(--shell-stroke)) * .866),
+    calc(100% - 5px + (5px - var(--shell-stroke)) * .866) calc(5px - (5px - var(--shell-stroke)) * .5),
+    calc(100% - 5px) var(--shell-stroke),
+    var(--shell-cut) var(--shell-stroke));
+}
+.setup-card>.setup-gallery-button:hover:not(:disabled){color:var(--green,#1fffb1)}
+.setup-card>.setup-gallery-button:hover:not(:disabled)::before{
+  inset:0;background:var(--green,#1fffb1);border-radius:0 5px 0 5px;
+  clip-path:polygon(var(--btn-cut) 0,100% 0,100% calc(100% - var(--btn-cut)),calc(100% - var(--btn-cut)) 100%,0 100%,0 var(--btn-cut));
+}
+.setup-card>.setup-gallery-button:hover:not(:disabled)::after{
+  inset:2px;background:#0506148c;border-radius:0 4px 0 4px;
+  clip-path:polygon(calc(var(--btn-cut) - 2px) 0,100% 0,100% calc(100% - (var(--btn-cut) - 2px)),calc(100% - (var(--btn-cut) - 2px)) 100%,0 100%,0 calc(var(--btn-cut) - 2px));
+}
+/*
+ * Circuit mode strip and settings: same shell as the shared card, but the bottom-right is a 5px round (matching the
+ * top-right) instead of a chamfer. Settings is mirrored, so that round lands on its bottom-left.
+ */
+.circuit-mode-row .circuit-mode-tabs::after,.circuit-mode-row .game-configure-icon::after{
+  border-radius:0 5px 5px 5px;
+  clip-path:polygon(
+    var(--shell-cut) 0,calc(100% - 5px) 0,100% 5px,
+    100% calc(100% - 5px),calc(100% - 5px) 100%,
+    5px 100%,0 calc(100% - 5px),0 var(--shell-cut));
+}
+.circuit-mode-row .circuit-mode-tabs::before,.circuit-mode-row .game-configure-icon::before{
+  border-radius:0 5px 5px 5px;
+  clip-path:polygon(
+    var(--shell-cut) 0,calc(100% - 5px) 0,calc(100% - 2.5px) .67px,calc(100% - .67px) 2.5px,100% 5px,
+    100% calc(100% - 5px),calc(100% - .67px) calc(100% - 2.5px),calc(100% - 2.5px) calc(100% - .67px),calc(100% - 5px) 100%,
+    5px 100%,2.5px calc(100% - .67px),.67px calc(100% - 2.5px),0 calc(100% - 5px),0 var(--shell-cut),var(--shell-cut) 0,
+    var(--shell-cut) var(--shell-stroke),var(--shell-stroke) var(--shell-cut),
+    var(--shell-stroke) calc(100% - 5px),
+    calc(5px - (5px - var(--shell-stroke)) * .866) calc(100% - 5px + (5px - var(--shell-stroke)) * .5),
+    calc(5px - (5px - var(--shell-stroke)) * .5) calc(100% - 5px + (5px - var(--shell-stroke)) * .866),
+    5px calc(100% - var(--shell-stroke)),
+    calc(100% - 5px) calc(100% - var(--shell-stroke)),
+    calc(100% - 5px + (5px - var(--shell-stroke)) * .5) calc(100% - 5px + (5px - var(--shell-stroke)) * .866),
+    calc(100% - 5px + (5px - var(--shell-stroke)) * .866) calc(100% - 5px + (5px - var(--shell-stroke)) * .5),
+    calc(100% - var(--shell-stroke)) calc(100% - 5px),
+    calc(100% - var(--shell-stroke)) 5px,
+    calc(100% - 5px + (5px - var(--shell-stroke)) * .5) calc(5px - (5px - var(--shell-stroke)) * .866),
+    calc(100% - 5px + (5px - var(--shell-stroke)) * .866) calc(5px - (5px - var(--shell-stroke)) * .5),
+    calc(100% - 5px) var(--shell-stroke),
+    var(--shell-cut) var(--shell-stroke));
+}
+.engagement-card{--shell-cut:18px;display:flex;flex-direction:column;gap:16px;margin:0;padding:16px 14px}
+/*
+ * Tabs: one chamfered button split by a '/' (the halves' inner ends slant in parallel). Inactive = frosted face with
+ * green text; hover = teal shell with black text. Active stays the solid green fill.
+ */
+.engagement-tabs{display:flex}
+/* The slants sit inside each box, so overlap the boxes to leave 8px between the slanted edges. */
+.engagement-tabs>button+button{margin-left:calc(8px - var(--tab-slant))}
+.engagement-tabs>button{
+  --btn-cut:14px;--tab-slant:14px;position:relative;isolation:isolate;flex:1 1 0;height:32px;padding:0 14px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  color:var(--green,#1fffb1);font:400 14px Inter,sans-serif;white-space:nowrap;
+}
+.engagement-tabs>button::before,.engagement-tabs>button::after{content:'';position:absolute;z-index:-1;pointer-events:none}
+.engagement-tabs>button:first-child::before{
+  inset:0;background:var(--green,#1fffb1);border-radius:0 0 0 5px;
+  clip-path:polygon(var(--btn-cut) 0,100% 0,calc(100% - var(--tab-slant)) 100%,0 100%,0 var(--btn-cut));
+}
+.engagement-tabs>button:first-child::after{
+  inset:2px;background:#0506148c;border-radius:0 0 0 4px;
+  clip-path:polygon(calc(var(--btn-cut) - 2px) 0,calc(100% - 1.06px) 0,calc(100% - 13.3px) 100%,0 100%,0 calc(var(--btn-cut) - 2px));
+}
+.engagement-tabs>button:last-child::before{
+  inset:0;background:var(--green,#1fffb1);border-radius:0 5px 0 0;
+  clip-path:polygon(var(--tab-slant) 0,100% 0,100% calc(100% - var(--btn-cut)),calc(100% - var(--btn-cut)) 100%,0 100%);
+}
+.engagement-tabs>button:last-child::after{
+  inset:2px;background:#0506148c;border-radius:0 4px 0 0;
+  clip-path:polygon(13.3px 0,100% 0,100% calc(100% - (var(--btn-cut) - 2px)),calc(100% - (var(--btn-cut) - 2px)) 100%,1.06px 100%);
+}
+/* Former inactive face: teal shell, black text. */
+.engagement-tabs>button:hover:not(:disabled):not(.selected){border:0;background:transparent;color:#000}
+.engagement-tabs>button:hover:not(:disabled):not(.selected):first-child::after{
+  inset:1px;background:var(--shell-fill);
+  clip-path:polygon(calc(var(--btn-cut) - 1px) 0,calc(100% - .53px) 0,calc(100% - 13.65px) 100%,0 100%,0 calc(var(--btn-cut) - 1px));
+}
+.engagement-tabs>button:hover:not(:disabled):not(.selected):last-child::after{
+  inset:1px;background:var(--shell-fill);
+  clip-path:polygon(13.65px 0,100% 0,100% calc(100% - (var(--btn-cut) - 1px)),calc(100% - (var(--btn-cut) - 1px)) 100%,.53px 100%);
+}
+/* Active sits above the other half so the inactive hover face can't peek through the slash overlap. */
+.engagement-tabs>button.selected{z-index:1;color:#04150f}
+/* Kill the global button:hover dark fill — it was showing as a rectangle behind the green active face. */
+.engagement-tabs>button.selected:hover{border:0;background:transparent;color:#04150f;transform:none}
+.engagement-tabs>button.selected::after,.engagement-tabs>button.selected:hover::after{
+  inset:2px;background:var(--green,#1fffb1);
+}
+.engagement-tabs>button.selected:first-child::after,.engagement-tabs>button.selected:hover:first-child::after{
+  clip-path:polygon(calc(var(--btn-cut) - 2px) 0,calc(100% - 1.06px) 0,calc(100% - 13.3px) 100%,0 100%,0 calc(var(--btn-cut) - 2px));
+}
+.engagement-tabs>button.selected:last-child::after,.engagement-tabs>button.selected:hover:last-child::after{
+  clip-path:polygon(13.3px 0,100% 0,100% calc(100% - (var(--btn-cut) - 2px)),calc(100% - (var(--btn-cut) - 2px)) 100%,1.06px 100%);
+}
+.engagement-tabs>button:disabled{opacity:.4}
+/* Both panels share one cell, so the card is always the size of the larger (the AI line-up). */
+.engagement-panels{display:grid}
+.engagement-panel{grid-area:1/1;display:flex;flex-direction:column;gap:16px;min-width:0}
+.engagement-panel[data-active=false]{visibility:hidden}
+/* AI panel: the avatars centre in the space between the tabs and the start button. */
+.engagement-panel>.opponent-faces{margin:auto 0;padding:3px 0}
+.engagement-panel>.setup-actions{margin:0}
+
 /* Online: create a table for a friend, join one by code, or quick-match. */
-.online-lobby{display:flex;flex-direction:column;gap:10px;margin:18px 0 36px;padding:14px 12px;border:1px solid #ffffff1f;border-radius:7px;background:#ffffff06}
+.online-lobby{display:flex;flex-direction:column;gap:10px;margin:18px 0 0;padding:14px 12px;border:1px solid #ffffff1f;border-radius:7px;background:#ffffff06}
+.online-lobby.embedded{margin:0;padding:0;border:0;border-radius:0;background:none}
 .online-identity{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:end;margin-bottom:14px}
 .online-identity-fields{display:flex;flex-direction:column;gap:8px;min-width:0}
 .online-identity-fields>.primary-button{width:100%;height:32px;min-height:32px;margin:0;font-size:14px;font-weight:400;--btn-fill:var(--green,#1fffb1);--btn-border:var(--green,#1fffb1);--btn-face:var(--green,#1fffb1);color:#04150f}

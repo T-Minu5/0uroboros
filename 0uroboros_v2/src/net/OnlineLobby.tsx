@@ -24,10 +24,13 @@ type Props = {
   onResume: (saved: SavedSeat) => void;
   onLeave: () => void;
   disabled?: boolean;
+  /** Inside the engagement card, whose tab already names the section: no frame, no idle heading. */
+  embedded?: boolean;
 };
 
 /** The setup card's online section: optional account status, quick match, create/join a friend table. */
-export function OnlineLobby({ lobby, saved, turnSeconds, onCreate, onQuickMatch, onCancelQuickMatch, onJoin, onResume, onLeave, disabled }: Props) {
+export function OnlineLobby({ lobby, saved, turnSeconds, onCreate, onQuickMatch, onCancelQuickMatch, onJoin, onResume, onLeave, disabled, embedded }: Props) {
+  const frame = embedded ? 'online-lobby embedded' : 'online-lobby';
   const host = platform();
   const [session, setSession] = useState<Session | null>(() => host.auth.session());
   const [name, setName] = useState(() => host.auth.session()?.account.name ?? host.storage.get(NAME_KEY) ?? '');
@@ -48,22 +51,22 @@ export function OnlineLobby({ lobby, saved, turnSeconds, onCreate, onQuickMatch,
   const signOut = async () => { await host.auth.signOut(); setAuthNote(null); };
 
   if (lobby.status === 'queued' && lobby.queue) {
-    return <section className='online-lobby' aria-label='Quick match' data-online-status='queued'>
+    return <section className={frame} aria-label='Quick match' data-online-status='queued'>
       <small>QUICK MATCH</small>
       <p role='status'>Looking for an opponent near {lobby.queue.rating} (±{lobby.queue.window}){lobby.queue.waiting > 1 ? `, ${lobby.queue.waiting} in the queue` : ''}…</p>
       <button type='button' onClick={onCancelQuickMatch}>Cancel</button>
     </section>;
   }
   if (lobby.status === 'waiting' && lobby.code) {
-    return <section className='online-lobby' aria-label='Online table' data-online-status='waiting'>
+    return <section className={frame} aria-label='Online table' data-online-status='waiting'>
       <small>ONLINE TABLE</small>
       <div className='online-code'><span>Invite code</span><b data-room-code={lobby.code}>{lobby.code}</b></div>
       <p>Share the code. The game starts when your friend joins.{turnSeconds ? ` Turns of ${turnSeconds} s.` : ''}</p>
       <button type='button' onClick={onLeave}>Leave table</button>
     </section>;
   }
-  return <section className='online-lobby' aria-label='Play online' data-online-status={lobby.status}>
-    <small>PLAY ONLINE</small>
+  return <section className={frame} aria-label='Play online' data-online-status={lobby.status}>
+    {!embedded && <small>PLAY ONLINE</small>}
     <div className='online-identity'>
       <PlayerAvatarPicker disabled={disabled}/>
       <div className='online-identity-fields'>

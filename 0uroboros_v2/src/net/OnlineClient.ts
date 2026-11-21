@@ -255,6 +255,7 @@ export class OnlineClient implements GameClient {
   deploy(cardId: string, node: number) { return this.must({ type: 'deploy', cardId, node }); }
   relocateCard(cardId: string, node: number) { return this.must({ type: 'relocate', cardId, node }); }
   undoAllPlanning() { return this.must({ type: 'undoPlanning' }); }
+  undoLastPlanning() { return this.must({ type: 'undoLastPlanning' }); }
   endTurn() { return this.command({ type: 'endTurn' }); }
   undoEndTurn() { return this.must({ type: 'undoEndTurn' }); }
   choose(selection: string | readonly string[]) { return this.must({ type: 'choose', selection: typeof selection === 'string' ? [selection] : [...selection] }); }

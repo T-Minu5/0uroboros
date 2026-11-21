@@ -41,8 +41,7 @@ export function DraftPanel({view,busy,now,seconds,acquired,cycleStart,inspect,ac
  const cryptoPiles=view.market.filter(pile=>!pile.rotating&&pile.category==='Crypto');
  const vpEarned=Math.max(0,local.totalVP-(cycleStart?.vp??0));
  const integrityDelta=local.servers.primary+local.servers.backup-(cycleStart?.integrity??0);
- const locationsWon=view.nodes.filter(node=>node.winner===0).length;
- const locationsLost=view.nodes.filter(node=>node.winner===1).length;
+ const [locationsWon,locationsLost]=view.circuitLocations??[0,0];
  const eligible=view.circuitEligible.includes(0);
  const claimed=view.circuitReward.claimed.includes(0);
  const modReward=!!privilege&&isModReward(privilege);

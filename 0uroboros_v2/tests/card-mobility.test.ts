@@ -132,6 +132,46 @@ describe('Undo all actions', () => {
   });
 });
 
+describe('Undo last action', () => {
+  const planning = (game: { state: RuntimeSession['state'] }) => ({ nodes: game.state.nodes.map(node => node.cards), hands: game.state.players.map(player => player.hand), movedTotal: game.state.movedTotal });
+  it('steps back one deploy or relocate at a time, and All still returns to the start of the turn', () => {
+    const game = session();
+    reveal(game, card('mobile', { selfMove: 'cycle' }), 0);
+    game.state.players[0].hand = [card('first'), card('second')];
+    const start = { state: structuredClone(game.state) };
+    game.deploy('first', 2);
+    game.relocateCard('mobile', 1);
+    const afterMove = structuredClone(game.state);
+    game.deploy('second', 1);
+
+    game.undoLastPlanning();
+    expect(game.state).toEqual(afterMove);
+    expect(game.view().canUndoPlanning).toBe(true);
+
+    game.undoLastPlanning();
+    expect(game.state.nodes[0].cards[0].find(entry => entry.card.id === 'mobile')?.node).toBe(0);
+    expect(game.state.movedTotal).toBe(0);
+    expect(game.view().movableCardIds).toContain('mobile');
+    expect(game.state.nodes[2].cards[0].map(entry => entry.card.id)).toEqual(['first']);
+
+    game.relocateCard('mobile', 1);
+    game.undoAllPlanning();
+    expect(planning(game)).toEqual(planning(start));
+    expect(() => game.undoLastPlanning()).toThrow(/reversible/);
+  });
+
+  it('clears the planning snapshot after the last step back', () => {
+    const game = session();
+    game.state.players[0].hand = [card('only')];
+    const start = { state: structuredClone(game.state) };
+    game.deploy('only', 2);
+    game.undoLastPlanning();
+    expect(planning(game)).toEqual(planning(start));
+    expect(game.view().canUndoPlanning).toBe(false);
+    expect(() => game.undoAllPlanning()).toThrow(/reversible/);
+  });
+});
+
 describe('editable built-in mods', () => {
   it('uses edited names, badges and text everywhere, filling N with the aura amount', () => {
     setBuiltinModDetails({ powerAuraAtLocation: { name: 'Hype N', badge: '[N!]' }, movableEachTurn: { text: 'Slides around.' } });

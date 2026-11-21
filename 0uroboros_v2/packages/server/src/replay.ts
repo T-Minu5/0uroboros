@@ -57,6 +57,7 @@ function runCommand(session: RuntimeSession, seat: PlayerId, command: Command, n
     case "deploy": return session.deploy(command.cardId, command.node, seat);
     case "relocate": return session.relocateCard(command.cardId, command.node, seat);
     case "undoPlanning": return session.undoAllPlanning(seat);
+    case "undoLastPlanning": return session.undoLastPlanning(seat);
     case "endTurn": return session.endTurn(seat);
     case "undoEndTurn": return session.undoEndTurn(seat);
     case "choose": return session.choose(command.selection, seat);

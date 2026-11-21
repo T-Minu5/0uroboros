@@ -130,3 +130,23 @@ describe("Circuit Rewards awarded to the trailing player", () => {
     expect("awardTrailing" in withTrailing(withTrailing(document.circuitRewards[0], true), false)).toBe(false);
   });
 });
+
+describe("Draft Locations snapshot", () => {
+  it("keeps the Circuit's Locations result through Draft even after the cleared board is recalculated", () => {
+    const session = cycleEnd(0, () => undefined);
+    expect(session.state.phase).toBe("draft");
+    const won = session.state.circuitLocations!;
+    expect(won[0]).toBeGreaterThan(0);
+    expect(won[1]).toBe(0);
+    (session as unknown as { recalculate: () => void }).recalculate();
+    expect(session.state.nodes.every(node => node.winner === null)).toBe(true);
+    expect(session.view().circuitLocations).toEqual(won);
+    expect(session.cycleHistory().at(-1)!.locationsWon).toEqual(won);
+    expect(session.view(1).circuitLocations).toEqual([won[1], won[0]]);
+    session.endDraft(0);
+    if (!session.state.draftReady[1]) session.endDraft(1);
+    drain(session);
+    session.nextCycle();
+    expect(session.state.circuitLocations).toBeNull();
+  });
+});

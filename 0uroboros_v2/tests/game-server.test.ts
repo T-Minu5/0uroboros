@@ -126,6 +126,24 @@ describe("game server rooms", () => {
     expect(snapshot.log.some(e => /undone/.test(e.text))).toBe(false);
   });
 
+  it("withholds a stepped-back placement and its undo from the other seat for good", () => {
+    const { room, a, b } = table();
+    expect(placeOne(room, 0, a)).toBe(true);
+    expect(placeOne(room, 0, a)).toBe(true);
+    command(room, 0, { type: "undoLastPlanning" });
+    expect(lastAck(a).ok).toBe(true);
+    expect(a.view!.nodes.flatMap(node => node.cards[0])).toHaveLength(1);
+    expect(b.events().some(e => e.kind === "deploy" || /undone/.test(e.text))).toBe(false);
+
+    expect(placeOne(room, 1, b)).toBe(true);
+    command(room, 1, { type: "endTurn" });
+    command(room, 0, { type: "endTurn" });
+    expect(lastAck(a).ok).toBe(true);
+    // Bo sees Ada's seat as seat 1: one withheld placement released, the stepped-back one never.
+    expect(b.events().filter(e => e.kind === "deploy" && e.owner === 1)).toHaveLength(1);
+    expect(b.events().some(e => /undone/.test(e.text))).toBe(false);
+  });
+
   it("seats two players, plays three Cycles over the wire and replays the recorded game to the same result", () => {
     const { room, a, b, scheduler, store } = table();
     expect(room.status).toBe("playing");

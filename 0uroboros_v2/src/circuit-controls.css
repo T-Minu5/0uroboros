@@ -210,6 +210,23 @@
 .world-anchor .undo-planning:disabled { opacity:.5; cursor:default; }
 .world-anchor .undo-planning:focus-visible { outline:1px solid #8fb6ff; outline-offset:3px; }
 @media(prefers-reduced-motion:reduce) { .world-anchor .undo-planning { transition:none; } }
+/* One button in two halves: the halves share an edge and lift together. */
+.world-anchor .undo-split {
+ display:flex; border-radius:4px; box-shadow:0 1px 1px #000c;
+ transition:transform .18s ease-out,box-shadow .18s ease-out;
+}
+.world-anchor .undo-split .undo-planning,
+.world-anchor .undo-split .undo-planning:hover:not(:disabled),
+.world-anchor .undo-split .undo-planning:active:not(:disabled) { transform:none; box-shadow:none; }
+.world-anchor .undo-split .undo-last { border-radius:4px 0 0 4px; }
+.world-anchor .undo-split .undo-all { border-radius:0 4px 4px 0; }
+.world-anchor .undo-split .undo-last + .undo-all { margin-left:-1px; }
+.world-anchor .undo-split:has(.undo-planning:hover:not(:disabled)) {
+ transform:translateY(-3px); box-shadow:0 5px 8px #000b,0 12px 22px #0009;
+}
+.world-anchor .undo-split:has(.undo-planning:active:not(:disabled)) { transform:translateY(-1px); box-shadow:0 2px 4px #000c; }
+.world-anchor .undo-split .undo-planning:hover:not(:disabled) { position:relative; z-index:1; }
+@media(prefers-reduced-motion:reduce) { .world-anchor .undo-split { transition:none; } }
 
 /* Wallet: stacked full-aspect Crypto cards + green total. */
 .world-anchor .crypto-cache {

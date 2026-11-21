@@ -34,6 +34,7 @@ export interface GameClient {
   deploy(cardId: string, node: number): Maybe<RuntimeEvent>;
   relocateCard(cardId: string, node: number): Maybe<RuntimeEvent>;
   undoAllPlanning(): Maybe<RuntimeEvent>;
+  undoLastPlanning(): Maybe<RuntimeEvent>;
   endTurn(): Maybe<RuntimeEvent | null>;
   undoEndTurn(): Maybe<RuntimeEvent>;
   choose(selection: string | readonly string[]): Maybe<RuntimeEvent>;
@@ -85,6 +86,7 @@ export class LocalClient implements GameClient {
   deploy(cardId: string, node: number) { return this.session.deploy(cardId, node); }
   relocateCard(cardId: string, node: number) { return this.session.relocateCard(cardId, node); }
   undoAllPlanning() { return this.session.undoAllPlanning(); }
+  undoLastPlanning() { return this.session.undoLastPlanning(); }
   endTurn() { return this.session.endTurn(); }
   undoEndTurn() { return this.session.undoEndTurn(); }
   choose(selection: string | readonly string[]) { return this.session.choose(selection); }

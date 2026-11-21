@@ -240,11 +240,14 @@ export class Room {
     if (requestId) reply({ type: "ack", requestId, ok: true, event: event ? this.forSeat(event, seat) : null, view: session.view(seat), timers: this.timers() });
     if (event) {
       // Uncommitted planning stays with its seat (see RuntimeSession.view); the other seat hears of it at the reveal.
-      const planning = session.state.phase === "runtime" && (command.type === "deploy" || command.type === "relocate" || command.type === "undoPlanning");
+      const planning = session.state.phase === "runtime" && (command.type === "deploy" || command.type === "relocate" || command.type === "undoPlanning" || command.type === "undoLastPlanning");
       if (!planning) this.broadcast(null, seat, other => this.eventMessage(event!, other));
       else if (command.type === "undoPlanning") {
         for (const undone of [...this.planningEvents[seat], event]) this.hiddenFrom.set(undone, (1 - seat) as PlayerId);
         this.planningEvents[seat] = [];
+      } else if (command.type === "undoLastPlanning") {
+        const undone = this.planningEvents[seat].pop();
+        for (const hidden of undone ? [undone, event] : [event]) this.hiddenFrom.set(hidden, (1 - seat) as PlayerId);
       } else this.planningEvents[seat].push(event);
     }
     this.afterChange();
@@ -268,6 +271,7 @@ export class Room {
       case "deploy": return session.deploy(command.cardId, command.node, seat);
       case "relocate": return session.relocateCard(command.cardId, command.node, seat);
       case "undoPlanning": return session.undoAllPlanning(seat);
+      case "undoLastPlanning": return session.undoLastPlanning(seat);
       case "endTurn": return session.endTurn(seat);
       case "undoEndTurn": return session.undoEndTurn(seat);
       case "choose": return session.choose(command.selection, seat);
