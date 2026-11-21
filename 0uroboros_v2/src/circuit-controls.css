@@ -92,7 +92,7 @@
 .bank-dock,.undo-dock { --bank-inset:calc((228px - 4 * 45.4px - 3 * 7px) / 2); }
 /* The Undo button shares the bank's anchor and dock width, so its left edge lines up with the bays'. */
 .world-anchor .undo-dock { display:flex; width:228px; padding-left:var(--bank-inset); pointer-events:none; }
-.world-anchor .undo-dock>.undo-planning { pointer-events:auto; }
+.world-anchor .undo-dock .undo-planning { pointer-events:auto; }
 .world-anchor .duration.live-bank.near>small,.world-anchor .duration.live-bank.far>small { left:calc(var(--bank-inset) - 4px); transform:none; }
 .world-anchor .duration.live-bank.far>small { top:calc(100% + 11px); bottom:auto; }
 .world-anchor .duration.live-bank.near>small { top:auto; bottom:calc(100% + 8px); }
