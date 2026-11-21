@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": 36,
+  "version": 37,
   "mode": "llm",
   "profile": {
-    "version": 36,
-    "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedul (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+    "version": 37,
+    "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
     "economyUntilCycle": 4,
     "chaosFromCycle": 9,
     "vpFromCycle": 9,
@@ -14,10 +14,10 @@
     "minBuyScore": 1.72,
     "dilution": 0.83,
     "weights": {
-      "power": 1.31,
-      "draw": 2.88,
+      "power": 1.01,
+      "draw": 2.48,
       "crypto": 2.04,
-      "drain": 2.75,
+      "drain": 2.25,
       "restore": 2.5,
       "vp": 2.66,
       "duration": 0.8,
@@ -27,7 +27,7 @@
     },
     "cardBias": {}
   },
-  "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedul (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+  "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
   "baseline": {
     "profile": {
       "version": 0,
@@ -60,8 +60,13 @@
       "Cycles 1-4 Draft: prefer cards that raise Crypto per hand without bloating the deck — Characters that gain Crypto (net of anything they make you pay) and Crypto cards from the Hacker/Crypto slots, ranked by Crypto per draw. Every card takes a draw slot: one card paying 5 (Crypt-Cache) does the work of five Crypto-Shyte, so one dense payer beats several thin ones. Add draw/trash that set up your plan. Skip Crypto-Shyte; skip Chaos Attack/Horror and market VP unless nothing else is worth buying.",
       "Cycles 1-4 trash order: Basic Encryption first. Trash Crypto-Shyte once your Crypto per hand holds without it: when denser payers carry the hand, each Shyte that leaves raises Crypto per hand (a 5-payer frees several; a single 3-payer in the Shyte deck does not yet). Night Scythe and other trash effects are for this.",
       "From Cycle 5: follow your own objective and style (aggression, engine, pure VP, or balanced). The early economy is done.",
+      "Runtime (all AI players): you do not have to play every card in hand each turn. Turn 3 is the last chance before Wave Collapse, so empty the hand then; on turns 1 and 2, play only cards that earn their slot now and hold the rest to answer what the opponent reveals.",
+      "Play early: cards that draw (they fuel later turns, and a drawn card can still be played on turn 2 or 3) and card Ongoing hosts (they react only while revealed, so the earlier they land the more they fire). Hold: cards that do not draw — plain Power, VP cards, Drain, Crypto payouts — unless they take a contested lane or a Location worth holding (Location Ongoing pays whoever leads at the start of turns 2 and 3, so an early lead there collects it twice). Their effects resolve the same whether revealed on turn 1 or turn 3, but held they can be placed where they flip a Node.",
+      "Lane placement: one card that takes a Node beats three that pad a Node already won. Do not stack Power where you already lead; spread it where it flips or ties a Node that matters, and concede lanes whose Location pays the loser or clogs your deck.",
+      "Card Ongoing: a host only works while revealed on the board, and a Location that suppresses Ongoing (or Banishing silence) turns it off. Defensive hosts — protectPower, protectDestroy, protectCrypto, protectDeckAccess, reflectDrain, Crypto-Canary listenAccess — should be revealed before the opponent's attacks land, so play them early and on Nodes the opponent is unlikely to wipe.",
+      "Order matters: within a seat cards reveal in the order you deployed them, across turns too. Lay the host before its payoff: whenPlayed \"at this Location\" hosts first, then the matching cards onto the same Node; multiplyNode and Power-aura cards on the Node where your Power is gathering; self-destroy payoffs in sequence (Heisenberg Hag → Ghetto Blaster → Schrödinger Box cat). Look for these synergies in hand before deploying anything.",
       "Phase 2, midgame (Cycles 5-8): balance four things every Draft: attacks (Chaos and Drain), the deck engine, Server Restore and VP collection. No single pillar takes the whole Wallet.",
-      "Phase 3, endgame (Cycles 9-16): attack the enemy Servers like crazy, deploying every Drain card I draw first, and spend most of each Wallet on VP cards. The final Draft buys only VP.",
+      "Phase 3, endgame (Cycles 9-16): attack the enemy Servers like crazy, deploying every Drain card I draw by turn 3 (earlier only where it also takes a lane), and spend most of each Wallet on VP cards. The final Draft buys only VP.",
       "Draft after Cycle 4: score every card from its actual effects (no fixed table) and by how much it improves the weak starting deck; buy the best set the whole Wallet affords; skip cards that would only dilute the deck.",
       "Deploy: draw and engine cards first so they fuel later turns; then sequence other reveals so later cards benefit from earlier effects. Contest Nodes whose Location pays the winner; concede Locations that pay the loser or clog my deck when Circuit count allows.",
       "Choices after Cycle 4: trash, discard and Scry are picked deliberately: trash my own junk (Crypto-Shyte, Glitch), pollute the opponent when the effect puts junk in their deck, and hit their best cards.",
@@ -71,15 +76,12 @@
       "Tip from DV-8 (#2): Prioritize VP cards earlier in the game to secure points before the race heats up. Shift your VP from Cycle 13 to Cycle 11. (limited by my style: no change to my profile)",
       "Coaching from the designer: play 25% closer to my competitors (average of T-5 v1.3, DV-8 v1.1, VP-Dog v1.1): Crypto target 11→11.67, min buy score 2→1.72, dilution 0.9→0.83, power weight 1→1.01, draw weight 2.6→2.48, actions weight 1.5→1.49, crypto weight 2.1→2.04, drain weight 2.4→2.25, vp weight 2.6→2.66, thin weight 1.68→1.67, chaos weight 1.5→1.45. My three phases stay as they are."
     ],
-    "since": "2026-11-19T09:02:47.420Z"
+    "since": "2026-11-21T02:10:16.483Z"
   },
   "adopted": {
     "weights": {
       "restore": 2.5,
-      "disrupt": 1.77,
-      "draw": 2.88,
-      "drain": 2.75,
-      "power": 1.31
+      "disrupt": 1.77
     },
     "cardBias": {}
   },
@@ -5614,104 +5616,23 @@
       "updatedBy": 36,
       "hypothesis": "Focusing on high-value Crypto cards early will improve overall game performance.",
       "proposedTest": "Compare performance with a focus on high-value Crypto cards against a balanced drafting strategy."
+    },
+    {
+      "id": "defense-matters",
+      "text": "Defense (Restore) has become crucial in recent games due to the opponent's aggressive strategies.",
+      "status": "retired",
+      "confidence": 0.5,
+      "support": 0,
+      "against": 0,
+      "createdBy": 37,
+      "updatedBy": 37,
+      "observation": "Recent games show a pattern of losing when neglecting Defense.",
+      "interpretation": "Strong emphasis on Restore can help mitigate damage and prolong the game.",
+      "hypothesis": "Prioritizing Restore will lead to better outcomes against aggressive opponents.",
+      "proposedTest": "Test games with increased focus on Restore cards versus aggressive opponents."
     }
   ],
   "notes": [
-    {
-      "version": 32,
-      "at": "2026-11-19T07:27:38.768Z",
-      "text": "v1.32 online (server start). Read the notebook: 3 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:27:43.679Z",
-      "text": "Monitor the impact of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:27:43.679Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:27:43.679Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:27:43.679Z",
-      "text": "The new Location 'Nothing ever happens here' may incentivize aggressive VP collection strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:27:43.679Z",
-      "text": "Consider the potential of 'The Nudge' and 'The Ticking-Tacking' to shift strategies in late game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:28:27.931Z",
-      "text": "v1.32 online (server start). Read the notebook: 3 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:28:35.109Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:28:35.109Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:28:35.109Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T07:28:35.109Z",
-      "text": "Consider the potential of 'The Nudge' and 'The Ticking-Tacking' to shift strategies in late game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:10:36.494Z",
-      "text": "Theory nothing-ever-happens-here-impact was contradicted from x311-nothing-ever-happens-here-im (league 21/48 for the experiment vs 23/48 for the current best against vp-dog@v1.12, t-5@v1.8, last-2go@v1.3 (margin -1/game) → rejected); now 0 for / 1 against."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:10:36.494Z",
-      "text": "Experiment x311-nothing-ever-happens-here-im rejected: league 21/48 for the experiment vs 23/48 for the current best against vp-dog@v1.12, t-5@v1.8, last-2go@v1.3 (margin -1/game) → rejected. Kept the current best."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:16:37.864Z",
-      "text": "v1.32 online (server start). Read the notebook: 3 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:16:50.338Z",
-      "text": "Monitor the impact of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:16:50.338Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:16:50.338Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:16:50.338Z",
-      "text": "The new Location 'Nothing ever happens here' may incentivize aggressive VP collection strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:16:50.338Z",
-      "text": "New experiment x312-endgame-awards: Focusing on end-game award metrics will improve overall winning chances in close matches. Change: drain weight 3→2.5, vp weight 2.66→2.8, disrupt weight 1.77→1.5. Prediction: I predict a win rate increase or improved VP margins compared to the current best when prioritizing end-game awards."
-    },
     {
       "version": 32,
       "at": "2026-11-19T08:26:12.024Z",
@@ -7115,6 +7036,101 @@
     {
       "version": 36,
       "at": "2026-11-20T01:38:26.718Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 36,
+      "at": "2026-11-21T02:10:06.092Z",
+      "text": "The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4 (Characters that print Crypto, plus Kilo/Mega/Byte from Hacker/Crypto Draft slots; trash Basic Encryption, then Shyte after a better Crypto source); balanced midgame in Cycles 5-8 (attacks, engine, Server Restore and VP each get a share); from Cycle 9 attack the Servers hard and buy mostly VP. Most VP wins; Server destruction awards VP and can end early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free; there is no Draft Crypto shelf. It now includes 5 designer hand-offs (mentor tips or coaching), which replace my adopted draw weight, power weight, drain weight. Adopted changes stay layered on top, clamped to my style."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:06.092Z",
+      "text": "Now v1.37: the designer changed the baseline or style this profile is built on."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:06.092Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:10.795Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:10.795Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:10.795Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:16.483Z",
+      "text": "The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4 (Characters that print Crypto, plus Kilo/Mega/Byte from Hacker/Crypto Draft slots; trash Basic Encryption, then Shyte after a better Crypto source); balanced midgame in Cycles 5-8 (attacks, engine, Server Restore and VP each get a share); from Cycle 9 attack the Servers hard and buy mostly VP. Most VP wins; Server destruction awards VP and can end early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free; there is no Draft Crypto shelf. It now includes 5 designer hand-offs (mentor tips or coaching). Adopted changes stay layered on top, clamped to my style."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:16.483Z",
+      "text": "v1.37 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:20.834Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:20.834Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:20.834Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:28.892Z",
+      "text": "v1.37 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:33.350Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:33.350Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:10:33.350Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:11:05.067Z",
+      "text": "v1.37 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:11:11.840Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:11:11.840Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T02:11:11.840Z",
       "text": "Observe the impact of new Locations on game dynamics."
     }
   ],
@@ -9022,38 +9038,17 @@
       "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Shyte-Coins. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
       "games": 0,
       "aiWins": 0
+    },
+    {
+      "version": 37,
+      "bootedAt": "2026-11-21T02:10:10.798Z",
+      "mode": "llm",
+      "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+      "games": 0,
+      "aiWins": 0
     }
   ],
   "snapshots": [
-    {
-      "label": "strat-g@v1.27",
-      "savedAt": "2026-11-08T20:31:15.594Z",
-      "profile": {
-        "version": 27,
-        "plan": "",
-        "economyUntilCycle": 4,
-        "chaosFromCycle": 9,
-        "vpFromCycle": 9,
-        "midgameMix": 0.5,
-        "handCryptoTarget": 12,
-        "minCryptoValue": 2,
-        "minBuyScore": 1.75,
-        "dilution": 0.9,
-        "weights": {
-          "power": 1,
-          "draw": 2.25,
-          "crypto": 3.75,
-          "drain": 3,
-          "restore": 2.5,
-          "vp": 2.6,
-          "duration": 0.8,
-          "thin": 1.2,
-          "disrupt": 1.37,
-          "chaos": 1.95
-        },
-        "cardBias": {}
-      }
-    },
     {
       "label": "strat-g@v1.28",
       "savedAt": "2026-11-16T00:22:22.751Z",
@@ -9311,6 +9306,35 @@
           "draw": 2.88,
           "crypto": 2.04,
           "drain": 2.75,
+          "restore": 2.5,
+          "vp": 2.66,
+          "duration": 0.8,
+          "thin": 1.67,
+          "disrupt": 1.77,
+          "chaos": 1.45
+        },
+        "cardBias": {}
+      }
+    },
+    {
+      "label": "strat-g@v1.37",
+      "savedAt": "2026-11-21T02:11:11.841Z",
+      "profile": {
+        "version": 37,
+        "plan": "",
+        "economyUntilCycle": 4,
+        "chaosFromCycle": 9,
+        "vpFromCycle": 9,
+        "midgameMix": 0.5,
+        "handCryptoTarget": 11.67,
+        "minCryptoValue": 2,
+        "minBuyScore": 1.72,
+        "dilution": 0.83,
+        "weights": {
+          "power": 1.01,
+          "draw": 2.48,
+          "crypto": 2.04,
+          "drain": 2.25,
           "restore": 2.5,
           "vp": 2.66,
           "duration": 0.8,

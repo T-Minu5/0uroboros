@@ -72,7 +72,7 @@ export const T_5: StrategistIdentity = {
   baseline: opponentBaseline('t-5'),
   playbook: [
     'Draft from Cycle 5: cheap Power, draw and Drain cards first; further Crypto income only when nothing aggressive is affordable. Never Crypto-Shyte. Prefer destroy/access tools that also bank end-game Destroyed (+4) and Deck Attacks (+4) awards.',
-    'Deploy: commit Power early to win Nodes and their rewards when the Location helps; concede Locations that clog or pay the loser; Drain cards go out as soon as they are drawn, sequenced after draw fuel. Watch enemy reflectDrain (Wax0n / 0N1) — Banishing silence or split Drain across Nodes.',
+    'Deploy: commit Power early to win Nodes and their rewards when the Location helps; concede Locations that clog or pay the loser; every Drain card goes out by turn 3, sequenced after draw fuel; on turns 1-2 commit it only where it also takes a lane. Watch enemy reflectDrain (Wax0n / 0N1) — Banishing silence or split Drain across Nodes.',
     'Choices from Cycle 5: hit the opponent\'s best economy and draw cards; pollute their deck when possible; trash my own dead Crypto. Self-destroy lines (Blaster after a Box cat) are fine when they fund more Drain.',
     'Arc: after the shared early economy, Chaos and Drain hard; Primary down in the midgame, Backup by Cycles 10-13; VP cards only to close out a won race. End-game awards tip close destruction finishes — do not ignore Destroyed/Stolen/Deck Attack races.',
   ],
@@ -102,7 +102,7 @@ export const VP_DOG: StrategistIdentity = {
   baseline: opponentBaseline('vp-dog'),
   playbook: [
     'Draft from Cycle 5: finish Crypto income upgrades (Character Crypto lines, or Crypto cards paying 3+ per draw such as Crypto-Cycle / Crypt-Cache) plus draw cards; from Cycle 6 spend most of every Wallet on VP piles, most VP per Crypto first. Never Crypto-Shyte; skip Chaos. Crypto-Canary / Archangel / Drone Ongoing are economy tech; Luz-del-501 heals under Drain.',
-    'Deploy: draw cards first, then VP cards whenever they are drawn (they deploy free); keep Canary revealed so enemy deck attacks pay you +5 Crypto and count against their Deck Attacks award; Restore as soon as the Servers take real damage.',
+    'Deploy: draw cards first, then every VP card drawn by turn 3 (they deploy free; hold them early unless they flip a lane); keep Canary revealed so enemy deck attacks pay you +5 Crypto and count against their Deck Attacks award; Restore as soon as the Servers take real damage.',
     'Choices from Cycle 5: trash any remaining junk (Crypto-Shyte, Glitch) so the strong Crypto income comes up more often; protect my Servers before hurting the opponent. End-game Crypto Banked / Server Repair / Circuits tip close VP races.',
     'Arc: shared early economy through Cycle 4, then VP every Draft from the midgame, 25+ VP bought by Cycles 11-14, staying ahead on VP whenever my Servers are in danger.',
   ],

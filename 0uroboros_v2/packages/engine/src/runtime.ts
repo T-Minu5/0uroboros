@@ -27,7 +27,7 @@ import { DECK_ENDS, filterClasses, isBuiltinModifier, type ActionId, type AnyEff
 import { MULTIPLY_MAX, MULTIPLY_MIN, REFLECT_PERCENTS, type CardTrigger, type ListenWhose, type TriggerEvent } from "./effects/triggers";
 import type { CardIf } from "./effects/cardIfs";
 import { formatAmount, transferFlow, transferText } from "./transferText";
-import { cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, handValue, JUNK_KEEP_VALUE, keepValue, locationStakes, optionValue, planDraft, strategyPhase, thinningPicks, type StrategyContext, type StrategyProfile } from "./ai/strategy";
+import { comboValue, cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, handValue, JUNK_KEEP_VALUE, keepValue, locationStakes, optionValue, planDraft, playsEarly, strategyPhase, thinningPicks, type StrategyContext, type StrategyProfile } from "./ai/strategy";
 import { TelemetryCollector, type GameTelemetry } from "./ai/telemetry";
 
 export type SessionPhase = "runtime" | "reveal" | "collapse" | "draft" | "gameover";
@@ -1250,15 +1250,17 @@ export class RuntimeSession {
     const majorityBias = Boolean(profile.holdUntilTurn);
     const winsBefore = this.locationWins();
     const ownWins = winsBefore[owner], enemyWins = winsBefore[enemy];
+    // Turn 3 is the last deploy before Collapse; earlier, cards that neither draw nor host Ongoing wait for a lane.
+    const selective = Boolean(this.config.strategicMarket) && this.state.turn < 3;
     for (const card of hand) {
       // Plain coins stay in hand for Draft auto-resolve; Crypto with Power, Ongoing or a better reveal deploys.
       if (!cryptoPlays(card, context)) continue;
-      const candidates = this.openNodes().filter(node => !canDeploy(card, this.state.turn, node, this.occupancy(node, owner), this.playableNodeList()));
+      const open = this.openNodes().filter(node => !canDeploy(card, this.state.turn, node, this.occupancy(node, owner), this.playableNodeList()));
       const locationScore = (node: number, swing: number) => {
         const read = stakes.get(node);
         return read ? Math.max(-LOCATION_SCORE_CAP, Math.min(LOCATION_SCORE_CAP, LOCATION_POINT * (swing * read.stake + read.reveal))) : 0;
       };
-      const tacticalScore = (node: number) => {
+      const tactical = (node: number) => {
         const state = this.state.nodes[node];
         // Only the seat's own identities and the other seat's publicly revealed Power are used.
         const own = state.cards[owner].reduce((sum, placement) => sum + this.cardPower(placement, false), 0);
@@ -1268,7 +1270,8 @@ export class RuntimeSession {
         const outcome = flips ? 3 : ties ? 1.5 : own < visibleEnemy ? .7 : .25;
         // How much this card moves the chance of holding the Node when its Location fires.
         const swing = flips ? 1 : ties ? .5 : own < visibleEnemy ? .15 : .05;
-        let score = 20 * outcome - state.cards[owner].length * 3 + locationScore(node, swing);
+        let score = 20 * outcome - state.cards[owner].length * 3 + locationScore(node, swing)
+          + LOCATION_POINT * comboValue(card, state.cards[owner].map(placement => placement.card), own, profile);
         if (majorityBias) {
           // Prefer flips that create or extend a Location-count lead; ties that do not hurt majority are acceptable.
           const leadBefore = ownWins - enemyWins;
@@ -1281,12 +1284,19 @@ export class RuntimeSession {
             score -= 6;
           }
         }
-        return score;
+        // A lane worth taking now: the enemy is already there, or the Location pays whoever holds it (Location
+        // Ongoing pays the leader at the start of turns 2 and 3) or pays each card revealed there.
+        const read = stakes.get(node);
+        const worthHolding = this.visibleEnemyPower(node, enemy) > 0 || Boolean(read && (read.stake >= 0.5 || read.reveal >= 0.5));
+        const takesLane = majorityBias ? flips || ties : flips && worthHolding;
+        return { score, takesLane };
       };
-      candidates.sort((a, b) => this.config.strategicMarket ? tacticalScore(b) - tacticalScore(a) || a - b : this.state.nodes[a].cards[owner].length - this.state.nodes[b].cards[owner].length || a - b);
+      const reads = new Map(open.map(node => [node, tactical(node)]));
+      const candidates = selective && !playsEarly(card) ? open.filter(node => reads.get(node)!.takesLane) : open;
+      candidates.sort((a, b) => this.config.strategicMarket ? reads.get(b)!.score - reads.get(a)!.score || a - b : this.state.nodes[a].cards[owner].length - this.state.nodes[b].cards[owner].length || a - b);
       if (!candidates.length) continue;
       const node = candidates[0];
-      this.recordDecision({ kind: "deploy", cycle: this.state.cycle, turn: this.state.turn, owner, card: card.name, definitionId: card.definitionId ?? card.id, node, location: this.state.nodes[node].location?.name ?? null, priority: Math.round(priority.get(card.id)! * 100) / 100, nodeScore: Math.round(tacticalScore(node) * 100) / 100, locationStake: stakes.get(node)?.stake ?? null, options: candidates.length });
+      this.recordDecision({ kind: "deploy", cycle: this.state.cycle, turn: this.state.turn, owner, card: card.name, definitionId: card.definitionId ?? card.id, node, location: this.state.nodes[node].location?.name ?? null, priority: Math.round(priority.get(card.id)! * 100) / 100, nodeScore: Math.round(reads.get(node)!.score * 100) / 100, locationStake: stakes.get(node)?.stake ?? null, options: candidates.length });
       this.place(owner, card.id, node);
     }
   }

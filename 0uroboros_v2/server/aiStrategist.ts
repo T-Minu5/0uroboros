@@ -8,7 +8,7 @@ import { DRAFT_COPIES_PER_PLAYER, DRAFT_EARLY_COST_MAX, DRAFT_EARLY_CYCLES, DRAF
 import { defaultServerVP, serverMaximums, type Card, type Servers } from '@0uroboros/engine/game';
 import type { MatchReport } from '@0uroboros/engine/runtime';
 import { isLocalRequest } from './contentApi';
-import { DECKBUILDING_BASICS, DECKBUILDING_PROFILE_NOTE, EARLY_ECONOMY_PLAYBOOK } from './agents/deckbuilding';
+import { DECKBUILDING_BASICS, DECKBUILDING_PROFILE_NOTE, EARLY_ECONOMY_PLAYBOOK, RUNTIME_PLAY_PLAYBOOK } from './agents/deckbuilding';
 import { withChange, type BaselineTips, type Tip } from './agents/mentoring';
 import { clampToEnvelope, describeEnvelope, type StrategistIdentity } from './agents/roster';
 
@@ -187,7 +187,7 @@ const COMPLETE_GAME = /^(Cycle 16 final Draft complete\.|Both Servers destroyed)
 
 const BASELINE_PLAYBOOK = [
   'Phase 2, midgame (Cycles 5-8): balance four things every Draft: attacks (Chaos and Drain), the deck engine, Server Restore and VP collection. No single pillar takes the whole Wallet.',
-  'Phase 3, endgame (Cycles 9-16): attack the enemy Servers like crazy, deploying every Drain card I draw first, and spend most of each Wallet on VP cards. The final Draft buys only VP.',
+  'Phase 3, endgame (Cycles 9-16): attack the enemy Servers like crazy, deploying every Drain card I draw by turn 3 (earlier only where it also takes a lane), and spend most of each Wallet on VP cards. The final Draft buys only VP.',
   'Draft after Cycle 4: score every card from its actual effects (no fixed table) and by how much it improves the weak starting deck; buy the best set the whole Wallet affords; skip cards that would only dilute the deck.',
   'Deploy: draw and engine cards first so they fuel later turns; then sequence other reveals so later cards benefit from earlier effects. Contest Nodes whose Location pays the winner; concede Locations that pay the loser or clog my deck when Circuit count allows.',
   'Choices after Cycle 4: trash, discard and Scry are picked deliberately: trash my own junk (Crypto-Shyte, Glitch), pollute the opponent when the effect puts junk in their deck, and hit their best cards.',
@@ -266,7 +266,7 @@ export function baselineOf(identity?: StrategistIdentity, tips?: BaselineTips | 
   const designed = identity ? clampToEnvelope({ ...identity.baseline, cardBias: {} }, identity.envelope) : { ...DEFAULT_STRATEGY, cardBias: {} };
   const tipped = tips ? withChange(designed, tips.change) : designed;
   const profile = identity ? clampToEnvelope(tipped, identity.envelope) : tipped;
-  return { profile, plan: profile.plan, playbook: [...EARLY_ECONOMY_PLAYBOOK, ...(identity?.playbook ?? BASELINE_PLAYBOOK), ...(tips?.lines ?? [])], since: now() };
+  return { profile, plan: profile.plan, playbook: [...EARLY_ECONOMY_PLAYBOOK, ...RUNTIME_PLAY_PLAYBOOK, ...(identity?.playbook ?? BASELINE_PLAYBOOK), ...(tips?.lines ?? [])], since: now() };
 }
 
 type TipTheme = { score: (p: StrategyProfile) => number; change: (p: StrategyProfile) => ProfileChange; text: (p: StrategyProfile) => string };

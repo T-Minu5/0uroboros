@@ -479,11 +479,54 @@ export function planDraft(options: readonly DraftOption[], wallet: number, profi
   return taken[budget].map(index => items[index]).sort((a, b) => b.cost - a.cost || b.value - a.value).map(item => item.id);
 }
 
-/** Higher plays first: draw engines fuel later turns; Drain matters most in the endgame. */
+/**
+ * Higher plays first. A seat reveals in deploy order, so card Ongoing hosts lead (they must be live before the cards
+ * they react to); then draw engines, which fuel later turns; Drain matters most in the endgame.
+ */
 export function deployPriority(card: Card, profile: StrategyProfile, context: StrategyContext): number {
   const total = (action: EffectStep['action'], enemy = false) => effectTotal(card.onReveal, action, enemy);
   const attack = strategyPhase(profile, context.cycle) === 'endgame' ? 1 : midgameShare(profile, context.cycle);
-  return total('draw') * 2 + ((card.power ?? 0) + (card.powerDelta ?? 0)) * 0.5 + attack * total('damageServer', true) / 50 + (card.type === 'VP' ? 10 : 0);
+  const host = card.triggers?.length ? 12 : 0;
+  return host + total('draw') * 2 + ((card.power ?? 0) + (card.powerDelta ?? 0)) * 0.5 + attack * total('damageServer', true) / 50 + (card.type === 'VP' ? 10 : 0);
+}
+
+/**
+ * Cards worth deploying on any Runtime turn: a draw fuels the later turns, and card Ongoing fires only while its host
+ * is revealed. Everything else resolves the same on turn 3, so it waits until it takes a lane.
+ */
+export function playsEarly(card: Card): boolean {
+  return effectTotal(card.onReveal, 'draw') > 0 || Boolean(card.triggers?.length);
+}
+
+type WhenPlayed = Extract<CardTrigger, { kind: 'whenPlayed' }>;
+/** Whether a whenPlayed Ongoing fires when this card is played; the same match as the runtime's Ongoing bus. */
+export function matchesWhenPlayed(trigger: WhenPlayed, card: Card): boolean {
+  const named = [...(trigger.match.definitionId ? [trigger.match.definitionId] : []), ...(trigger.match.definitionIds ?? [])];
+  return (!trigger.match.cardClass || card.cardClass === trigger.match.cardClass)
+    && (!trigger.match.cardType || card.type === trigger.match.cardType)
+    && (!named.length || named.includes(card.definitionId ?? card.id));
+}
+
+const nodeFactor = (trigger: Extract<CardTrigger, { kind: 'multiplyNode' }>) => trigger.random ? (trigger.rolled ?? (trigger.min + trigger.max) / 2) : trigger.min;
+
+/**
+ * Hand points for deploying `card` beside the seat's own `allies` at one Node (`allyPower` is their Power there): a
+ * payoff onto its whenPlayed-at-this-Location host, Power onto own multiplyNode and aura cards, and the reverse when
+ * `card` is the multiplier or aura.
+ */
+export function comboValue(card: Card, allies: readonly Card[], allyPower: number, profile: StrategyProfile): number {
+  const w = profile.weights;
+  const power = Math.max(0, printedPower(card));
+  let value = 0;
+  for (const ally of allies) {
+    for (const trigger of ally.triggers ?? []) {
+      if (trigger.kind === 'whenPlayed' && trigger.scope === 'thisNode' && matchesWhenPlayed(trigger, card)) value += Math.max(0, listValue(trigger.then, w, NEUTRAL));
+      if (trigger.kind === 'multiplyNode') value += w.power * power * (nodeFactor(trigger) - 1);
+    }
+    value += w.power * (ally.aura ?? 0);
+  }
+  for (const trigger of card.triggers ?? []) if (trigger.kind === 'multiplyNode') value += w.power * Math.max(0, allyPower) * (nodeFactor(trigger) - 1);
+  return value + w.power * (card.aura ?? 0) * allies.length;
 }
 
 /** A Location's effect lists, as content and the runtime carry them. */

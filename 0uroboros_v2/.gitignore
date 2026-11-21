@@ -9,3 +9,4 @@ logs/
 ai-agents/
 *.tmp
 .data/
+*.tsbuildinfo

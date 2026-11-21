@@ -5,6 +5,7 @@
  */
 import type { StrategistMemory } from '../aiStrategist';
 import type { Journal } from './ecoJournal';
+import { RUNTIME_PLAY_PLAYBOOK } from './deckbuilding';
 import { BLOWOUT_MARGIN, CLOSE_MARGIN, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE, TARGET_DESTRUCTION_END_RATE_MAX, TARGET_DESTRUCTION_END_RATE_MIN } from './ecoMetrics';
 
 export type ChatLearnerId = 'strat-g' | 't-5' | 'dv-8' | 'vp-dog' | 'last-2go';
@@ -123,6 +124,7 @@ export function learnerChatContext(memory: StrategistMemory, options?: { noteboo
     mode: memory.mode,
     record: memory.record,
     planDocumentary: memory.plan,
+    runtimePlay: RUNTIME_PLAY_PLAYBOOK,
     executableProfile: {
       economyUntilCycle: memory.profile.economyUntilCycle,
       chaosFromCycle: memory.profile.chaosFromCycle,

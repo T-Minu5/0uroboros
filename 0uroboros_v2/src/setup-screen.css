@@ -78,7 +78,7 @@
  * drop-shadow sits on the host so the shadow falls outside the shape.
  */
 :is(.engagement-card,.circuit-mode-tabs,.circuit-mode-row .game-configure-icon,.setup-card>.setup-gallery-button){
-  --shell-fill:rgba(0,110,104,.46);--shell-stroke:1px;position:relative;isolation:isolate;overflow:visible;
+  --shell-fill:rgba(0,110,104,.46);--shell-stroke:1px;--stroke-green:#00ffaa7d;position:relative;isolation:isolate;overflow:visible;
 }
 /* Drop-shadow on shell hosts only — not on Play online / Play AI tab buttons. */
 :is(.engagement-card,.circuit-mode-tabs,.circuit-mode-row .game-configure-icon,.setup-card>.setup-gallery-button){
@@ -89,7 +89,7 @@
   clip-path:polygon(var(--shell-cut) 0,100% 0,100% calc(100% - var(--shell-cut)),calc(100% - var(--shell-cut)) 100%,0 100%,0 var(--shell-cut));
 }
 :is(.engagement-card,.circuit-mode-tabs,.circuit-mode-row .game-configure-icon,.setup-card>.setup-gallery-button)::before{
-  content:'';position:absolute;inset:calc(-1 * var(--shell-stroke));z-index:-2;pointer-events:none;background:var(--green,#1fffb1);border-radius:0 5px 0 5px;
+  content:'';position:absolute;inset:calc(-1 * var(--shell-stroke));z-index:-2;pointer-events:none;  background:var(--stroke-green);border-radius:0 5px 0 5px;
   clip-path:polygon(
     var(--shell-cut) 0,calc(100% - 5px) 0,calc(100% - 2.5px) .67px,calc(100% - .67px) 2.5px,100% 5px,
     100% calc(100% - var(--shell-cut)),calc(100% - var(--shell-cut)) 100%,
@@ -108,7 +108,7 @@
 }
 .setup-card>.setup-gallery-button:hover:not(:disabled){color:var(--green,#1fffb1)}
 .setup-card>.setup-gallery-button:hover:not(:disabled)::before{
-  inset:0;background:var(--green,#1fffb1);border-radius:0 5px 0 5px;
+  inset:0;background:var(--stroke-green);border-radius:0 5px 0 5px;
   clip-path:polygon(var(--btn-cut) 0,100% 0,100% calc(100% - var(--btn-cut)),calc(100% - var(--btn-cut)) 100%,0 100%,0 var(--btn-cut));
 }
 .setup-card>.setup-gallery-button:hover:not(:disabled)::after{
@@ -162,7 +162,7 @@
 }
 .engagement-tabs>button::before,.engagement-tabs>button::after{content:'';position:absolute;z-index:-1;pointer-events:none}
 .engagement-tabs>button:first-child::before{
-  inset:0;background:var(--green,#1fffb1);border-radius:0 0 0 5px;
+  inset:0;background:var(--stroke-green);border-radius:0 0 0 5px;
   clip-path:polygon(var(--btn-cut) 0,100% 0,calc(100% - var(--tab-slant)) 100%,0 100%,0 var(--btn-cut));
 }
 .engagement-tabs>button:first-child::after{
@@ -170,15 +170,26 @@
   clip-path:polygon(calc(var(--btn-cut) - 2px) 0,calc(100% - 1.06px) 0,calc(100% - 13.3px) 100%,0 100%,0 calc(var(--btn-cut) - 2px));
 }
 .engagement-tabs>button:last-child::before{
-  inset:0;background:var(--green,#1fffb1);border-radius:0 5px 0 0;
+  inset:0;background:var(--stroke-green);border-radius:0 5px 0 0;
   clip-path:polygon(var(--tab-slant) 0,100% 0,100% calc(100% - var(--btn-cut)),calc(100% - var(--btn-cut)) 100%,0 100%);
 }
 .engagement-tabs>button:last-child::after{
   inset:2px;background:#0506148c;border-radius:0 4px 0 0;
   clip-path:polygon(13.3px 0,100% 0,100% calc(100% - (var(--btn-cut) - 2px)),calc(100% - (var(--btn-cut) - 2px)) 100%,1.06px 100%);
 }
-/* Former inactive face: teal shell, black text. */
+/* Inactive: frosted face only — no green stroke. Active keeps the 2px green rim. */
+.engagement-tabs>button:not(.selected)::before{background:transparent}
+.engagement-tabs>button:not(.selected):first-child::after{
+  inset:0;background:#0506148c;border-radius:0 0 0 5px;
+  clip-path:polygon(var(--btn-cut) 0,100% 0,calc(100% - var(--tab-slant)) 100%,0 100%,0 var(--btn-cut));
+}
+.engagement-tabs>button:not(.selected):last-child::after{
+  inset:0;background:#0506148c;border-radius:0 5px 0 0;
+  clip-path:polygon(var(--tab-slant) 0,100% 0,100% calc(100% - var(--btn-cut)),calc(100% - var(--btn-cut)) 100%,0 100%);
+}
+/* Former inactive face: teal shell, black text (stroke returns on hover). */
 .engagement-tabs>button:hover:not(:disabled):not(.selected){border:0;background:transparent;color:#000}
+.engagement-tabs>button:hover:not(:disabled):not(.selected)::before{background:var(--stroke-green)}
 .engagement-tabs>button:hover:not(:disabled):not(.selected):first-child::after{
   inset:1px;background:var(--shell-fill);
   clip-path:polygon(calc(var(--btn-cut) - 1px) 0,calc(100% - .53px) 0,calc(100% - 13.65px) 100%,0 100%,0 calc(var(--btn-cut) - 1px));
