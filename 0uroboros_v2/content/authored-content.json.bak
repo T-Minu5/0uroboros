@@ -1,5 +1,5 @@
 {
-  "revision": 1430,
+  "revision": 1433,
   "document": {
     "version": 3,
     "cards": [
@@ -2366,14 +2366,15 @@
         "power": 2,
         "cost": 2,
         "art": "/assets/card_art/uploads/jump-ship.png",
-        "effect": "Move a revealed card of yours a nearby Node. +1 Crypto.",
+        "effect": "Move a revealed card of yours here left or right. +1 Crypto.",
         "onReveal": [
           {
             "action": "moveCard",
+            "moveDir": "either",
             "target": {
               "type": "card",
               "who": "self",
-              "where": "board"
+              "where": "thisNode"
             },
             "pick": {
               "mode": "choose"
@@ -8679,7 +8680,7 @@
       },
       {
         "id": "deck-nz9sfb0h",
-        "name": "NoAction_NoCypto",
+        "name": "Standard",
         "cards": [
           {
             "cardId": "rezz-razor",
@@ -8771,6 +8772,10 @@
           },
           {
             "cardId": "card-aro3pgdc",
+            "count": 1
+          },
+          {
+            "cardId": "eval-relocation-relay",
             "count": 1
           }
         ]

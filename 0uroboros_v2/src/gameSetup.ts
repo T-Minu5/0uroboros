@@ -149,8 +149,9 @@ export function circuitModeFlags(mode: CircuitMode): Pick<GameSetup, 'noLocation
 export const circuitModeLabel = (mode: CircuitMode) => CIRCUIT_MODES.find(item => item.id === mode)!.label;
 
 /**
- * Rules pushed from a league epoch with "Apply Epoch VP" (`content/client-rules.json`). They replace the
- * VP and Circuit settings of every client game; the player only picks timers and Circuit mode.
+ * Rules pushed from a league epoch with "Apply Epoch" (`content/client-rules.json`). They replace the reward, VP
+ * and End-game award settings of every client game; the player picks timers and Circuit mode (plus End-game VP
+ * when the epoch allows). The epoch's Circuit mode only governs League games.
  */
 export type ClientRulesFile = {
   appliedAt: string | null;
@@ -180,7 +181,7 @@ export function loadGameSetup(): GameSetup {
   let stored: unknown = null;
   try { stored = JSON.parse(localStorage.getItem(SETUP_KEY) ?? 'null'); } catch { stored = null; }
   const value = (stored && typeof stored === 'object' ? stored : {}) as Record<string, unknown>;
-  // Player choices: timers, Circuit mode, and End-game VP when the epoch offers it. Other VP rules come from the epoch.
+  // Player choices: timers, Circuit mode, and End-game VP when the epoch offers it. Every other rule comes from the epoch.
   const file = clientRules as ClientRulesFile;
   const own = sanitizeGameSetup({
     turnSeconds: value.turnSeconds, draftSeconds: value.draftSeconds,

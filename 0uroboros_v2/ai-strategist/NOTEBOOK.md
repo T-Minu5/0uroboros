@@ -110,7 +110,10 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - none yet
 
 ### Under test
-- none
+- **new-card-impact** (untested · v1.37): Evaluate the impact of newly introduced cards on game dynamics.
+  - hyp: Newly introduced cards will shift strategies and require adaptations in deck-building and play. · test: Monitor win rates and VP accumulation when using new cards versus established strategies.
+- **location-strategy** (untested · v1.37): Assess the strategic importance of new Locations in gameplay.
+  - hyp: New Locations may create opportunities for aggressive VP collection or defensive strategies. · test: Evaluate win rates in games emphasizing new Locations compared to traditional strategies.
 
 ### Refuted
 - none yet
@@ -196,6 +199,22 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 
 ## Recent notes
 
+- v1.37 · 2026-11-22 03:44 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-22 03:44 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-22 03:44 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-22 03:44 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-22 03:44 · v1.37 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 3-11-0.
+- v1.37 · 2026-11-22 03:37 · Consider the synergies of newly introduced cards and Locations.
+- v1.37 · 2026-11-22 03:37 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-22 03:37 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-22 03:37 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-22 03:37 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-22 03:37 · v1.37 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 3-11-0.
+- v1.37 · 2026-11-22 03:37 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-22 03:37 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-22 03:37 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-22 03:37 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-22 03:37 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
 - v1.37 · 2026-11-22 02:28 · Monitor the impact of new Locations on game dynamics.
 - v1.37 · 2026-11-22 02:28 · Defense (Restore) has been crucial in recent losses; prioritize it.
 - v1.37 · 2026-11-22 02:28 · Focus on early Crypto generation to catch up in Wallets.
@@ -220,22 +239,6 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - v1.37 · 2026-11-21 19:42 · Monitor the impact of new Locations on game dynamics.
 - v1.37 · 2026-11-21 19:42 · Defense (Restore) has been crucial in recent losses; prioritize it.
 - v1.37 · 2026-11-21 19:42 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 19:42 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
-- v1.37 · 2026-11-21 19:42 · The human's economy is ahead in recent games; adjust strategies accordingly.
-- v1.37 · 2026-11-21 19:42 · Observe the impact of new Locations on game dynamics.
-- v1.37 · 2026-11-21 19:42 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.37 · 2026-11-21 19:42 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 19:42 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0. New cards since last version: Barltonio.
-- v1.37 · 2026-11-21 19:00 · The human's economy is ahead in recent games; focus on early Crypto generation.
-- v1.37 · 2026-11-21 19:00 · Observe the impact of new Locations on game dynamics.
-- v1.37 · 2026-11-21 19:00 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.37 · 2026-11-21 19:00 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 19:00 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
-- v1.37 · 2026-11-21 18:59 · The human's economy is ahead in recent games; adjust strategies accordingly.
-- v1.37 · 2026-11-21 18:59 · Observe the impact of new Locations on game dynamics.
-- v1.37 · 2026-11-21 18:59 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.37 · 2026-11-21 18:59 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 18:59 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
 
 ## Version history
 

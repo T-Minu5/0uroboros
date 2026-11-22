@@ -27,18 +27,25 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, busy, blocked, clientApplied, onApplyClient }: {
   current: SelfPlayRules; epochId: number | null; draft: SelfPlayRules; onDraft: (rules: SelfPlayRules) => void;
   onApply: (options: { wipeElo: boolean; note: string }) => Promise<boolean>; busy: boolean; blocked?: string;
-  /** Last Apply Epoch VP, which sets the game client's VP and Circuit reward defaults. */
+  /** Last Apply Epoch, which sets the game client's rewards, VP and End-game awards. */
   clientApplied: { appliedAt: string | null; epochId: number | null }; onApplyClient: () => Promise<void>;
 }) {
   const [wipeElo, setWipeElo] = useState(true);
   const [note, setNote] = useState('');
   const [applying, setApplying] = useState(false);
   const [clientBusy, setClientBusy] = useState(false);
+  const changes = diffSelfPlayRules(current, draft);
+  /** Draft changes are applied as a new epoch first (with the footer's Wipe Elo and note), then pushed to the game client. */
   const applyClient = async () => {
     setClientBusy(true);
-    try { await onApplyClient(); } finally { setClientBusy(false); }
+    try {
+      if (changes.length) {
+        if (!await onApply({ wipeElo, note: note.trim() })) return;
+        setNote('');
+      }
+      await onApplyClient();
+    } finally { setClientBusy(false); }
   };
-  const changes = diffSelfPlayRules(current, draft);
   const changedKeys = new Set(changes.map(change => change.key));
   const locked = busy || applying;
   const set = (patch: Partial<SelfPlayRules>) => onDraft({ ...draft, ...patch });
@@ -57,9 +64,9 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
         <p>{epochId === null ? 'Loading epoch' : `Epoch ${epochId}`}. Every league game, Eco-Strat study and Strat-G trial plays under these rules.</p>
       </span>
       <span className='lr-client'>
-        <button type='button' className='lc-button lc-primary' disabled={locked || clientBusy || epochId === null || changes.length > 0}
-          title={changes.length ? 'Apply or discard the draft changes first' : 'Use this epoch’s VP and Circuit reward rules as the game client defaults'}
-          onClick={() => void applyClient()}>{clientBusy ? 'Applying' : 'Apply Epoch VP'}</button>
+        <button type='button' className='lc-button lc-primary' disabled={locked || clientBusy || epochId === null || (changes.length > 0 && !!blocked)}
+          title={changes.length ? (blocked ?? `Apply the ${changes.length} draft change${changes.length === 1 ? '' : 's'} as a new epoch${wipeElo ? ' (wiping Elo)' : ''}, then use it in the game client`) : 'Use this epoch’s rewards, VP and End-game awards in the game client'}
+          onClick={() => void applyClient()}>{clientBusy ? 'Applying' : 'Apply Epoch'}</button>
         <small aria-live='polite'>{clientApplied.appliedAt ? `Applied epoch ${clientApplied.epochId ?? '?'} · ${appliedLabel(clientApplied.appliedAt)}` : 'Not applied yet'}</small>
       </span>
     </header>

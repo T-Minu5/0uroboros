@@ -1,5 +1,5 @@
 {
-  "revision": 1432,
+  "revision": 1434,
   "document": {
     "version": 3,
     "cards": [
@@ -8680,7 +8680,7 @@
       },
       {
         "id": "deck-nz9sfb0h",
-        "name": "NoAction_NoCypto",
+        "name": "Standard",
         "cards": [
           {
             "cardId": "rezz-razor",
@@ -8781,7 +8781,7 @@
         ]
       }
     ],
-    "activeStartingDeckId": "deck-nvah411g",
+    "activeStartingDeckId": "deck-nz9sfb0h",
     "mods": [
       {
         "id": "mod-r3emmf8z",

@@ -90,7 +90,7 @@ export type AgentsStatus = {
   };
   cohort: { running: boolean; kind: 'baseline' | 'evaluation' | null; phase?: 'studying' | 'researching' | 'playing' | null; seedBase: number | null; valid: number; invalid: number; target: number; error: string | null };
   rules: { current: SelfPlayRules; hash: string };
-  /** Last Apply Epoch VP: the epoch whose VP and Circuit reward rules the game client uses. */
+  /** Last Apply Epoch: the epoch whose rules the game client uses. */
   clientRules: { appliedAt: string | null; epochId: number | null };
 };
 /** What a running Eco-Strat cohort is waiting on; the first run on a new build studies and researches before any game. */

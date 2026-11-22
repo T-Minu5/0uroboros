@@ -3,8 +3,9 @@ import { writeFile } from 'node:fs/promises';
 import { sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
 
 /**
- * The game client's VP and Circuit reward defaults, taken from a League epoch. Bundled into the client build
- * (`content/client-rules.json`), so static deploys pick it up; Circuit mode and timers stay player choices.
+ * The game client's reward, VP and End-game award rules, taken from a League epoch. Bundled into the client build
+ * (`content/client-rules.json`), so static deploys pick it up. Circuit mode and timers stay player choices; the
+ * epoch's Circuit mode only governs League games.
  */
 export type ClientRules = Pick<SelfPlayRules, 'serverVP' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards' | 'endGameAwardsOn' | 'endGameAwardsPlayerChoice'>;
 export type ClientRulesFile = { appliedAt: string | null; epochId: number | null; rules: ClientRules | null };

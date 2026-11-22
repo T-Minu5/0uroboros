@@ -1,10 +1,10 @@
 {
-  "appliedAt": "2026-11-20T01:46:01.547Z",
-  "epochId": 8,
+  "appliedAt": "2026-11-22T03:44:48.232Z",
+  "epochId": 9,
   "rules": {
     "serverVP": {
-      "primary": 12,
-      "backup": 20
+      "primary": 16,
+      "backup": 24
     },
     "nodeWinVP": 1,
     "mostCircuitsBonusVP": 4,
@@ -43,6 +43,8 @@
       }
     },
     "noCircuitRewards": false,
-    "noTrailingRewards": false
+    "noTrailingRewards": false,
+    "endGameAwardsOn": false,
+    "endGameAwardsPlayerChoice": false
   }
 }
