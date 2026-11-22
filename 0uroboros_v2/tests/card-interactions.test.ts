@@ -36,14 +36,14 @@ describe('revealed card movement', () => {
     session.state.players[0].hand = [card('source', [{ kind: 'moveCard' }]), card('later')];
     session.deploy('source', 0); session.deploy('later', 0); session.endTurn(); advance(session);
     expect(session.state.choice?.options.map(option => option.id)).toContain('card-target');
-    session.choose('card-target');
-    // Any playable Node with room, including ones not open yet this Cycle.
-    expect(session.state.choice?.options.map(option => option.id)).toEqual(['node-1', 'node-2', 'node-3', 'node-4']);
-    const move = session.choose('node-2');
-    expect(move).toMatchObject({ kind: 'move', cardId: 'source', targetCardId: 'target', targetOwner: 0, sourceNode: 0, targetNode: 2 });
-    expect(session.state.nodes[2].cards[0][0]).toBe(target);
-    expect(target).toMatchObject({ owner: 0, node: 2, order: 40, revealed: true, card: { id: 'target', duration: 2, powerDelta: 2 } });
-    expect(session.state.nodes[2].powers[0]).toBe(5);
+    // A random playable Node with room, including ones not open yet this Cycle; no destination prompt.
+    const move = session.choose('card-target');
+    const to = move.targetNode!;
+    expect([1, 2, 3, 4]).toContain(to);
+    expect(move).toMatchObject({ kind: 'move', cardId: 'source', targetCardId: 'target', targetOwner: 0, sourceNode: 0 });
+    expect(session.state.nodes[to].cards[0][0]).toBe(target);
+    expect(target).toMatchObject({ owner: 0, node: to, order: 40, revealed: true, card: { id: 'target', duration: 2, powerDelta: 2 } });
+    expect(session.state.nodes[to].powers[0]).toBe(5);
     expect(finish(session).some(event => event.kind === 'reveal' && event.cardId === 'later')).toBe(true);
   });
 
@@ -55,10 +55,9 @@ describe('revealed card movement', () => {
     session.deploy('source', 0); session.endTurn(); advance(session);
     expect(session.state.choice?.options.map(option => option.id)).toEqual(['card-visible']);
     expect(session.view().nodes[0].cards[1].find(item => item.order === 11)?.card).toEqual({ id: 'hidden-placement-11', hidden: true });
-    session.choose('card-visible');
-    const event = session.choose('node-1');
-    expect(event).toMatchObject({ cardId: 'source', targetCardId: 'visible', targetOwner: 1, sourceNode: 0, targetNode: 1 });
-    expect(session.state.nodes[1].cards[1][0]).toBe(target);
+    const event = session.choose('card-visible');
+    expect(event).toMatchObject({ cardId: 'source', targetCardId: 'visible', targetOwner: 1, sourceNode: 0 });
+    expect(session.state.nodes[event.targetNode!].cards[1][0]).toBe(target);
     finish(session);
   });
 
@@ -197,10 +196,9 @@ describe('deployment Power changes', () => {
     session.endTurn(); finish(session);
     session.endTurn(); advance(session);
     expect(session.state.choice?.options.map(option => option.id)).toEqual(['card-source']);
-    session.choose('card-source');
-    expect(session.state.choice?.options.map(option => option.id)).toEqual(['node-1', 'node-2', 'node-3', 'node-4']);
-    const moved = session.choose('node-1');
-    expect(moved).toMatchObject({ sourceNode: 0, targetNode: 1, targetCardId: 'source' });
+    const moved = session.choose('card-source');
+    expect(moved).toMatchObject({ sourceNode: 0, targetCardId: 'source' });
+    expect([1, 2, 3, 4]).toContain(moved.targetNode);
     const rest = finish(session);
     expect(rest.filter(event => event.kind === 'move')).toHaveLength(0);
     expect(session.state.players[0].discard.filter(item => item.id === 'source')).toHaveLength(1);
@@ -213,10 +211,8 @@ describe('deployment Power changes', () => {
     session.deploy('source', 1); session.endTurn(); finish(session);
     session.endTurn(); finish(session);
     session.endTurn(); advance(session);
-    session.choose('card-source');
-    expect(session.state.choice?.options.map(option => option.id)).toEqual(['node-2', 'node-3', 'node-4']);
-    expect(() => session.choose('node-0')).toThrow(/legal option/);
-    session.choose('node-2');
+    const moved = session.choose('card-source');
+    expect([2, 3, 4]).toContain(moved.targetNode);
     finish(session);
   });
 });

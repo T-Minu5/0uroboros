@@ -17,6 +17,10 @@ export type SelfPlayRules = {
   mostCircuitsBonusVP: number;
   nodeWinVP: number;
   endGameAwards: EndGameAwards;
+  /** Master switch: off disables every end-game award and the Most Circuits bonus (their VP stays stored). */
+  endGameAwardsOn: boolean;
+  /** When on, the game client's Configure screen lets the player turn end-game VP on or off. */
+  endGameAwardsPlayerChoice: boolean;
 };
 
 const RULE_VP_MAX = 50;
@@ -26,6 +30,7 @@ const clampInt = (value: unknown, fallback: number) => typeof value === "number"
 export const DEFAULT_SELF_PLAY_RULES: SelfPlayRules = {
   serverVP: { ...defaultServerVP }, noLocations: false, middleNodesOnly: false, noCircuitRewards: true, noTrailingRewards: true,
   mostCircuitsBonusVP: defaultMostCircuitsBonusVP, nodeWinVP: defaultNodeWinVP, endGameAwards: structuredClone(DEFAULT_END_GAME_AWARDS),
+  endGameAwardsOn: true, endGameAwardsPlayerChoice: false,
 };
 
 export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
@@ -47,7 +52,19 @@ export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
     noCircuitRewards, noTrailingRewards: noCircuitRewards || flag("noTrailingRewards"),
     mostCircuitsBonusVP: clampInt(value.mostCircuitsBonusVP, defaultMostCircuitsBonusVP), nodeWinVP: clampInt(value.nodeWinVP, defaultNodeWinVP),
     endGameAwards,
+    endGameAwardsOn: flag("endGameAwardsOn"), endGameAwardsPlayerChoice: flag("endGameAwardsPlayerChoice"),
   };
+}
+
+/** Keys added after epochs were hashed; left out of the hash while at their default so older hashes still match. */
+const HASH_OPTIONAL: Record<string, number | boolean> = { endGameAwardsOn: true, endGameAwardsPlayerChoice: false };
+
+/** The rules a session plays: with end-game VP off, awards are disabled and the Most Circuits bonus is 0. */
+export function effectiveEndGameRules(rules: SelfPlayRules): Pick<SelfPlayRules, "endGameAwards" | "mostCircuitsBonusVP"> {
+  if (rules.endGameAwardsOn) return { endGameAwards: structuredClone(rules.endGameAwards), mostCircuitsBonusVP: rules.mostCircuitsBonusVP };
+  const endGameAwards = structuredClone(rules.endGameAwards);
+  for (const id of Object.keys(endGameAwards) as EndGameAwardId[]) endGameAwards[id].enabled = false;
+  return { endGameAwards, mostCircuitsBonusVP: 0 };
 }
 
 /** Flat, labelled view of a ruleset; the basis for hashes and diffs. */
@@ -65,6 +82,8 @@ export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label
       { key: `award.${id}.enabled`, label: `${END_GAME_AWARD_LABELS[id]} award`, value: rules.endGameAwards[id].enabled },
       { key: `award.${id}.vp`, label: `${END_GAME_AWARD_LABELS[id]} VP`, value: rules.endGameAwards[id].vp },
     ]),
+    { key: "endGameAwardsOn", label: "End-game VP", value: rules.endGameAwardsOn },
+    { key: "endGameAwardsPlayerChoice", label: "End-game VP settings", value: rules.endGameAwardsPlayerChoice },
   ];
 }
 
@@ -76,7 +95,7 @@ export function diffSelfPlayRules(before: SelfPlayRules, after: SelfPlayRules): 
 
 /** Short stable FNV-1a hash of the ruleset. */
 export function selfPlayRulesHash(rules: SelfPlayRules): string {
-  const text = flattenSelfPlayRules(rules).map(entry => `${entry.key}=${entry.value}`).join(";");
+  const text = flattenSelfPlayRules(rules).filter(entry => HASH_OPTIONAL[entry.key] !== entry.value).map(entry => `${entry.key}=${entry.value}`).join(";");
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 0x01000193) >>> 0; }
   return hash.toString(16).padStart(8, "0");
@@ -106,7 +125,7 @@ export function playSelfPlayGame(options: { content: CompiledContent; seed: numb
   try {
     const rules = options.rules ? sanitizeSelfPlayRules(options.rules) : null;
     session = createSession({
-      ...(rules ? { ...rules, serverVP: { ...rules.serverVP }, endGameAwards: structuredClone(rules.endGameAwards) } : {}),
+      ...(rules ? (({ endGameAwardsOn: _on, endGameAwardsPlayerChoice: _choice, ...played }) => ({ ...played, serverVP: { ...rules.serverVP }, ...effectiveEndGameRules(rules) }))(rules) : {}),
       carryover: true, priorityPreference: "higher", random: seededRandom(options.seed),
       strategicMarket: true, evaluationContent: true, content: options.content,
       strategy: structuredClone(options.strategy), aiSeats: [0, 1], recordDecisions: options.recordDecisions ?? true,

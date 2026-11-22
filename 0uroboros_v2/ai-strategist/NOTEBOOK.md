@@ -18,7 +18,7 @@ League snapshots (newest first): strat-g@v1.37, strat-g@v1.36, strat-g@v1.35, st
 
 _Documentary only: the numeric profile below governs what is actually played. The plan must not invent settings the profile does not have._
 
-In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
+In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trashing weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. This will strengthen my economy for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
 
 ### Profile in play (current best — executable)
 
@@ -117,14 +117,6 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 
 ## Card and Location notes
 
-- **Lone Outpost**: New Location: "While: only one card is here, +1 Card." Read: about even for both sides; it matters through which cards sit there. Untested; watch who wins it and how it shifts the economy.
-- **location-vwtph6e4**: New Location: "While: only one card is here, +5 Power." Read: about even for both sides; it matters through which cards sit there. Untested; watch who wins it and how it shifts the economy.
-- **data_exchange**: New Location: "Ongoing: +2 Cards." Read: winning it hands the other player about 12.8 hand points, so commit only what the Circuit count needs or concede it. Untested; watch who wins it and how it shifts the economy.
-- **Doom Loop**: utility; est. hand value 2 early / 2 late at cost 4. Untested.
-- **My Business Card**: Monitor for its utility in maintaining tempo and gaining card advantage.
-- **Agent Bateman**: Inspecting the top card of both decks could provide strategic insights into future plays.
-- **Dumpster Dive**: Dumpster Dive - Consider for its ability to recover cards from the shared Trash, potentially enhancing resource efficiency.
-- **Expo-Net**: Ongoing power increase; valuable for sustaining board presence.
 - **Deepfake**: Potential to disrupt opponent strategies by copying their On Reveal effects.
 - **Ms. Mosquito**: Draw acceleration when cards are destroyed; synergizes with aggressive strategies.
 - **Holly Hedge**: Can provide consistent Crypto generation against opponents with high draw.
@@ -157,6 +149,14 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - **The Tuathal Kill**: utility; est. hand value 2 early / 2 late at cost 7. Untested.
 - **Andras Asura**: utility; est. hand value 2 early / 2 late at cost 5. Untested.
 - **Bug Basher**: utility; est. hand value 1 early / 1 late at cost 3. Untested.
+- **Barltonio**: utility; est. hand value 0 early / 0 late at cost 8. Untested.
+- **3R14N - 34N6!**: Crypto paying 1 per draw; est. hand value 4.8 early / 2.5 late at cost 7. Untested.
+- **T-Minu5**: Utility; est. hand value 6 early / 6 late at cost 7. Untested.
+- **Bella the Blinding**: Monitor for its potential to significantly change defensive strategies.
+- **Crimson Brujo**: High Power; est. hand value 8 early / 8 late at cost 7. Untested.
+- **Calavera-Dorada**: Consider for its ability to gain VP while restoring Power.
+- **Goetia**: Monitor its performance in gaining Power through card movement.
+- **Rip Pack**: 3 VP finisher; est. hand value -9.3 early / -0.1 late at cost 6. Untested.
 
 ## Card results (complete games where a side bought it)
 
@@ -196,46 +196,46 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 
 ## Recent notes
 
-- v1.37 · 2026-11-21 02:11 · Observe the impact of new Locations on game dynamics.
-- v1.37 · 2026-11-21 02:11 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.37 · 2026-11-21 02:11 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 02:11 · v1.37 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-11-0.
-- v1.37 · 2026-11-21 02:10 · Observe the impact of new Locations on game dynamics.
-- v1.37 · 2026-11-21 02:10 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.37 · 2026-11-21 02:10 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 02:10 · v1.37 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-11-0.
-- v1.37 · 2026-11-21 02:10 · Observe the impact of new Locations on game dynamics.
-- v1.37 · 2026-11-21 02:10 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.37 · 2026-11-21 02:10 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 02:10 · v1.37 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-11-0.
-- v1.37 · 2026-11-21 02:10 · The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4 (Characters that print Crypto, plus Kilo/Mega/Byte from Hacker/Crypto Draft slots; trash Basic Encryption, then Shyte after a better Crypto source); balanced midgame in Cycles 5-8 (attacks, engine, Server Restore and VP each get a share); from Cycle 9 attack the Servers hard and buy mostly VP. Most VP wins; Server destruction awards VP and can end early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free; there is no Draft Crypto shelf. It now includes 5 designer hand-offs (mentor tips or coaching). Adopted changes stay layered on top, clamped to my style.
-- v1.37 · 2026-11-21 02:10 · Observe the impact of new Locations on game dynamics.
-- v1.37 · 2026-11-21 02:10 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.37 · 2026-11-21 02:10 · Focus on early Crypto generation to catch up in Wallets.
-- v1.37 · 2026-11-21 02:10 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
-- v1.37 · 2026-11-21 02:10 · Now v1.37: the designer changed the baseline or style this profile is built on.
-- v1.36 · 2026-11-21 02:10 · The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4 (Characters that print Crypto, plus Kilo/Mega/Byte from Hacker/Crypto Draft slots; trash Basic Encryption, then Shyte after a better Crypto source); balanced midgame in Cycles 5-8 (attacks, engine, Server Restore and VP each get a share); from Cycle 9 attack the Servers hard and buy mostly VP. Most VP wins; Server destruction awards VP and can end early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free; there is no Draft Crypto shelf. It now includes 5 designer hand-offs (mentor tips or coaching), which replace my adopted draw weight, power weight, drain weight. Adopted changes stay layered on top, clamped to my style.
-- v1.36 · 2026-11-20 01:38 · Observe the impact of new Locations on game dynamics.
-- v1.36 · 2026-11-20 01:38 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.36 · 2026-11-20 01:38 · The human's economy is ahead in recent games; focus on early Crypto generation.
-- v1.36 · 2026-11-20 01:38 · v1.36 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
-- v1.36 · 2026-11-20 01:37 · Observe the impact of new Locations on game dynamics.
-- v1.36 · 2026-11-20 01:37 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.36 · 2026-11-20 01:37 · Focus on early Crypto generation to catch up in Wallets.
-- v1.36 · 2026-11-20 01:37 · v1.36 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
-- v1.36 · 2026-11-20 01:36 · Observe the impact of new Locations on game dynamics.
-- v1.36 · 2026-11-20 01:36 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.36 · 2026-11-20 01:36 · Focus on early Crypto generation to catch up in Wallets.
-- v1.36 · 2026-11-20 01:36 · v1.36 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
-- v1.36 · 2026-11-20 00:43 · Observe the impact of new Locations on game dynamics.
-- v1.36 · 2026-11-20 00:43 · Defense (Restore) has been crucial in recent losses; prioritize it.
-- v1.36 · 2026-11-20 00:43 · The human's economy is ahead in recent games; focus on early Crypto generation.
-- v1.36 · 2026-11-20 00:43 · v1.36 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-11-0.
-- v1.36 · 2026-11-20 00:16 · New experiment x357-draw: Valuing draw higher cycles back to the best cards faster than extra Crypto does. Change: draw weight 2.88→3.28. Prediction: More wins and more Locations won than the current best.
-- v1.36 · 2026-11-20 00:16 · Experiment x356-fallback-356-4 inconclusive: league 31.5/48 for the experiment vs 31.5/48 for the current best against vp-dog@v1.15, t-5@v1.11 (margin -1.5/game) → inconclusive. Kept the current best.
-- v1.36 · 2026-11-20 00:14 · New experiment x356-fallback-356-4: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: restore weight 2.5→2.75. Prediction: More wins or a better margin than the current best.
-- v1.36 · 2026-11-20 00:07 · Experiment x355-leaner rejected: league 18/48 for the experiment vs 27.5/48 for the current best against t-5@v1.12, t-5@v1.9, last-2go@v1.10 (margin -20.4/game) → rejected. Kept the current best.
-- v1.36 · 2026-11-19 23:58 · New experiment x355-leaner: A stricter purchase bar (fewer, better cards) keeps the deck sharp. Change: min buy score 1.72→2.22, dilution 0.83→1.03. Prediction: More wins with a smaller deck than the current best.
+- v1.37 · 2026-11-22 02:28 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-22 02:28 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-22 02:28 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-22 02:28 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0. New cards since last version: Jump ship, T-Minu5, Bella the Blinding, Crimson Brujo, Calavera-Dorada, Goetia, Rip Pack.
+- v1.37 · 2026-11-21 21:46 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-21 21:46 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-21 21:46 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-21 21:46 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-21 21:46 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0. New cards since last version: 3R41N - 34N6!.
+- v1.37 · 2026-11-21 19:44 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-21 19:44 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-21 19:44 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-21 19:44 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-21 19:44 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
+- v1.37 · 2026-11-21 19:43 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-21 19:43 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-21 19:43 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-21 19:43 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-21 19:42 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
+- v1.37 · 2026-11-21 19:42 · Consider the synergies of newly introduced cards and Locations.
+- v1.37 · 2026-11-21 19:42 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-21 19:42 · Monitor the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-21 19:42 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-21 19:42 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-21 19:42 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
+- v1.37 · 2026-11-21 19:42 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-21 19:42 · Observe the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-21 19:42 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-21 19:42 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-21 19:42 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0. New cards since last version: Barltonio.
+- v1.37 · 2026-11-21 19:00 · The human's economy is ahead in recent games; focus on early Crypto generation.
+- v1.37 · 2026-11-21 19:00 · Observe the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-21 19:00 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-21 19:00 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-21 19:00 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
+- v1.37 · 2026-11-21 18:59 · The human's economy is ahead in recent games; adjust strategies accordingly.
+- v1.37 · 2026-11-21 18:59 · Observe the impact of new Locations on game dynamics.
+- v1.37 · 2026-11-21 18:59 · Defense (Restore) has been crucial in recent losses; prioritize it.
+- v1.37 · 2026-11-21 18:59 · Focus on early Crypto generation to catch up in Wallets.
+- v1.37 · 2026-11-21 18:59 · v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0.
 
 ## Version history
 

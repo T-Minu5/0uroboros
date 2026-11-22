@@ -15,12 +15,18 @@ export type TriggerEvent =
   | 'cardTrashedThisCycle'
   | 'cardMoved'
   | 'cardMovedHere'
-  | 'handDiscarded';
+  | 'handDiscarded'
+  /** An enemy card steals or bumps your Crypto (fires on the attempt, even when nothing is taken). */
+  | 'enemyAttacksCrypto';
 
 export type ListenWhose = 'enemyAccessesYours' | 'youAccessYours' | 'youAccessEnemy';
 
 /** Whose act / whose Servers for repair When. Relative to the Ongoing host. */
 export type TriggerActor = 'self' | 'opponent' | 'any';
+
+/** Which cards a protection covers: the host only, the owner's cards at the host's Location, or all the owner's cards. */
+export type ProtectScope = 'self' | 'thisNode' | 'all';
+export const PROTECT_SCOPES: readonly ProtectScope[] = ['self', 'thisNode', 'all'];
 
 /**
  * Card-level Ongoing rules. Active while the host is revealed on the board and its Location
@@ -29,10 +35,12 @@ export type TriggerActor = 'self' | 'opponent' | 'any';
 export type CardTrigger =
   | { kind: 'mirrorCrypto' }
   | { kind: 'reflectDrain'; percent: number; random?: boolean }
-  | { kind: 'protectPower' }
+  | { kind: 'protectPower'; /** Omitted = all. */ scope?: ProtectScope }
   | { kind: 'protectCrypto' }
-  | { kind: 'protectDestroy' }
+  | { kind: 'protectDestroy'; /** Omitted = all. */ scope?: ProtectScope }
   | { kind: 'protectDeckAccess' }
+  /** Blockaid: neither player can play cards at the host's Location; moves and placing effects still arrive. */
+  | { kind: 'blockPlays' }
   | { kind: 'multiplyNode'; min: number; max: number; random: boolean; /** Rolled once when first revealed; omitted until then. */ rolled?: number }
   | {
       kind: 'listenAccess';
@@ -52,6 +60,8 @@ export type CardTrigger =
         cardType?: CardType;
       };
       scope: 'thisNode' | 'cycle';
+      /** Whose play fires it, relative to the host. Omitted = any player. */
+      actor?: TriggerActor;
       then: EffectStep[];
     }
   | {
@@ -65,7 +75,7 @@ export type CardTrigger =
     };
 
 export const TRIGGER_KINDS = [
-  'mirrorCrypto', 'reflectDrain', 'protectPower', 'protectCrypto', 'protectDestroy', 'protectDeckAccess',
+  'mirrorCrypto', 'reflectDrain', 'protectPower', 'protectCrypto', 'protectDestroy', 'protectDeckAccess', 'blockPlays',
   'multiplyNode', 'listenAccess', 'whenPlayed', 'when',
 ] as const;
 export type TriggerKind = typeof TRIGGER_KINDS[number];
@@ -73,7 +83,7 @@ export type TriggerKind = typeof TRIGGER_KINDS[number];
 export const WHEN_EVENTS = [
   'anyCardDestroyed', 'enemyDraws', 'enemyDrainsYou', 'enemyDrainsBackup',
   'serverRepaired', 'cardTrashedHere', 'cardTrashedThisCycle',
-  'cardMoved', 'cardMovedHere', 'handDiscarded',
+  'cardMoved', 'cardMovedHere', 'handDiscarded', 'enemyAttacksCrypto',
 ] as const satisfies readonly TriggerEvent[];
 
 export const REFLECT_PERCENTS: readonly number[] = Array.from({ length: 9 }, (_, i) => 10 + i * 5);
@@ -94,13 +104,19 @@ export function describeTrigger(trigger: CardTrigger): string {
       return `Ongoing: Reflect ${pct} of enemy Drain back`;
     }
     case 'protectPower':
-      return 'Ongoing: Your cards cannot lose Power';
+      return trigger.scope === 'self' ? 'Ongoing: This card cannot have its Power reduced'
+        : trigger.scope === 'thisNode' ? 'Ongoing: Your cards here cannot have their Power reduced'
+          : 'Ongoing: Your cards cannot lose Power';
     case 'protectCrypto':
       return 'Ongoing: Your Crypto cannot be bumped or stolen';
     case 'protectDestroy':
-      return 'Ongoing: Your cards cannot be destroyed';
+      return trigger.scope === 'self' ? 'Ongoing: This card cannot be destroyed'
+        : trigger.scope === 'thisNode' ? 'Ongoing: Your cards here cannot be destroyed'
+          : 'Ongoing: Your cards cannot be destroyed';
     case 'protectDeckAccess':
       return 'Ongoing: Your enemy cannot access your deck';
+    case 'blockPlays':
+      return 'Ongoing: Blockaid. No more cards can be played here. Cards can still move here.';
     case 'multiplyNode': {
       const pct = (n: number) => `${Math.round((n - 1) * 100)}%`;
       if (trigger.random) return `Ongoing: Increase the Power here randomly between ${pct(trigger.min)}–${pct(trigger.max)}`;
@@ -122,6 +138,8 @@ export function describeTrigger(trigger: CardTrigger): string {
         : trigger.match.cardType ? `${trigger.match.cardType} card`
         : trigger.match.cardClass ? `${trigger.match.cardClass} card` : 'any card';
       const where = trigger.scope === 'thisNode' ? 'at this Location' : 'this Cycle';
+      if (trigger.actor === 'self') return `Ongoing: When you play a ${match} ${where}`;
+      if (trigger.actor === 'opponent') return `Ongoing: When the enemy plays a ${match} ${where}`;
       return `Ongoing: When a ${match} is played ${where}`;
     }
     case 'when': {
@@ -150,6 +168,8 @@ export function describeTrigger(trigger: CardTrigger): string {
           return 'Ongoing: When a card moves here';
         case 'handDiscarded':
           return `Ongoing: When ${actorLabel(trigger.actor, 'discards from hand')}`;
+        case 'enemyAttacksCrypto':
+          return 'Ongoing: When an enemy card steals or bumps your Crypto';
         default:
           return 'Ongoing: When …';
       }

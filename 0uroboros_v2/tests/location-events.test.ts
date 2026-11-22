@@ -142,8 +142,12 @@ describe('location events runtime', () => {
     });
     place(game, 0, traveler, true, 1);
     game.relocateCard('traveler', 0);
-    finishAll(game);
     expect(game.state.nodes[0].cards[0].some(placement => placement.card.id === 'traveler')).toBe(true);
+    // Planning relocates hold their Location reactions until the turn reveals, so Undo has nothing to roll back.
+    expect(game.state.players[0].wallet).toBe(0);
+    game.endTurn(0);
+    game.endTurn(1);
+    finishAll(game);
     expect(game.state.players[0].wallet).toBe(3);
   });
 

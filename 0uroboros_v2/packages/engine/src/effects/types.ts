@@ -68,8 +68,8 @@ export type ActionId =
   | 'reclaimStolen' | 'merge' | 'absorbPower'
   | 'choice' | 'random';
 
-/** Spatial move for `moveCard` (adjacent Node). Distinct from `transferPower.direction`. */
-export type MoveDir = 'left' | 'right';
+/** Spatial move for `moveCard`: adjacent left/right, or `either` (the source's owner picks). Omitted = a random Node. Distinct from `transferPower.direction`. */
+export type MoveDir = 'left' | 'right' | 'either';
 
 /** Per-card dispositions Inspect (`scry`) may offer. Absent / empty on a step means all three. */
 export type InspectAction = 'keep' | 'discard' | 'trash';

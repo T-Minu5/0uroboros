@@ -155,15 +155,14 @@ describe('authored content in RuntimeSession', () => {
     expect(session.state.players[0].hand[0]).toMatchObject({ name: 'Saved Relay', cost: 6, power: 3, onReveal: printed });
     session.deploy(added.cardId!, 0); session.endTurn(); advance(session);
     expect(session.state.choice?.options.map(option => option.id)).toEqual(['card-opponent-target']);
-    session.choose('card-opponent-target');
-    const move = session.choose('node-1');
-    expect(move).toMatchObject({ kind: 'move', cardId: added.cardId, targetCardId: 'opponent-target', targetOwner: 1, sourceNode: 0, targetNode: 1 });
+    const move = session.choose('card-opponent-target');
+    expect(move).toMatchObject({ kind: 'move', cardId: added.cardId, targetCardId: 'opponent-target', targetOwner: 1, sourceNode: 0 });
     advance(session);
     expect(session.state.choice?.options.map(option => option.id)).toEqual([`card-${added.cardId}`]);
     const power = session.choose(`card-${added.cardId}`);
     expect(power).toMatchObject({ kind: 'power', cardId: added.cardId, targetCardId: added.cardId, targetOwner: 0, amount: 2, before: 3, after: 5 });
     expect(session.state.nodes[0].powers[0]).toBe(5);
-    expect(session.state.nodes[1].powers[1]).toBe(3);
+    expect(session.state.nodes[move.targetNode!].powers[1]).toBe(3);
     finish(session);
   });
 

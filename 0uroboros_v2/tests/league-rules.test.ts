@@ -40,6 +40,16 @@ describe("league ruleset", () => {
     expect(selfPlayRulesHash(after)).not.toBe(selfPlayRulesHash(before));
   });
 
+  it("keeps older hashes while End-game VP switches sit at their defaults", () => {
+    const before = rules();
+    const { endGameAwardsOn: _on, endGameAwardsPlayerChoice: _choice, ...legacy } = before;
+    expect(selfPlayRulesHash(sanitizeSelfPlayRules(legacy))).toBe(selfPlayRulesHash(before));
+    expect(selfPlayRulesHash(rules({ endGameAwardsOn: false }))).not.toBe(selfPlayRulesHash(before));
+    expect(selfPlayRulesHash(rules({ endGameAwardsPlayerChoice: true }))).not.toBe(selfPlayRulesHash(before));
+    expect(diffSelfPlayRules(before, rules({ endGameAwardsOn: false }))).toEqual([{ key: "endGameAwardsOn", label: "End-game VP", from: true, to: false }]);
+    expect(diffSelfPlayRules(rules({ endGameAwardsPlayerChoice: true }), before)).toEqual([{ key: "endGameAwardsPlayerChoice", label: "End-game VP settings", from: true, to: false }]);
+  });
+
   it("plays self-play games under the ruleset", () => {
     const seeds = [3, 5];
     const play = (seed: number, set: SelfPlayRules) => playSelfPlayGame({ content, seed, strategy: DEFAULT_STRATEGY, recordDecisions: false, rules: set }).report!;

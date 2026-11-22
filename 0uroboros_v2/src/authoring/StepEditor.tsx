@@ -318,13 +318,17 @@ function TargetBuilder({ step, scope, asCost, cards, onStep }: { step: EffectSte
   return <div className="au-step-grid">{fields}</div>;
 }
 
-/** Merge: checkbox “this card” + named cards that may be absorbed. Empty = any legal target. */
+/**
+ * Merge: checkbox “this card” + named cards that may be absorbed. Empty = any legal target.
+ * `mode='place'` drops the “this card” box: named cards that Place a card here may take.
+ */
 function MergeTargetPicker({
-  target, cards, onChange,
+  target, cards, onChange, mode = 'merge',
 }: {
   target: Extract<Target, { type: 'card' }>;
   cards: readonly CatalogCard[];
   onChange: (target: Extract<Target, { type: 'card' }>) => void;
+  mode?: 'merge' | 'place';
 }) {
   const [search, setSearch] = useState('');
   const available = enabledCards(cards).filter(card => card.type !== 'Crypto');
@@ -338,20 +342,40 @@ function MergeTargetPicker({
   const unknown = values.filter(id => !available.some(card => definitionId(card) === id));
   const write = (nextThis: boolean, ids: readonly string[]) => {
     const unique = [...new Set(ids)];
-    if (!nextThis && !unique.length) {
+    const { this: _this, definitionId: _id, definitionIds: _ids, ...kept } = target.filter ?? {};
+    const filter = {
+      ...kept,
+      ...(nextThis ? { this: true } : {}),
+      ...(unique.length === 1 ? { definitionId: unique[0] } : unique.length ? { definitionIds: unique } : {}),
+    };
+    if (!Object.keys(filter).length) {
       const { filter: _drop, ...rest } = target;
       onChange(rest as Extract<Target, { type: 'card' }>);
       return;
     }
-    onChange({
-      ...target,
-      filter: {
-        ...(nextThis ? { this: true } : {}),
-        ...(unique.length === 1 ? { definitionId: unique[0] } : unique.length ? { definitionIds: unique } : {}),
-      },
-    });
+    onChange({ ...target, filter });
   };
   const toggle = (id: string, checked: boolean) => write(matchThis, checked ? [...values, id] : values.filter(value => value !== id));
+  if (mode === 'place') return <div className="au-morph-forms" data-field="place-targets">
+    <p className="au-recipe-help">Tick specific cards to place. None ticked = any card that passes the type and class filters.</p>
+    <div className="au-morph-sequence">
+      <b>{values.length ? 'Only these cards' : 'Named cards (optional)'}</b>
+      {unknown.map(id => <div className="au-morph-sequence-item" key={id}><span>{id}</span><button type="button" aria-label={`Remove ${id}`} onClick={() => toggle(id, false)}>×</button></div>)}
+      {values.map(id => {
+        const card = available.find(entry => definitionId(entry) === id);
+        if (!card) return null;
+        return <div className="au-morph-sequence-item" key={id}><span>{card.name}</span><button type="button" aria-label={`Remove ${card.name}`} onClick={() => toggle(id, false)}>×</button></div>;
+      })}
+    </div>
+    <label className="au-recipe-field au-step-wide"><span>Find cards</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Name or id" /></label>
+    <div className="au-morph-grid">
+      {matching.map(card => <label className="au-morph-form" key={definitionId(card)}>
+        <input type="checkbox" checked={values.includes(definitionId(card))} onChange={event => toggle(definitionId(card), event.target.checked)} />
+        {card.art && <img src={card.art} alt="" />}
+        <span>{card.name}</span>
+      </label>)}
+    </div>
+  </div>;
   return <div className="au-morph-forms" data-field="merge-targets">
     <p className="au-recipe-help">Tick cards this Merge may absorb. “Another copy of this card” merges automatically (no choice) and stacks effects. Pair with If “second copy at this Location” so only the later reveal Merges. None ticked = any legal target here.</p>
     <label className="au-recipe-check au-step-wide">
@@ -389,6 +413,9 @@ function cardFilters(target: Extract<Target, { type: 'card' }>, onChange: (targe
     const minCost = costs?.minCost ?? target.filter?.minCost;
     const maxCost = costs?.maxCost ?? target.filter?.maxCost;
     const filter: CardFilter = {
+      ...(target.filter?.this ? { this: true } : {}),
+      ...(target.filter?.definitionId ? { definitionId: target.filter.definitionId } : {}),
+      ...(target.filter?.definitionIds ? { definitionIds: target.filter.definitionIds } : {}),
       ...(cardType ? { cardType } : {}),
       ...(kept.length === 1 ? { cardClass: kept[0] } : kept.length ? { cardClass: kept } : {}),
       ...(minCost !== undefined ? { minCost } : {}),
@@ -512,13 +539,16 @@ function StepBody({ step, field, scope, cards, depth, asCost, onChange }: { step
       {spec.chooser && scope !== 'locationCondition' && !atDeckEnd && (step.pick?.mode ?? spec.picks[0]) === 'choose' && <Select label="Who chooses" value={step.pick?.chooser ?? 'self'} options={['self', 'opponent']} labels={{ self: whoLabel(scopedWho('self', scope), scope), opponent: whoLabel(scopedWho('opponent', scope), scope) }} onChange={chooser => patch({ pick: { mode: step.pick?.mode ?? 'choose', ...step.pick, chooser: chooser === 'self' ? undefined : chooser } })} />}
     </div>}
     {spec.destinations && <div className="au-step-grid"><Select label="Destination" value={step.destination ?? spec.destinations[0]} options={spec.destinations} labels={DESTINATION_LABELS} onChange={destination => patch({ destination })} /></div>}
-    {step.action === 'moveCard' && <div className="au-step-grid"><Select label="Move direction" value={step.moveDir ?? 'choose'} options={['choose', 'left', 'right']} labels={{ choose: 'Player chooses', left: 'Left (adjacent)', right: 'Right (adjacent)' }} onChange={value => patch({ moveDir: value === 'choose' ? undefined : value as 'left' | 'right' })} /></div>}
+    {step.action === 'moveCard' && <div className="au-step-grid"><Select label="Move to" value={step.moveDir ?? 'random'} options={['random', 'left', 'right', 'either']} labels={{ random: 'Random Node (open or closed)', left: 'Left', right: 'Right', either: 'Left or right (player picks)' }} onChange={value => patch({ moveDir: value === 'random' ? undefined : value as 'left' | 'right' | 'either' })} /></div>}
     {step.action === 'merge' && step.target?.type === 'card' && (
       <MergeTargetPicker
         target={step.target}
         cards={cards}
         onChange={target => patch({ target })}
       />
+    )}
+    {step.action === 'placeCard' && step.target?.type === 'card' && (
+      <MergeTargetPicker mode="place" target={step.target} cards={cards} onChange={target => patch({ target })} />
     )}
     {step.action === 'merge' && <label className="au-recipe-check"><input type="checkbox" checked={!!step.absorbPower} onChange={event => patch({ absorbPower: event.target.checked || undefined })} /><span>Absorb victim’s live Power</span></label>}
     {step.action === 'scry' && <div className="au-step-grid au-step-wide" role="group" aria-label="Inspect dispositions">

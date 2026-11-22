@@ -1,0 +1,1356 @@
+{
+  "gameId": "game-mwqpo2vn",
+  "version": 37,
+  "startedAt": "2026-11-21T18:12:23.795Z",
+  "finished": false,
+  "notes": [
+    "Cycle 1: VP 1-5 (human-me), Servers 3325/3500, Locations won 0-0, Draft wallets 0/6. Human bought nothing; I bought Agent-Reaper."
+  ],
+  "report": {
+    "strategyVersion": 37,
+    "strategyExperiment": null,
+    "cycle": 2,
+    "phase": "runtime",
+    "winner": null,
+    "endedReason": null,
+    "finalVP": [
+      1,
+      5
+    ],
+    "servers": [
+      3325,
+      3500
+    ],
+    "finalScore": [
+      {
+        "total": 1,
+        "vpCards": [
+          {
+            "id": "0:basic-encryption-1",
+            "definitionId": "basic-encryption",
+            "name": "Basic Encryption",
+            "type": "VP",
+            "cost": 3,
+            "art": "/assets/card_art/volume/1vp.png",
+            "effect": "Repair +35.",
+            "power": 1,
+            "vp": 1,
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "amount": 35,
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                }
+              }
+            ],
+            "storyText": "Basic encryption."
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "0:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:crypto-shyte-5",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:basic-encryption-1",
+            "definitionId": "basic-encryption",
+            "name": "Basic Encryption",
+            "type": "VP",
+            "cost": 3,
+            "art": "/assets/card_art/volume/1vp.png",
+            "effect": "Repair +35.",
+            "power": 1,
+            "vp": 1,
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "amount": 35,
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                }
+              }
+            ],
+            "storyText": "Basic encryption."
+          },
+          {
+            "id": "0:crypto-shyte-6",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:rezz-razor-1",
+            "definitionId": "rezz-razor",
+            "name": "Rezz Razor",
+            "type": "Character",
+            "cost": 3,
+            "art": "/assets/card_art/chaos cards/attack/rezz-razor.png",
+            "effect": "Drain -75. +1 Card.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 75,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Exploit a vulnerability in the opponent's server."
+          },
+          {
+            "id": "0:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:crypto-shyte-4",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:night-scythe-1",
+            "definitionId": "night-scythe",
+            "name": "Night Scythe",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/utility/night-scythe.png",
+            "effect": "+1 Crypto. You may trash 1 card from your hand. ",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 1,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Trim runtime code for stronger routines."
+          },
+          {
+            "id": "0:crypto-shyte-7",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          }
+        ],
+        "cardVP": 1,
+        "locationVP": 0,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0
+      },
+      {
+        "total": 5,
+        "vpCards": [
+          {
+            "id": "1:basic-encryption-1",
+            "definitionId": "basic-encryption",
+            "name": "Basic Encryption",
+            "type": "VP",
+            "cost": 3,
+            "art": "/assets/card_art/volume/1vp.png",
+            "effect": "Repair +35.",
+            "power": 1,
+            "vp": 1,
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "amount": 35,
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                }
+              }
+            ],
+            "storyText": "Basic encryption."
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "1:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:basic-encryption-1",
+            "definitionId": "basic-encryption",
+            "name": "Basic Encryption",
+            "type": "VP",
+            "cost": 3,
+            "art": "/assets/card_art/volume/1vp.png",
+            "effect": "Repair +35.",
+            "power": 1,
+            "vp": 1,
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "amount": 35,
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                }
+              }
+            ],
+            "storyText": "Basic encryption."
+          },
+          {
+            "id": "1:rezz-razor-1",
+            "definitionId": "rezz-razor",
+            "name": "Rezz Razor",
+            "type": "Character",
+            "cost": 3,
+            "art": "/assets/card_art/chaos cards/attack/rezz-razor.png",
+            "effect": "Drain -75. +1 Card.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 75,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Exploit a vulnerability in the opponent's server.",
+            "modifiers": [
+              {
+                "id": "mod-153",
+                "kind": "authored",
+                "modId": "mod-o2qjalg1",
+                "name": "2-Slit Split",
+                "badge": "[◉NODE]",
+                "onReveal": [
+                  {
+                    "action": "transferPower",
+                    "target": {
+                      "type": "node",
+                      "which": "neighbours"
+                    },
+                    "amount": 2,
+                    "direction": "split",
+                    "flow": "push"
+                  }
+                ],
+                "sourceName": "a private Circuit Reward"
+              }
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:crypto-shyte-6",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:crypto-shyte-4",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:night-scythe-1",
+            "definitionId": "night-scythe",
+            "name": "Night Scythe",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/utility/night-scythe.png",
+            "effect": "+1 Crypto. You may trash 1 card from your hand. ",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 1,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Trim runtime code for stronger routines."
+          },
+          {
+            "id": "1:crypto-shyte-5",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:acquired-1",
+            "definitionId": "eval-forked-signal",
+            "name": "Agent-Reaper",
+            "type": "Character",
+            "power": 1,
+            "cost": 3,
+            "effect": "Choose one: +2 Crypto or +2 Cards.\nYou may move this once.",
+            "art": "/assets/card_art/uploads/agent-reaper.png",
+            "onReveal": [
+              {
+                "action": "choice",
+                "options": [
+                  {
+                    "id": "crypto",
+                    "label": "+2 Crypto",
+                    "effects": [
+                      {
+                        "action": "gainCrypto",
+                        "amount": 2,
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "draw",
+                    "label": "+2 Cards",
+                    "effects": [
+                      {
+                        "action": "draw",
+                        "amount": 2,
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "cardClass": "Utility",
+            "selfMove": "cycle"
+          },
+          {
+            "id": "1:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          }
+        ],
+        "cardVP": 1,
+        "locationVP": 4,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0
+      }
+    ],
+    "marketVp": [
+      0,
+      0
+    ],
+    "purchases": [
+      {
+        "cycle": 1,
+        "owner": 1,
+        "definitionId": "eval-forked-signal",
+        "name": "Agent-Reaper",
+        "category": "Base",
+        "cost": 3,
+        "vp": 0
+      }
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "vp": [
+          1,
+          5
+        ],
+        "servers": [
+          3325,
+          3500
+        ],
+        "wallet": [
+          0,
+          6
+        ],
+        "locationsWon": [
+          0,
+          0
+        ],
+        "locations": [
+          {
+            "id": "wing-clip",
+            "name": "Wing clip",
+            "winner": null
+          },
+          {
+            "id": "data-breach",
+            "name": "Make 'em bleed",
+            "winner": null
+          },
+          {
+            "id": "location-e8tshr8e",
+            "name": "Repel Spell ",
+            "winner": null
+          },
+          {
+            "id": "location-hgfdhsdp",
+            "name": "Absolute Horror",
+            "winner": null
+          },
+          {
+            "id": "signal_tower",
+            "name": "Signal tower",
+            "winner": null
+          }
+        ],
+        "circuit": {
+          "rewardId": "reward-o2qj2dqb",
+          "name": "2-Slit Split",
+          "eligible": [
+            1
+          ],
+          "claimed": [
+            1
+          ]
+        },
+        "particleNode": 1,
+        "particleWinner": null,
+        "deckSize": [
+          10,
+          9
+        ],
+        "market": [
+          {
+            "id": "eval-forked-signal",
+            "name": "Agent-Reaper",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-k9xwj1ac",
+            "name": "Bug Basher",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "chronos-cache",
+            "name": "Crypt-Cache",
+            "category": "Crypto",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-eaiximbv",
+            "name": "Trixy",
+            "category": "Chaos",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "iterative-incubus",
+            "name": "Iterative Incubus",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-tgyg8mea",
+            "name": "Astra Wraith",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "quantum-archive",
+            "name": "Quantum Archive",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "decks": [
+      {
+        "crypto-shyte": 7,
+        "basic-encryption": 1,
+        "rezz-razor": 1,
+        "night-scythe": 1
+      },
+      {
+        "crypto-shyte": 6,
+        "basic-encryption": 1,
+        "rezz-razor": 1,
+        "night-scythe": 1,
+        "eval-forked-signal": 1
+      }
+    ],
+    "aiSeats": [
+      1
+    ],
+    "telemetry": {
+      "events": 157,
+      "drainDealt": [
+        0,
+        175
+      ],
+      "restoreDone": [
+        0,
+        0
+      ],
+      "drainBySource": {
+        "card": [
+          0,
+          75
+        ],
+        "location": [
+          0,
+          100
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "restoreBySource": {
+        "card": [
+          0,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "wastedRestores": [
+        0,
+        1
+      ],
+      "restoreEvents": [
+        0,
+        1
+      ],
+      "drainEvents": [
+        0,
+        2
+      ],
+      "drawn": [
+        2,
+        4
+      ],
+      "actionsGained": [
+        0,
+        0
+      ],
+      "cryptoGained": [
+        0,
+        6
+      ],
+      "vpGained": [
+        0,
+        4
+      ],
+      "powerIncreased": [
+        0,
+        0
+      ],
+      "cardPowerDrained": [
+        0,
+        0
+      ],
+      "cardPowerRestored": [
+        0,
+        0
+      ],
+      "cardsTrashed": [
+        0,
+        1
+      ],
+      "cardsDestroyed": [
+        0,
+        0
+      ],
+      "cryptoStolenBumped": [
+        0,
+        0
+      ],
+      "enemyAccesses": [
+        0,
+        0
+      ],
+      "destructions": [],
+      "cards": {
+        "basic-encryption": {
+          "definitionId": "basic-encryption",
+          "name": "Basic Encryption",
+          "cost": 3,
+          "type": "VP",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "rezz-razor": {
+          "definitionId": "rezz-razor",
+          "name": "Rezz Razor",
+          "cost": 3,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            75
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            1
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "crypto-shyte": {
+          "definitionId": "crypto-shyte",
+          "name": "Crypto-Shyte",
+          "cost": 0,
+          "type": "Crypto",
+          "plays": [
+            0,
+            5
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            5
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "night-scythe": {
+          "definitionId": "night-scythe",
+          "name": "Night Scythe",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "locations": {
+        "signal_tower": {
+          "name": "Signal tower",
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            1
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "data-breach": {
+          "name": "Make 'em bleed",
+          "drain": [
+            0,
+            100
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "circuit": {},
+      "perCycle": [
+        {
+          "cycle": 1,
+          "drain": [
+            0,
+            175
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 156
+        },
+        {
+          "cycle": 2,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 1
+        }
+      ],
+      "failedOutcomes": [
+        0,
+        1
+      ],
+      "randomResults": 0,
+      "choices": [
+        0,
+        3
+      ]
+    },
+    "decisions": [
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Basic Encryption",
+        "definitionId": "basic-encryption",
+        "node": 1,
+        "location": "Make 'em bleed",
+        "priority": 10.5,
+        "nodeScore": 66.06,
+        "locationStake": 2.02,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Rezz Razor",
+        "definitionId": "rezz-razor",
+        "node": 0,
+        "location": "Wing clip",
+        "priority": 3.5,
+        "nodeScore": 63.66,
+        "locationStake": 1.22,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "Absolute Horror",
+        "priority": 0.5,
+        "nodeScore": 63.03,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Night Scythe",
+        "definitionId": "night-scythe",
+        "node": 4,
+        "location": "Signal tower",
+        "priority": 1.5,
+        "nodeScore": 74.88,
+        "locationStake": 4.96,
+        "options": 1
+      },
+      {
+        "kind": "choice",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "source": "Night Scythe",
+        "prompt": "Night Scythe: select up to 1 card to trash.",
+        "picked": [
+          "Crypto-Shyte"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "location": "Repel Spell ",
+        "priority": 0.5,
+        "nodeScore": 61.53,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "Absolute Horror",
+        "priority": 0.5,
+        "nodeScore": 5.03,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "location": "Repel Spell ",
+        "priority": 0.5,
+        "nodeScore": 3.53,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "Make 'em bleed",
+        "priority": 0.5,
+        "nodeScore": 2.3,
+        "locationStake": 2.02,
+        "options": 5
+      },
+      {
+        "kind": "circuit",
+        "cycle": 1,
+        "owner": 1,
+        "rewardId": "reward-o2qj2dqb",
+        "name": "2-Slit Split"
+      },
+      {
+        "kind": "choice",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "source": "a private Circuit Reward",
+        "prompt": "a private Circuit Reward: Choose a card to receive 2-Slit Split.",
+        "picked": [
+          "Rezz Razor"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 6,
+        "phase": "economy",
+        "bought": "Agent-Reaper",
+        "cost": 3,
+        "plan": [
+          "Agent-Reaper"
+        ],
+        "alternatives": [
+          {
+            "name": "Agent-Reaper",
+            "cost": 3,
+            "score": 2.73
+          },
+          {
+            "name": "Bug Basher",
+            "cost": 3,
+            "score": -0.54
+          }
+        ],
+        "offered": [
+          {
+            "id": "eval-forked-signal",
+            "score": 2.73
+          },
+          {
+            "id": "card-k9xwj1ac",
+            "score": -0.54
+          },
+          {
+            "id": "card-eaiximbv",
+            "score": null
+          },
+          {
+            "id": "card-tgyg8mea",
+            "score": null
+          },
+          {
+            "id": "quantum-archive",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 1,
+        "owner": 1,
+        "walletLeft": 3,
+        "phase": "economy"
+      }
+    ]
+  }
+}

@@ -401,16 +401,19 @@ function scoreTriggers(
   for (const trigger of triggers) {
     switch (trigger.kind) {
       case 'protectPower':
-        pushSoft(into, 'ongoing:protectPower', 'Ongoing protectPower is board-state defense — soft only.');
+        pushSoft(into, 'ongoing:protectPower', `Ongoing protectPower${trigger.scope && trigger.scope !== 'all' ? ` (${trigger.scope === 'self' ? 'this card' : 'cards here'})` : ''} is board-state defense — soft only.`);
         break;
       case 'protectCrypto':
         pushSoft(into, 'ongoing:protectCrypto', 'Ongoing protectCrypto is board-state defense — soft only.');
         break;
       case 'protectDestroy':
-        pushSoft(into, 'ongoing:protectDestroy', 'Ongoing protectDestroy is board-state defense — soft only.');
+        pushSoft(into, 'ongoing:protectDestroy', `Ongoing protectDestroy${trigger.scope && trigger.scope !== 'all' ? ` (${trigger.scope === 'self' ? 'this card' : 'cards here'})` : ''} is board-state defense — soft only.`);
         break;
       case 'protectDeckAccess':
         pushSoft(into, 'ongoing:protectDeckAccess', 'Ongoing protectDeckAccess is board-state defense — soft only.');
+        break;
+      case 'blockPlays':
+        pushSoft(into, 'ongoing:blockPlays', 'Ongoing Blockaid locks its Location for both players — soft only.');
         break;
       case 'multiplyNode': {
         const mid = trigger.random ? (trigger.min + trigger.max) / 2 : trigger.min;

@@ -265,3 +265,15 @@
 
 .hand-card .card-effect{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .strategic-draft .draft-wallet-hero .wallet-hero-value b{color:#1fffb1}
+.draft-zone-bar{max-width:1400px;width:100%;margin:0 auto;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 4px}
+.draft-zone-button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:5px 10px;border:1px solid #2f3448;border-radius:6px;background:#0b0d19;font:600 11px Inter,sans-serif;color:#c7ccdc}
+.draft-zone-button .icon{width:14px;height:14px;background:currentColor}
+.draft-zone-button b{font-variant-numeric:tabular-nums;color:#eaf0f6}
+.draft-zone-button:hover{border-color:#526579;background:#121628;color:#eaf0f6}
+.draft-zone-button[aria-pressed='true']{border-color:#1fffb1;color:#e8fff6}
+.draft-zone-button:focus-visible{outline:2px solid #1fffb1;outline-offset:2px}
+.choice-dialog.has-accent{border-color:color-mix(in srgb,var(--choice-accent) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--choice-accent) 22%,transparent),0 18px 48px #000a}
+.choice-dialog.has-accent>small,.choice-dialog.has-accent h2{color:var(--choice-accent)}
+.choice-dialog.has-accent .choice-confirm{border-color:var(--choice-accent);background:color-mix(in srgb,var(--choice-accent) 22%,#10101e);color:#fff}
+.choice-dialog.has-accent .choice-confirm:hover:not(:disabled){background:color-mix(in srgb,var(--choice-accent) 36%,#10101e);border-color:var(--choice-accent)}
+.choice-dialog.has-accent .choice-decline{color:color-mix(in srgb,var(--choice-accent) 60%,#e8ecf6)}

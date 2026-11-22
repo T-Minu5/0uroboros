@@ -170,6 +170,49 @@ describe('Undo last action', () => {
     expect(game.view().canUndoPlanning).toBe(false);
     expect(() => game.undoAllPlanning()).toThrow(/reversible/);
   });
+
+  it('keeps each seat’s move allowance separate when both seats move and undo out of order', () => {
+    const game = createSession({ carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true, random: seededRandom(19), aiSeats: [] });
+    game.state.nodeOrder = [0, 1, 2, 3, 4];
+    game.state.players.forEach(player => { player.hand = []; player.draw = []; player.discard = []; });
+    reveal(game, card('a-rover', { selfMove: 'turn' }), 0, 0);
+    reveal(game, card('b-rover', { selfMove: 'turn' }), 0, 1, 2);
+    game.state.players[1].hand = [card('b-planned')];
+    game.relocateCard('a-rover', 1, 0);
+    game.deploy('b-planned', 2, 1);
+    game.undoLastPlanning(0);
+    game.undoLastPlanning(1);
+    expect(game.view(0).movableCardIds).toContain('a-rover');
+    game.relocateCard('b-rover', 1, 1);
+    game.relocateCard('a-rover', 1, 0);
+    game.undoLastPlanning(1);
+    expect(game.state.movedTotal).toBe(1);
+    expect(() => game.relocateCard('a-rover', 2, 0)).toThrow(/already moved this turn/i);
+    game.undoLastPlanning(0);
+    expect(game.state.movedTotal).toBe(0);
+    expect(game.view(0).movableCardIds).toContain('a-rover');
+    expect(game.view(1).movableCardIds).toContain('b-rover');
+  });
+
+  it('holds a move’s Location reaction until reveal, so undo leaves nothing behind and the card stays movable', () => {
+    const game = session();
+    game.state.nodes[1].location = {
+      id: 'toll', name: 'Toll', rule: '', reward: '',
+      events: [{ id: 'on-move', kind: 'cardMovedHere', effects: [{ action: 'gainCrypto', amount: 2, target: { type: 'player', who: 'self' } }] }],
+    };
+    reveal(game, card('rover', { selfMove: 'turn' }), 0);
+    for (let round = 0; round < 4; round++) {
+      game.relocateCard('rover', 1);
+      expect(game.pendingCount).toBe(0);
+      game.undoLastPlanning();
+      expect(game.view().movableCardIds).toContain('rover');
+    }
+    expect(game.state.players[0].wallet).toBe(0);
+    game.relocateCard('rover', 1);
+    game.endTurn();
+    finish(game);
+    expect(game.state.players[0].wallet).toBe(2);
+  });
 });
 
 describe('editable built-in mods', () => {

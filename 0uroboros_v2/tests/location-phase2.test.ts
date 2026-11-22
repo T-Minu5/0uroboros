@@ -146,6 +146,9 @@ describe('phase 2 events and actions', () => {
     const traveler = card('traveler', { modifiers: [{ id: 'm', kind: 'movableEachTurn' }] });
     place(game, 0, traveler, true, 0);
     game.relocateCard('traveler', 1);
+    expect(game.state.players[0].wallet).toBe(0);
+    game.endTurn(0);
+    game.endTurn(1);
     finish(game);
     expect(game.state.players[0].wallet).toBe(2);
   });
@@ -164,6 +167,9 @@ describe('phase 2 events and actions', () => {
     const traveler = card('bat', { modifiers: [{ id: 'm', kind: 'movableEachTurn' }] });
     place(game, 0, traveler, true, 1);
     game.relocateCard('bat', 0);
+    expect(game.state.players[1].servers.primary).toBe(before);
+    game.endTurn(0);
+    game.endTurn(1);
     finish(game);
     expect(game.state.players[1].servers.primary).toBe(before - 40);
   });

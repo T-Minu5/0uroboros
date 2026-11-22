@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, DEFAULT_END_GAME_AWARDS, DRAFT_TIMER_CHOICES, sanitizeGameSetup, withClientRules } from '../src/gameSetup';
+import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, DEFAULT_END_GAME_AWARDS, DRAFT_TIMER_CHOICES, playEndGameRules, sanitizeGameSetup, withClientRules } from '../src/gameSetup';
 
 describe('Circuit mode', () => {
   it('maps Open, Closed and Short to the board flags and back', () => {
@@ -26,6 +26,16 @@ describe('withClientRules', () => {
     expect(withClientRules(own, { appliedAt: 'x', epochId: 7, rules: { serverVP: { primary: 12, backup: 20 }, nodeWinVP: 2, mostCircuitsBonusVP: 4, endGameAwards: DEFAULT_END_GAME_AWARDS, noCircuitRewards: true, noTrailingRewards: false } }))
       .toMatchObject({ circuitRewards: false, trailingRewards: false });
   });
+
+  it('applies the epoch End-game VP unless the epoch hands the choice to the player', () => {
+    const rules = { serverVP: { primary: 16, backup: 24 }, nodeWinVP: 1, mostCircuitsBonusVP: 6, endGameAwards: DEFAULT_END_GAME_AWARDS, noCircuitRewards: true, noTrailingRewards: true };
+    const playerOff = sanitizeGameSetup({ endGameAwardsOn: false });
+    const file = (extra: object) => ({ appliedAt: 'x', epochId: 8, rules: { ...rules, ...extra } });
+    expect(withClientRules(playerOff, file({}))).toMatchObject({ endGameAwardsOn: true, endGameAwardsPlayerChoice: false });
+    expect(withClientRules(playerOff, file({ endGameAwardsOn: false, endGameAwardsPlayerChoice: false }))).toMatchObject({ endGameAwardsOn: false, endGameAwardsPlayerChoice: false });
+    expect(withClientRules(sanitizeGameSetup({}), file({ endGameAwardsOn: false }))).toMatchObject({ endGameAwardsOn: false });
+    expect(withClientRules(playerOff, file({ endGameAwardsOn: true, endGameAwardsPlayerChoice: true }))).toMatchObject({ endGameAwardsOn: false, endGameAwardsPlayerChoice: true });
+  });
 });
 
 describe('sanitizeGameSetup', () => {
@@ -33,7 +43,7 @@ describe('sanitizeGameSetup', () => {
     expect(sanitizeGameSetup(null)).toEqual({
       serverVP: { primary: 16, backup: 24 }, turnSeconds: null, draftSeconds: 300,
       noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
-      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS,
+      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: true, endGameAwardsPlayerChoice: false,
     });
     expect([...DRAFT_TIMER_CHOICES]).toEqual([60, 90, 120, 180, 240, 300, 600]);
   });
@@ -42,20 +52,32 @@ describe('sanitizeGameSetup', () => {
     expect(sanitizeGameSetup({ serverVP: { primary: 6.4, backup: -3 }, turnSeconds: 2, cryptoSwap: { enabled: true, cycle: 40 }, midCycleDraw: false })).toEqual({
       serverVP: { primary: 6, backup: 0 }, turnSeconds: null, draftSeconds: 300,
       noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
-      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS,
+      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: true, endGameAwardsPlayerChoice: false,
     });
     expect(sanitizeGameSetup({
       serverVP: { primary: 10 }, turnSeconds: 45, draftSeconds: 90, noTrailingRewards: true,
       draftCrypto: true, middleNodesOnly: true, tenCardDraft: true, noActions: true,
-      mostCircuitsBonusVP: 99, nodeWinVP: 99, circuitRewards: true,
+      mostCircuitsBonusVP: 99, nodeWinVP: 99, circuitRewards: true, endGameAwardsOn: false,
     })).toEqual({
       serverVP: { primary: 10, backup: 24 }, turnSeconds: 45, draftSeconds: 90,
       noLocations: false, middleNodesOnly: true, circuitRewards: true, trailingRewards: false,
-      mostCircuitsBonusVP: 50, nodeWinVP: 50, endGameAwards: DEFAULT_END_GAME_AWARDS,
+      mostCircuitsBonusVP: 50, nodeWinVP: 50, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: false, endGameAwardsPlayerChoice: false,
     });
     expect(sanitizeGameSetup({ draftSeconds: null }).draftSeconds).toBeNull();
     expect(sanitizeGameSetup({ noCircuitRewards: false })).toMatchObject({ circuitRewards: true });
     expect(sanitizeGameSetup(null)).not.toHaveProperty('draftCrypto');
     expect(sanitizeGameSetup(null)).not.toHaveProperty('tenCardDraft');
+  });
+});
+
+describe('playEndGameRules', () => {
+  it('keeps epoch awards when on and zeroes them when off', () => {
+    const on = sanitizeGameSetup({ mostCircuitsBonusVP: 4, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: true });
+    expect(playEndGameRules(on)).toEqual({ endGameAwards: DEFAULT_END_GAME_AWARDS, mostCircuitsBonusVP: 4 });
+    const off = { ...on, endGameAwardsOn: false };
+    const gated = playEndGameRules(off);
+    expect(gated.mostCircuitsBonusVP).toBe(0);
+    expect(Object.values(gated.endGameAwards).every(award => award.enabled === false)).toBe(true);
+    expect(gated.endGameAwards.mostDestroyed.vp).toBe(DEFAULT_END_GAME_AWARDS.mostDestroyed.vp);
   });
 });

@@ -6,12 +6,12 @@ import { sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/
  * The game client's VP and Circuit reward defaults, taken from a League epoch. Bundled into the client build
  * (`content/client-rules.json`), so static deploys pick it up; Circuit mode and timers stay player choices.
  */
-export type ClientRules = Pick<SelfPlayRules, 'serverVP' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards'>;
+export type ClientRules = Pick<SelfPlayRules, 'serverVP' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards' | 'endGameAwardsOn' | 'endGameAwardsPlayerChoice'>;
 export type ClientRulesFile = { appliedAt: string | null; epochId: number | null; rules: ClientRules | null };
 
 export function clientRulesFor(epochId: number, rules: SelfPlayRules, appliedAt: string): ClientRulesFile {
-  const { serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards } = sanitizeSelfPlayRules(rules);
-  return { appliedAt, epochId, rules: { serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards } };
+  const { serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards, endGameAwardsOn, endGameAwardsPlayerChoice } = sanitizeSelfPlayRules(rules);
+  return { appliedAt, epochId, rules: { serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards, endGameAwardsOn, endGameAwardsPlayerChoice } };
 }
 
 export function createClientRulesStore(file: string) {

@@ -6,6 +6,7 @@ import { DRAFT_COPIES_PER_PLAYER, type MarketPile } from '@0uroboros/engine/eval
 import type { SessionView } from '@0uroboros/engine/runtime';
 import { describeMod, modBadge } from '@0uroboros/engine/effects/catalog';
 import { isStep, type AnyEffect, type EffectStep } from '@0uroboros/engine/effects/types';
+import type { Zone } from './ZoneDrawer';
 
 /** Theme class for a Circuit Reward, matching the `.circuit-privilege.*` styles. */
 const privilegeTheme=(effect:AnyEffect)=>{
@@ -28,9 +29,11 @@ type Props = {
  cycleStart: {vp:number;integrity:number}|null;
  inspect: (card:Card)=>void; acquire:(id:string)=>void;
  claim:()=>void; end:()=>void; undo:()=>void;
+ /** Open drawer and its toggle for the Trash, Destroyed and Your Deck buttons. */
+ openZone:Zone|null; toggleZone:(zone:Zone)=>void;
 };
 
-export function DraftPanel({view,busy,now,seconds,acquired,cycleStart,inspect,acquire,claim,end,undo}:Props){
+export function DraftPanel({view,busy,now,seconds,acquired,cycleStart,inspect,acquire,claim,end,undo,openZone,toggleZone}:Props){
  const local=view.players[0],opponent=view.players[1];
  const locked=busy||view.draftEnded||view.draftReady[0]||seconds===0;
  const privilege=view.circuitReward.definition;
@@ -59,15 +62,19 @@ export function DraftPanel({view,busy,now,seconds,acquired,cycleStart,inspect,ac
   claim();
  },[eligible,privilege,claimed,busy,view.draftEnded,modReward,claim]);
 
- // Non-mod: auto-award after 30s if still unclaimed.
+ // Non-mod: auto-award after 30s if still unclaimed. Busy is read through a ref so table activity never restarts the clock.
+ const busyRef=useRef(busy);busyRef.current=busy;
+ const claimRef=useRef(claim);claimRef.current=claim;
  useEffect(()=>{
-  if(!eligible||!privilege||claimed||busy||modReward||view.draftEnded)return;
+  if(!eligible||!privilege||claimed||modReward||view.draftEnded)return;
   const started=Date.now();
   setAutoLeft(30);
+  let timer=0;
+  const fire=()=>{if(busyRef.current)timer=window.setTimeout(fire,400);else claimRef.current();};
   const tick=window.setInterval(()=>setAutoLeft(Math.max(0,30-Math.floor((Date.now()-started)/1000))),250);
-  const timer=window.setTimeout(()=>claim(),30_000);
+  timer=window.setTimeout(fire,30_000);
   return()=>{window.clearInterval(tick);window.clearTimeout(timer);};
- },[eligible,privilege?.id,claimed,busy,modReward,view.draftEnded,claim]);
+ },[eligible,privilege?.id,claimed,modReward,view.draftEnded]);
 
  const renderPile=(pile:MarketPile)=>{
   const stock=pile.remaining?.[0]??pile.supply;
@@ -133,6 +140,12 @@ export function DraftPanel({view,busy,now,seconds,acquired,cycleStart,inspect,ac
     <div className='market-crypto-grid'>{cryptoPiles.map(renderPile)}</div>
    </aside>}
   </div>
+
+  <nav className='draft-zone-bar' aria-label='Your cards and piles'>
+   <button type='button' className='draft-zone-button' aria-pressed={openZone==='trash'} aria-label={`Shared Trash, ${view.trash.length} cards`} title='Shared Trash' onClick={()=>toggleZone('trash')}><Icon name='trash'/><b>{view.trash.length}</b></button>
+   <button type='button' className='draft-zone-button' aria-pressed={openZone==='destroyed'} aria-label={`Destroyed, ${local.destroyed.length+opponent.destroyed.length} cards`} title='Destroyed cards' onClick={()=>toggleZone('destroyed')}><Icon name='destroyed'/><b>{local.destroyed.length+opponent.destroyed.length}</b></button>
+   <button type='button' className='draft-zone-button draft-deck-button' aria-pressed={openZone==='deck'} onClick={()=>toggleZone('deck')}><Icon name='deck'/>Your Deck ({view.deck?.length??0})</button>
+  </nav>
 
   <footer className='draft-footer'>
    <aside className='cycle-summary' aria-label='Cycle summary'>

@@ -25,6 +25,11 @@
 .game-configure-row small{font-size:10px;color:#7f899e}
 .game-configure-row select,.game-configure-row input{padding:6px 8px;background:#111621;color:#e7f7fa;border:1px solid #526579;border-radius:4px;font:inherit}
 .game-configure-row select{width:130px}
+.game-configure-switch{min-width:64px;padding:6px 10px;background:#111621;color:#e7f7fa;border:1px solid #526579;border-radius:4px;font:600 11px Inter,sans-serif}
+.game-configure-switch[aria-checked='true']{color:#04150f;background:#1fffb1;border-color:#1fffb1}
+.game-configure-switch:hover:not(:disabled){border-color:#7ad9b8;color:#e8fff6}
+.game-configure-switch[aria-checked='true']:hover:not(:disabled){background:#7dffd0;border-color:#7dffd0;color:#04150f}
+.game-configure-switch:disabled{opacity:.55;cursor:default}
 .game-mode-toggle{display:inline-flex;padding:2px;border:1px solid #1fffb144;border-radius:7px;background:#04150f88;gap:2px}
 .game-mode-toggle>button{padding:7px 11px;border:0;border-radius:5px;background:transparent;color:#9ff5d6;font:600 11px Inter,sans-serif;white-space:nowrap}
 .game-mode-toggle>button:hover:not(:disabled):not(.selected){background:#1fffb114}

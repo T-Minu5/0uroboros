@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { AuthoredCard } from '@0uroboros/engine/authoring/contentModel';
 import { CARD_CLASSES, type CardClass } from '@0uroboros/engine/game';
 import {
-  MULTIPLY_MAX, MULTIPLY_MIN, REFLECT_PERCENTS, describeTrigger,
-  type CardTrigger, type ListenWhose, type TriggerEvent,
+  MULTIPLY_MAX, MULTIPLY_MIN, PROTECT_SCOPES, REFLECT_PERCENTS, describeTrigger,
+  type CardTrigger, type ListenWhose, type ProtectScope, type TriggerEvent,
 } from '@0uroboros/engine/effects/triggers';
 import { StepList } from './StepEditor';
 
@@ -20,6 +20,7 @@ const KINDS: { id: CardTrigger['kind']; label: string }[] = [
   { id: 'protectCrypto', label: 'Protect Crypto' },
   { id: 'protectDestroy', label: 'Protect from destroy' },
   { id: 'protectDeckAccess', label: 'Protect deck access' },
+  { id: 'blockPlays', label: 'Blockaid (no plays here)' },
   { id: 'multiplyNode', label: 'Multiply node power' },
   { id: 'listenAccess', label: 'Listen (deck access)' },
   { id: 'whenPlayed', label: 'To me my X-men (when played)' },
@@ -37,6 +38,7 @@ const WHEN_EVENTS: { id: TriggerEvent; label: string }[] = [
   { id: 'cardMoved', label: 'Card moved' },
   { id: 'cardMovedHere', label: 'Card moved here' },
   { id: 'handDiscarded', label: 'Hand discarded' },
+  { id: 'enemyAttacksCrypto', label: 'Enemy attacks your Crypto (steal or bump)' },
 ];
 
 const ACTOR_EVENTS = new Set<TriggerEvent>(['serverRepaired', 'cardTrashedThisCycle', 'cardMoved', 'handDiscarded']);
@@ -47,6 +49,8 @@ const LISTEN: { id: ListenWhose; label: string }[] = [
   { id: 'youAccessEnemy', label: 'You access enemy deck' },
 ];
 
+const SCOPE_LABELS: Record<ProtectScope, string> = { self: 'This card', thisNode: 'Your cards here', all: 'All your cards' };
+
 const definitionId = (card: AuthoredCard) => card.definitionId ?? card.id;
 
 function defaultTrigger(kind: CardTrigger['kind']): CardTrigger {
@@ -56,6 +60,7 @@ function defaultTrigger(kind: CardTrigger['kind']): CardTrigger {
     case 'protectCrypto': return { kind };
     case 'protectDestroy': return { kind };
     case 'protectDeckAccess': return { kind };
+    case 'blockPlays': return { kind };
     case 'reflectDrain': return { kind, percent: 25, random: false };
     case 'multiplyNode': return { kind, min: MULTIPLY_MIN, max: MULTIPLY_MAX, random: true };
     case 'listenAccess': return { kind, whose: 'enemyAccessesYours', then: [{ action: 'gainCrypto', amount: 1, target: { type: 'player', who: 'self' } }] };
@@ -146,6 +151,15 @@ export function TriggersEditor({ card, cards, onChange }: Props) {
     {triggers.map((trigger, index) => <div className="au-schedule" key={index} data-field={`triggers.${index}`}>
       <div className="au-schedule-fields au-field-grid">
         <label><span>Rule</span><strong>{describeTrigger(trigger)}</strong></label>
+        {(trigger.kind === 'protectDestroy' || trigger.kind === 'protectPower') && <label><span>Protects</span>
+          <select value={trigger.scope ?? 'all'} onChange={event => {
+            const scope = event.target.value as ProtectScope;
+            const { scope: _old, ...rest } = trigger;
+            replace(index, scope === 'all' ? rest : { ...rest, scope });
+          }}>
+            {PROTECT_SCOPES.map(scope => <option key={scope} value={scope}>{SCOPE_LABELS[scope]}</option>)}
+          </select>
+        </label>}
         {trigger.kind === 'reflectDrain' && <>
           <label><span>Percent</span>
             <select value={trigger.percent} disabled={!!trigger.random} onChange={event => replace(index, { ...trigger, percent: Number(event.target.value) })}>

@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Card, PlayerId } from '@0uroboros/engine/game';
 import type { SessionView } from '@0uroboros/engine/runtime';
 import { Icon } from './BoardScene';
 import { CardFace } from './CardFace';
 import { declineLabel } from './EffectChoice';
+import { sortZoneCards, ZONE_SORTS, type ZoneSort } from './zoneSort';
 import './zone-drawer.css';
 
-export type Zone = 'trash' | 'destroyed' | 'discard';
+export type Zone = 'trash' | 'destroyed' | 'discard' | 'deck';
 type Choice = NonNullable<SessionView['choice']>;
 
 /** Trash and Destroyed piles on the board's left wing; each opens its drawer, a second press closes it. */
@@ -34,6 +35,7 @@ function titleFor(zone: Zone, discardOwner: PlayerId | undefined, picking: boole
   if (picking) return verb ?? 'Choose a card';
   if (zone === 'trash') return 'Shared Trash';
   if (zone === 'destroyed') return 'Destroyed';
+  if (zone === 'deck') return 'Your Deck';
   return discardOwner === 1 ? "Opponent's Discard" : 'Your Discard';
 }
 
@@ -42,11 +44,13 @@ function titleFor(zone: Zone, discardOwner: PlayerId | undefined, picking: boole
  * While a choice names `zone`, the matching drawer stays open for pick + confirm.
  */
 export function ZoneDrawer({
-  zone, view, choice, discardOwner = 0, choose, inspect, close,
+  zone, view, choice, accent, discardOwner = 0, choose, inspect, close,
 }: {
   zone: Zone | null;
   view: SessionView;
   choice: Choice | null;
+  /** Colour of the seat whose cards a pick offers; tints the border, title and confirm. */
+  accent?: string;
   discardOwner?: PlayerId;
   choose: (id: string | readonly string[]) => void;
   inspect: (card: Card) => void;
@@ -58,6 +62,8 @@ export function ZoneDrawer({
   const sideRight = shown === 'discard';
   const picking = !!choice && ((choice.zone === 'trash' && shown === 'trash') || (choice.zone === 'discard' && shown === 'discard'));
   const [picked, setPicked] = useState<string[]>([]);
+  const [sort, setSort] = useState<ZoneSort>('name');
+  const sortable = !picking && shown !== 'discard';
   const [examining, setExamining] = useState(false);
   useEffect(() => { setPicked([]); setExamining(false); }, [choice?.id]);
   const options = picking ? choice.options.filter(option => option.card) : [];
@@ -79,18 +85,22 @@ export function ZoneDrawer({
   };
   const skip = () => choose([]);
   const grid = (cards: Card[], empty: string) => cards.length
-    ? <div className='zone-cards'>{cards.map(card => <ZoneCard key={card.id} card={card} label={`Inspect ${card.name}`} onClick={() => inspect(card)} />)}</div>
+    ? <div className='zone-cards'>{(sortable ? sortZoneCards(cards, sort) : cards).map(card => <ZoneCard key={card.id} card={card} label={`Inspect ${card.name}`} onClick={() => inspect(card)} />)}</div>
     : <p className='zone-empty'>{empty}</p>;
   const discardCards = view.players[discardOwner]?.discard ?? [];
   const examinePile = shown === 'trash' ? view.trash : shown === 'discard' ? discardCards : [];
   const examineLabel = shown === 'trash' ? 'Examine Trash' : shown === 'discard' ? 'Examine Discard' : null;
   const eyebrow = picking
     ? choice.sourceName
-    : shown === 'trash' ? 'SHARED ZONE' : shown === 'destroyed' ? 'REMOVED FROM PLAY' : 'PLAYER ZONE';
+    : shown === 'trash' ? 'SHARED ZONE' : shown === 'destroyed' ? 'REMOVED FROM PLAY' : shown === 'deck' ? 'CARDS IN PLAY' : 'PLAYER ZONE';
+  const count = shown === 'trash' ? view.trash.length
+    : shown === 'destroyed' ? view.players[0].destroyed.length + view.players[1].destroyed.length
+      : shown === 'deck' ? view.deck?.length ?? 0 : discardCards.length;
   return <>
     <div className={`zone-scrim ${zone ? 'open' : ''}`} onClick={picking ? undefined : close} />
     <aside
-      className={`zone-drawer ${sideRight ? 'side-right' : ''} ${zone ? 'open' : ''} ${picking ? 'recovering' : ''}`}
+      className={`zone-drawer ${sideRight ? 'side-right' : ''} ${zone ? 'open' : ''} ${picking ? 'recovering' : ''} ${picking && accent ? 'has-accent' : ''}`}
+      style={picking && accent ? { '--choice-accent': accent } as CSSProperties : undefined}
       data-zone={shown}
       role={picking ? 'dialog' : 'region'}
       aria-modal={picking ? 'true' : undefined}
@@ -99,8 +109,12 @@ export function ZoneDrawer({
     >
       <header>
         <small>{eyebrow}</small>
-        <h2><Icon name={shown === 'discard' ? 'discard-pile' : shown} />{examining && picking ? titleFor(shown, discardOwner, false) : titleFor(shown, discardOwner, picking, choice?.verb)}</h2>
+        <h2><Icon name={shown === 'discard' ? 'discard-pile' : shown} />{examining && picking ? titleFor(shown, discardOwner, false) : titleFor(shown, discardOwner, picking, choice?.verb)}{!picking && <b className='zone-count'>{count}</b>}</h2>
         {!picking && <button type='button' className='zone-drawer-close' aria-label='Close drawer' onClick={close}>×</button>}
+        {sortable && <div className='zone-sort' role='radiogroup' aria-label='Sort cards'>
+          <small>Sort</small>
+          {ZONE_SORTS.map(option => <button key={option.id} type='button' role='radio' aria-checked={sort === option.id} onClick={() => setSort(option.id)}>{option.label}</button>)}
+        </div>}
       </header>
       <div className='zone-drawer-body'>
         {picking && examining ? <>
@@ -120,6 +134,9 @@ export function ZoneDrawer({
         </> : shown === 'trash' ? <>
           <p>Cards here are unowned. Recovery effects can acquire them; they do not contribute to either player's VP.</p>
           {grid(view.trash, 'No cards have entered Trash.')}
+        </> : shown === 'deck' ? <>
+          <p>Every card you are playing with right now. It says nothing about your draw pile, Discard or card order.</p>
+          {grid(view.deck ?? [], 'Your deck is empty.')}
         </> : shown === 'destroyed' ? <>
           <p>Destroyed cards are out of the game. Browse them here for review.</p>
           <section className='zone-group'><h3>Yours <b>{view.players[0].destroyed.length}</b></h3>{grid(view.players[0].destroyed, 'None of your cards have been destroyed.')}</section>

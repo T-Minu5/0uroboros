@@ -520,7 +520,7 @@ export function comboValue(card: Card, allies: readonly Card[], allyPower: numbe
   let value = 0;
   for (const ally of allies) {
     for (const trigger of ally.triggers ?? []) {
-      if (trigger.kind === 'whenPlayed' && trigger.scope === 'thisNode' && matchesWhenPlayed(trigger, card)) value += Math.max(0, listValue(trigger.then, w, NEUTRAL));
+      if (trigger.kind === 'whenPlayed' && trigger.scope === 'thisNode' && trigger.actor !== 'opponent' && matchesWhenPlayed(trigger, card)) value += Math.max(0, listValue(trigger.then, w, NEUTRAL));
       if (trigger.kind === 'multiplyNode') value += w.power * power * (nodeFactor(trigger) - 1);
     }
     value += w.power * (ally.aura ?? 0);

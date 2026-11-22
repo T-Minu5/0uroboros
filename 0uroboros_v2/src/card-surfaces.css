@@ -93,6 +93,10 @@
  50%{transform:translateY(-15px);filter:drop-shadow(0 16px 9px #00000080)}
 }
 @keyframes cf-movable-shadow{0%,100%{transform:translateY(5px) scale(1);filter:blur(3px);opacity:.5}50%{transform:translateY(11px) scale(.95);filter:blur(7px);opacity:.45}}
+/* A silenced Ongoing drains the card to greyscale and pins a red warning triangle to its corner. */
+.world-anchor .field-card.silenced-card{position:relative}
+.world-anchor .field-card.silenced-card>:not(.silenced-icon){filter:grayscale(1) brightness(.85)}
+.world-anchor .field-card .silenced-icon{position:absolute;z-index:6;top:-6px;right:-6px;width:18px;height:17px;pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}
 /* The drag ghost holds the peak of the hover. */
 .pointer-card-host{position:fixed;left:0;top:0;width:0;height:0;z-index:1000;pointer-events:none;transform:none!important}
 .world-anchor .field-card.pointer-card{position:fixed;margin:0;z-index:1000;pointer-events:none;transition:none;animation:none;opacity:1;cursor:grabbing;will-change:transform}

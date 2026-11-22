@@ -244,22 +244,18 @@ describe("Strategic evaluation Draft", () => {
 });
 
 describe("Strategic card systems", () => {
-  it("pauses for a mandatory move, excludes full destinations, and preserves revelation and ownership", () => {
+  it("moves to a random Node with room without pausing, excludes full destinations, and preserves revelation and ownership", () => {
     const session = make(); empty(session);
     const [source, full] = session.view().openNodes;
     session.state.players[0].hand = [card("Phase Runner", "mover")];
     session.state.nodes[full].cards[0] = Array.from({ length: 4 }, (_, i) => ({ card: card("Dash Relay", `block-${i}`), owner: 0, node: full, order: 100 + i, revealed: true }));
     session.deploy("mover", source); session.endTurn(); drain(session, false);
-    expect(session.pendingCount).toBe(0); expect(session.step()).toBeNull();
+    expect(session.state.choice).toBeFalsy();
     // Moves may land on any playable Node with room, including ones not open yet this Cycle.
-    const destinations = [0, 1, 2, 3, 4].filter(node => node !== source && node !== full).map(node => `node-${node}`);
-    expect(session.state.choice?.options.map(option => option.id).sort()).toEqual(destinations);
-    expect(() => session.choose(`node-${full}`)).toThrow(/legal/);
-    const event = session.resolveChoiceTimeout();
-    expect(event).toMatchObject({ kind: "move", sourceNode: source });
-    const target = event!.targetNode!;
-    expect(destinations).toContain(`node-${target}`);
-    expect(session.state.nodes[target].cards[0][0]).toMatchObject({ owner: 0, revealed: true, card: { id: "mover" } });
+    const destinations = [0, 1, 2, 3, 4].filter(node => node !== source && node !== full);
+    const target = session.state.nodes.findIndex(node => node.cards[0].some(entry => entry.card.id === "mover"));
+    expect(destinations).toContain(target);
+    expect(session.state.nodes[target].cards[0].find(entry => entry.card.id === "mover")).toMatchObject({ owner: 0, revealed: true });
     drain(session); expect(session.state.phase).toBe("runtime"); expect(session.state.turn).toBe(2);
   });
 

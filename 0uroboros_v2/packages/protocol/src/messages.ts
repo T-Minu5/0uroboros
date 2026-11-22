@@ -74,6 +74,8 @@ export const RoomSettingsSchema = z.object({
   mostCircuitsBonusVP: z.number().int().min(0).max(50).default(6),
   /** Collapse VP for controlling a Node; ties award nothing. 0 disables. Default 1. */
   nodeWinVP: z.number().int().min(0).max(50).default(1),
+  /** VP for destroying each Server; absent → engine defaults. */
+  serverVP: z.object({ primary: z.number().int().min(0).max(50), backup: z.number().int().min(0).max(50) }).optional(),
   /**
    * End-game achievement VP slate from Configure. Partial maps merge onto engine defaults;
    * omitted keys keep their default enabled/vp. Absent entirely → server uses full defaults.

@@ -40,6 +40,17 @@
 @media (prefers-reduced-motion:reduce) {
  .world-anchor .bank-slot.bank-slot--foreign > .cf-card { animation:none; }
 }
+/* Drag preview: enemy cards the dragged card would destroy on reveal here (same attack-red pulse as foreign bank cards). */
+.world-anchor .field-card.destroy-eligible > * {
+ animation:bank-foreign-pulse 1.6s ease-in-out infinite;
+}
+.world-anchor .field-card.destroy-eligible {
+ outline:1px solid color-mix(in srgb,#fa0048 70%,transparent);
+ box-shadow:0 0 12px color-mix(in srgb,#fa0048 45%,transparent), 0 4px 10px #0009;
+}
+@media (prefers-reduced-motion:reduce) {
+ .world-anchor .field-card.destroy-eligible > * { animation:none; filter:grayscale(1) sepia(1) saturate(8) hue-rotate(-35deg); }
+}
 /* Empty bays: the Undo button's dark blue at 80%, inset so the bay's glowing rim stays clear, and sunk by an inner shadow. */
 .world-anchor .duration.live-bank i.bank-slot::before {
  content:''; position:absolute; inset:3px; border-radius:2px; background:#0b1e45cc; pointer-events:none;

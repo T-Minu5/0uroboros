@@ -4,7 +4,7 @@
   "mode": "llm",
   "profile": {
     "version": 37,
-    "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+    "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trashing weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. This will strengthen my economy for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
     "economyUntilCycle": 4,
     "chaosFromCycle": 9,
     "vpFromCycle": 9,
@@ -27,7 +27,7 @@
     },
     "cardBias": {}
   },
-  "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trash weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. By strengthening my economy, I will prepare for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+  "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto and trashing weak cards from my starting deck, specifically targeting Basic Encryption and Crypto-Shyte. This will strengthen my economy for future strategies. From Cycle 5 to 8, I will balance aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. Starting at Cycle 9, I will intensify attacks on the opponent's Servers and prioritize acquiring high-value VP cards. My numeric profile will guide decisions through each phase. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
   "baseline": {
     "profile": {
       "version": 0,
@@ -5634,286 +5634,6 @@
   ],
   "notes": [
     {
-      "version": 32,
-      "at": "2026-11-19T08:26:12.024Z",
-      "text": "Experiment x312-endgame-awards inconclusive: league 31/48 for the experiment vs 29/48 for the current best against t-5@v1.10, vp-dog@v1.13, last-2go@v1.1 (margin +3.4/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:31:44.260Z",
-      "text": "New experiment x313-fallback-313-0: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: power weight 1.31→1.56. Prediction: More wins or a better margin than the current best."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:32:02.754Z",
-      "text": "v1.32 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:32:12.027Z",
-      "text": "Monitor the impact of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:32:12.027Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:32:12.027Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:32:12.027Z",
-      "text": "Consider the potential of 'The Nudge' and 'The Ticking-Tacking' to shift strategies in late game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:32:52.485Z",
-      "text": "v1.32 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:33:01.039Z",
-      "text": "Monitor the impact of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:33:01.039Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:33:01.039Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:33:01.039Z",
-      "text": "The new Location 'Nothing ever happens here' may incentivize aggressive VP collection strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:33:01.039Z",
-      "text": "Consider the potential of 'The Nudge' and 'The Ticking-Tacking' to shift strategies in late game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:34:51.450Z",
-      "text": "v1.32 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:34:57.893Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:34:57.893Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:34:57.893Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:35:40.304Z",
-      "text": "v1.32 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:35:48.192Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:35:48.192Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:35:48.192Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:35:48.192Z",
-      "text": "Consider the potential of 'The Nudge' and 'The Ticking-Tacking' to shift strategies in late game."
-    },
-    {
-      "version": 32,
-      "at": "2026-11-19T08:36:03.963Z",
-      "text": "The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4 (Characters that print Crypto, plus Kilo/Mega/Byte from Hacker/Crypto Draft slots; trash Basic Encryption, then Shyte after a better Crypto source); balanced midgame in Cycles 5-8 (attacks, engine, Server Restore and VP each get a share); from Cycle 9 attack the Servers hard and buy mostly VP. Most VP wins; Server destruction awards VP and can end early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free; there is no Draft Crypto shelf. It now includes 5 designer hand-offs (mentor tips or coaching), which replace my adopted power weight, drain weight. Adopted changes stay layered on top, clamped to my style."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:03.964Z",
-      "text": "Now v1.33: the designer changed the baseline or style this profile is built on."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:03.964Z",
-      "text": "v1.33 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:16.563Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:16.563Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:16.563Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:16.563Z",
-      "text": "Consider the potential of new Locations to shift strategies in late game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:24.845Z",
-      "text": "The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4 (Characters that print Crypto, plus Kilo/Mega/Byte from Hacker/Crypto Draft slots; trash Basic Encryption, then Shyte after a better Crypto source); balanced midgame in Cycles 5-8 (attacks, engine, Server Restore and VP each get a share); from Cycle 9 attack the Servers hard and buy mostly VP. Most VP wins; Server destruction awards VP and can end early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free; there is no Draft Crypto shelf. It now includes 5 designer hand-offs (mentor tips or coaching). Adopted changes stay layered on top, clamped to my style."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:24.845Z",
-      "text": "v1.33 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:34.943Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:34.943Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:34.943Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:36:34.943Z",
-      "text": "Consider the potential of new Locations to shift strategies in late game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:38:33.083Z",
-      "text": "Experiment x313-fallback-313-0 rejected: league 21/48 for the experiment vs 29/48 for the current best against t-5@v1.10, last-2go@v1.3, t-5@v1.9 (margin -15.6/game) → rejected. Kept the current best."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:38:33.084Z",
-      "text": "New experiment x314-drain: Valuing Drain higher ends games by Server destruction before the opponent's engine pays off. Change: drain weight 2.25→2.75. Prediction: Earlier Server kills and more wins than the current best."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:43:58.293Z",
-      "text": "Experiment x314-drain inconclusive: league 26/48 for the experiment vs 27/48 for the current best against strat-g@v1.29, t-5@v1.9, last-2go@v1.3 (margin +0.3/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:47:59.928Z",
-      "text": "New experiment x315-fallback-315-1: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: draw weight 2.48→2.73. Prediction: More wins or a better margin than the current best."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:49:59.078Z",
-      "text": "Experiment x315-fallback-315-1 inconclusive: league 26.5/48 for the experiment vs 23/48 for the current best against t-5@v1.7, strat-g@v1.30, vp-dog@v1.9 (margin -0.5/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:49:59.079Z",
-      "text": "New experiment x316-leaner: A stricter purchase bar (fewer, better cards) keeps the deck sharp. Change: min buy score 1.72→2.22, dilution 0.83→1.03. Prediction: More wins with a smaller deck than the current best."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:09.317Z",
-      "text": "v1.33 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:12.781Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:12.781Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:12.781Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:12.781Z",
-      "text": "Consider the potential of new Locations to shift strategies in late game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:21.198Z",
-      "text": "v1.33 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:24.883Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:24.883Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:24.883Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:24.883Z",
-      "text": "Consider the potential of new Locations to shift strategies in late game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:31.561Z",
-      "text": "v1.33 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:34.327Z",
-      "text": "Monitor the performance of new Locations on aggressive VP strategies."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:34.328Z",
-      "text": "Evaluate how new card dynamics shift power balances in mid-game."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:34.328Z",
-      "text": "Assess the effectiveness of aggressive Drafting against human players in upcoming games."
-    },
-    {
-      "version": 33,
-      "at": "2026-11-19T08:59:34.328Z",
-      "text": "Consider the potential of new Locations to shift strategies in late game."
-    },
-    {
       "version": 33,
       "at": "2026-11-19T08:59:36.419Z",
       "text": "v1.33 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
@@ -7132,6 +6852,286 @@
       "version": 37,
       "at": "2026-11-21T02:11:11.840Z",
       "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:31.252Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:37.166Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:37.166Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:37.166Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:37.166Z",
+      "text": "The human's economy is ahead in recent games; focus on early Crypto generation."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:50.163Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:55.692Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:55.692Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:55.692Z",
+      "text": "Monitor the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:55.692Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:46:55.692Z",
+      "text": "Consider the synergies of newly introduced cards and Locations."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:56:26.131Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:56:31.800Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:56:31.800Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:56:31.800Z",
+      "text": "Monitor the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:56:31.800Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:59:49.764Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:59:58.959Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:59:58.959Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:59:58.959Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T18:59:58.959Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:00:43.205Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:00:54.305Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:00:54.305Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:00:54.305Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:00:54.305Z",
+      "text": "The human's economy is ahead in recent games; focus on early Crypto generation."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:02.933Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0. New cards since last version: Barltonio."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:15.115Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:15.115Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:15.115Z",
+      "text": "Observe the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:15.115Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:30.727Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:37.958Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:37.958Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:37.958Z",
+      "text": "Monitor the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:37.958Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:37.958Z",
+      "text": "Consider the synergies of newly introduced cards and Locations."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:42:57.077Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:43:01.435Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:43:01.435Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:43:01.435Z",
+      "text": "Monitor the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:43:01.435Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:44:11.228Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:44:21.848Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:44:21.848Z",
+      "text": "Monitor the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:44:21.848Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T19:44:21.848Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T21:46:21.377Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0. New cards since last version: 3R41N - 34N6!."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T21:46:35.114Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T21:46:35.114Z",
+      "text": "Monitor the impact of new Locations on game dynamics."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T21:46:35.114Z",
+      "text": "The human's economy is ahead in recent games; adjust strategies accordingly."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-21T21:46:35.114Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-22T02:28:32.399Z",
+      "text": "v1.37 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-11-0. New cards since last version: Jump ship, T-Minu5, Bella the Blinding, Crimson Brujo, Calavera-Dorada, Goetia, Rip Pack."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-22T02:28:36.801Z",
+      "text": "Focus on early Crypto generation to catch up in Wallets."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-22T02:28:36.801Z",
+      "text": "Defense (Restore) has been crucial in recent losses; prioritize it."
+    },
+    {
+      "version": 37,
+      "at": "2026-11-22T02:28:36.801Z",
+      "text": "Monitor the impact of new Locations on game dynamics."
     }
   ],
   "cardNotes": {
@@ -7236,7 +7236,7 @@
     "t-moble": "Monitor its performance in gaining power through card movement, as it offers flexibility in placement.",
     "location-4044n9xw": "New Location: 'The Nudge' - On collapse: +1 VP to the player with the least VP. This could incentivize aggressive VP collection strategies, particularly in the late game.",
     "card-a2qeb5kn": "endgame Drain finisher; est. hand value 5.1 early / 13.2 late at cost 10. Untested.",
-    "location-hak8535x": "Ongoing: +1 Power to the weakest revealed card on each side. This may favor decks with low-cost cards or those that can reset Power dynamics.",
+    "location-hak8535x": "Ongoing: +1 Power to the weakest revealed card on each side. May favor low-cost cards.",
     "location-udhywjrh": "On collapse: Destroy the weakest revealed card on each side. This can impact deck quality significantly depending on who wins it.",
     "location-xsglnved": "Ongoing: +1 Crypto to the losing player, making it crucial to contest.",
     "location-yybkdh5m": "Start of turn 3: Reset the Power of all cards here. Holding this Location can provide a significant advantage.",
@@ -7245,7 +7245,7 @@
     "location-m78m3xz4": "New Location: \"On collapse: Remove “Movable” Mod from a card anywhere in the winning player's deck.\" Read: winning it hands the other player about 1 hand points, so commit only what the Circuit count needs or concede it. Untested; watch who wins it and how it shifts the economy.",
     "card-q6u1qrf2": "utility; est. hand value -0.7 early / -0.7 late at cost 5. Untested.",
     "card-ncwu37n8": "utility; est. hand value 0 early / 0 late at cost 7. Untested.",
-    "location-ty1ts899": "New Location: \"On collapse: +3 Crypto to the winning player.\" Read: contest it: holding it is worth about 12.64 hand points more than losing it. Untested; watch who wins it and how it shifts the economy.",
+    "location-ty1ts899": "New Location: 'On collapse: +3 Crypto to the winning player.' - Significant economic advantage for the winner.",
     "location-ums3714k": "New Location: \"On collapse: +2 Crypto to each player.\" Read: about even for both sides; it matters through which cards sit there. Untested; watch who wins it and how it shifts the economy.",
     "card-xfjyn66m": "3 VP finisher, deck-cycling draw engine; est. hand value 7.3 early / 7.3 late at cost 6. Untested.",
     "card-0206lpse": "1 VP finisher, economy; est. hand value 10 early / 6.5 late at cost 4. Untested.",
@@ -7276,7 +7276,7 @@
     "location-ps0lfyec": "New Location: \"While in play: if you have 3 or more cards here, -1 Power from all cards here.\" Read: about even for both sides; it matters through which cards sit there; each card you reveal here costs you about 0.38. Untested; watch who wins it and how it shifts the economy.",
     "location-rroy4ez3": "New Location: \"While in play: if you have an Attack and a Horror here, Mill a card from the other player's deck.\" Read: about even for both sides; it matters through which cards sit there; each card you reveal here gains you about 0.69. Untested; watch who wins it and how it shifts the economy.",
     "location-0pzdundr": "New Location: \"While in play: if you have 4 or more cards here, +3 Crypto.\" Read: about even for both sides; it matters through which cards sit there; each card you reveal here gains you about 4.45. Untested; watch who wins it and how it shifts the economy.",
-    "location-5iszf48r": "New Location: \"On collapse: +1 Power to all cards here.\" Read: about even for both sides; it matters through which cards sit there. Untested; watch who wins it and how it shifts the economy.",
+    "location-5iszf48r": "New Location: 'On collapse: +1 Power to all cards here.' - Contest for added power boost.",
     "location-785bvq7y": "New Location: \"Start of turn 3: +2 Power to the first revealed card on each side here.\" Read: about even for both sides; it matters through which cards sit there. Untested; watch who wins it and how it shifts the economy.",
     "location-e8tshr8e": "New Location: \"On reveal: Move the card that was played to another open Node.\" Read: about even for both sides; it matters through which cards sit there; each card you reveal here gains you about 0.63. Untested; watch who wins it and how it shifts the economy.",
     "sacrificial_altar": "New Location: \"On collapse: You may destroy your cards here. +2 Crypto for each.\" Read: about even for both sides; it matters through which cards sit there. Untested; watch who wins it and how it shifts the economy.",
@@ -7336,7 +7336,15 @@
     "card-qzq05qzx": "utility; est. hand value 1 early / 1 late at cost 3. Untested.",
     "card-rkztivvr": "utility; est. hand value 2 early / 2 late at cost 7. Untested.",
     "card-bm3an39o": "utility; est. hand value 2 early / 2 late at cost 5. Untested.",
-    "card-k9xwj1ac": "utility; est. hand value 1 early / 1 late at cost 3. Untested."
+    "card-k9xwj1ac": "utility; est. hand value 1 early / 1 late at cost 3. Untested.",
+    "card-drqkc1mo": "utility; est. hand value 0 early / 0 late at cost 8. Untested.",
+    "card-f7cwhyq6": "Crypto paying 1 per draw; est. hand value 4.8 early / 2.5 late at cost 7. Untested.",
+    "card-6qgklfyk": "Utility; est. hand value 6 early / 6 late at cost 7. Untested.",
+    "card-y2pvqyqx": "Monitor for its potential to significantly change defensive strategies.",
+    "card-qvwrh5kf": "High Power; est. hand value 8 early / 8 late at cost 7. Untested.",
+    "card-xwyz1ked": "Consider for its ability to gain VP while restoring Power.",
+    "card-ln5eh8hf": "Monitor its performance in gaining Power through card movement.",
+    "card-tyhihejn": "3 VP finisher; est. hand value -9.3 early / -0.1 late at cost 6. Untested."
   },
   "knownCards": [
     "eval-signal-surveyor",
@@ -7400,6 +7408,7 @@
     "neural-wetware",
     "zenith-worx",
     "zenith-wetware",
+    "eval-relocation-relay",
     "eval-hostile-reroute",
     "salem-surge",
     "foder-fox",
@@ -7467,7 +7476,15 @@
     "card-qzq05qzx",
     "card-rkztivvr",
     "card-bm3an39o",
-    "card-k9xwj1ac"
+    "card-k9xwj1ac",
+    "card-drqkc1mo",
+    "card-f7cwhyq6",
+    "card-6qgklfyk",
+    "card-y2pvqyqx",
+    "card-qvwrh5kf",
+    "card-xwyz1ked",
+    "card-ln5eh8hf",
+    "card-tyhihejn"
   ],
   "knownLocations": [
     "quantum_commons",
@@ -9318,7 +9335,7 @@
     },
     {
       "label": "strat-g@v1.37",
-      "savedAt": "2026-11-21T02:11:11.841Z",
+      "savedAt": "2026-11-22T02:28:36.801Z",
       "profile": {
         "version": 37,
         "plan": "",

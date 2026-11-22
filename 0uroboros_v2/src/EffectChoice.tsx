@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ChoiceOption, RuntimeEvent, SessionView } from '@0uroboros/engine/runtime';
 import { Icon } from './BoardScene';
 import { CardFace } from './CardFace';
@@ -133,7 +133,8 @@ export function declineLabel(verb:string,max:number){
  return verb==='Select'?'Select none':`Don't ${verb.toLowerCase()}${max>1?' cards':''}`;
 }
 
-export function EffectChoice({choice,choose,transferView,transferHover}:{choice:Choice;choose:(selection:string|string[])=>void;transferView?:TransferView|null;transferHover?:(id:string|null)=>void}){
+/** `accent` tints the border, title and actions in the colour of the seat whose cards are offered. */
+export function EffectChoice({choice,choose,transferView,transferHover,accent}:{choice:Choice;choose:(selection:string|string[])=>void;transferView?:TransferView|null;transferHover?:(id:string|null)=>void;accent?:string}){
  const dialog=useRef<HTMLElement>(null);
  const peekDone=useRef(false);
  const [picked,setPicked]=useState<string[]>([]);
@@ -210,7 +211,7 @@ export function EffectChoice({choice,choose,transferView,transferHover}:{choice:
   }
   toggle(id);
  };
- return <div className={`choice-backdrop ${onBoard?'node-choice':''}`}><section ref={dialog} className={`choice-dialog ${cardOptions.length||groups?'has-cards':''} ${transfer?'has-transfer':''} ${isModAttach?'mod-attach-choice':''}`} role='dialog' tabIndex={-1} aria-modal={onBoard?undefined:'true'} aria-label='Resolve card choice' data-choice-mode={transfer?'transfer':peekMode?'peek':nodeMode?'node':groups?'groups':select?'select':'single'} onKeyDown={event=>{
+ return <div className={`choice-backdrop ${onBoard?'node-choice':''}`}><section ref={dialog} className={`choice-dialog ${cardOptions.length||groups?'has-cards':''} ${transfer?'has-transfer':''} ${isModAttach?'mod-attach-choice':''} ${accent?'has-accent':''}`} style={accent?{'--choice-accent':accent} as CSSProperties:undefined} role='dialog' tabIndex={-1} aria-modal={onBoard?undefined:'true'} aria-label='Resolve card choice' data-choice-mode={transfer?'transfer':peekMode?'peek':nodeMode?'node':groups?'groups':select?'select':'single'} onKeyDown={event=>{
   if(onBoard||event.key!=='Tab')return;
   const buttons=Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[]);
   const first=buttons[0],last=buttons[buttons.length-1];

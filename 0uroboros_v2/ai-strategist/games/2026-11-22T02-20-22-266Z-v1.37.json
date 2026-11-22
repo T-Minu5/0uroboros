@@ -1,0 +1,3789 @@
+{
+  "gameId": "game-mwr7jsq8",
+  "version": 37,
+  "startedAt": "2026-11-22T02:20:22.266Z",
+  "finished": false,
+  "notes": [
+    "Cycle 1: VP 12-12 (human-me), Servers 3385/3135, Locations won 0-0, Draft wallets 9/7. Human bought Koppy-Kat; I bought Cowl Obscyra.",
+    "Cycle 2: VP 16-14 (human-me), Servers 3400/2860, Locations won 0-0, Draft wallets 0/9. Human bought nothing; I bought Crypto-Cycle, Time Slide."
+  ],
+  "report": {
+    "strategyVersion": 37,
+    "strategyExperiment": null,
+    "cycle": 3,
+    "phase": "reveal",
+    "winner": null,
+    "endedReason": null,
+    "finalVP": [
+      16,
+      14
+    ],
+    "servers": [
+      3400,
+      2860
+    ],
+    "finalScore": [
+      {
+        "total": 16,
+        "vpCards": [
+          {
+            "id": "0:card-y2pvqyqx-1",
+            "definitionId": "card-y2pvqyqx",
+            "name": "Bella the Blinding",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/bella-the-blinding.png",
+            "effect": "Ongoing: When the enemy repairs a server, Silence ALL their Ongoing cards.\n+1 Crypto",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "serverRepaired",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "silenceOngoing",
+                    "target": {
+                      "type": "card",
+                      "who": "opponent",
+                      "where": "board"
+                    }
+                  }
+                ],
+                "serverWhose": "opponent"
+              }
+            ],
+            "powerDelta": 1
+          },
+          {
+            "id": "0:card-tyhihejn-1",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "0:card-tyhihejn-2",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "0:card-xwyz1ked-2",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0:card-xwyz1ked-1",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "0:card-y2pvqyqx-1",
+            "definitionId": "card-y2pvqyqx",
+            "name": "Bella the Blinding",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 6,
+            "power": 2,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/bella-the-blinding.png",
+            "effect": "Ongoing: When the enemy repairs a server, Silence ALL their Ongoing cards.\n+1 Crypto",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "serverRepaired",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "silenceOngoing",
+                    "target": {
+                      "type": "card",
+                      "who": "opponent",
+                      "where": "board"
+                    }
+                  }
+                ],
+                "serverWhose": "opponent"
+              }
+            ],
+            "powerDelta": 1,
+            "basePower": 1
+          },
+          {
+            "id": "0:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:card-t8s915o7-1",
+            "definitionId": "card-t8s915o7",
+            "name": "Bitten Brittin",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 5,
+            "power": 3,
+            "art": "/assets/card_art/uploads/bitten-brittin.png",
+            "effect": "Gain 2 Batz on top of your deck.  Absorb any Batz played here gaining its power and +1 crypto",
+            "onReveal": [
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "deck"
+                },
+                "amount": 2,
+                "cardIds": [
+                  "card-v25fcky3"
+                ]
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "whenPlayed",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "scope": "thisNode",
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-v25fcky3"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 3,
+            "basePower": 0
+          },
+          {
+            "id": "0:card-aro3pgdc-1",
+            "definitionId": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 4,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/crypto/print-crypto-echo.png",
+            "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "anyCardDestroyed",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 3
+                  }
+                ]
+              }
+            ],
+            "power": 1
+          },
+          {
+            "id": "0:chronos-cache-1",
+            "definitionId": "chronos-cache",
+            "name": "Crypt-Cache",
+            "type": "Crypto",
+            "cost": 8,
+            "art": "/assets/card_art/uploads/chronos-cache.png",
+            "effect": "+5 Crypto.",
+            "power": 1,
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 5
+              }
+            ],
+            "durationPeriod": "cycle",
+            "cryptoValue": 1
+          },
+          {
+            "id": "0:card-qvwrh5kf-1",
+            "definitionId": "card-qvwrh5kf",
+            "name": "Crimson Brujo",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 7,
+            "power": 3,
+            "art": "/assets/card_art/uploads/crimson-brujo-2.png",
+            "effect": "Ongoing: When you repair your Server, Drain -100 from the enemy's.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "serverRepaired",
+                "then": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 100
+                  }
+                ],
+                "serverWhose": "self"
+              }
+            ]
+          },
+          {
+            "id": "0:card-kcc86x0f-1",
+            "definitionId": "card-kcc86x0f",
+            "name": "Crypto-Drone",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 4,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/crypto-drone.png",
+            "effect": "Ongoing: When you play a Crypto card at this Location, +1 Crypto.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "whenPlayed",
+                "match": {
+                  "cardType": "Crypto"
+                },
+                "scope": "thisNode",
+                "actor": "self",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 1,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "power": 1
+          },
+          {
+            "id": "0:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:acquired-6",
+            "definitionId": "koppy-kat",
+            "name": "Koppy-Kat",
+            "type": "Character",
+            "cost": 7,
+            "art": "/assets/card_art/uploads/kopy-kat.png",
+            "effect": "Copy the text of your last revealed card.",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "copyPreviousOnReveal"
+              }
+            ],
+            "cardClass": "Hacker",
+            "storyText": "Whatever you just did, it does again."
+          },
+          {
+            "id": "0:card-tyhihejn-1",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "0:eval-relocation-relay-1",
+            "definitionId": "eval-relocation-relay",
+            "name": "Jump ship",
+            "type": "Character",
+            "power": 2,
+            "cost": 2,
+            "art": "/assets/card_art/uploads/jump-ship.png",
+            "effect": "Move a revealed card of yours a nearby Node. +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "moveCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board"
+                },
+                "pick": {
+                  "mode": "choose"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Utility"
+          },
+          {
+            "id": "0:rezz-razor-1",
+            "definitionId": "rezz-razor",
+            "name": "Rezz Razor",
+            "type": "Character",
+            "cost": 3,
+            "art": "/assets/card_art/chaos cards/attack/rezz-razor.png",
+            "effect": "Drain -75. +1 Card.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 75,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Exploit a vulnerability in the opponent's server."
+          },
+          {
+            "id": "0:card-ln5eh8hf-1",
+            "definitionId": "card-ln5eh8hf",
+            "name": "Goetia",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 7,
+            "power": 1,
+            "art": "/assets/card_art/uploads/tia-goetia.png",
+            "effect": "+2 Crypto. Place a random attack card costing less than 8 from your Discard pile here .  ",
+            "onReveal": [
+              {
+                "action": "placeCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "discard",
+                  "filter": {
+                    "cardType": "Character",
+                    "cardClass": "Attack",
+                    "maxCost": 7
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "id": "0:card-tyhihejn-2",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:card-xwyz1ked-2",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0:card-xwyz1ked-1",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "cardVP": 10,
+        "locationVP": 5,
+        "circuitVP": 0,
+        "effectVP": 1,
+        "destructionVP": 0
+      },
+      {
+        "total": 14,
+        "vpCards": [
+          {
+            "id": "1:card-tyhihejn-2",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "1:card-tyhihejn-1",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "1:card-y2pvqyqx-1",
+            "definitionId": "card-y2pvqyqx",
+            "name": "Bella the Blinding",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/bella-the-blinding.png",
+            "effect": "Ongoing: When the enemy repairs a server, Silence ALL their Ongoing cards.\n+1 Crypto",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "serverRepaired",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "silenceOngoing",
+                    "target": {
+                      "type": "card",
+                      "who": "opponent",
+                      "where": "board"
+                    }
+                  }
+                ],
+                "serverWhose": "opponent"
+              }
+            ]
+          },
+          {
+            "id": "1:card-xwyz1ked-1",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-xwyz1ked-2",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "1:card-t8s915o7-1",
+            "definitionId": "card-t8s915o7",
+            "name": "Bitten Brittin",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 5,
+            "power": 0,
+            "art": "/assets/card_art/uploads/bitten-brittin.png",
+            "effect": "Gain 2 Batz on top of your deck.  Absorb any Batz played here gaining its power and +1 crypto",
+            "onReveal": [
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "deck"
+                },
+                "amount": 2,
+                "cardIds": [
+                  "card-v25fcky3"
+                ]
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "whenPlayed",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "scope": "thisNode",
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-v25fcky3"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-tyhihejn-2",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "1:acquired-8",
+            "definitionId": "time-slide",
+            "name": "Time Slide",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/utility/superpositioning.png",
+            "effect": "You may discard 3 cards from your hand. If you do +5 Cards.",
+            "power": 1,
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              },
+              {
+                "action": "discardCards",
+                "amount": 3,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "optional": true,
+                "then": [
+                  {
+                    "action": "draw",
+                    "amount": 5,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "cardClass": "Utility"
+          },
+          {
+            "id": "1:acquired-5",
+            "definitionId": "cowl-obscyra",
+            "name": "Cowl Obscyra",
+            "type": "Character",
+            "cost": 5,
+            "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
+            "effect": "+2 Cards. +2 Crypto.",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "draw",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "cardClass": "Action"
+          },
+          {
+            "id": "1:rezz-razor-1",
+            "definitionId": "rezz-razor",
+            "name": "Rezz Razor",
+            "type": "Character",
+            "cost": 3,
+            "art": "/assets/card_art/chaos cards/attack/rezz-razor.png",
+            "effect": "Drain -75. +1 Card.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 75,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Exploit a vulnerability in the opponent's server."
+          },
+          {
+            "id": "1:generated-3",
+            "definitionId": "card-v25fcky3",
+            "name": "Batz",
+            "type": "Character",
+            "cardClass": "Horror",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/batz.png",
+            "effect": "Drain -20.  If another Batz is played here, merge with it.",
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:generated-4",
+            "definitionId": "card-v25fcky3",
+            "name": "Batz",
+            "type": "Character",
+            "cardClass": "Horror",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/batz.png",
+            "effect": "Drain -20.  If another Batz is played here, merge with it.",
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:rezz-blade-1",
+            "definitionId": "rezz-blade",
+            "name": "Rezz Blade",
+            "type": "Character",
+            "cost": 4,
+            "art": "/assets/card_art/chaos cards/attack/rezz-blade.png",
+            "effect": "Drain -100. +2 Cards.",
+            "power": 4,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 100,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Advanced exploit that drains power and generates resources."
+          },
+          {
+            "id": "1:card-tyhihejn-1",
+            "definitionId": "card-tyhihejn",
+            "name": "Rip Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 3,
+            "art": "/assets/card_art/uploads/rippack.png",
+            "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+            "onReveal": [
+              {
+                "action": "payCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 6,
+                "then": [
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 500
+                  },
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "optional": true
+              }
+            ]
+          },
+          {
+            "id": "1:chronos-cache-1",
+            "definitionId": "chronos-cache",
+            "name": "Crypt-Cache",
+            "type": "Crypto",
+            "cost": 8,
+            "art": "/assets/card_art/uploads/chronos-cache.png",
+            "effect": "+5 Crypto.",
+            "power": 1,
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 5
+              }
+            ],
+            "durationPeriod": "cycle",
+            "cryptoValue": 1
+          },
+          {
+            "id": "1:card-ln5eh8hf-1",
+            "definitionId": "card-ln5eh8hf",
+            "name": "Goetia",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 7,
+            "power": 1,
+            "art": "/assets/card_art/uploads/tia-goetia.png",
+            "effect": "+2 Crypto. Place a random attack card costing less than 8 from your Discard pile here .  ",
+            "onReveal": [
+              {
+                "action": "placeCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "discard",
+                  "filter": {
+                    "cardType": "Character",
+                    "cardClass": "Attack",
+                    "maxCost": 7
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "modifiers": [
+              {
+                "id": "mod-251",
+                "kind": "authored",
+                "modId": "mod-11bw0l2p",
+                "name": "The Healer",
+                "badge": "[◉+1HP]",
+                "onReveal": [
+                  {
+                    "action": "healCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode"
+                    },
+                    "amount": 1,
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  }
+                ],
+                "sourceName": "a private Circuit Reward"
+              }
+            ]
+          },
+          {
+            "id": "1:card-aro3pgdc-1",
+            "definitionId": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 4,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/crypto/print-crypto-echo.png",
+            "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "anyCardDestroyed",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 3
+                  }
+                ]
+              }
+            ],
+            "power": 1
+          },
+          {
+            "id": "1:acquired-7",
+            "definitionId": "kilo-cycle",
+            "name": "Crypto-Cycle",
+            "type": "Crypto",
+            "cost": 6,
+            "art": "/assets/card_art/base cards/utility/kilo-cycle.png",
+            "effect": "+3 Crypto.",
+            "power": 1,
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 3
+              }
+            ],
+            "durationPeriod": "cycle",
+            "cryptoValue": 3
+          },
+          {
+            "id": "1:card-qvwrh5kf-1",
+            "definitionId": "card-qvwrh5kf",
+            "name": "Crimson Brujo",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 7,
+            "power": 3,
+            "art": "/assets/card_art/uploads/crimson-brujo-2.png",
+            "effect": "Ongoing: When you repair your Server, Drain -100 from the enemy's.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "serverRepaired",
+                "then": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 100
+                  }
+                ],
+                "serverWhose": "self"
+              }
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:card-y2pvqyqx-1",
+            "definitionId": "card-y2pvqyqx",
+            "name": "Bella the Blinding",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 6,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/bella-the-blinding.png",
+            "effect": "Ongoing: When the enemy repairs a server, Silence ALL their Ongoing cards.\n+1 Crypto",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "serverRepaired",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "silenceOngoing",
+                    "target": {
+                      "type": "card",
+                      "who": "opponent",
+                      "where": "board"
+                    }
+                  }
+                ],
+                "serverWhose": "opponent"
+              }
+            ]
+          },
+          {
+            "id": "1:card-xwyz1ked-1",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-kcc86x0f-1",
+            "definitionId": "card-kcc86x0f",
+            "name": "Crypto-Drone",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 4,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/crypto-drone.png",
+            "effect": "Ongoing: When you play a Crypto card at this Location, +1 Crypto.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "whenPlayed",
+                "match": {
+                  "cardType": "Crypto"
+                },
+                "scope": "thisNode",
+                "actor": "self",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 1,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "power": 1
+          },
+          {
+            "id": "1:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:card-xwyz1ked-2",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "duration": 3,
+            "recurring": [],
+            "schedule": [
+              {
+                "at": 1,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 2,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "at": 3,
+                "timing": "start",
+                "effects": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "backup"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "cardVP": 10,
+        "locationVP": 4,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0
+      }
+    ],
+    "marketVp": [
+      0,
+      0
+    ],
+    "purchases": [
+      {
+        "cycle": 1,
+        "owner": 1,
+        "definitionId": "cowl-obscyra",
+        "name": "Cowl Obscyra",
+        "category": "Base",
+        "cost": 5,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 0,
+        "definitionId": "koppy-kat",
+        "name": "Koppy-Kat",
+        "category": "Chaos",
+        "cost": 7,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 1,
+        "definitionId": "kilo-cycle",
+        "name": "Crypto-Cycle",
+        "category": "Crypto",
+        "cost": 6,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 1,
+        "definitionId": "time-slide",
+        "name": "Time Slide",
+        "category": "Base",
+        "cost": 2,
+        "vp": 0
+      }
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "vp": [
+          12,
+          12
+        ],
+        "servers": [
+          3385,
+          3135
+        ],
+        "wallet": [
+          9,
+          7
+        ],
+        "locationsWon": [
+          0,
+          0
+        ],
+        "locations": [
+          {
+            "id": "penny-for-the-poor",
+            "name": "Penny for the poor",
+            "winner": null
+          },
+          {
+            "id": "location-4idhqez4",
+            "name": "3's Company",
+            "winner": null
+          },
+          {
+            "id": "ritual-mine",
+            "name": "The Hangout",
+            "winner": null
+          },
+          {
+            "id": "location-0pzdundr",
+            "name": "Crowed House",
+            "winner": null
+          },
+          {
+            "id": "location-6n85k3ai",
+            "name": "A Mayan Victory",
+            "winner": null
+          }
+        ],
+        "circuit": {
+          "rewardId": "reward-jfdvg12d",
+          "name": "The Healer",
+          "eligible": [
+            1
+          ],
+          "claimed": [
+            1
+          ]
+        },
+        "particleNode": 4,
+        "particleWinner": null,
+        "deckSize": [
+          16,
+          19
+        ],
+        "market": [
+          {
+            "id": "card-drqkc1mo",
+            "name": "Barltonio",
+            "category": "Base",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "cowl-obscyra",
+            "name": "Cowl Obscyra",
+            "category": "Base",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-k78ew0ce",
+            "name": "Not a Total Loss",
+            "category": "Chaos",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "koppy-kat",
+            "name": "Koppy-Kat",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "rezz-razor",
+            "name": "Rezz Razor",
+            "category": "Chaos",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "name": "Pihkal hound",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-tgyg8mea",
+            "name": "Astra Wraith",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "quantum-archive",
+            "name": "Quantum Archive",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 2,
+        "vp": [
+          16,
+          14
+        ],
+        "servers": [
+          3400,
+          2860
+        ],
+        "wallet": [
+          0,
+          9
+        ],
+        "locationsWon": [
+          0,
+          0
+        ],
+        "locations": [
+          {
+            "id": "trash-collector",
+            "name": "Trash collector",
+            "winner": null
+          },
+          {
+            "id": "location-0pzdundr",
+            "name": "Crowed House",
+            "winner": null
+          },
+          {
+            "id": "data-breach",
+            "name": "Make 'em bleed",
+            "winner": null
+          },
+          {
+            "id": "kull-kode",
+            "name": "Code Cull",
+            "winner": null
+          },
+          {
+            "id": "location-rroy4ez3",
+            "name": "Mill My Man",
+            "winner": null
+          }
+        ],
+        "circuit": {
+          "rewardId": "reward-d3vksy9u",
+          "name": "Hydra Bite",
+          "eligible": [
+            0
+          ],
+          "claimed": [
+            0
+          ]
+        },
+        "particleNode": 3,
+        "particleWinner": null,
+        "deckSize": [
+          17,
+          19
+        ],
+        "market": [
+          {
+            "id": "time-slide",
+            "name": "Time Slide",
+            "category": "Base",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "code-sniper",
+            "name": "Code Sniper",
+            "category": "Base",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "ms-mosquito",
+            "name": "Ms. Mosquito",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "kilo-cycle",
+            "name": "Crypto-Cycle",
+            "category": "Crypto",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "bloodlet-drone",
+            "name": "Bloodlet Drone",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "iterative-incubus",
+            "name": "Iterative Incubus",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-h4njgiff",
+            "name": "1nti",
+            "category": "VP",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "decks": [
+      {
+        "card-y2pvqyqx": 1,
+        "crypto-shyte": 3,
+        "card-t8s915o7": 1,
+        "card-aro3pgdc": 1,
+        "chronos-cache": 1,
+        "card-qvwrh5kf": 1,
+        "card-kcc86x0f": 1,
+        "koppy-kat": 1,
+        "card-tyhihejn": 2,
+        "eval-relocation-relay": 1,
+        "rezz-razor": 1,
+        "card-ln5eh8hf": 1,
+        "card-xwyz1ked": 2
+      },
+      {
+        "card-t8s915o7": 1,
+        "card-tyhihejn": 2,
+        "time-slide": 1,
+        "cowl-obscyra": 1,
+        "rezz-razor": 1,
+        "card-v25fcky3": 2,
+        "rezz-blade": 1,
+        "chronos-cache": 1,
+        "card-ln5eh8hf": 1,
+        "card-aro3pgdc": 1,
+        "kilo-cycle": 1,
+        "card-qvwrh5kf": 1,
+        "crypto-shyte": 3,
+        "card-y2pvqyqx": 1,
+        "card-xwyz1ked": 2,
+        "card-kcc86x0f": 1
+      }
+    ],
+    "aiSeats": [
+      1
+    ],
+    "telemetry": {
+      "events": 531,
+      "drainDealt": [
+        640,
+        215
+      ],
+      "restoreDone": [
+        115,
+        0
+      ],
+      "drainBySource": {
+        "card": [
+          390,
+          215
+        ],
+        "location": [
+          250,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "restoreBySource": {
+        "card": [
+          115,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "wastedRestores": [
+        0,
+        0
+      ],
+      "restoreEvents": [
+        1,
+        0
+      ],
+      "drainEvents": [
+        8,
+        4
+      ],
+      "drawn": [
+        16,
+        10
+      ],
+      "actionsGained": [
+        0,
+        0
+      ],
+      "cryptoGained": [
+        21,
+        16
+      ],
+      "vpGained": [
+        6,
+        4
+      ],
+      "powerIncreased": [
+        3,
+        0
+      ],
+      "cardPowerDrained": [
+        0,
+        0
+      ],
+      "cardPowerRestored": [
+        0,
+        0
+      ],
+      "cardsTrashed": [
+        0,
+        0
+      ],
+      "cardsDestroyed": [
+        0,
+        0
+      ],
+      "cryptoStolenBumped": [
+        0,
+        0
+      ],
+      "enemyAccesses": [
+        0,
+        0
+      ],
+      "destructions": [],
+      "cards": {
+        "rezz-razor": {
+          "definitionId": "rezz-razor",
+          "name": "Rezz Razor",
+          "cost": 3,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            2,
+            1
+          ],
+          "drain": [
+            150,
+            75
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            1
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-aro3pgdc": {
+          "definitionId": "card-aro3pgdc",
+          "name": "Crypto-Echo",
+          "cost": 4,
+          "type": "Crypto",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            1,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-t8s915o7": {
+          "definitionId": "card-t8s915o7",
+          "name": "Bitten Brittin",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            2
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "chronos-cache": {
+          "definitionId": "chronos-cache",
+          "name": "Crypt-Cache",
+          "cost": 8,
+          "type": "Crypto",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            5,
+            5
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "crypto-shyte": {
+          "definitionId": "crypto-shyte",
+          "name": "Crypto-Shyte",
+          "cost": 0,
+          "type": "Crypto",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-xwyz1ked": {
+          "definitionId": "card-xwyz1ked",
+          "name": "Calavera-Dorada",
+          "cost": 5,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            2,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            6,
+            3
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-v25fcky3": {
+          "definitionId": "card-v25fcky3",
+          "name": "Batz",
+          "cost": 0,
+          "type": "Character",
+          "cardClass": "Horror",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            40,
+            40
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "rezz-blade": {
+          "definitionId": "rezz-blade",
+          "name": "Rezz Blade",
+          "cost": 4,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            100,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-qvwrh5kf": {
+          "definitionId": "card-qvwrh5kf",
+          "name": "Crimson Brujo",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            100,
+            100
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-y2pvqyqx": {
+          "definitionId": "card-y2pvqyqx",
+          "name": "Bella the Blinding",
+          "cost": 6,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-kcc86x0f": {
+          "definitionId": "card-kcc86x0f",
+          "name": "Crypto-Drone",
+          "cost": 4,
+          "type": "Crypto",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "koppy-kat": {
+          "definitionId": "koppy-kat",
+          "name": "Koppy-Kat",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Hacker",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-tyhihejn": {
+          "definitionId": "card-tyhihejn",
+          "name": "Rip Pack",
+          "cost": 6,
+          "type": "VP",
+          "cardClass": "Volume",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            115,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            6,
+            0
+          ],
+          "vp": [
+            1,
+            0
+          ]
+        },
+        "eval-relocation-relay": {
+          "definitionId": "eval-relocation-relay",
+          "name": "Jump ship",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            1,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-ln5eh8hf": {
+          "definitionId": "card-ln5eh8hf",
+          "name": "Goetia",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "locations": {
+        "location-6n85k3ai": {
+          "name": "A Mayan Victory",
+          "drain": [
+            150,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "location-0pzdundr": {
+          "name": "Crowed House",
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            3
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "data-breach": {
+          "name": "Make 'em bleed",
+          "drain": [
+            100,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "circuit": {},
+      "perCycle": [
+        {
+          "cycle": 1,
+          "drain": [
+            365,
+            115
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 255
+        },
+        {
+          "cycle": 2,
+          "drain": [
+            275,
+            100
+          ],
+          "restore": [
+            115,
+            0
+          ],
+          "events": 275
+        },
+        {
+          "cycle": 3,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 1
+        }
+      ],
+      "failedOutcomes": [
+        4,
+        5
+      ],
+      "randomResults": 0,
+      "choices": [
+        5,
+        5
+      ]
+    },
+    "decisions": [
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crypto-Echo",
+        "definitionId": "card-aro3pgdc",
+        "node": 3,
+        "location": "Crowed House",
+        "priority": 12.5,
+        "nodeScore": 71.49,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Bitten Brittin",
+        "definitionId": "card-t8s915o7",
+        "node": 2,
+        "location": "The Hangout",
+        "priority": 12,
+        "nodeScore": 30,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Rezz Razor",
+        "definitionId": "rezz-razor",
+        "node": 2,
+        "location": "The Hangout",
+        "priority": 3.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Crypt-Cache",
+        "definitionId": "chronos-cache",
+        "node": 2,
+        "location": "The Hangout",
+        "priority": 0.5,
+        "nodeScore": 54,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 0,
+        "location": "Penny for the poor",
+        "priority": 0.5,
+        "nodeScore": 42.12,
+        "locationStake": -5.96,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Calavera-Dorada",
+        "definitionId": "card-xwyz1ked",
+        "node": 1,
+        "location": "3's Company",
+        "priority": 12.5,
+        "nodeScore": 67.53,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 4,
+        "location": "A Mayan Victory",
+        "priority": 0.5,
+        "nodeScore": 53.16,
+        "locationStake": -2.28,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 0,
+        "location": "Penny for the poor",
+        "priority": 0.5,
+        "nodeScore": 39.12,
+        "locationStake": -5.96,
+        "options": 5
+      },
+      {
+        "kind": "circuit",
+        "cycle": 1,
+        "owner": 1,
+        "rewardId": "reward-jfdvg12d",
+        "name": "The Healer"
+      },
+      {
+        "kind": "choice",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "source": "a private Circuit Reward",
+        "prompt": "a private Circuit Reward: Choose a card to receive The Healer.",
+        "picked": [
+          "Goetia"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 7,
+        "phase": "economy",
+        "bought": "Cowl Obscyra",
+        "cost": 5,
+        "plan": [
+          "Cowl Obscyra"
+        ],
+        "alternatives": [
+          {
+            "name": "Cowl Obscyra",
+            "cost": 5,
+            "score": 7.72
+          }
+        ],
+        "offered": [
+          {
+            "id": "cowl-obscyra",
+            "score": 7.72
+          },
+          {
+            "id": "card-k78ew0ce",
+            "score": null
+          },
+          {
+            "id": "koppy-kat",
+            "score": null
+          },
+          {
+            "id": "rezz-razor",
+            "score": null
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "score": null
+          },
+          {
+            "id": "card-tgyg8mea",
+            "score": null
+          },
+          {
+            "id": "quantum-archive",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 1,
+        "owner": 1,
+        "walletLeft": 2,
+        "phase": "economy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Bella the Blinding",
+        "definitionId": "card-y2pvqyqx",
+        "node": 0,
+        "location": "Trash collector",
+        "priority": 22.5,
+        "nodeScore": 71.88,
+        "locationStake": 3.96,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crimson Brujo",
+        "definitionId": "card-qvwrh5kf",
+        "node": 2,
+        "location": "Make 'em bleed",
+        "priority": 13.5,
+        "nodeScore": 66.06,
+        "locationStake": 2.02,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Crypto-Drone",
+        "definitionId": "card-kcc86x0f",
+        "node": 2,
+        "location": "Make 'em bleed",
+        "priority": 12.5,
+        "nodeScore": 63.06,
+        "locationStake": 2.02,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Rip Pack",
+        "definitionId": "card-tyhihejn",
+        "node": 4,
+        "location": "Mill My Man",
+        "priority": 10.5,
+        "nodeScore": 62.67,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "source": "Rip Pack",
+        "prompt": "Rip Pack: Pay 6 Crypto?",
+        "picked": [
+          "Decline"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Rip Pack",
+        "definitionId": "card-tyhihejn",
+        "node": 4,
+        "location": "Mill My Man",
+        "priority": 10.5,
+        "nodeScore": 59.67,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Jump ship",
+        "definitionId": "eval-relocation-relay",
+        "node": 3,
+        "location": "Code Cull",
+        "priority": 1,
+        "nodeScore": 44.1,
+        "locationStake": -5.3,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Goetia",
+        "definitionId": "card-ln5eh8hf",
+        "node": 1,
+        "location": "Crowed House",
+        "priority": 0.5,
+        "nodeScore": 25.49,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "Crowed House",
+        "priority": 0.5,
+        "nodeScore": 38.49,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "source": "Rip Pack",
+        "prompt": "Rip Pack: Pay 6 Crypto?",
+        "picked": [
+          "Decline"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "source": "Jump ship",
+        "prompt": "Jump ship: choose your revealed card to move.",
+        "picked": [
+          "Crimson Brujo · Node 3"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "source": "Jump ship",
+        "prompt": "Jump ship: move Crimson Brujo to which Node?",
+        "picked": [
+          "Node 2"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft",
+        "cycle": 2,
+        "owner": 1,
+        "wallet": 9,
+        "phase": "economy",
+        "bought": "Crypto-Cycle",
+        "cost": 6,
+        "plan": [
+          "Crypto-Cycle",
+          "Time Slide"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Cycle",
+            "cost": 6,
+            "score": 16.68
+          },
+          {
+            "name": "Time Slide",
+            "cost": 2,
+            "score": 10.23
+          },
+          {
+            "name": "Code Sniper",
+            "cost": 6,
+            "score": 3.83
+          }
+        ],
+        "offered": [
+          {
+            "id": "time-slide",
+            "score": 10.23
+          },
+          {
+            "id": "code-sniper",
+            "score": 3.83
+          },
+          {
+            "id": "ms-mosquito",
+            "score": null
+          },
+          {
+            "id": "kilo-cycle",
+            "score": 16.68
+          },
+          {
+            "id": "bloodlet-drone",
+            "score": null
+          },
+          {
+            "id": "iterative-incubus",
+            "score": null
+          },
+          {
+            "id": "card-h4njgiff",
+            "score": null
+          },
+          {
+            "id": "vault-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft",
+        "cycle": 2,
+        "owner": 1,
+        "wallet": 3,
+        "phase": "economy",
+        "bought": "Time Slide",
+        "cost": 2,
+        "plan": [
+          "Time Slide"
+        ],
+        "alternatives": [
+          {
+            "name": "Time Slide",
+            "cost": 2,
+            "score": 10.11
+          }
+        ],
+        "offered": [
+          {
+            "id": "time-slide",
+            "score": 10.11
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 2,
+        "owner": 1,
+        "walletLeft": 1,
+        "phase": "economy"
+      }
+    ]
+  }
+}

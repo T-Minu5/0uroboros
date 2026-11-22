@@ -82,16 +82,18 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
       <NumberRow label='Primary Server' hint='For destroying it' value={draft.serverVP.primary} base={current.serverVP.primary} max={SERVER_VP_MAX} disabled={locked} onChange={primary => set({ serverVP: { ...draft.serverVP, primary } })}/>
       <NumberRow label='Backup Server' hint='For destroying it' value={draft.serverVP.backup} base={current.serverVP.backup} max={SERVER_VP_MAX} disabled={locked} onChange={backup => set({ serverVP: { ...draft.serverVP, backup } })}/>
       <NumberRow label='Node win' hint='Each Collapse; ties give 0' value={draft.nodeWinVP} base={current.nodeWinVP} max={NODE_WIN_VP_MAX} disabled={locked} onChange={nodeWinVP => set({ nodeWinVP })}/>
-      <NumberRow label='Most Circuits' hint='End of game; ties give 0' value={draft.mostCircuitsBonusVP} base={current.mostCircuitsBonusVP} max={MOST_CIRCUITS_BONUS_VP_MAX} disabled={locked} onChange={mostCircuitsBonusVP => set({ mostCircuitsBonusVP })}/>
+      <NumberRow label='Most Circuits' hint={draft.endGameAwardsOn ? 'End of game; ties give 0' : 'Off with End-game VP'} value={draft.mostCircuitsBonusVP} base={current.mostCircuitsBonusVP} max={MOST_CIRCUITS_BONUS_VP_MAX} disabled={locked || !draft.endGameAwardsOn} onChange={mostCircuitsBonusVP => set({ mostCircuitsBonusVP })}/>
     </Group>
 
     <Group title='End-game awards'>
+      <div className={`lr-row${flag('endGameAwardsOn')}`}><Switch label='End-game VP' hint='Awards and the Most Circuits bonus' on={draft.endGameAwardsOn} disabled={locked} onChange={endGameAwardsOn => set({ endGameAwardsOn })}/></div>
+      <div className={`lr-row${flag('endGameAwardsPlayerChoice')}`}><Switch label='End-game VP settings' hint={draft.endGameAwardsPlayerChoice ? 'Players can turn End-game VP on or off in Configure' : 'Not a Configure choice; this epoch decides'} on={draft.endGameAwardsPlayerChoice} disabled={locked} onChange={endGameAwardsPlayerChoice => set({ endGameAwardsPlayerChoice })}/></div>
       <ul className='lr-awards'>{(Object.keys(draft.endGameAwards) as EndGameAwardId[]).map(id => {
         const award = draft.endGameAwards[id];
         const changed = changedKeys.has(`award.${id}.enabled`) || changedKeys.has(`award.${id}.vp`);
         return <li key={id} className={changed ? 'is-changed' : undefined}>
-          <Switch label={END_GAME_AWARD_LABELS[id]} on={award.enabled} disabled={locked} onChange={enabled => setAward(id, { enabled })}/>
-          <input type='number' inputMode='numeric' aria-label={`${END_GAME_AWARD_LABELS[id]} VP`} min={0} max={END_GAME_AWARD_VP_MAX} value={award.vp} disabled={locked || !award.enabled} onChange={event => setAward(id, { vp: clamp(event.target.value, END_GAME_AWARD_VP_MAX) })}/>
+          <Switch label={END_GAME_AWARD_LABELS[id]} on={award.enabled} disabled={locked || !draft.endGameAwardsOn} onChange={enabled => setAward(id, { enabled })}/>
+          <input type='number' inputMode='numeric' aria-label={`${END_GAME_AWARD_LABELS[id]} VP`} min={0} max={END_GAME_AWARD_VP_MAX} value={award.vp} disabled={locked || !award.enabled || !draft.endGameAwardsOn} onChange={event => setAward(id, { vp: clamp(event.target.value, END_GAME_AWARD_VP_MAX) })}/>
         </li>;
       })}</ul>
     </Group>

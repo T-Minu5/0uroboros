@@ -1,0 +1,3509 @@
+{
+  "gameId": "game-mwr2ubj5",
+  "version": 37,
+  "startedAt": "2026-11-22T00:08:47.229Z",
+  "finished": false,
+  "notes": [
+    "Cycle 1: VP 2-2 (human-me), Servers 3460/3460, Locations won 0-0, Draft wallets 6/2. Human bought Astra Wraith; I bought Crypto-Canary.",
+    "Observation: the human's Draft wallet (6) outpaces mine (2). Their economy is ahead.",
+    "Cycle 2: VP 5-5 (human-me), Servers 3450/3420, Locations won 1-3, Draft wallets 4/12. Human bought Rezz Blade; I bought Crypto-Heist, Crypto-Heist.",
+    "Cycle 3: VP 7-7 (human-me), Servers 3380/3380, Locations won 2-2, Draft wallets 0/6. Human bought nothing; I bought Surge Splitter.",
+    "Cycle 4: VP 12-7 (human-me), Servers 3325/3150, Locations won 1-1, Draft wallets 4/3. Human bought Deepfake; I bought nothing.",
+    "Observation: the human already owns 2 Chaos cards by Cycle 4 - an early-aggression line. Watch my Servers."
+  ],
+  "report": {
+    "strategyVersion": 37,
+    "strategyExperiment": null,
+    "cycle": 5,
+    "phase": "reveal",
+    "winner": null,
+    "endedReason": null,
+    "finalVP": [
+      12,
+      7
+    ],
+    "servers": [
+      3325,
+      3150
+    ],
+    "finalScore": [
+      {
+        "total": 12,
+        "vpCards": [
+          {
+            "id": "0:acquired-6",
+            "definitionId": "card-tgyg8mea",
+            "name": "Astra Wraith",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 0,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/astra-wraith.png",
+            "effect": "Steal 1 Power from the strongest revealed enemy card. Enemy must discard a card from their hand. Repair +50.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "board"
+                },
+                "amount": -1,
+                "pick": {
+                  "mode": "strongest"
+                }
+              },
+              {
+                "action": "discardCards",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "hand"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "choose"
+                }
+              },
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                },
+                "amount": 50
+              }
+            ],
+            "powerDelta": 2
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "0:acquired-13",
+            "definitionId": "rezz-blade",
+            "name": "Rezz Blade",
+            "type": "Character",
+            "cost": 4,
+            "art": "/assets/card_art/chaos cards/attack/rezz-blade.png",
+            "effect": "Drain -100. +2 Cards.",
+            "power": 4,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 100,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Advanced exploit that drains power and generates resources.",
+            "modifiers": [
+              {
+                "id": "mod-794",
+                "kind": "authored",
+                "modId": "mod-dqt5egkz",
+                "name": "Lil Prick",
+                "badge": "[↻-25]",
+                "recurring": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 25
+                  }
+                ],
+                "sourceName": "Lil Prick"
+              }
+            ]
+          },
+          {
+            "id": "0:card-vvtftu3v-1",
+            "definitionId": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 7,
+            "power": 3,
+            "art": "/assets/card_art/uploads/marlie-murder.png",
+            "effect": "Destroy a  4 cost or less revealed enemy card here.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "thisNode",
+                  "filter": {
+                    "maxCost": 4
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ]
+          },
+          {
+            "id": "0:card-vvtftu3v-2",
+            "definitionId": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 7,
+            "power": 3,
+            "art": "/assets/card_art/uploads/marlie-murder.png",
+            "effect": "Destroy a  4 cost or less revealed enemy card here.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "thisNode",
+                  "filter": {
+                    "maxCost": 4
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:card-drqkc1mo-1",
+            "definitionId": "card-drqkc1mo",
+            "name": "Barltonio",
+            "type": "Character",
+            "cardClass": "Action",
+            "generated": false,
+            "cost": 8,
+            "power": 1,
+            "art": "/assets/card_art/uploads/barltonio-2.png",
+            "effect": "Ongoing: No more cards can be played here. Cards can still move here.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "blockPlays"
+              }
+            ],
+            "powerDelta": 1,
+            "modifiers": [
+              {
+                "id": "mod-1119",
+                "kind": "doublePrintedEffects",
+                "sourceName": "a private Circuit Reward"
+              }
+            ],
+            "basePower": 0
+          },
+          {
+            "id": "0:generated-8",
+            "definitionId": "card-v25fcky3",
+            "name": "Batz",
+            "type": "Character",
+            "cardClass": "Horror",
+            "generated": true,
+            "cost": 0,
+            "power": 4,
+            "art": "/assets/card_art/uploads/batz.png",
+            "effect": "Drain -20. Drain -20. Drain -20. Drain -20. If: When you reveal a second card card-v25fcky3 at this Location, Merge with another copy of this card, absorbing its Power. If: When you reveal a second card card-v25fcky3 at this Location, Merge with another copy of this card, absorbing its Power. If: When you reveal a second card card-v25fcky3 at this Location, Merge with another copy of this card, absorbing its Power. If: When you reveal a second card card-v25fcky3 at this Location, Merge with another copy of this card, absorbing its Power.",
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              },
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              },
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              },
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              },
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              },
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              },
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 3,
+            "basePower": 1
+          },
+          {
+            "id": "0:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:card-f7cwhyq6-1",
+            "definitionId": "card-f7cwhyq6",
+            "name": "3R14N - 34N6!",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 6,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/3r41n-34n6.png",
+            "effect": "+1 Crypto. Ongoing: When an enemy card attacks your crypto, destroy it.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "power": 1,
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "enemyAttacksCrypto",
+                "then": [
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "opponent",
+                      "where": "board",
+                      "relation": "trigger"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "powerDelta": 1,
+            "basePower": 1
+          },
+          {
+            "id": "0:card-6qgklfyk-1",
+            "definitionId": "card-6qgklfyk",
+            "name": "T-Minu5",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 7,
+            "power": 1,
+            "art": "/assets/card_art/uploads/t-minu5.png",
+            "effect": "+1 Card. Ongoing: When an enemy moves a card, destroy it, then +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "cardMoved",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 3,
+                    "then": [
+                      {
+                        "action": "destroyCard",
+                        "target": {
+                          "type": "card",
+                          "who": "opponent",
+                          "where": "board",
+                          "relation": "trigger"
+                        },
+                        "pick": {
+                          "mode": "choose"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "actor": "opponent"
+              }
+            ]
+          },
+          {
+            "id": "0:card-t8s915o7-1",
+            "definitionId": "card-t8s915o7",
+            "name": "Bitten Brittin",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 5,
+            "power": 2,
+            "art": "/assets/card_art/uploads/bitten-brittin.png",
+            "effect": "Gain 2 Batz on top of your deck.  Absorb any Batz played here gaining its power and +1 crypto",
+            "onReveal": [
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "deck"
+                },
+                "amount": 2,
+                "cardIds": [
+                  "card-v25fcky3"
+                ]
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "whenPlayed",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "scope": "thisNode",
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-v25fcky3"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 2,
+            "modifiers": [
+              {
+                "id": "mod-285",
+                "kind": "authored",
+                "modId": "mod-qpd0y5pc",
+                "name": "Righty",
+                "badge": "[◉NODE]",
+                "onReveal": [
+                  {
+                    "action": "transferPower",
+                    "target": {
+                      "type": "node",
+                      "which": "neighbours"
+                    },
+                    "amount": 1,
+                    "direction": "right",
+                    "flow": "push"
+                  }
+                ],
+                "sourceName": "a private Circuit Reward"
+              }
+            ],
+            "basePower": 0
+          },
+          {
+            "id": "0:card-4sxu69gf-1",
+            "definitionId": "card-4sxu69gf",
+            "name": "Crypto-Heist",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 5,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/crypto-theif.png",
+            "effect": "Steal 2 Crypto from enemy wallet.",
+            "onReveal": [
+              {
+                "action": "stealCrypto",
+                "target": {
+                  "type": "zone",
+                  "who": "opponent",
+                  "zone": "wallet"
+                },
+                "amount": 2
+              }
+            ],
+            "power": 1,
+            "powerDelta": 1,
+            "basePower": 0
+          },
+          {
+            "id": "0:acquired-19",
+            "definitionId": "deepfake",
+            "name": "Deepfake",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "power": 2,
+            "cost": 4,
+            "art": "/assets/card_art/uploads/deepfake.png",
+            "effect": "Copy On Reveal text from a random card in the enemy deck.",
+            "onReveal": [
+              {
+                "action": "copyText",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "deck"
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ]
+          },
+          {
+            "id": "0:acquired-6",
+            "definitionId": "card-tgyg8mea",
+            "name": "Astra Wraith",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 5,
+            "power": 2,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/astra-wraith.png",
+            "effect": "Steal 1 Power from the strongest revealed enemy card. Enemy must discard a card from their hand. Repair +50.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "board"
+                },
+                "amount": -1,
+                "pick": {
+                  "mode": "strongest"
+                }
+              },
+              {
+                "action": "discardCards",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "hand"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "choose"
+                }
+              },
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                },
+                "amount": 50
+              }
+            ],
+            "powerDelta": 2,
+            "basePower": 0
+          },
+          {
+            "id": "0:atomic-mass-1",
+            "definitionId": "atomic-mass",
+            "name": "Atomic Unit",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/action/atomic-mass.png",
+            "effect": "+1 Card for the next 4 turns. You may move this once.",
+            "power": 3,
+            "duration": 4,
+            "durationPeriod": "runtime",
+            "cardClass": "Action",
+            "recurring": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "powerDelta": 1,
+            "basePower": 2
+          }
+        ],
+        "cardVP": 2,
+        "locationVP": 10,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0
+      },
+      {
+        "total": 7,
+        "vpCards": [],
+        "ownedDeck": [
+          {
+            "id": "1:card-vvtftu3v-1",
+            "definitionId": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 7,
+            "power": 3,
+            "art": "/assets/card_art/uploads/marlie-murder.png",
+            "effect": "Destroy a  4 cost or less revealed enemy card here.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "thisNode",
+                  "filter": {
+                    "maxCost": 4
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:acquired-14",
+            "definitionId": "eval-signal-surveyor",
+            "name": "Surge Splitter",
+            "type": "Character",
+            "power": 4,
+            "cost": 6,
+            "effect": "Push or pull 2 power. +1 Card. +2 Crypto.",
+            "art": "/assets/card_art/uploads/surge-splitter.png",
+            "onReveal": [
+              {
+                "action": "transferPower",
+                "amount": 2,
+                "target": {
+                  "type": "node",
+                  "which": "neighbours"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "cardClass": "Utility"
+          },
+          {
+            "id": "1:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:acquired-12",
+            "definitionId": "card-4sxu69gf",
+            "name": "Crypto-Heist",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 5,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/crypto-theif.png",
+            "effect": "Steal 2 Crypto from enemy wallet.",
+            "onReveal": [
+              {
+                "action": "stealCrypto",
+                "target": {
+                  "type": "zone",
+                  "who": "opponent",
+                  "zone": "wallet"
+                },
+                "amount": 2
+              }
+            ],
+            "power": 0
+          },
+          {
+            "id": "1:generated-10",
+            "definitionId": "card-v25fcky3",
+            "name": "Batz",
+            "type": "Character",
+            "cardClass": "Horror",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/batz.png",
+            "effect": "Drain -20.  If another Batz is played here, merge with it.",
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              }
+            ],
+            "modifiers": [
+              {
+                "id": "mod-555",
+                "kind": "authored",
+                "modId": "mod-dqt5egkz",
+                "name": "Lil Prick",
+                "badge": "[↻-25]",
+                "recurring": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 25
+                  }
+                ],
+                "sourceName": "a private Circuit Reward"
+              }
+            ]
+          },
+          {
+            "id": "1:card-4sxu69gf-1",
+            "definitionId": "card-4sxu69gf",
+            "name": "Crypto-Heist",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 5,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/crypto-theif.png",
+            "effect": "Steal 2 Crypto from enemy wallet.",
+            "onReveal": [
+              {
+                "action": "stealCrypto",
+                "target": {
+                  "type": "zone",
+                  "who": "opponent",
+                  "zone": "wallet"
+                },
+                "amount": 2
+              }
+            ],
+            "power": 0
+          },
+          {
+            "id": "1:card-drqkc1mo-1",
+            "definitionId": "card-drqkc1mo",
+            "name": "Barltonio",
+            "type": "Character",
+            "cardClass": "Action",
+            "generated": false,
+            "cost": 8,
+            "power": 0,
+            "art": "/assets/card_art/uploads/barltonio-2.png",
+            "effect": "Ongoing: No more cards can be played here. Cards can still move here.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "blockPlays"
+              }
+            ]
+          },
+          {
+            "id": "1:atomic-unit-1",
+            "definitionId": "atomic-unit",
+            "name": "Atomic Number",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/action/atomic-unit.png",
+            "effect": "+1 Crypto. You may move this once",
+            "power": 2,
+            "durationPeriod": "runtime",
+            "cardClass": "Action",
+            "recurring": [],
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "selfMove": "cycle"
+          },
+          {
+            "id": "1:card-t8s915o7-1",
+            "definitionId": "card-t8s915o7",
+            "name": "Bitten Brittin",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 5,
+            "power": 2,
+            "art": "/assets/card_art/uploads/bitten-brittin.png",
+            "effect": "Gain 2 Batz on top of your deck.  Absorb any Batz played here gaining its power and +1 crypto",
+            "onReveal": [
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "deck"
+                },
+                "amount": 2,
+                "cardIds": [
+                  "card-v25fcky3"
+                ]
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "whenPlayed",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "scope": "thisNode",
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-v25fcky3"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 2,
+            "basePower": 0
+          },
+          {
+            "id": "1:card-vvtftu3v-2",
+            "definitionId": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 7,
+            "power": 3,
+            "art": "/assets/card_art/uploads/marlie-murder.png",
+            "effect": "Destroy a  4 cost or less revealed enemy card here.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "thisNode",
+                  "filter": {
+                    "maxCost": 4
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ]
+          },
+          {
+            "id": "1:card-f7cwhyq6-1",
+            "definitionId": "card-f7cwhyq6",
+            "name": "3R14N - 34N6!",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 6,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/3r41n-34n6.png",
+            "effect": "+1 Crypto. Ongoing: When an enemy card attacks your crypto, destroy it.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "power": 1,
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "enemyAttacksCrypto",
+                "then": [
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "opponent",
+                      "where": "board",
+                      "relation": "trigger"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:acquired-5",
+            "definitionId": "crypto-canary",
+            "name": "Crypto-Canary",
+            "type": "Crypto",
+            "power": 2,
+            "cost": 2,
+            "cryptoValue": 1,
+            "art": "/assets/card_art/uploads/crypto-canary.png",
+            "effect": "On Reveal: +1 Crypto. Ongoing: If the enemy accesses your deck or hand +5 Crypto. Can move once a Cycle.",
+            "selfMove": "cycle",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "listenAccess",
+                "whose": "enemyAccessesYours",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 5,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:atomic-mass-1",
+            "definitionId": "atomic-mass",
+            "name": "Atomic Unit",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/action/atomic-mass.png",
+            "effect": "+1 Card for the next 4 turns. You may move this once.",
+            "power": 2,
+            "duration": 4,
+            "durationPeriod": "runtime",
+            "cardClass": "Action",
+            "recurring": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "id": "1:card-6qgklfyk-1",
+            "definitionId": "card-6qgklfyk",
+            "name": "T-Minu5",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 7,
+            "power": 1,
+            "art": "/assets/card_art/uploads/t-minu5.png",
+            "effect": "+1 Card. Ongoing: When an enemy moves a card, destroy it, then +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "cardMoved",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 3,
+                    "then": [
+                      {
+                        "action": "destroyCard",
+                        "target": {
+                          "type": "card",
+                          "who": "opponent",
+                          "where": "board",
+                          "relation": "trigger"
+                        },
+                        "pick": {
+                          "mode": "choose"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "actor": "opponent"
+              }
+            ]
+          },
+          {
+            "id": "1:generated-18",
+            "definitionId": "card-v25fcky3",
+            "name": "Batz",
+            "type": "Character",
+            "cardClass": "Horror",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "art": "/assets/card_art/uploads/batz.png",
+            "effect": "Drain -20.  If another Batz is played here, merge with it.",
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 20
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "twoAtLocation",
+                "match": {
+                  "definitionId": "card-v25fcky3"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "this": true
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 1,
+            "basePower": 1
+          }
+        ],
+        "cardVP": 0,
+        "locationVP": 7,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0
+      }
+    ],
+    "marketVp": [
+      2,
+      0
+    ],
+    "purchases": [
+      {
+        "cycle": 1,
+        "owner": 1,
+        "definitionId": "crypto-canary",
+        "name": "Crypto-Canary",
+        "category": "Crypto",
+        "cost": 2,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 0,
+        "definitionId": "card-tgyg8mea",
+        "name": "Astra Wraith",
+        "category": "VP",
+        "cost": 5,
+        "vp": 2
+      },
+      {
+        "cycle": 2,
+        "owner": 1,
+        "definitionId": "card-4sxu69gf",
+        "name": "Crypto-Heist",
+        "category": "Crypto",
+        "cost": 5,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 1,
+        "definitionId": "card-4sxu69gf",
+        "name": "Crypto-Heist",
+        "category": "Crypto",
+        "cost": 5,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 0,
+        "definitionId": "rezz-blade",
+        "name": "Rezz Blade",
+        "category": "Chaos",
+        "cost": 4,
+        "vp": 0
+      },
+      {
+        "cycle": 3,
+        "owner": 1,
+        "definitionId": "eval-signal-surveyor",
+        "name": "Surge Splitter",
+        "category": "Base",
+        "cost": 6,
+        "vp": 0
+      },
+      {
+        "cycle": 4,
+        "owner": 0,
+        "definitionId": "deepfake",
+        "name": "Deepfake",
+        "category": "Chaos",
+        "cost": 4,
+        "vp": 0
+      }
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "vp": [
+          2,
+          2
+        ],
+        "servers": [
+          3460,
+          3460
+        ],
+        "wallet": [
+          6,
+          2
+        ],
+        "locationsWon": [
+          0,
+          0
+        ],
+        "locations": [
+          {
+            "id": "loc-neighbour-beacon",
+            "name": "Lucky Loser",
+            "winner": null
+          },
+          {
+            "id": "location-785bvq7y",
+            "name": "Oh, Good For You!",
+            "winner": null
+          },
+          {
+            "id": "location-huzvzstj",
+            "name": "Hot Oil Spa",
+            "winner": null
+          },
+          {
+            "id": "loc-vamping-grounds",
+            "name": "Vamping Grounds",
+            "winner": null
+          },
+          {
+            "id": "boost-juice",
+            "name": "Boost Juice",
+            "winner": null
+          }
+        ],
+        "circuit": {
+          "rewardId": "reward-qpd0nht2",
+          "name": "Righty",
+          "eligible": [
+            0
+          ],
+          "claimed": [
+            0
+          ]
+        },
+        "particleNode": 3,
+        "particleWinner": null,
+        "deckSize": [
+          14,
+          14
+        ],
+        "market": [
+          {
+            "id": "holly-hedge",
+            "name": "Holly Hedge",
+            "category": "Base",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "slash-dot",
+            "name": "Slash-Dot",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "chronos-cache",
+            "name": "Crypt-Cache",
+            "category": "Crypto",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "crypto-canary",
+            "name": "Crypto-Canary",
+            "category": "Crypto",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "1337_speaker",
+            "name": "1337 Speaker",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-tgyg8mea",
+            "name": "Astra Wraith",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-dr79o1is",
+            "name": "Recover-Continuity",
+            "category": "VP",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 2,
+        "vp": [
+          5,
+          5
+        ],
+        "servers": [
+          3450,
+          3420
+        ],
+        "wallet": [
+          4,
+          12
+        ],
+        "locationsWon": [
+          1,
+          3
+        ],
+        "locations": [
+          {
+            "id": "location-26uysel6",
+            "name": "Triple Lindy",
+            "winner": null
+          },
+          {
+            "id": "loc-vamping-grounds",
+            "name": "Vamping Grounds",
+            "winner": 1
+          },
+          {
+            "id": "loc-warded-gate",
+            "name": "Not Welcome",
+            "winner": 1
+          },
+          {
+            "id": "location-4idhqez4",
+            "name": "3's Company",
+            "winner": 0
+          },
+          {
+            "id": "wing-clip",
+            "name": "Wing clip",
+            "winner": 1
+          }
+        ],
+        "circuit": {
+          "rewardId": "reward-fa5nxeut",
+          "name": "Lil Prick",
+          "eligible": [
+            1
+          ],
+          "claimed": [
+            1
+          ]
+        },
+        "particleNode": 0,
+        "particleWinner": null,
+        "deckSize": [
+          14,
+          15
+        ],
+        "market": [
+          {
+            "id": "card-m3yp0692",
+            "name": "Scanner Cloak",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "eval-forked-signal",
+            "name": "Agent-Reaper",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-4sxu69gf",
+            "name": "Crypto-Heist",
+            "category": "Crypto",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "rezz-blade",
+            "name": "Rezz Blade",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "sudo-demiurge",
+            "name": "Sudo Demiurge",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-099bvoal",
+            "name": "i0N",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "basic-encryption",
+            "name": "Basic Encryption",
+            "category": "VP",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 3,
+        "vp": [
+          7,
+          7
+        ],
+        "servers": [
+          3380,
+          3380
+        ],
+        "wallet": [
+          0,
+          6
+        ],
+        "locationsWon": [
+          2,
+          2
+        ],
+        "locations": [
+          {
+            "id": "loc-neighbour-beacon",
+            "name": "Lucky Loser",
+            "winner": null
+          },
+          {
+            "id": "loc-departure-lounge",
+            "name": "Departure Lounge",
+            "winner": 1
+          },
+          {
+            "id": "location-hgfdhsdp",
+            "name": "Absolute Horror",
+            "winner": 0
+          },
+          {
+            "id": "location-tua216cd",
+            "name": "A Good Mix",
+            "winner": 0
+          },
+          {
+            "id": "loc-vamping-grounds",
+            "name": "Vamping Grounds",
+            "winner": 1
+          }
+        ],
+        "circuit": {
+          "rewardId": "reward-fa5nxeut",
+          "name": "Lil Prick",
+          "eligible": [
+            0,
+            1
+          ],
+          "claimed": [
+            1,
+            0
+          ]
+        },
+        "particleNode": 4,
+        "particleWinner": 1,
+        "deckSize": [
+          14,
+          17
+        ],
+        "market": [
+          {
+            "id": "card-dtwoicuu",
+            "name": "The Heisenberg Hag",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "eval-signal-surveyor",
+            "name": "Surge Splitter",
+            "category": "Base",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-vwe403ql",
+            "name": "Tulpa-Polymer",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-99gh1q94",
+            "name": "Agent Bateman",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-q6u1qrf2",
+            "name": "Glitch-Witch",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "the-azimuthal-kill",
+            "name": "The Azimuthal Kill",
+            "category": "Chaos",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "lana-lune",
+            "name": "Luz-del-501",
+            "category": "VP",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "quantum-archive",
+            "name": "Quantum Archive",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 4,
+        "vp": [
+          12,
+          7
+        ],
+        "servers": [
+          3325,
+          3150
+        ],
+        "wallet": [
+          4,
+          3
+        ],
+        "locationsWon": [
+          1,
+          1
+        ],
+        "locations": [
+          {
+            "id": "get-out",
+            "name": "Get Lost",
+            "winner": null
+          },
+          {
+            "id": "loc-echo-chamber",
+            "name": "Echo Chamber",
+            "winner": null
+          },
+          {
+            "id": "loc-neighbour-beacon",
+            "name": "Lucky Loser",
+            "winner": 1
+          },
+          {
+            "id": "location-asuc319p",
+            "name": "Utility Belt",
+            "winner": 0
+          },
+          {
+            "id": "location-hak8535x",
+            "name": "Meek the Mighty",
+            "winner": null
+          }
+        ],
+        "circuit": {
+          "rewardId": "recursive-curse",
+          "name": "Recursive Curse",
+          "eligible": [
+            0
+          ],
+          "claimed": [
+            0
+          ]
+        },
+        "particleNode": 4,
+        "particleWinner": null,
+        "deckSize": [
+          14,
+          17
+        ],
+        "market": [
+          {
+            "id": "opulent-void",
+            "name": "Opulent Void",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "atomic-mass",
+            "name": "Atomic Unit",
+            "category": "Base",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "deepfake",
+            "name": "Deepfake",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "category": "Crypto",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "rezz-razor",
+            "name": "Rezz Razor",
+            "category": "Chaos",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-3xh1uc8u",
+            "name": "Slash-ØN1",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-93h8cciw",
+            "name": "501.AR",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "bios-archive",
+            "name": "BIOS Archive",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "decks": [
+      {
+        "rezz-blade": 1,
+        "card-vvtftu3v": 2,
+        "crypto-shyte": 3,
+        "card-drqkc1mo": 1,
+        "card-v25fcky3": 1,
+        "card-f7cwhyq6": 1,
+        "card-6qgklfyk": 1,
+        "card-t8s915o7": 1,
+        "card-4sxu69gf": 1,
+        "deepfake": 1,
+        "card-tgyg8mea": 1,
+        "atomic-mass": 1
+      },
+      {
+        "card-vvtftu3v": 2,
+        "crypto-shyte": 3,
+        "eval-signal-surveyor": 1,
+        "card-4sxu69gf": 2,
+        "card-v25fcky3": 2,
+        "card-drqkc1mo": 1,
+        "atomic-unit": 1,
+        "card-t8s915o7": 1,
+        "card-f7cwhyq6": 1,
+        "crypto-canary": 1,
+        "atomic-mass": 1,
+        "card-6qgklfyk": 1
+      }
+    ],
+    "aiSeats": [
+      1
+    ],
+    "telemetry": {
+      "events": 1117,
+      "drainDealt": [
+        350,
+        275
+      ],
+      "restoreDone": [
+        100,
+        0
+      ],
+      "drainBySource": {
+        "card": [
+          350,
+          275
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "restoreBySource": {
+        "card": [
+          100,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "wastedRestores": [
+        0,
+        0
+      ],
+      "restoreEvents": [
+        2,
+        0
+      ],
+      "drainEvents": [
+        13,
+        13
+      ],
+      "drawn": [
+        33,
+        22
+      ],
+      "actionsGained": [
+        0,
+        0
+      ],
+      "cryptoGained": [
+        22,
+        28
+      ],
+      "vpGained": [
+        10,
+        7
+      ],
+      "powerIncreased": [
+        5,
+        3
+      ],
+      "cardPowerDrained": [
+        2,
+        0
+      ],
+      "cardPowerRestored": [
+        0,
+        0
+      ],
+      "cardsTrashed": [
+        1,
+        0
+      ],
+      "cardsDestroyed": [
+        5,
+        3
+      ],
+      "cryptoStolenBumped": [
+        4,
+        7
+      ],
+      "enemyAccesses": [
+        2,
+        0
+      ],
+      "destructions": [],
+      "cards": {
+        "card-t8s915o7": {
+          "definitionId": "card-t8s915o7",
+          "name": "Bitten Brittin",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            3,
+            3
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            6,
+            6
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            6,
+            3
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-vls0e5lo": {
+          "definitionId": "card-vls0e5lo",
+          "name": "Atomic Mass",
+          "cost": 3,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            2,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            4,
+            2
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-vvtftu3v": {
+          "definitionId": "card-vvtftu3v",
+          "name": "Marlie Murder",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Hacker",
+          "plays": [
+            5,
+            4
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "atomic-mass": {
+          "definitionId": "atomic-mass",
+          "name": "Atomic Unit",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            2,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            7,
+            4
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-6qgklfyk": {
+          "definitionId": "card-6qgklfyk",
+          "name": "T-Minu5",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Hacker",
+          "plays": [
+            3,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            2
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            3
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-drqkc1mo": {
+          "definitionId": "card-drqkc1mo",
+          "name": "Barltonio",
+          "cost": 8,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            3,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-v25fcky3": {
+          "definitionId": "card-v25fcky3",
+          "name": "Batz",
+          "cost": 0,
+          "type": "Character",
+          "cardClass": "Horror",
+          "plays": [
+            8,
+            8
+          ],
+          "drain": [
+            200,
+            275
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "atomic-unit": {
+          "definitionId": "atomic-unit",
+          "name": "Atomic Number",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "crypto-shyte": {
+          "definitionId": "crypto-shyte",
+          "name": "Crypto-Shyte",
+          "cost": 0,
+          "type": "Crypto",
+          "plays": [
+            7,
+            5
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            7,
+            5
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-4sxu69gf": {
+          "definitionId": "card-4sxu69gf",
+          "name": "Crypto-Heist",
+          "cost": 5,
+          "type": "Crypto",
+          "plays": [
+            3,
+            4
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            3,
+            6
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "crypto-canary": {
+          "definitionId": "crypto-canary",
+          "name": "Crypto-Canary",
+          "cost": 2,
+          "type": "Crypto",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            6
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-f7cwhyq6": {
+          "definitionId": "card-f7cwhyq6",
+          "name": "3R14N - 34N6!",
+          "cost": 6,
+          "type": "Crypto",
+          "plays": [
+            2,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-txgs0kml": {
+          "definitionId": "card-txgs0kml",
+          "name": "Crypto-Wraith",
+          "cost": 2,
+          "type": "Crypto",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-tgyg8mea": {
+          "definitionId": "card-tgyg8mea",
+          "name": "Astra Wraith",
+          "cost": 5,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            2,
+            0
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            100,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "rezz-blade": {
+          "definitionId": "rezz-blade",
+          "name": "Rezz Blade",
+          "cost": 4,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            150,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "locations": {
+        "loc-echo-chamber": {
+          "name": "Echo Chamber",
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            4,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "circuit": {},
+      "perCycle": [
+        {
+          "cycle": 1,
+          "drain": [
+            40,
+            40
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 288
+        },
+        {
+          "cycle": 2,
+          "drain": [
+            40,
+            60
+          ],
+          "restore": [
+            50,
+            0
+          ],
+          "events": 270
+        },
+        {
+          "cycle": 3,
+          "drain": [
+            40,
+            70
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 234
+        },
+        {
+          "cycle": 4,
+          "drain": [
+            230,
+            105
+          ],
+          "restore": [
+            50,
+            0
+          ],
+          "events": 324
+        },
+        {
+          "cycle": 5,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 1
+        }
+      ],
+      "failedOutcomes": [
+        10,
+        7
+      ],
+      "randomResults": 0,
+      "choices": [
+        4,
+        2
+      ]
+    },
+    "decisions": [
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Bitten Brittin",
+        "definitionId": "card-t8s915o7",
+        "node": 1,
+        "location": "Oh, Good For You!",
+        "priority": 12,
+        "nodeScore": 30,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Atomic Mass",
+        "definitionId": "card-vls0e5lo",
+        "node": 2,
+        "location": "Hot Oil Spa",
+        "priority": 4.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Marlie Murder",
+        "definitionId": "card-vvtftu3v",
+        "node": 4,
+        "location": "Boost Juice",
+        "priority": 1.5,
+        "nodeScore": 61.83,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Atomic Unit",
+        "definitionId": "atomic-mass",
+        "node": 1,
+        "location": "Oh, Good For You!",
+        "priority": 1,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "T-Minu5",
+        "definitionId": "card-6qgklfyk",
+        "node": 3,
+        "location": "Vamping Grounds",
+        "priority": 14.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Barltonio",
+        "definitionId": "card-drqkc1mo",
+        "node": 0,
+        "location": "Lucky Loser",
+        "priority": 12,
+        "nodeScore": 28.17,
+        "locationStake": -1.22,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Atomic Number",
+        "definitionId": "atomic-unit",
+        "node": 0,
+        "location": "Lucky Loser",
+        "priority": 1,
+        "nodeScore": 53.34,
+        "locationStake": -1.22,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 2,
+        "location": "Hot Oil Spa",
+        "priority": 0.5,
+        "nodeScore": 14,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 2,
+        "location": "Hot Oil Spa",
+        "priority": 0.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "location": "Hot Oil Spa",
+        "priority": 0.5,
+        "nodeScore": 24,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Heist",
+        "definitionId": "card-4sxu69gf",
+        "node": 2,
+        "location": "Hot Oil Spa",
+        "priority": 0,
+        "nodeScore": 21,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 2,
+        "phase": "economy",
+        "bought": "Crypto-Canary",
+        "cost": 2,
+        "plan": [
+          "Crypto-Canary"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Canary",
+            "cost": 2,
+            "score": 10.97
+          }
+        ],
+        "offered": [
+          {
+            "id": "crypto-canary",
+            "score": 10.97
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 1,
+        "owner": 1,
+        "walletLeft": 0,
+        "phase": "economy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crypto-Canary",
+        "definitionId": "crypto-canary",
+        "node": 4,
+        "location": "Wing clip",
+        "priority": 13,
+        "nodeScore": 63.66,
+        "locationStake": 1.22,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "3R14N - 34N6!",
+        "definitionId": "card-f7cwhyq6",
+        "node": 1,
+        "location": "Vamping Grounds",
+        "priority": 12.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 2,
+        "location": "Not Welcome",
+        "priority": 1,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Bitten Brittin",
+        "definitionId": "card-t8s915o7",
+        "node": 0,
+        "location": "Triple Lindy",
+        "priority": 13,
+        "nodeScore": 37.44,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Marlie Murder",
+        "definitionId": "card-vvtftu3v",
+        "node": 4,
+        "location": "Wing clip",
+        "priority": 2,
+        "nodeScore": 60.66,
+        "locationStake": 1.22,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "Vamping Grounds",
+        "priority": 0.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "location": "Not Welcome",
+        "priority": 0.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Wraith",
+        "definitionId": "card-txgs0kml",
+        "node": 3,
+        "location": "3's Company",
+        "priority": 0.5,
+        "nodeScore": 67.53,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 0,
+        "location": "Triple Lindy",
+        "priority": 0.5,
+        "nodeScore": 40.56,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "circuit",
+        "cycle": 2,
+        "owner": 1,
+        "rewardId": "reward-fa5nxeut",
+        "name": "Lil Prick"
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "source": "a private Circuit Reward",
+        "prompt": "a private Circuit Reward: Choose a card to receive Lil Prick.",
+        "picked": [
+          "Batz"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft",
+        "cycle": 2,
+        "owner": 1,
+        "wallet": 12,
+        "phase": "economy",
+        "bought": "Crypto-Heist",
+        "cost": 5,
+        "plan": [
+          "Crypto-Heist",
+          "Crypto-Heist"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Heist",
+            "cost": 5,
+            "score": 12.3
+          },
+          {
+            "name": "Agent-Reaper",
+            "cost": 3,
+            "score": 1.08
+          },
+          {
+            "name": "Scanner Cloak",
+            "cost": 4,
+            "score": -4.02
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-m3yp0692",
+            "score": -4.02
+          },
+          {
+            "id": "eval-forked-signal",
+            "score": 1.08
+          },
+          {
+            "id": "card-4sxu69gf",
+            "score": 12.3
+          },
+          {
+            "id": "card-vvtftu3v",
+            "score": null
+          },
+          {
+            "id": "rezz-blade",
+            "score": null
+          },
+          {
+            "id": "sudo-demiurge",
+            "score": null
+          },
+          {
+            "id": "card-099bvoal",
+            "score": null
+          },
+          {
+            "id": "basic-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft",
+        "cycle": 2,
+        "owner": 1,
+        "wallet": 7,
+        "phase": "economy",
+        "bought": "Crypto-Heist",
+        "cost": 5,
+        "plan": [
+          "Crypto-Heist"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Heist",
+            "cost": 5,
+            "score": 11.92
+          },
+          {
+            "name": "Agent-Reaper",
+            "cost": 3,
+            "score": 0.95
+          },
+          {
+            "name": "Scanner Cloak",
+            "cost": 4,
+            "score": -4.15
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-m3yp0692",
+            "score": -4.15
+          },
+          {
+            "id": "eval-forked-signal",
+            "score": 0.95
+          },
+          {
+            "id": "card-4sxu69gf",
+            "score": 11.92
+          },
+          {
+            "id": "card-vvtftu3v",
+            "score": null
+          },
+          {
+            "id": "rezz-blade",
+            "score": null
+          },
+          {
+            "id": "sudo-demiurge",
+            "score": null
+          },
+          {
+            "id": "card-099bvoal",
+            "score": null
+          },
+          {
+            "id": "basic-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 2,
+        "owner": 1,
+        "walletLeft": 2,
+        "phase": "economy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "T-Minu5",
+        "definitionId": "card-6qgklfyk",
+        "node": 3,
+        "location": "A Good Mix",
+        "priority": 14.5,
+        "nodeScore": 67.65,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Atomic Number",
+        "definitionId": "atomic-unit",
+        "node": 2,
+        "location": "Absolute Horror",
+        "priority": 1,
+        "nodeScore": 63.03,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 4,
+        "location": "Vamping Grounds",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "card": "Barltonio",
+        "definitionId": "card-drqkc1mo",
+        "node": 0,
+        "location": "Lucky Loser",
+        "priority": 12,
+        "nodeScore": 28.17,
+        "locationStake": -1.22,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "card": "Marlie Murder",
+        "definitionId": "card-vvtftu3v",
+        "node": 4,
+        "location": "Vamping Grounds",
+        "priority": 1.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "Departure Lounge",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Heist",
+        "definitionId": "card-4sxu69gf",
+        "node": 3,
+        "location": "A Good Mix",
+        "priority": 0,
+        "nodeScore": 18.65,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Heist",
+        "definitionId": "card-4sxu69gf",
+        "node": 3,
+        "location": "A Good Mix",
+        "priority": 0,
+        "nodeScore": 15.65,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "circuit",
+        "cycle": 3,
+        "owner": 1,
+        "rewardId": "reward-fa5nxeut",
+        "name": "Lil Prick"
+      },
+      {
+        "kind": "choice",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "source": "Lil Prick",
+        "prompt": "Lil Prick: Choose a card to receive Lil Prick.",
+        "picked": [
+          "Batz"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft",
+        "cycle": 3,
+        "owner": 1,
+        "wallet": 6,
+        "phase": "economy",
+        "bought": "Surge Splitter",
+        "cost": 6,
+        "plan": [
+          "Surge Splitter"
+        ],
+        "alternatives": [
+          {
+            "name": "Surge Splitter",
+            "cost": 6,
+            "score": 6.84
+          },
+          {
+            "name": "The Heisenberg Hag",
+            "cost": 4,
+            "score": 2.27
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-dtwoicuu",
+            "score": 2.27
+          },
+          {
+            "id": "eval-signal-surveyor",
+            "score": 6.84
+          },
+          {
+            "id": "card-vwe403ql",
+            "score": null
+          },
+          {
+            "id": "card-99gh1q94",
+            "score": null
+          },
+          {
+            "id": "card-q6u1qrf2",
+            "score": null
+          },
+          {
+            "id": "quantum-archive",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 3,
+        "owner": 1,
+        "walletLeft": 0,
+        "phase": "economy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 1,
+        "owner": 1,
+        "card": "Bitten Brittin",
+        "definitionId": "card-t8s915o7",
+        "node": 1,
+        "location": "Echo Chamber",
+        "priority": 13.5,
+        "nodeScore": 44.88,
+        "locationStake": 9.92,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 1,
+        "owner": 1,
+        "card": "Marlie Murder",
+        "definitionId": "card-vvtftu3v",
+        "node": 3,
+        "location": "Utility Belt",
+        "priority": 1.5,
+        "nodeScore": 60.9,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 1,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 2,
+        "location": "Lucky Loser",
+        "priority": 1,
+        "nodeScore": 56.34,
+        "locationStake": -1.22,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 0,
+        "location": "Get Lost",
+        "priority": 0.5,
+        "nodeScore": 70.62,
+        "locationStake": 3.54,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 4,
+        "location": "Meek the Mighty",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "card": "Batz",
+        "definitionId": "card-v25fcky3",
+        "node": 2,
+        "location": "Lucky Loser",
+        "priority": 0.5,
+        "nodeScore": 13.45,
+        "locationStake": -1.22,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Heist",
+        "definitionId": "card-4sxu69gf",
+        "node": 3,
+        "location": "Utility Belt",
+        "priority": 0,
+        "nodeScore": 11.9,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 4,
+        "owner": 1,
+        "walletLeft": 3,
+        "phase": "economy"
+      }
+    ]
+  }
+}

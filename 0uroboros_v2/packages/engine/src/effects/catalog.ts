@@ -89,7 +89,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   recover: { id: 'recover', label: 'Recover', family: 'Zones', help: 'Take cards back from the shared Trash, your Discard, or your destroyed pile.', targets: [{ type: 'card', roles: ['ally'], where: ['trash', 'destroyed', 'discard'] }], amount: { label: 'Cards', min: 1, max: 10, default: 1 }, picks: ['choose', 'random'], destinations: ['discard', 'hand', 'top'] },
   stealCrypto: { id: 'stealCrypto', label: 'Steal', family: 'Zones', help: 'Take spendable Crypto from the enemy wallet into yours.', targets: [{ type: 'zone', roles: ['enemy'], zones: ['wallet'] }], amount: { label: 'Crypto', min: 1, max: 20, default: 1 } },
   bump: { id: 'bump', label: 'Bump', family: 'Zones', help: 'Effect Bank: send cards to their owner\'s Discard. Your bank: Foreign infectors only. Enemy bank: all occupants. Wallet: burn spendable Crypto (neither player gets it). Either: bank then wallet.', targets: [{ type: 'zone', roles: ['enemy', 'ally', 'both'], zones: ['bank', 'wallet', 'bankOrWallet'] }], amount: { label: 'Amount', min: 1, max: 20, default: 1 }, picks: ['choose', 'random'], chooser: true },
-  moveCard: { id: 'moveCard', label: 'Move a card', family: 'Board', help: 'Move a revealed card to any legal Node with room (including Nodes not yet open this Cycle). Optional left/right forces an adjacent Node; blocked moves stay put with a Can’t move cue.', targets: [{ type: 'card', roles: SIDES, where: BOARD, relations: ['self', 'previous', 'next'] }], picks: ['choose', 'random'], chooser: true, optional: true },
+  moveCard: { id: 'moveCard', label: 'Move a card', family: 'Board', help: 'Move this card or a revealed card here: to a random Node with room (open or not yet open), left, right, or left or right (the player picks). Blocked moves stay put with a Can’t move cue.', targets: [{ type: 'card', roles: SIDES, where: BOARD, relations: ['self'] }], picks: ['choose', 'random'], chooser: true, optional: true },
   reclaimStolen: {
     id: 'reclaimStolen', label: 'Reclaim a stolen card', family: 'Board',
     help: 'If a card stolen from you is revealed at this Location, reclaim it: swap seats with this card, then that card On Reveals again for you. Multiple candidates: you choose one. No stolen card here: nothing happens.',
@@ -135,8 +135,8 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   },
   placeCard: {
     id: 'placeCard', label: 'Place a card here', family: 'Board',
-    help: 'Place a card from hand, Trash, or destroyed onto this Node face-up.',
-    targets: [{ type: 'card', roles: ['ally'], where: ['hand', 'trash', 'destroyed'] }],
+    help: 'Place a card from hand, your Discard, your deck, the Trash, or destroyed onto this Node face-up. Filter by card or subtype; pick at random or by choice (a deck choice shuffles the deck after).',
+    targets: [{ type: 'card', roles: ['ally'], where: ['hand', 'discard', 'deck', 'trash', 'destroyed'] }],
     picks: ['choose', 'random'], chooser: true, optional: true,
     scopes: ['location', 'locationPlay', 'locationCondition', 'locationEvent', 'card'],
   },
@@ -255,6 +255,8 @@ export const EDITOR_ENTRIES: readonly EditorEntry[] = [
     key: 'placeCard', label: 'Place a card here', group: 'Cards', action: 'placeCard',
     targets: [
       { key: 'hand', label: 'From hand', where: 'hand' },
+      { key: 'discard', label: 'From Discard', where: 'discard' },
+      { key: 'deck', label: 'From deck', where: 'deck' },
       { key: 'trash', label: 'From Trash', where: 'trash' },
       { key: 'destroyed', label: 'From destroyed', where: 'destroyed' },
     ],
@@ -270,7 +272,7 @@ export const EDITOR_ENTRIES: readonly EditorEntry[] = [
     { ...cardChoice('enemyAll', 'Enemy Ongoing at all Locations', 'board'), who: 'opponent' },
     { ...cardChoice('allAll', 'All Ongoing at all Locations', 'board'), who: 'both' },
   ] },
-  { key: 'moveCard', label: 'Move a card', group: 'Cards', action: 'moveCard', targets: BOARD_TARGETS },
+  { key: 'moveCard', label: 'Move a card', group: 'Cards', action: 'moveCard', targets: [cardChoice('thisNode', 'Revealed card here', 'thisNode'), cardChoice('self', 'This card', 'board', 'self')] },
   { key: 'reclaimStolen', label: 'Reclaim a stolen card', group: 'Cards', action: 'reclaimStolen', fixedTarget: true },
   {
     key: 'mergeThisCopy', label: 'Merge with another copy of this card', group: 'Cards', action: 'merge',
@@ -802,7 +804,7 @@ function describeHead(step: EffectStep, scope: Scope, cards: readonly Card[], mo
       return zone === 'bankOrWallet' ? `${bank}, then bump ${amount} Crypto from their wallet` : bank;
     }
     case 'moveCard': {
-      const dir = step.moveDir === 'left' ? ' left' : step.moveDir === 'right' ? ' right' : ' to another Node';
+      const dir = step.moveDir === 'left' ? ' left' : step.moveDir === 'right' ? ' right' : step.moveDir === 'either' ? ' left or right' : ' to a random Node';
       return cardAction(step, scope, target => `Move ${target}${dir}`, `move${dir}`);
     }
     case 'reclaimStolen':
@@ -870,7 +872,11 @@ function describeHead(step: EffectStep, scope: Scope, cards: readonly Card[], mo
       return `Swap the top ${plural(amount, 'card')} of both decks`;
     case 'placeCard': {
       const where = step.target?.type === 'card' ? step.target.where : 'hand';
-      const from = where === 'trash' ? 'the shared Trash' : where === 'destroyed' ? `${possessive(who, scope)} destroyed pile` : `${possessive(who, scope)} hand`;
+      const from = where === 'trash' ? 'the shared Trash'
+        : where === 'destroyed' ? `${possessive(who, scope)} destroyed pile`
+          : where === 'discard' ? `${possessive(who, scope)} Discard`
+            : where === 'deck' ? `${possessive(who, scope)} deck`
+              : `${possessive(who, scope)} hand`;
       return `Place a card from ${from} onto this Node`;
     }
     case 'copyText': {
@@ -1276,7 +1282,7 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
     if (step.flow !== undefined) errors.push(`${p}.flow: unsupported field`);
   }
   if (action === 'moveCard') {
-    if (step.moveDir !== undefined && !['left', 'right'].includes(String(step.moveDir))) errors.push(`${p}.moveDir: expected left or right`);
+    if (step.moveDir !== undefined && !['left', 'right', 'either'].includes(String(step.moveDir))) errors.push(`${p}.moveDir: expected left, right or either`);
   } else if (step.moveDir !== undefined) errors.push(`${p}.moveDir: unsupported field`);
   if (action === 'merge') {
     if (step.absorbPower !== undefined && typeof step.absorbPower !== 'boolean') errors.push(`${p}.absorbPower: expected true or false`);

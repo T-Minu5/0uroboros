@@ -45,3 +45,13 @@
 .zone-decline{border-color:#ffffff55}
 
 @media (prefers-reduced-motion:reduce){.zone-drawer,.zone-drawer.open,.zone-scrim{transition:none}}
+.zone-count{margin-left:2px;padding:2px 8px;border-radius:9px;background:#ffffff14;font:600 12px Inter,sans-serif;color:#eaf0f6;font-variant-numeric:tabular-nums}
+.zone-sort{display:flex;align-items:center;gap:6px;margin-top:12px}
+.zone-sort>small{margin-right:2px}
+.zone-sort>button{padding:4px 10px;border:1px solid #ffffff24;border-radius:5px;background:#ffffff0a;font:600 11px Inter,sans-serif;color:#c7ccdc}
+.zone-sort>button:hover{background:#ffffff1a}
+.zone-sort>button[aria-checked='true']{border-color:#1fffb1;background:#1fffb11f;color:#e8fff6}
+.zone-drawer[data-zone='deck'] h2 .icon{color:#1fffb1}
+.zone-drawer.has-accent{border-color:var(--choice-accent)}
+.zone-drawer.has-accent header>small,.zone-drawer.has-accent h2{color:var(--choice-accent)}
+.zone-drawer.has-accent .zone-confirm:not(:disabled){border-color:var(--choice-accent);background:var(--choice-accent);color:#0b0d19}
