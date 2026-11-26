@@ -8,7 +8,7 @@ import authored from "../content/authored-content.json";
 import { compileForSelfPlay, DEFAULT_SELF_PLAY_RULES, diffSelfPlayRules, playSelfPlayGame, sanitizeSelfPlayRules, selfPlayRulesHash, type SelfPlayRules } from "@0uroboros/engine/ai/selfPlay";
 import { DEFAULT_STRATEGY } from "@0uroboros/engine/ai/strategy";
 import type { ContentDocument } from "@0uroboros/engine/authoring/contentModel";
-import { addToTally, compareTallies, createEpochStore, emptyTally, MIN_COMPARABLE_GAMES, targetDistance, type EpochTally } from "../server/agents/leagueEpochs";
+import { addToTally, compareTallies, createEpochStore, emptyTally, MIN_COMPARABLE_GAMES, targetDistance, walletByCycle, type EpochTally } from "../server/agents/leagueEpochs";
 import { gameMetrics } from "../server/agents/ecoMetrics";
 import { createSettingsStore, sanitizeSettings } from "../server/agents/settings";
 import { createAgentSystem } from "../server/agents";
@@ -42,12 +42,14 @@ describe("league ruleset", () => {
 
   it("keeps older hashes while End-game VP switches sit at their defaults", () => {
     const before = rules();
-    const { endGameAwardsOn: _on, endGameAwardsPlayerChoice: _choice, ...legacy } = before;
+    const { endGameAwardsOn: _on, endGameAwardsPlayerChoice: _choice, draftToDrawTop: _draft, ...legacy } = before;
     expect(selfPlayRulesHash(sanitizeSelfPlayRules(legacy))).toBe(selfPlayRulesHash(before));
     expect(selfPlayRulesHash(rules({ endGameAwardsOn: false }))).not.toBe(selfPlayRulesHash(before));
     expect(selfPlayRulesHash(rules({ endGameAwardsPlayerChoice: true }))).not.toBe(selfPlayRulesHash(before));
+    expect(selfPlayRulesHash(rules({ draftToDrawTop: true }))).not.toBe(selfPlayRulesHash(before));
     expect(diffSelfPlayRules(before, rules({ endGameAwardsOn: false }))).toEqual([{ key: "endGameAwardsOn", label: "End-game VP", from: true, to: false }]);
     expect(diffSelfPlayRules(rules({ endGameAwardsPlayerChoice: true }), before)).toEqual([{ key: "endGameAwardsPlayerChoice", label: "End-game VP settings", from: true, to: false }]);
+    expect(diffSelfPlayRules(before, rules({ draftToDrawTop: true }))).toEqual([{ key: "draftToDrawTop", label: "Draft to top of deck", from: false, to: true }]);
   });
 
   it("plays self-play games under the ruleset", () => {
@@ -84,10 +86,30 @@ describe("league epochs", () => {
 
   it("tallies real games", () => {
     const tally = emptyTally();
-    for (const seed of [2, 4]) addToTally(tally, playSelfPlayGame({ content, seed, strategy: DEFAULT_STRATEGY, recordDecisions: false }).report!);
+    const reports = [2, 4].map(seed => playSelfPlayGame({ content, seed, strategy: DEFAULT_STRATEGY, recordDecisions: false }).report!);
+    for (const report of reports) addToTally(tally, report);
     expect(tally.games).toBe(2);
     expect(tally.cycles).toBeGreaterThan(0);
     expect(tally.destructionEnds + tally.cycle16Ends).toBeLessThanOrEqual(2);
+
+    const cycle1Wallet = reports.reduce((sum, report) => sum + report.cycles[0].wallet[0] + report.cycles[0].wallet[1], 0);
+    expect(walletByCycle(tally)[0]).toBeCloseTo(cycle1Wallet / 4);
+    expect(tally.walletSamples![0]).toBe(4);
+    expect(tally.vpSamples).toBe(4);
+    expect(tally.cardVp).toBe(reports.reduce((sum, report) => sum + report.finalScore![0].cardVP + report.finalScore![1].cardVP, 0));
+    expect(tally.locationVp).toBe(reports.reduce((sum, report) => sum + report.finalScore![0].locationVP + report.finalScore![1].locationVP, 0));
+
+    const seated = emptyTally();
+    addToTally(seated, reports[0], ["strat-g", "t-5"]);
+    addToTally(seated, reports[1], ["t-5", "vp-dog"]);
+    const t5 = seated.agents!["t-5"];
+    expect(t5.seats).toBe(2);
+    expect(t5.cardVp).toBe(reports[0].finalScore![1].cardVP + reports[1].finalScore![0].cardVP);
+    expect(t5.effectVp).toBe(reports[0].finalScore![1].effectVP + reports[1].finalScore![0].effectVP);
+    expect(t5.cycles).toBe(reports[0].cycles.length + reports[1].cycles.length);
+    expect(t5.spent).toBe([...reports[0].purchases.filter(item => item.owner === 1), ...reports[1].purchases.filter(item => item.owner === 0)].reduce((sum, item) => sum + item.cost, 0));
+    expect(t5.deck.Hacker).toBe([reports[0].finalScore![1], reports[1].finalScore![0]].reduce((sum, score) => sum + score.ownedDeck.filter(card => card.cardClass === "Hacker").length, 0));
+    expect(seated.agents!["strat-g"].seats).toBe(1);
   }, 30_000);
 
   it("opens epochs with a diff, counts games and keeps standings", async () => {
@@ -161,9 +183,10 @@ describe("league rules settings and routes", () => {
       expect(client.status).toBe(200);
       expect(client.json.clientRules).toMatchObject({ epochId: 2, appliedAt: expect.any(String) });
       const written = JSON.parse(await readFile(join(root, "content/client-rules.json"), "utf8"));
-      expect(written).toMatchObject({ epochId: 2, rules: { nodeWinVP: 3, serverVP: DEFAULT_SELF_PLAY_RULES.serverVP, noCircuitRewards: true, noTrailingRewards: true } });
+      expect(written).toMatchObject({ epochId: 2, rules: { nodeWinVP: 3, serverVP: DEFAULT_SELF_PLAY_RULES.serverVP, noCircuitRewards: true, noTrailingRewards: true, draftToDrawTop: false } });
       expect(written.rules).not.toHaveProperty("noLocations");
       expect(written.rules).not.toHaveProperty("middleNodesOnly");
+      expect(written.rules).toHaveProperty("draftToDrawTop");
       system.settings.write({ agentsEnabled: false });
     } finally { await rm(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 }); }
   }, 60_000);

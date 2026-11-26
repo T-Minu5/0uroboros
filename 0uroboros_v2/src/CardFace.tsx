@@ -93,20 +93,12 @@ function useKeywordFit(signature:string) {
   return{panelRef,tier};
 }
 
-/** Longest a comma-separated clause can be and still read as its own tag. */
-const KEYWORD_MAX = 14;
-
 /**
- * Split printed rules into the tags the template prints under the name. Sentences always
- * break apart. Commas only do when every clause is a short mechanical one, so "+2 actions,
- * +1 card, +2 crypto" becomes three tags while a prose sentence that happens to contain a
- * comma stays in one piece.
+ * Split printed rules into the tags the template prints under the name: one tag per sentence,
+ * printed as written. Only a full stop ending a sentence splits, so "×1.5" stays whole.
  */
 export function effectKeywords(effect:string|undefined):string[]{
-  return (effect??'').split('.').map(sentence=>sentence.trim()).filter(Boolean).flatMap(sentence=>{
-    const clauses=sentence.split(',').map(clause=>clause.trim()).filter(Boolean);
-    return clauses.length>1&&clauses.every(clause=>clause.length<=KEYWORD_MAX)?clauses:[sentence];
-  });
+  return (effect??'').split(/\.(?=\s|$)/).map(sentence=>sentence.trim()).filter(Boolean);
 }
 
 const DURATION_ICONS={infinite:'/assets/Icons/icon-infinite.svg',runtime:'/assets/Icons/icon-turns.svg',cycle:'/assets/Icons/icon-duration.svg'};

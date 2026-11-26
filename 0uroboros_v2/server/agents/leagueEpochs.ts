@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { diffSelfPlayRules, sanitizeSelfPlayRules, selfPlayRulesHash, type RuleChange, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
 import type { MatchReport } from '@0uroboros/engine/runtime';
-import { BLOWOUT_MARGIN, diagnoseCycle16Stall, gameMetrics, isGameEnder, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE, TARGET_DESTRUCTION_END_RATE_MAX, TARGET_DESTRUCTION_END_RATE_MIN, type StallDiagnosis } from './ecoMetrics';
+import {
+  BLOWOUT_MARGIN, diagnoseCycle16Stall, gameMetrics, isGameEnder, SERVER_INTEGRITY, stallRates, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE,
+  TARGET_DESTRUCTION_END_RATE_MAX, TARGET_DESTRUCTION_END_RATE_MIN, type StallBucket, type StallDiagnosis, type StallRates, type TopDrainer,
+} from './ecoMetrics';
 
 /**
  * League epochs: one ruleset, played until the designer changes it. Starting an epoch saves the new
@@ -24,7 +28,55 @@ export type EpochTally = {
   /** Games in which at least one game-ender was bought / offered. */
   cycle16EnderBuys?: number; cycle16EnderOffers?: number;
   destructionEnderBuys?: number; destructionEnderOffers?: number;
+  /** Wallet at each Draft, summed over seats: index 0 is Cycle 1. `walletSamples` counts the seats behind each sum. */
+  walletByCycle?: number[]; walletSamples?: number[];
+  /** End-of-game VP by source, summed over seats; `vpSamples` counts the seats. Absent before these were tracked. */
+  cardVp?: number; locationVp?: number; circuitVp?: number; vpSamples?: number;
+  /** Per League agent, summed over the seats it played; `agentGames` counts the games recorded with seats. */
+  agents?: Record<string, AgentTally>; agentGames?: number;
+  /** Per-Cycle stall sums for each ending, from one consistent set of games. Absent before they were tracked. */
+  cycle16Rates?: RateSums; destructionRates?: RateSums;
+  /** Each Cycle-16 game's highest-Drain seat; `short` counts games where it dealt less than both Servers' integrity. */
+  cycle16TopDrainer?: { games: number; drain: number; victimRestore: number; short: number };
+  /** Drain dealt in each Cycle, summed over seats: index 0 is Cycle 1. `drainSamples` counts the seats that reached each Cycle. */
+  drainByCycle?: number[]; drainSamples?: number[];
+  /** Games tracked for kills; how many had a first (and a second) Server kill, and the summed Cycle it happened in. */
+  kills?: { games: number; first: number; firstCycles: number; second: number; secondCycles: number };
 };
+type RateSums = { games: number; cycles: number; drain: number; restore: number; marketVp: number };
+/** Sums for one agent's seats; divide by `seats` (or `cycles` for Crypto) for averages. */
+export type AgentTally = {
+  seats: number; cycles: number;
+  locationVp: number; cardVp: number; effectVp: number;
+  /** Crypto in the Wallet as each Draft opened, and Crypto paid for Draft buys. */
+  banked: number; spent: number;
+  /** Cards of each class in the final deck. */
+  deck: Record<DeckClass, number>;
+  /** Crypto cards, VP cards and all cards in the final deck, over `deckSeats` seats. Absent before they were tracked. */
+  crypto?: number; vpCards?: number; deckSize?: number; deckSeats?: number;
+};
+export const DECK_CLASSES = ['Action', 'Utility', 'Hacker', 'Attack', 'Horror'] as const;
+export type DeckClass = typeof DECK_CLASSES[number];
+const emptyAgentTally = (): AgentTally => ({ seats: 0, cycles: 0, locationVp: 0, cardVp: 0, effectVp: 0, banked: 0, spent: 0, deck: { Action: 0, Utility: 0, Hacker: 0, Attack: 0, Horror: 0 }, crypto: 0, vpCards: 0, deckSize: 0, deckSeats: 0 });
+
+function addAgents(tally: EpochTally, report: MatchReport, seats: readonly [string, string]) {
+  const agents = tally.agents ??= {};
+  tally.agentGames = (tally.agentGames ?? 0) + 1;
+  seats.forEach((agent, seat) => {
+    const entry = agents[agent] ??= emptyAgentTally();
+    entry.seats++;
+    for (const record of report.cycles) { entry.banked += record.wallet[seat]; entry.cycles++; }
+    for (const purchase of report.purchases) if (purchase.owner === seat) entry.spent += Math.max(0, purchase.cost);
+    const score = report.finalScore?.[seat];
+    if (!score) return;
+    entry.locationVp += score.locationVP; entry.cardVp += score.cardVP; entry.effectVp += score.effectVP;
+    for (const card of score.ownedDeck) if (card.cardClass && (DECK_CLASSES as readonly string[]).includes(card.cardClass)) entry.deck[card.cardClass as DeckClass]++;
+    entry.crypto = (entry.crypto ?? 0) + score.ownedDeck.filter(card => card.type === 'Crypto').length;
+    entry.vpCards = (entry.vpCards ?? 0) + score.ownedDeck.filter(card => card.type === 'VP').length;
+    entry.deckSize = (entry.deckSize ?? 0) + score.ownedDeck.length;
+    entry.deckSeats = (entry.deckSeats ?? 0) + 1;
+  });
+}
 export type EpochStanding = { agent: string; elo: number | null; games: number; wins: number; losses: number; ties: number };
 export type Epoch = {
   id: number; startedAt: string; rules: SelfPlayRules; rulesHash: string;
@@ -36,8 +88,52 @@ export type Epoch = {
   standings: EpochStanding[] | null;
   /** Eco-Strat's rules-delta report on this epoch, once written. */
   reportId?: string | null;
+  /**
+   * The content its games were played on: `first` is stamped with the first game recorded under it (`afterGames` > 0 when
+   * the stamp came late, on epochs older than fingerprints), `last` is the latest. Absent until a game is recorded.
+   */
+  content?: { first: ContentFingerprint; last: ContentFingerprint; afterGames: number };
+  /** Content saved while the epoch was running, so its games mix two card pools. */
+  contentChanges?: ContentChange[];
 };
 type Store = { schema: 1; epochs: Epoch[] };
+
+/** Content as the League played it: the saved revision, one hash per enabled card, and the Draft cost rules. */
+export type ContentFingerprint = { revision: number | null; cards: { id: string; name: string; hash: string }[]; other: string; draftCost: string };
+export type ContentChange = {
+  at: string; afterGames: number; fromRevision: number | null; toRevision: number | null;
+  added: string[]; removed: string[]; edited: string[]; otherChanged: boolean; draftCostChanged: { from: string; to: string } | null;
+};
+
+const shortHash = (value: unknown) => createHash('sha1').update(JSON.stringify(value, (key, item) => key === 'art' ? undefined : item)).digest('hex').slice(0, 12);
+/** Opponent profiles are AI strategy and art is cosmetic, so neither counts as a content change. */
+export function contentFingerprint(revision: number | null, document: unknown, draftCost: string): ContentFingerprint {
+  const { cards = [], opponents: _opponents, ...other } = (document ?? {}) as { cards?: { id: string; definitionId?: string; name?: string; enabled?: boolean }[]; opponents?: unknown };
+  return {
+    revision,
+    cards: cards.filter(card => card.enabled !== false).map(card => ({ id: card.definitionId ?? card.id, name: card.name ?? card.id, hash: shortHash(card) })),
+    other: shortHash(other),
+    draftCost,
+  };
+}
+
+/** What changed from `before` to `after`, by card name; null when nothing did. */
+export function diffContent(before: ContentFingerprint, after: ContentFingerprint, at: string, afterGames: number): ContentChange | null {
+  const was = new Map(before.cards.map(card => [card.id, card])), now = new Map(after.cards.map(card => [card.id, card]));
+  const added = after.cards.filter(card => !was.has(card.id)).map(card => card.name);
+  const removed = before.cards.filter(card => !now.has(card.id)).map(card => card.name);
+  const edited = after.cards.filter(card => was.has(card.id) && was.get(card.id)!.hash !== card.hash).map(card => card.name);
+  const otherChanged = before.other !== after.other;
+  const draftCostChanged = before.draftCost !== after.draftCost ? { from: before.draftCost, to: after.draftCost } : null;
+  if (!added.length && !removed.length && !edited.length && !otherChanged && !draftCostChanged) return null;
+  return { at, afterGames, fromRevision: before.revision, toRevision: after.revision, added, removed, edited, otherChanged, draftCostChanged };
+}
+
+/** Content changes between two epochs: from the end of `before` to the start of `after`, then any saved during `after`. Null when unrecorded. */
+export function contentBetween(before: Pick<Epoch, 'content'>, after: Pick<Epoch, 'content' | 'contentChanges' | 'startedAt'>): { between: ContentChange | null; during: ContentChange[] } | null {
+  if (!before.content || !after.content) return null;
+  return { between: diffContent(before.content.last, after.content.first, after.startedAt, 0), during: after.contentChanges ?? [] };
+}
 
 export type MetricTarget = { kind: 'band'; min: number; max: number } | { kind: 'min'; min: number } | { kind: 'max'; max: number } | { kind: 'lower' } | { kind: 'higher' } | { kind: 'info' };
 export type EpochMetric = { id: string; label: string; unit: 'rate' | 'number'; target: MetricTarget; targetLabel: string };
@@ -56,7 +152,28 @@ export const EPOCH_METRICS: (EpochMetric & { value: (tally: EpochTally) => numbe
   { id: 'cycles', label: 'Average game length (Cycles)', unit: 'number', target: { kind: 'band', min: 11, max: 14 }, targetLabel: 'Cycles 11–14', value: t => t.games ? t.cycles / t.games : null },
   { id: 'margin', label: 'Average VP margin', unit: 'number', target: { kind: 'info' }, targetLabel: 'for reference', value: t => t.games ? t.margin / t.games : null },
   { id: 'circuitClaims', label: 'Circuit rewards claimed per game', unit: 'number', target: { kind: 'info' }, targetLabel: 'for reference', value: t => t.games ? t.circuitClaims / t.games : null },
+  { id: 'avgWallet', label: 'Average Wallet at the Draft (per player, per Cycle)', unit: 'number', target: { kind: 'info' }, targetLabel: 'for reference', value: t => averageWallet(t) },
+  { id: 'cardVp', label: 'Average VP from cards (per player)', unit: 'number', target: { kind: 'info' }, targetLabel: 'for reference', value: t => t.vpSamples ? (t.cardVp ?? 0) / t.vpSamples : null },
+  { id: 'locationVp', label: 'Average VP from Location wins (per player)', unit: 'number', target: { kind: 'info' }, targetLabel: 'for reference', value: t => t.vpSamples ? (t.locationVp ?? 0) / t.vpSamples : null },
+  { id: 'firstKillCycle', label: 'Average Cycle of first Server kill', unit: 'number', target: { kind: 'info' }, targetLabel: 'for reference', value: t => t.kills?.first ? t.kills.firstCycles / t.kills.first : null },
+  { id: 'earlyDrain', label: 'Drain per player per Cycle in Cycles 1–8', unit: 'number', target: { kind: 'info' }, targetLabel: 'for reference', value: t => drainPerCycle(t, 1, 8) },
 ];
+
+/** Average Drain per player per Cycle over Cycles `from`–`to`; null before Drain was tracked by Cycle. */
+export function drainPerCycle(tally: Pick<EpochTally, 'drainByCycle' | 'drainSamples'>, from = 1, to = Infinity): number | null {
+  let drain = 0, samples = 0;
+  (tally.drainByCycle ?? []).forEach((value, index) => { if (index + 1 >= from && index + 1 <= to) { drain += value; samples += tally.drainSamples?.[index] ?? 0; } });
+  return samples ? drain / samples : null;
+}
+
+/** Average Wallet per player per Cycle, one entry per Cycle (null where no game reached it). */
+export function walletByCycle(tally: Pick<EpochTally, 'walletByCycle' | 'walletSamples'>): (number | null)[] {
+  return (tally.walletByCycle ?? []).map((sum, index) => tally.walletSamples?.[index] ? sum / tally.walletSamples[index] : null);
+}
+function averageWallet(tally: EpochTally): number | null {
+  const samples = (tally.walletSamples ?? []).reduce((sum, count) => sum + count, 0);
+  return samples ? (tally.walletByCycle ?? []).reduce((sum, value) => sum + value, 0) / samples : null;
+}
 
 /** How far a value sits from its target; 0 means on target. Null for reference-only metrics. */
 export function targetDistance(target: MetricTarget, value: number): number | null {
@@ -76,7 +193,45 @@ export const emptyTally = (): EpochTally => ({
   cycle16MarketVp: 0, cycle16Restore: 0, cycle16Drain: 0,
   destructionMarketVp: 0, destructionRestore: 0, destructionDrain: 0,
   cycle16EnderBuys: 0, cycle16EnderOffers: 0, destructionEnderBuys: 0, destructionEnderOffers: 0,
+  walletByCycle: [], walletSamples: [], cardVp: 0, locationVp: 0, circuitVp: 0, vpSamples: 0,
+  cycle16Rates: emptyRates(), destructionRates: emptyRates(), cycle16TopDrainer: { games: 0, drain: 0, victimRestore: 0, short: 0 },
+  drainByCycle: [], drainSamples: [], kills: { games: 0, first: 0, firstCycles: 0, second: 0, secondCycles: 0 },
 });
+const emptyRates = (): RateSums => ({ games: 0, cycles: 0, drain: 0, restore: 0, marketVp: 0 });
+
+function addDrainAndKills(tally: EpochTally, report: MatchReport, m: ReturnType<typeof gameMetrics>) {
+  const drain = tally.drainByCycle ??= [], samples = tally.drainSamples ??= [];
+  const rows = report.telemetry?.perCycle ?? [];
+  for (let cycle = 1; cycle <= m.cycles; cycle++) {
+    while (drain.length < cycle) { drain.push(0); samples.push(0); }
+    const row = rows.find(item => item.cycle === cycle);
+    drain[cycle - 1] += row ? row.drain[0] + row.drain[1] : 0;
+    samples[cycle - 1] += 2;
+  }
+  const kills = tally.kills ??= { games: 0, first: 0, firstCycles: 0, second: 0, secondCycles: 0 };
+  const cycles = m.destructions.filter(item => item.victim !== item.by).map(item => item.cycle).sort((a, b) => a - b);
+  kills.games++;
+  if (cycles.length > 0) { kills.first++; kills.firstCycles += cycles[0]; }
+  if (cycles.length > 1) { kills.second++; kills.secondCycles += cycles[1]; }
+}
+
+function addEconomy(tally: EpochTally, report: MatchReport) {
+  const wallets = tally.walletByCycle ??= [], samples = tally.walletSamples ??= [];
+  for (const record of report.cycles) {
+    const index = record.cycle - 1;
+    if (index < 0) continue;
+    while (wallets.length <= index) { wallets.push(0); samples.push(0); }
+    wallets[index] += record.wallet[0] + record.wallet[1];
+    samples[index] += 2;
+  }
+  if (!report.finalScore) return;
+  for (const score of report.finalScore) {
+    tally.cardVp = (tally.cardVp ?? 0) + score.cardVP;
+    tally.locationVp = (tally.locationVp ?? 0) + score.locationVP;
+    tally.circuitVp = (tally.circuitVp ?? 0) + score.circuitVP;
+    tally.vpSamples = (tally.vpSamples ?? 0) + 1;
+  }
+}
 
 function enderPresence(report: MatchReport) {
   let offered = false;
@@ -87,9 +242,11 @@ function enderPresence(report: MatchReport) {
   return { offered, bought };
 }
 
-export function addToTally(tally: EpochTally, report: MatchReport) {
+export function addToTally(tally: EpochTally, report: MatchReport, seats?: readonly [string, string]) {
   const m = gameMetrics(report);
   tally.games++;
+  addEconomy(tally, report);
+  if (seats) addAgents(tally, report, seats);
   tally.cycles += m.cycles; tally.margin += m.vpMargin; tally.circuitClaims += m.circuitClaims[0] + m.circuitClaims[1];
   if (m.endedBy === 'destruction') tally.destructionEnds++;
   if (m.endedBy === 'cycle16') tally.cycle16Ends++;
@@ -99,7 +256,16 @@ export function addToTally(tally: EpochTally, report: MatchReport) {
   const restore = m.restore[0] + m.restore[1];
   const drain = m.drain[0] + m.drain[1];
   const enders = enderPresence(report);
+  addDrainAndKills(tally, report, m);
+  if (m.endedBy === 'cycle16' || m.endedBy === 'destruction') {
+    const sums = m.endedBy === 'cycle16' ? tally.cycle16Rates ??= emptyRates() : tally.destructionRates ??= emptyRates();
+    sums.games++; sums.cycles += m.cycles; sums.drain += drain; sums.restore += restore; sums.marketVp += marketVp;
+  }
   if (m.endedBy === 'cycle16') {
+    const top = m.drain[1] > m.drain[0] ? 1 : 0;
+    const drainer = tally.cycle16TopDrainer ??= { games: 0, drain: 0, victimRestore: 0, short: 0 };
+    drainer.games++; drainer.drain += m.drain[top]; drainer.victimRestore += m.restore[1 - top];
+    if (m.drain[top] < SERVER_INTEGRITY) drainer.short++;
     tally.cycle16MarketVp = (tally.cycle16MarketVp ?? 0) + marketVp;
     tally.cycle16Restore = (tally.cycle16Restore ?? 0) + restore;
     tally.cycle16Drain = (tally.cycle16Drain ?? 0) + drain;
@@ -120,59 +286,52 @@ export function addToTally(tally: EpochTally, report: MatchReport) {
   if (leader !== null) { tally.leaderAt8++; if (leader === m.winner) tally.leaderAt8Won++; }
 }
 
-/** Compact Cycle-16 stall summary from an epoch tally (for Eco epoch reports). */
-export function stallFromTally(tally: EpochTally): {
-  cycle16: { games: number; avgMarketVpPerSeat: number; restoreToDrain: number; anyBoughtShare: number | null; anyOfferedShare: number | null };
-  destruction: { games: number; avgMarketVpPerSeat: number; restoreToDrain: number; anyBoughtShare: number | null; anyOfferedShare: number | null };
-  diagnosis: StallDiagnosis; note: string;
+export type StallSummary = {
+  games: number; avgMarketVpPerSeat: number; avgRestorePerSeat: number; avgDrainPerSeat: number; restoreToDrain: number;
+  anyBoughtShare: number | null; anyOfferedShare: number | null;
+  rates: StallRates; topDrainer: TopDrainer | null;
+};
+
+/**
+ * Compact Cycle-16 stall summary from an epoch tally (for Eco epoch reports). Older tallies lack the per-Cycle sums: a
+ * Cycle-16 game always lasts 16 Cycles, and destruction games get the remaining Cycles when every game ended one of the two ways.
+ */
+export function stallFromTally(tally: EpochTally, integrity = SERVER_INTEGRITY): {
+  cycle16: StallSummary; destruction: StallSummary; integrity: number; diagnosis: StallDiagnosis; note: string;
 } {
-  const bucket = (
-    games: number,
-    marketVp: number, restore: number, drain: number,
-    buys: number, offers: number,
-  ) => ({
+  const legacyDestructionCycles = tally.destructionEnds + tally.cycle16Ends === tally.games ? tally.cycles - 16 * tally.cycle16Ends : null;
+  const rates = (sums: RateSums | undefined, games: number, cycles: number | null, drain: number, restore: number, marketVp: number) => sums?.games
+    ? stallRates(sums.games, sums.cycles, sums.drain, sums.restore, sums.marketVp)
+    : stallRates(games, cycles, drain, restore, marketVp);
+  const bucket = (games: number, marketVp: number, restore: number, drain: number, buys: number, offers: number, perCycle: StallRates, topDrainer: TopDrainer | null): StallSummary & StallBucket => ({
     games,
     avgMarketVpPerSeat: games ? Number(((marketVp / games) / 2).toFixed(2)) : 0,
     avgRestorePerSeat: games ? Number(((restore / games) / 2).toFixed(2)) : 0,
     avgDrainPerSeat: games ? Number(((drain / games) / 2).toFixed(2)) : 0,
     restoreToDrain: drain ? Number((restore / drain).toFixed(2)) : 0,
-    avgHealOffset: 0,
-    gameEnders: {
-      anyOfferedShare: games ? Number((offers / games).toFixed(2)) : null,
-      anyAffordableShare: null as number | null,
-      anyBoughtShare: games ? Number((buys / games).toFixed(2)) : null,
-      avgBuysPerGame: 0,
-      cards: [],
-    },
+    anyBoughtShare: games ? Number((buys / games).toFixed(2)) : null,
+    anyOfferedShare: games ? Number((offers / games).toFixed(2)) : null,
+    rates: perCycle, topDrainer,
+    gameEnders: { anyOfferedShare: games ? Number((offers / games).toFixed(2)) : null, anyAffordableShare: null, anyBoughtShare: games ? Number((buys / games).toFixed(2)) : null },
   });
+  const top = tally.cycle16TopDrainer;
   const cycle16 = bucket(
     tally.cycle16Ends,
     tally.cycle16MarketVp ?? 0, tally.cycle16Restore ?? 0, tally.cycle16Drain ?? 0,
     tally.cycle16EnderBuys ?? 0, tally.cycle16EnderOffers ?? 0,
+    rates(tally.cycle16Rates, tally.cycle16Ends, 16 * tally.cycle16Ends, tally.cycle16Drain ?? 0, tally.cycle16Restore ?? 0, tally.cycle16MarketVp ?? 0),
+    top?.games ? { avgDrain: Math.round(top.drain / top.games), avgVictimRestore: Math.round(top.victimRestore / top.games), shortShare: Number((top.short / top.games).toFixed(2)) } : null,
   );
   const destruction = bucket(
     tally.destructionEnds,
     tally.destructionMarketVp ?? 0, tally.destructionRestore ?? 0, tally.destructionDrain ?? 0,
     tally.destructionEnderBuys ?? 0, tally.destructionEnderOffers ?? 0,
+    rates(tally.destructionRates, tally.destructionEnds, legacyDestructionCycles, tally.destructionDrain ?? 0, tally.destructionRestore ?? 0, tally.destructionMarketVp ?? 0),
+    null,
   );
-  const { diagnosis, note } = diagnoseCycle16Stall(cycle16, destruction);
-  return {
-    cycle16: {
-      games: cycle16.games,
-      avgMarketVpPerSeat: cycle16.avgMarketVpPerSeat,
-      restoreToDrain: cycle16.restoreToDrain,
-      anyBoughtShare: cycle16.gameEnders.anyBoughtShare,
-      anyOfferedShare: cycle16.gameEnders.anyOfferedShare,
-    },
-    destruction: {
-      games: destruction.games,
-      avgMarketVpPerSeat: destruction.avgMarketVpPerSeat,
-      restoreToDrain: destruction.restoreToDrain,
-      anyBoughtShare: destruction.gameEnders.anyBoughtShare,
-      anyOfferedShare: destruction.gameEnders.anyOfferedShare,
-    },
-    diagnosis, note,
-  };
+  const { diagnosis, note } = diagnoseCycle16Stall(cycle16, destruction, integrity);
+  const strip = ({ gameEnders: _gameEnders, ...summary }: StallSummary & StallBucket): StallSummary => summary;
+  return { cycle16: strip(cycle16), destruction: strip(destruction), integrity, diagnosis, note };
 }
 
 /** Below this many valid games an epoch is too small to call a change closer or further. */
@@ -193,6 +352,7 @@ export function compareTallies(before: EpochTally | null, after: EpochTally): Me
 export function createEpochStore(file: string, initialRules: () => SelfPlayRules, now: () => string = () => new Date().toISOString()) {
   let store: Store | null = null;
   let dirty = 0;
+  let pending: ContentFingerprint | null = null;
 
   async function load(): Promise<Store> {
     if (store) return store;
@@ -235,11 +395,23 @@ export function createEpochStore(file: string, initialRules: () => SelfPlayRules
       await save();
       return epoch;
     },
+    /** The content a run is about to play; stamped on the epoch with that run's first recorded game. */
+    noteContent(fingerprint: ContentFingerprint) { pending = fingerprint; },
     /** Counts one valid game under the current epoch; flushed to disk every few games and at run end. */
-    async recordGame(report: MatchReport) {
+    async recordGame(report: MatchReport, seats?: readonly [string, string]) {
       const value = await load();
-      addToTally(currentOf(value).tally, report);
-      if (++dirty >= 20) await save();
+      const epoch = currentOf(value);
+      const stamped = !!pending;
+      if (pending) {
+        if (!epoch.content) epoch.content = { first: pending, last: pending, afterGames: epoch.tally.games };
+        else {
+          const change = diffContent(epoch.content.last, pending, now(), epoch.tally.games);
+          if (change) { (epoch.contentChanges ??= []).push(change); epoch.content.last = pending; }
+        }
+        pending = null;
+      }
+      addToTally(epoch.tally, report, seats);
+      if (++dirty >= 20 || stamped) await save();
     },
     async finishRun(standings: EpochStanding[]) {
       const value = await load();

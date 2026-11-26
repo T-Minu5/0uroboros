@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comboValue, DEFAULT_STRATEGY, deployPriority, playsEarly, type StrategyContext } from "@0uroboros/engine/ai/strategy";
+import { comboValue, DEFAULT_STRATEGY, deployPriority, handValue, playsEarly, type StrategyContext } from "@0uroboros/engine/ai/strategy";
 import { createSession, firstLegalSelection, seededRandom, type RuntimeSession } from "@0uroboros/engine/runtime";
 import type { Card } from "@0uroboros/engine/game";
 import { bundledContent } from "../src/contentPack/contentStore";
@@ -7,6 +7,17 @@ import { bundledContent } from "../src/contentPack/contentStore";
 const unit = (id: string, extra: Partial<Card> = {}): Card => ({ id, name: id, type: "Character", power: 2, cost: 1, art: "", effect: "", ...extra });
 const drawer = (id: string) => unit(id, { onReveal: [{ kind: "draw", amount: 1 }] });
 const host = (id: string) => unit(id, { triggers: [{ kind: "protectPower" }] });
+const jackal = (id: string) => unit(id, {
+  power: 0,
+  ifs: [{
+    kind: "firstRevealed", scope: "thisNode",
+    then: [
+      { action: "damageServer", amount: 300, target: { type: "server", who: "opponent", server: "auto" } },
+      { action: "draw", amount: 1, target: { type: "player", who: "self" } },
+    ],
+    else: [{ action: "damageServer", amount: 350, target: { type: "server", who: "opponent", server: "auto" } }],
+  }],
+});
 const context: StrategyContext = { cycle: 6, finalCycle: 16, owned: [], ownServers: 3500, ownServersMax: 3500, enemyServers: 3500, enemyServersMax: 3500 };
 
 const make = () => createSession({ evaluationContent: true, strategicMarket: true, carryover: true, priorityPreference: "higher", random: seededRandom(41), content: bundledContent, noLocations: true, midCycleDraw: false });
@@ -56,6 +67,14 @@ describe("AI Runtime hand play", () => {
     expect(playsEarly(unit("brick"))).toBe(false);
     expect(playsEarly(drawer("drawer"))).toBe(true);
     expect(playsEarly(host("host"))).toBe(true);
+  });
+
+  it("values If/Then/Else packages and deploys firstRevealed cards early", () => {
+    const plain = unit("brick");
+    const spit = jackal("spit");
+    expect(handValue(spit, DEFAULT_STRATEGY, context)).toBeGreaterThan(handValue(plain, DEFAULT_STRATEGY, context));
+    expect(playsEarly(spit)).toBe(true);
+    expect(deployPriority(spit, DEFAULT_STRATEGY, context)).toBeGreaterThan(deployPriority(plain, DEFAULT_STRATEGY, context));
   });
 
   it("values payoffs on their host's Node and Power beside multipliers and auras", () => {

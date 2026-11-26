@@ -239,9 +239,12 @@ describe("league runs", () => {
       expect(status.table.every(row => row.elo !== null && row.label)).toBe(true);
       expect(status.headToHead).toHaveLength(3);
       expect(published.length).toBeGreaterThan(0);
-      expect(published.length).toBeLessThanOrEqual(3);
+      // One published game per pairing in each seat order (3 pairings × 2 seats).
+      expect(published.length).toBeLessThanOrEqual(6);
       expect(published.every(item => item.source === "league" && item.stratG === null)).toBe(true);
       expect(published.every(item => item.seats?.length === 2 && item.seats[0] !== item.seats[1] && item.seats.every(id => ["strat-g", "t-5", "dv-8"].includes(id)))).toBe(true);
+      const seatOrders = new Set(published.map(item => item.seats!.join('>')));
+      expect(seatOrders.size).toBeGreaterThanOrEqual(Math.min(published.length, 2));
 
       expect(outcomes).toHaveLength(3);
       for (const outcome of outcomes) {

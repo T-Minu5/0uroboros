@@ -11,7 +11,7 @@ export type AgentSettings = {
   vpDog: { enabled: boolean };
   last2go: { enabled: boolean };
   /** AI-vs-AI league between Strat-G, T-5, DV-8, VP-Dog and Last2Go. */
-  league: { rounds: number; seedsPerBlock: number; ecoObserves: boolean };
+  league: { rounds: number; seedsPerBlock: number; ecoObserves: boolean; learning: boolean };
   /** The ruleset every AI self-play game uses (league, Eco-Strat cohorts, Strat-G trials). Changed through league epochs. */
   leagueRules: SelfPlayRules;
   ecoStrat: { enabled: boolean; observeHumanGames: boolean; continuous: boolean; reportEvery: number; baselineGames: number };
@@ -24,7 +24,7 @@ export const DEFAULT_AGENT_SETTINGS: AgentSettings = {
   dv8: { enabled: true },
   vpDog: { enabled: true },
   last2go: { enabled: true },
-  league: { rounds: 3, seedsPerBlock: 4, ecoObserves: true },
+  league: { rounds: 3, seedsPerBlock: 4, ecoObserves: true, learning: true },
   leagueRules: structuredClone(DEFAULT_SELF_PLAY_RULES),
   ecoStrat: { enabled: true, observeHumanGames: true, continuous: true, reportEvery: 10, baselineGames: 10 },
 };
@@ -46,7 +46,7 @@ export function sanitizeSettings(value: unknown, base: AgentSettings = DEFAULT_A
     last2go: { enabled: bool(last2go.enabled, base.last2go.enabled) },
     league: {
       rounds: int(league.rounds, base.league.rounds, 1, 5), seedsPerBlock: int(league.seedsPerBlock, base.league.seedsPerBlock, 2, 8),
-      ecoObserves: bool(league.ecoObserves, base.league.ecoObserves),
+      ecoObserves: bool(league.ecoObserves, base.league.ecoObserves), learning: bool(league.learning, base.league.learning),
     },
     leagueRules: sanitizeSelfPlayRules(input.leagueRules ?? base.leagueRules),
     ecoStrat: {

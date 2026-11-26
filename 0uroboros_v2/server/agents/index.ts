@@ -13,7 +13,7 @@ import { createEcoStrat } from './ecoStrat';
 import { createEvidenceBus } from './evidence';
 import { createOnlineEvidence } from './onlineEvidence';
 import { createLeague, type LeagueMember } from './league';
-import { compareTallies, createEpochStore } from './leagueEpochs';
+import { compareTallies, contentBetween, contentFingerprint, createEpochStore } from './leagueEpochs';
 import { clientRulesFor, createClientRulesStore } from './clientRules';
 import { coach, coachingTips, combineTips, createCoachingStore, withoutCoaching, type CoachingStore } from './coaching';
 import {
@@ -52,10 +52,20 @@ export function createAgentSystem(options: AgentSystemOptions) {
   const bus = createEvidenceBus(log);
   const stratGRoot = resolve(cwd, 'ai-strategist');
   const contentFile = resolve(cwd, 'content/authored-content.json');
-  const readDocument = async () => {
-    const stored = (JSON.parse(await readFile(contentFile, 'utf8')) as { document: unknown }).document;
+  const readStored = async () => {
+    const stored = JSON.parse(await readFile(contentFile, 'utf8')) as { revision?: unknown; document: unknown };
     const model = await options.loadModule('/packages/engine/src/authoring/contentModel.ts') as { upgradeDocument: (value: unknown) => unknown };
-    return model.upgradeDocument(stored) as ContentDocument;
+    return { revision: typeof stored.revision === 'number' ? stored.revision : null, document: model.upgradeDocument(stored.document) as ContentDocument };
+  };
+  const readDocument = async () => (await readStored()).document;
+  /** The League reads content once per run; the same read stamps the epoch, so the fingerprint is what those games played. */
+  const readLeagueDocument = async () => {
+    const { revision, document } = await readStored();
+    try {
+      const market = await options.loadModule('/packages/engine/src/evaluationMarket.ts') as { DRAFT_COST_SUMMARY?: string };
+      epochs.noteContent(contentFingerprint(revision, document, market.DRAFT_COST_SUMMARY ?? ''));
+    } catch (error) { log(`content fingerprint failed (ignored): ${error instanceof Error ? error.message : String(error)}`); }
+    return document;
   };
 
   const strategistKey = env.AI_STRATEGIST_DISABLE_MODEL ? undefined : env.OPENAI_API_KEY;
@@ -131,11 +141,11 @@ export function createAgentSystem(options: AgentSystemOptions) {
       member('last-2go', 'Last2Go', last2go, () => last2goActive(settings.read())),
     ],
     harness: loadSelfPlay,
-    document: readDocument,
+    document: readLeagueDocument,
     settings: () => settings.read().league,
     rules: leagueRules,
     rulesHash,
-    onGame: report => epochs.recordGame(report),
+    onGame: (report, seats) => epochs.recordGame(report, seats),
     onRunFinished: async table => {
       const epoch = await epochs.finishRun(table.map(({ label: _label, ...row }) => row));
       await reportEpoch(epoch.id);

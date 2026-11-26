@@ -463,6 +463,34 @@ describe('merge + absorbPower', () => {
     }, 'card')).toMatch(/another copy of this card/);
   });
 
+  it('Bitten Brittin absorbs a Batz’s Drain into her own On Reveal Drain', () => {
+    const cards = compileContent((authored as unknown as { document: ContentDocument }).document).cards;
+    const brittin = structuredClone(cards.find(card => card.name === 'Bitten Brittin')!);
+    const batz = structuredClone(cards.find(card => card.name === 'Batz')!);
+    const printedDrain = (card: Card) => (card.onReveal ?? []).reduce((sum, step) => sum + ('action' in step && step.action === 'damageServer' ? step.amount ?? 0 : 0), 0);
+    const before = printedDrain(brittin);
+    const game = session();
+    game.state.nodes[0].cards[0].push({ card: { ...brittin, id: 'brittin' }, owner: 0, node: 0, order: 1, revealed: true });
+    game.state.players[0].hand = [{ ...batz, id: 'batz-1' }];
+    game.deploy('batz-1', 0, 0);
+    game.endTurn(0);
+    try { game.endTurn(1); } catch { /* */ }
+    finish(game);
+    const lane = game.state.nodes[0].cards[0];
+    expect(lane.some(entry => entry.card.id === 'batz-1')).toBe(false);
+    const survivor = lane.find(entry => entry.card.id === 'brittin')!;
+    expect(printedDrain(survivor.card)).toBe(before + printedDrain(batz));
+    expect(survivor.card.effect).toMatch(/Drain/);
+  });
+
+  it('describes a merge that absorbs Power and Drain', () => {
+    expect(describeStep({
+      action: 'merge', absorbPower: true, absorbDrain: true,
+      target: { type: 'card', who: 'self', where: 'thisNode', filter: { definitionId: 'x' } },
+      pick: { mode: 'random' },
+    }, 'card')).toMatch(/absorbing its Power and Drain/);
+  });
+
   it('ignores face-down victims', () => {
     const game = session();
     game.state.nodes[0].cards[1].push({
@@ -500,6 +528,30 @@ describe('If bus', () => {
     try { game.endTurn(1); } catch { /* */ }
     finish(game);
     expect(game.state.players[0].wallet).toBe(before + 3);
+  });
+
+  it('fires optional else when firstRevealed does not match', () => {
+    const game = session();
+    game.state.players[0].hand = [
+      pad('opener', { power: 1 }),
+      pad('jackal', {
+        power: 0,
+        ifs: [{
+          kind: 'firstRevealed', scope: 'thisNode',
+          then: [{ action: 'gainCrypto', amount: 2, target: { type: 'player', who: 'self' } }],
+          else: [{ action: 'damageServer', amount: 350, target: { type: 'server', who: 'opponent', server: 'auto' } }],
+        }],
+      }),
+    ];
+    const beforeWallet = game.state.players[0].wallet;
+    const beforeServer = game.state.players[1].servers.primary;
+    game.deploy('opener', 0, 0);
+    game.deploy('jackal', 0, 0);
+    game.endTurn(0);
+    try { game.endTurn(1); } catch { /* */ }
+    finish(game);
+    expect(game.state.players[0].wallet).toBe(beforeWallet);
+    expect(game.state.players[1].servers.primary).toBe(beforeServer - 350);
   });
 
   it('fires enemyPlayedHere on a host', () => {

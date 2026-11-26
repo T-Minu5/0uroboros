@@ -9,7 +9,7 @@ import {
 } from '@0uroboros/engine/effects/catalog';
 import {
   BUILTIN_MODIFIERS, DECK_ENDS, INSPECT_ACTIONS, filterClasses, isBuiltinModifier, scopedWho,
-  type CardClass, type CardFilter, type ChoiceOption, type EffectStep, type InspectAction, type ModDefinition, type PickMode, type Relation, type Scope, type Target, type Who,
+  type CardClass, type CardFilter, type ChoiceOption, type EffectStep, type InspectAction, type ModDefinition, type PickMode, type PlaceNode, type PlaceSide, type Relation, type Scope, type Target, type Who,
 } from '@0uroboros/engine/effects/types';
 import { NumberInput } from './NumberInput';
 import { useEditorFocus } from './editorContext';
@@ -266,6 +266,8 @@ function lockConditionStep(step: EffectStep, scope: Scope): EffectStep {
 }
 
 function TargetBuilder({ step, scope, asCost, cards, onStep }: { step: EffectStep; scope: Scope; asCost: boolean; cards: readonly CatalogCard[]; onStep: (step: EffectStep) => void }) {
+  // Create-and-place uses cardId / cardIds; no pile target UI.
+  if (step.action === 'placeCard' && (step.cardId || step.cardIds?.length)) return null;
   const entry = editorEntryFor(step);
   const specs = targetsFor(step.action, scope);
   const choices = entry?.targets ? targetChoicesFor(entry, step, scope) : [];
@@ -316,6 +318,122 @@ function TargetBuilder({ step, scope, asCost, cards, onStep }: { step: EffectSte
     if (target.relation === undefined && step.action !== 'merge') fields.push(...cardFilters(target, onChange));
   }
   return <div className="au-step-grid">{fields}</div>;
+}
+
+/** placeCard: create a named card onto this Node (no hand/pile copy). */
+function PlaceCreatePicker({ step, cards, onChange }: {
+  step: EffectStep;
+  cards: readonly CatalogCard[];
+  onChange: (changes: Partial<EffectStep>) => void;
+}) {
+  const [search, setSearch] = useState('');
+  const creating = !!(step.cardId || step.cardIds?.length);
+  const values = step.cardIds?.length ? step.cardIds : step.cardId ? [step.cardId] : [];
+  const available = enabledCards(cards);
+  const matching = available
+    .filter(card => `${card.name} ${definitionId(card)}`.toLowerCase().includes(search.toLowerCase()))
+    .slice(0, 40);
+  const unknown = values.filter(id => !available.some(card => definitionId(card) === id));
+  const setNamed = (cardIds: string[]) => {
+    if (!cardIds.length) {
+      onChange({ cardId: undefined, cardIds: undefined, selection: undefined, placeNode: undefined, placeSide: undefined, ephemeral: undefined });
+      return;
+    }
+    onChange({
+      cardIds: cardIds.length > 1 ? cardIds : undefined,
+      cardId: cardIds.length === 1 ? cardIds[0] : undefined,
+      selection: cardIds.length > 1 ? (step.selection ?? 'random') : undefined,
+      placeNode: step.placeNode ?? 'this',
+      placeSide: step.placeSide ?? 'self',
+      ephemeral: step.ephemeral,
+      target: undefined,
+      pick: undefined,
+      filter: undefined,
+      optional: undefined,
+    });
+  };
+  const toggle = (id: string, checked: boolean) => setNamed(checked ? [...values, id] : values.filter(value => value !== id));
+  return <div className="au-morph-forms" data-field="place-create">
+    <label className="au-recipe-check au-step-wide">
+      <input
+        type="checkbox"
+        checked={creating}
+        onChange={event => {
+          if (event.target.checked) {
+            const first = available.find(card => card.type === 'Character') ?? available[0];
+            setNamed(first ? [definitionId(first)] : []);
+          } else {
+            onChange({
+              cardId: undefined,
+              cardIds: undefined,
+              selection: undefined,
+              placeNode: undefined,
+              placeSide: undefined,
+              ephemeral: undefined,
+              target: { type: 'card', who: 'self', where: 'hand' },
+              pick: { mode: 'random' },
+            });
+          }
+        }}
+      />
+      <span>Create a named card onto the board (one step)</span>
+    </label>
+    {creating && <>
+      <p className="au-recipe-help">Creates the card on the board — no hand or pile copy required. Generated tokens are allowed. Choose which Node and whose side.</p>
+      <div className="au-step-grid">
+        <Select
+          label="At which Node"
+          value={step.placeNode ?? 'this'}
+          options={['this', 'random', 'mirrored']}
+          labels={{ this: 'This Node', random: 'A random Node', mirrored: 'Mirrored Node (N1↔N5, N2↔N4)' }}
+          onChange={placeNode => onChange({ placeNode: placeNode as PlaceNode })}
+        />
+        <Select
+          label="Whose side"
+          value={step.placeSide ?? 'self'}
+          options={['self', 'opponent']}
+          labels={{ self: 'Your side', opponent: 'Enemy side' }}
+          onChange={placeSide => onChange({ placeSide: placeSide as PlaceSide })}
+        />
+      </div>
+      <label className="au-recipe-check au-step-wide">
+        <input
+          type="checkbox"
+          checked={!!step.ephemeral}
+          onChange={event => onChange({ ephemeral: event.target.checked || undefined })}
+        />
+        <span>Remove at cleanup (cycle token — does not enter Discard, Trash, Destroyed, or Effect Bank)</span>
+      </label>
+      <div className="au-morph-sequence">
+        <b>{values.length > 1 ? 'Create one of' : 'Create'}</b>
+        {unknown.map(id => <div className="au-morph-sequence-item" key={id}><span>{id}</span><button type="button" aria-label={`Remove ${id}`} onClick={() => toggle(id, false)}>×</button></div>)}
+        {values.map(id => {
+          const card = available.find(entry => definitionId(entry) === id);
+          if (!card) return null;
+          return <div className="au-morph-sequence-item" key={id}><span>{card.name}</span><button type="button" aria-label={`Remove ${card.name}`} onClick={() => toggle(id, false)}>×</button></div>;
+        })}
+      </div>
+      {values.length > 1 && (
+        <div className="au-step-grid">
+          <Select
+            label="Which named card"
+            value={step.selection ?? 'random'}
+            options={['random', 'sequential']}
+            labels={{ random: 'Random among listed', sequential: 'First listed' }}
+            onChange={selection => onChange({ selection: selection as 'random' | 'sequential' })}
+          />
+        </div>
+      )}
+      <label className="au-recipe-field au-step-wide"><span>Find cards</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Name or id" /></label>
+      <div className="au-morph-grid">
+        {matching.map(card => <label className="au-morph-form" key={definitionId(card)}>
+          <input type="checkbox" checked={values.includes(definitionId(card))} onChange={event => toggle(definitionId(card), event.target.checked)} />
+          {card.art && <img src={card.art} alt="" />}
+          <span>{card.name}</span>
+        </label>)}
+      </div>
+    </>}
+  </div>;
 }
 
 /**
@@ -533,7 +651,7 @@ function StepBody({ step, field, scope, cards, depth, asCost, onChange }: { step
     </div>
     <p className="au-recipe-help">{spec.help}</p>
     <TargetBuilder step={step} scope={scope} asCost={asCost} cards={cards} onStep={next => onChange(stripUndefined(lockConditionStep(next, scope)))} />
-    {spec.picks && !hasRelation && <div className="au-step-grid">
+    {spec.picks && !hasRelation && !(step.action === 'placeCard' && (step.cardId || step.cardIds?.length)) && <div className="au-step-grid">
       {!atDeckEnd && !fixedPick && <Select label="Pick" value={step.pick?.mode ?? spec.picks[0]} options={spec.picks} labels={offBoard ? { ...PICK_LABELS, first: 'First in order' } : PICK_LABELS} onChange={mode => patch({ pick: { ...step.pick, mode: mode as PickMode, ...(mode === 'choose' ? {} : { chooser: undefined }) } })} />}
       {spec.pickCount && (atDeckEnd || step.pick?.mode !== 'all') && <label className="au-recipe-field"><span>How many cards</span><NumberInput aria-label="How many cards" min={1} max={10} value={step.pick?.count ?? 1} onChange={value => { if (value !== undefined) patch({ pick: { mode: step.pick?.mode ?? spec.picks![0], ...step.pick, count: Math.min(10, Math.max(1, Math.round(value))) === 1 ? undefined : Math.min(10, Math.max(1, Math.round(value))) } }); }} /></label>}
       {spec.chooser && scope !== 'locationCondition' && !atDeckEnd && (step.pick?.mode ?? spec.picks[0]) === 'choose' && <Select label="Who chooses" value={step.pick?.chooser ?? 'self'} options={['self', 'opponent']} labels={{ self: whoLabel(scopedWho('self', scope), scope), opponent: whoLabel(scopedWho('opponent', scope), scope) }} onChange={chooser => patch({ pick: { mode: step.pick?.mode ?? 'choose', ...step.pick, chooser: chooser === 'self' ? undefined : chooser } })} />}
@@ -547,10 +665,15 @@ function StepBody({ step, field, scope, cards, depth, asCost, onChange }: { step
         onChange={target => patch({ target })}
       />
     )}
-    {step.action === 'placeCard' && step.target?.type === 'card' && (
+    {step.action === 'placeCard' && (
+      <PlaceCreatePicker step={step} cards={cards} onChange={patch} />
+    )}
+    {step.action === 'placeCard' && !step.cardId && !step.cardIds?.length && step.target?.type === 'card' && (
       <MergeTargetPicker mode="place" target={step.target} cards={cards} onChange={target => patch({ target })} />
     )}
     {step.action === 'merge' && <label className="au-recipe-check"><input type="checkbox" checked={!!step.absorbPower} onChange={event => patch({ absorbPower: event.target.checked || undefined })} /><span>Absorb victim’s live Power</span></label>}
+    {step.action === 'merge' && <label className="au-recipe-check"><input type="checkbox" checked={!!step.absorbDrain} onChange={event => patch({ absorbDrain: event.target.checked || undefined })} /><span>Absorb victim’s Drain into this card’s On Reveal Drain</span></label>}
+    {step.action === 'merge' && <label className="au-recipe-check"><input type="checkbox" checked={!!step.intoTarget} onChange={event => patch({ intoTarget: event.target.checked || undefined })} /><span>This card is absorbed by the target (target gains Power if Absorb is on)</span></label>}
     {step.action === 'scry' && <div className="au-step-grid au-step-wide" role="group" aria-label="Inspect dispositions">
       <span className="au-recipe-field"><span>For each card, allow</span></span>
       {INSPECT_ACTIONS.map(action => {

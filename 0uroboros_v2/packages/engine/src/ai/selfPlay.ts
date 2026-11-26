@@ -21,6 +21,11 @@ export type SelfPlayRules = {
   endGameAwardsOn: boolean;
   /** When on, the game client's Configure screen lets the player turn end-game VP on or off. */
   endGameAwardsPlayerChoice: boolean;
+  /**
+   * When on, Draft purchases go on top of the draw pile instead of Discard (seen sooner).
+   * Default off matches the normal game.
+   */
+  draftToDrawTop: boolean;
 };
 
 const RULE_VP_MAX = 50;
@@ -30,7 +35,7 @@ const clampInt = (value: unknown, fallback: number) => typeof value === "number"
 export const DEFAULT_SELF_PLAY_RULES: SelfPlayRules = {
   serverVP: { ...defaultServerVP }, noLocations: false, middleNodesOnly: false, noCircuitRewards: true, noTrailingRewards: true,
   mostCircuitsBonusVP: defaultMostCircuitsBonusVP, nodeWinVP: defaultNodeWinVP, endGameAwards: structuredClone(DEFAULT_END_GAME_AWARDS),
-  endGameAwardsOn: true, endGameAwardsPlayerChoice: false,
+  endGameAwardsOn: true, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
 };
 
 export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
@@ -53,11 +58,12 @@ export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
     mostCircuitsBonusVP: clampInt(value.mostCircuitsBonusVP, defaultMostCircuitsBonusVP), nodeWinVP: clampInt(value.nodeWinVP, defaultNodeWinVP),
     endGameAwards,
     endGameAwardsOn: flag("endGameAwardsOn"), endGameAwardsPlayerChoice: flag("endGameAwardsPlayerChoice"),
+    draftToDrawTop: flag("draftToDrawTop"),
   };
 }
 
 /** Keys added after epochs were hashed; left out of the hash while at their default so older hashes still match. */
-const HASH_OPTIONAL: Record<string, number | boolean> = { endGameAwardsOn: true, endGameAwardsPlayerChoice: false };
+const HASH_OPTIONAL: Record<string, number | boolean> = { endGameAwardsOn: true, endGameAwardsPlayerChoice: false, draftToDrawTop: false };
 
 /** The rules a session plays: with end-game VP off, awards are disabled and the Most Circuits bonus is 0. */
 export function effectiveEndGameRules(rules: SelfPlayRules): Pick<SelfPlayRules, "endGameAwards" | "mostCircuitsBonusVP"> {
@@ -84,6 +90,7 @@ export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label
     ]),
     { key: "endGameAwardsOn", label: "End-game VP", value: rules.endGameAwardsOn },
     { key: "endGameAwardsPlayerChoice", label: "End-game VP settings", value: rules.endGameAwardsPlayerChoice },
+    { key: "draftToDrawTop", label: "Draft to top of deck", value: rules.draftToDrawTop },
   ];
 }
 

@@ -85,6 +85,10 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
       <div className={`lr-row${flag('trailingRewards')}`}><Switch label='Trailing rewards' hint={draft.noCircuitRewards ? 'Needs Circuit rewards' : 'Catch-up rewards from Cycle 8'} on={!draft.noTrailingRewards} disabled={locked || draft.noCircuitRewards} onChange={on => set({ noTrailingRewards: !on })}/></div>
     </Group>
 
+    <Group title='Draft'>
+      <div className={`lr-row${flag('draftToDrawTop')}`}><Switch label='Draft to top of deck' hint='Bought cards go on top of the draw pile instead of Discard (seen sooner)' on={draft.draftToDrawTop} disabled={locked} onChange={draftToDrawTop => set({ draftToDrawTop })}/></div>
+    </Group>
+
     <Group title='Victory points'>
       <NumberRow label='Primary Server' hint='For destroying it' value={draft.serverVP.primary} base={current.serverVP.primary} max={SERVER_VP_MAX} disabled={locked} onChange={primary => set({ serverVP: { ...draft.serverVP, primary } })}/>
       <NumberRow label='Backup Server' hint='For destroying it' value={draft.serverVP.backup} base={current.serverVP.backup} max={SERVER_VP_MAX} disabled={locked} onChange={backup => set({ serverVP: { ...draft.serverVP, backup } })}/>

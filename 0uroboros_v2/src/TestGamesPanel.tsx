@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
 import { AgentReader } from './AgentReader';
 import { AGENT_NAMES, AGENT_STYLES, AgentAvatar, type AgentId } from './agentAvatars';
-import { cohortPhaseLabel, type AgentsApi, type AgentsStatus, type LeagueEpoch, type MetricRow, type ProfileChange } from './agentsApi';
+import { cohortPhaseLabel, type AgentsApi, type AgentsStatus, type AgentTally, type DeckClass, type EconomyTally, type LeagueEpoch, type MetricRow, type ProfileChange } from './agentsApi';
 import { loadGameSource } from './contentPack/loadGameContent';
 import { Choice, Fold, pick, Progress, ReportControl, reportStamp, Switch } from './leagueControls';
 import { LeagueRulesPanel } from './LeagueRulesPanel';
@@ -49,8 +49,39 @@ function useRulesDraft(current: SelfPlayRules | undefined, hash: string | undefi
 }
 
 /** The memorable part: portraits ranked by Elo, each with its rating drawn as a circuit trace. */
+const DECK_CLASSES: readonly DeckClass[] = ['Action', 'Utility', 'Hacker', 'Attack', 'Horror'];
+const DECK_LABELS: Record<DeckClass, string> = { Action: 'Action', Utility: 'Utility', Hacker: 'Hackers', Attack: 'Attack', Horror: 'Horrors' };
+
+/** One agent's per-game averages this epoch: where its VP came from, its Crypto, and what its deck ended up made of. */
+function AgentStats({ tally, epochGames }: { tally: AgentTally | undefined; epochGames: number }) {
+  if (!tally?.seats) return <div className='ladder-stats'><p className='lc-meta'>No games tracked for this agent in this epoch yet.</p></div>;
+  const per = (sum: number) => (sum / tally.seats).toFixed(1);
+  const perCycle = (sum: number) => tally.cycles ? (sum / tally.cycles).toFixed(1) : '—';
+  const deckSeats = tally.deckSeats ?? tally.seats;
+  const perDeck = (sum: number | undefined) => sum == null || !deckSeats ? '—' : (sum / deckSeats).toFixed(1);
+  const deckTotal = DECK_CLASSES.reduce((sum, kind) => sum + tally.deck[kind], 0);
+  return <div className='ladder-stats'>
+    <dl>
+      <div><dt>VP from Locations</dt><dd>{per(tally.locationVp)}</dd></div>
+      <div><dt>VP from Cards</dt><dd>{per(tally.cardVp)}</dd></div>
+      <div><dt>VP from Card effects</dt><dd>{per(tally.effectVp)}</dd></div>
+      <div><dt>Crypto banked per Cycle</dt><dd>{perCycle(tally.banked)}</dd></div>
+      <div><dt>Crypto spent per Cycle</dt><dd>{perCycle(tally.spent)}</dd></div>
+      <div><dt>Crypto cards in deck</dt><dd>{perDeck(tally.crypto)}</dd></div>
+      <div><dt>VP cards in deck</dt><dd>{perDeck(tally.vpCards)}</dd></div>
+      <div><dt>Final deck size</dt><dd>{perDeck(tally.deckSize)}</dd></div>
+    </dl>
+    <dl className='ladder-deck' aria-label='Average deck make-up'>
+      {DECK_CLASSES.map(kind => <div key={kind}><dt>{DECK_LABELS[kind]}</dt><dd>{per(tally.deck[kind])} <small>{deckTotal ? `${Math.round(tally.deck[kind] / deckTotal * 100)}%` : ''}</small></dd></div>)}
+    </dl>
+    <p className='lc-meta'>Averages per game over {tally.seats} seat{tally.seats === 1 ? '' : 's'} this epoch{epochGames ? ` (based on ${tally.seats} of ${epochGames * 2} seat-games)` : ''}. Deck make-up counts the final deck; the share is out of these five subtypes.</p>
+  </div>;
+}
+
 function StandingsLadder({ status, epoch }: { status: AgentsStatus; epoch: LeagueEpoch | null }) {
   const { league } = status;
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  const toggle = (id: string) => setOpen(current => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
   const rows = MEMBERS.map(member => {
     const row = league.table.find(entry => entry.agent === member.id);
     const agent = status[member.key], on = status.effective[member.key];
@@ -74,6 +105,7 @@ function StandingsLadder({ status, epoch }: { status: AgentsStatus; epoch: Leagu
           <b>{nameOf(entry.id)}</b>
           <small>{AGENT_STYLES[entry.id]}</small>
           <small className='ladder-stage' title={entry.experiment ? `${entry.experiment.id}: ${entry.experiment.change}` : undefined}>{entry.stage}</small>
+          <button type='button' className='lc-link ladder-toggle' aria-expanded={open.has(entry.id)} onClick={() => toggle(entry.id)}>{open.has(entry.id) ? 'Hide stats' : 'Show stats'}</button>
         </span>
         <span className='ladder-trace' aria-hidden='true'>
           <svg viewBox='0 0 100 12' preserveAspectRatio='none'>
@@ -88,9 +120,74 @@ function StandingsLadder({ status, epoch }: { status: AgentsStatus; epoch: Leagu
           <small>{entry.row?.games ? `${entry.row.wins}–${entry.row.losses}–${entry.row.ties}` : 'Not rated'}</small>
           {entry.delta !== null && entry.delta !== 0 && <small className={entry.delta > 0 ? 'is-up' : 'is-down'} title={deltaLabel}>{entry.delta > 0 ? '+' : ''}{entry.delta} {deltaLabel}</small>}
         </span>
+        {open.has(entry.id) && <AgentStats tally={epoch?.tally.agents?.[entry.id]} epochGames={epoch?.tally.games ?? 0}/>}
       </li>;
     })}
   </ol>;
+}
+
+type Economy = { games: number; covered: number; wallet: (number | null)[]; cardVp: number | null; locationVp: number | null; circuitVp: number | null };
+function economyOf(tallies: readonly EconomyTally[]): Economy {
+  const wallets: number[] = [], samples: number[] = [];
+  let card = 0, location = 0, circuit = 0, seats = 0, games = 0, covered = 0;
+  for (const tally of tallies) {
+    games += tally.games;
+    if (!tally.vpSamples && !tally.walletSamples?.length) continue;
+    covered += tally.games;
+    (tally.walletByCycle ?? []).forEach((sum, index) => { wallets[index] = (wallets[index] ?? 0) + sum; samples[index] = (samples[index] ?? 0) + (tally.walletSamples?.[index] ?? 0); });
+    card += tally.cardVp ?? 0; location += tally.locationVp ?? 0; circuit += tally.circuitVp ?? 0; seats += tally.vpSamples ?? 0;
+  }
+  const per = (sum: number) => seats ? sum / seats : null;
+  return { games, covered, wallet: Array.from({ length: wallets.length }, (_, index) => samples[index] ? wallets[index] / samples[index] : null), cardVp: per(card), locationVp: per(location), circuitVp: per(circuit) };
+}
+function contentChangeLine(change: { added: string[]; removed: string[]; edited: string[]; otherChanged: boolean; draftCostChanged: { from: string; to: string } | null; fromRevision: number | null; toRevision: number | null }) {
+  const parts = [
+    change.added.length ? `added ${change.added.join(', ')}` : null,
+    change.removed.length ? `removed ${change.removed.join(', ')}` : null,
+    change.edited.length ? `edited ${change.edited.slice(0, 8).join(', ')}${change.edited.length > 8 ? ` (+${change.edited.length - 8})` : ''}` : null,
+    change.draftCostChanged ? 'Draft cost bands changed' : null,
+    change.otherChanged ? 'other content changed' : null,
+  ].filter(Boolean);
+  const rev = change.fromRevision != null || change.toRevision != null ? ` (rev ${change.fromRevision ?? '?'}→${change.toRevision ?? '?'})` : '';
+  return parts.length ? `${parts.join('; ')}${rev}` : null;
+}
+const one = (value: number | null) => value === null ? '—' : value.toFixed(1);
+
+const signed = (value: number | null) => value === null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(1)}`;
+const change = (now: number | null, before: number | null) => now === null || before === null ? null : now - before;
+
+/** Average Wallet at each Draft and where the VP came from: the current epoch, and its change from the previous tracked epoch. */
+function LeagueEconomy({ epochs }: { epochs: readonly LeagueEpoch[] }) {
+  const tracked = epochs.filter(entry => economyOf([entry.tally]).covered > 0);
+  if (!tracked.length) return <p className='lc-meta'>Run the league to start tracking Wallet and VP sources.</p>;
+  const [latest, previous] = tracked;
+  const current = economyOf([latest.tally]);
+  const before = previous ? economyOf([previous.tally]) : null;
+  const deltaHead = before ? <>Change from Epoch {previous.id} <small>({before.covered} of {before.games} games)</small></> : 'Change from previous epoch';
+  const delta = (pick: (economy: Economy) => number | null) => before ? signed(change(pick(current), pick(before))) : '—';
+  const cycles = current.wallet.length;
+  const coverage = current.covered === current.games
+    ? `${current.games} games`
+    : `${current.covered} of ${current.games} games with Wallet/VP tracking`;
+  return <>
+    <table className='epoch-metrics league-economy-vp'>
+      <caption>VP per player at the end of the game</caption>
+      <thead><tr><th scope='col'>Source</th><th scope='col'>Epoch {latest.id} <small>({coverage})</small></th><th scope='col'>{deltaHead}</th></tr></thead>
+      <tbody>
+        <tr><th scope='row'>Cards</th><td>{one(current.cardVp)}</td><td>{delta(economy => economy.cardVp)}</td></tr>
+        <tr><th scope='row'>Location wins</th><td>{one(current.locationVp)}</td><td>{delta(economy => economy.locationVp)}</td></tr>
+        <tr><th scope='row'>Circuit rewards</th><td>{one(current.circuitVp)}</td><td>{delta(economy => economy.circuitVp)}</td></tr>
+      </tbody>
+    </table>
+    <table className='epoch-metrics league-economy-wallet'>
+      <caption>Average Crypto in a player’s Wallet at each Draft</caption>
+      <thead><tr><th scope='col'>Cycle</th><th scope='col'>Epoch {latest.id}</th><th scope='col'>{before ? `Change from Epoch ${previous.id}` : 'Change from previous epoch'}</th></tr></thead>
+      <tbody>{Array.from({ length: cycles }, (_, index) => <tr key={index}>
+        <th scope='row'>{index + 1}</th><td>{one(current.wallet[index] ?? null)}</td><td>{delta(economy => economy.wallet[index] ?? null)}</td>
+      </tr>)}</tbody>
+    </table>
+    {!before && <p className='lc-meta'>The change column fills in once a later epoch has games; Epoch {latest.id} is the first with these stats.</p>}
+  </>;
 }
 
 function EpochEntry({ epoch, open, onRead, hasReport, onLoad, loadBlocked }: { epoch: LeagueEpoch; open: boolean; onRead: (id: string) => void; hasReport: boolean; onLoad: () => void; loadBlocked?: string }) {
@@ -110,6 +207,13 @@ function EpochEntry({ epoch, open, onRead, hasReport, onLoad, loadBlocked }: { e
             : <li className='lc-meta'>{epoch.id === 1 ? 'Starting rules.' : 'Same rules; Elo wiped.'}</li>}
           {epoch.eloWiped && epoch.changes.length > 0 && <li className='lc-meta'>Elo wiped.</li>}
         </ul>
+        {(epoch.content || (epoch.contentChanges?.length ?? 0) > 0) && <ul className='epoch-changes epoch-content'>
+          {epoch.content && <li className='lc-meta'>Content revision {epoch.content.first.revision ?? '—'}{epoch.content.afterGames > 0 ? ` (stamped after ${epoch.content.afterGames} games)` : ''}{epoch.content.first.draftCost ? `; Draft: ${epoch.content.first.draftCost}` : ''}</li>}
+          {(epoch.contentChanges ?? []).map((change, index) => {
+            const line = contentChangeLine(change);
+            return line ? <li key={`${change.at}-${index}`}><b>Content change</b> after {change.afterGames} games: {line}</li> : null;
+          })}
+        </ul>}
         {epoch.note && <p className='epoch-note'>{epoch.note}</p>}
         {epoch.comparedWith !== null && epoch.tally.games > 0
           ? <table className='epoch-metrics'>
@@ -160,7 +264,8 @@ export function LeagueGamesPanel({ agents }: { agents: AgentsApi }) {
   const games = settings.ecoStrat.baselineGames;
   const players = MEMBERS.filter(member => status.effective[member.key]).length;
   const { rounds, seedsPerBlock, ecoObserves } = settings.league;
-  const trials = players + (league.catchUp?.length ?? 0);
+  const learning = settings.league.learning !== false;
+  const trials = learning ? players + (league.catchUp?.length ?? 0) : 0;
   const leagueGames = rounds * (players * (players - 1) / 2 * seedsPerBlock * 2 + trials * league.blocksPerTrial * seedsPerBlock * 4);
   const adopted = league.lastRun?.trials.filter(trial => /→ promising/.test(trial.result)).length ?? 0;
   const runBlocked = !settings.agentsEnabled ? 'AI agents are switched off' : players < 2 ? 'Switch on at least two agents in League settings' : cohort.running ? 'Wait for the Eco-Strat study to finish' : mentoring.running || coaching.running ? 'Wait for the mentoring or coaching hand-off to finish' : undefined;
@@ -188,7 +293,8 @@ export function LeagueGamesPanel({ agents }: { agents: AgentsApi }) {
         <div className='league-run'>
           <Choice label='Rounds per run' values={LEAGUE_ROUNDS} value={pick(LEAGUE_ROUNDS, rounds, 3)} unit={count => `${count}`} disabled={leagueBusy} onChange={count => void update({ league: { rounds: count } })}/>
           <Choice label='Seeds per block' values={LEAGUE_SEEDS} value={pick(LEAGUE_SEEDS, seedsPerBlock, 4)} unit={count => `${count}`} disabled={leagueBusy} onChange={count => void update({ league: { seedsPerBlock: count } })}/>
-          <Switch label='Eco-Strat watches' hint='Reads one rating game per pairing' on={ecoObserves} disabled={leagueBusy} onChange={on => void update({ league: { ecoObserves: on } })}/>
+          <Switch label='Eco-Strat watches' hint='Publishes one rating game per pairing in each seat order' on={ecoObserves} disabled={leagueBusy} onChange={on => void update({ league: { ecoObserves: on } })}/>
+          <Switch label='Learning' hint={learning ? 'Each agent tests one strategy change per round' : 'Rating games only; every agent stays frozen'} on={learning} disabled={leagueBusy} onChange={on => void update({ league: { learning: on } })}/>
         </div>
         <div className='lc-actions'>
           {leagueBusy
@@ -205,6 +311,7 @@ export function LeagueGamesPanel({ agents }: { agents: AgentsApi }) {
           <p>Each round opens with rating games: every pair of agents plays the same seeds from both seats, and the results move their Elo (everyone starts at 1200; K is 32 for a snapshot’s first 30 games, then 16).</p>
           <p>Then each agent takes a turn learning while the others stay frozen. Its experiment and its current best play the same opponents on the same seeds, so only the change differs. Opponents come from the last {league.window} snapshots of every agent; {Math.round(league.latestRatio * 100)}% of the time it is another agent’s latest. A change that clearly beats the current best is adopted.</p>
           <p>An agent {league.catchUpGap ?? 150}+ Elo below the leader takes a second trial each round{league.catchUp?.length ? ` (now ${league.catchUp.map(nameOf).join(', ')})` : ''}.</p>
+          <p>With Learning off, a run plays only the rating games: no trials, and no agent’s strategy changes, so the epoch measures the content and rules alone.</p>
           <p>Changing the ruleset or wiping Elo opens a new epoch. Every valid game in an epoch counts toward its metrics, and Eco-Strat compares each epoch with the one before it.</p>
         </Fold>
       </section>
@@ -240,6 +347,14 @@ export function LeagueGamesPanel({ agents }: { agents: AgentsApi }) {
         <Fold title='How the study works'>
           <p>The baseline replays seeds 1001 onward, so every build is measured on the same games. A new ruleset is a new build, so run the baseline again after changing rules. Strat-G’s strategy is frozen for the run and it does not learn from these games.</p>
         </Fold>
+      </section>
+
+      <section className='lc-panel league-economy' aria-labelledby='economy-title'>
+        <header className='lc-panel-head'>
+          <h2 id='economy-title'>Economy and VP</h2>
+          <p>Every valid League game in the epoch, rating and trial alike, compared with the previous epoch. Wallet is read when each Draft opens, after held Crypto pays out.</p>
+        </header>
+        <LeagueEconomy epochs={epochs}/>
       </section>
 
       <section className='lc-panel league-log' aria-labelledby='log-title'>

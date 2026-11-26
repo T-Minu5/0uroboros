@@ -52,6 +52,8 @@
  display:flex;align-items:center;gap:16px;
 }
 .strategic-draft .circuit-above-market .privilege-copy{flex:1 1 auto;min-width:0}
+/* A mod reward's second line says what the mod does. */
+.strategic-draft .privilege-copy>p.privilege-text{white-space:pre-line}
 .strategic-draft .circuit-above-market .privilege-copy>h2{margin:2px 0 4px;font:600 16px Orbitron}
 .strategic-draft .circuit-above-market .circuit-auto-claim{display:block;margin-top:4px;font:600 10px Orbitron;letter-spacing:.4px;color:#c9a227}
 .strategic-draft .mod-badge-preview{font:700 12px Orbitron;letter-spacing:.5px;color:#ffcc12}

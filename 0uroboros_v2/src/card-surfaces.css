@@ -62,11 +62,23 @@
 .catalog-grid article:has(.cf-card) {overflow:visible;}
 .catalog-art > .cf-card {width:100%;height:100%;}
 .inspect:has(.cf-card) {align-items:start;}
-.inspect .inspect-art:has(> .cf-card) {padding:22px 16px;width:100%;height:auto;min-height:0;align-self:start;background:none;}
+.inspect .inspect-art:has(> .cf-card),
+.inspect .inspect-art--stack {padding:22px 16px;width:100%;height:auto;min-height:0;align-self:start;background:none;}
 .inspect-art > .cf-card {width:100%;height:auto;aspect-ratio:170/236;}
 .inspect .inspect-art {position:relative;}
 .inspect-art > .inspect-sound {display:block;margin:10px auto 0;padding:5px 12px;font:600 9px Orbitron,Inter,sans-serif;letter-spacing:.8px;color:#b6a8d0;background:#0b0b17e6;border-color:#ffffff24;border-radius:999px}
 .inspect-art > .inspect-sound[aria-pressed='true'] {color:#ffe9a8;border-color:#ffcc12aa}
+.inspect-stack {position:relative;width:100%;aspect-ratio:170/236;margin:0 auto;isolation:isolate;}
+.inspect-stack-face {position:absolute;inset:0;transition:transform .22s ease,filter .22s ease;pointer-events:none;filter:brightness(.78);}
+.inspect-stack-face.is-front {filter:none;pointer-events:auto;}
+.inspect-stack-face > .cf-card {width:100%;height:100%;}
+.inspect-stack-controls {display:grid;gap:10px;margin-top:14px;}
+.inspect-stack-slider {width:100%;accent-color:#ffcc12;height:28px;cursor:pointer;}
+.inspect-stack-ticks {display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.inspect-stack-tick {min-width:44px;min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid #ffffff24;background:#0b0b17e6;color:#b6a8d0;font:600 10px Orbitron,Inter,sans-serif;letter-spacing:.4px;}
+.inspect-stack-tick span {display:block;max-width:7.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.inspect-stack-tick.is-active,
+.inspect-stack-tick[aria-selected='true'] {color:#ffe9a8;border-color:#ffcc12aa;background:#1a1528;}
 .authoring-app .au-card-face-wrap {width:100%;aspect-ratio:170/236;min-width:0;}
 .au-card-face-wrap > .cf-card {width:100%;height:100%;}
 .authoring-app .au-preview-modes {display:flex;gap:4px;margin:8px 0 14px;border:1px solid #365263;border-radius:7px;padding:3px;background:#0a1522;}
@@ -109,5 +121,6 @@
 @media(max-width:760px){
  .authoring-app .au-card-face-wrap {max-width:240px;margin-inline:auto;}
  .authoring-app .au-preview-modes {max-width:240px;margin-inline:auto;}
- .inspect .inspect-art:has(> .cf-card) {padding:18px 12px;}
+ .inspect .inspect-art:has(> .cf-card),
+ .inspect .inspect-art--stack {padding:18px 12px;}
 }

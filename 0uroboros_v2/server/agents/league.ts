@@ -59,7 +59,8 @@ type Harness = {
   playSelfPlayGame: (options: { content: never; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; recordDecisions?: boolean; rules?: SelfPlayRules }) => SelfPlayResult;
 };
 export type LeagueTableRow = { agent: string; label: string | null; elo: number | null; games: number; wins: number; losses: number; ties: number };
-export type LeagueSettings = { rounds: number; seedsPerBlock: number; ecoObserves: boolean };
+/** `learning: false` plays rating rounds only; checkpoints saved before the switch existed lack it and mean on. */
+export type LeagueSettings = { rounds: number; seedsPerBlock: number; ecoObserves: boolean; learning?: boolean };
 export type LeagueOptions = {
   /** `ai-agents/league`: ratings and results only, never profiles. */
   root: string;
@@ -72,7 +73,7 @@ export type LeagueOptions = {
   /** Short hash of the ruleset, stamped on published games and run entries. */
   rulesHash?: () => string;
   /** Every valid game's report (rating and trial games), for the epoch tally. */
-  onGame?: (report: MatchReport) => Promise<void> | void;
+  onGame?: (report: MatchReport, seats: [string, string]) => Promise<void> | void;
   /** Called after each run with the Elo table, once the store is saved. */
   onRunFinished?: (table: LeagueTableRow[]) => Promise<void> | void;
   /** Eco-Strat's evidence bus; rating games go out as frozen copies. */
@@ -133,9 +134,10 @@ const pairKey = (a: string, b: string) => [a, b].sort().join('|');
 const emptyOutcome = (): LeagueOutcome => ({ opponents: [], seeds: [], games: 0, invalid: 0, pairs: 0, experimentPoints: 0, controlPoints: 0, experimentWins: 0, controlWins: 0, ties: 0, marginGain: 0 });
 
 /** Games in one run: a rating round-robin plus one paired trial (both arms, both seats) per learner, every round, and one more per catch-up learner. */
-export function leagueGameCount(members: number, settings: Pick<LeagueSettings, 'rounds' | 'seedsPerBlock'>, blocksPerTrial = BLOCKS_PER_TRIAL, catchUp = 0) {
+export function leagueGameCount(members: number, settings: Pick<LeagueSettings, 'rounds' | 'seedsPerBlock' | 'learning'>, blocksPerTrial = BLOCKS_PER_TRIAL, catchUp = 0) {
   const pairs = members * (members - 1) / 2;
-  return settings.rounds * (pairs * settings.seedsPerBlock * 2 + (members + catchUp) * blocksPerTrial * settings.seedsPerBlock * 4);
+  const trials = settings.learning === false ? 0 : (members + catchUp) * blocksPerTrial * settings.seedsPerBlock * 4;
+  return settings.rounds * (pairs * settings.seedsPerBlock * 2 + trials);
 }
 
 export function trialGamesPerLearner(settings: Pick<LeagueSettings, 'seedsPerBlock'>, blocksPerTrial = BLOCKS_PER_TRIAL) {
@@ -242,13 +244,13 @@ export function createLeague(options: LeagueOptions) {
       const rules = options.rules ? structuredClone(options.rules()) : undefined;
       const rulesHash = options.rulesHash?.();
       if (rulesHash) run.rulesHash = rulesHash;
-      const play = async (seed: number, seats: [StrategyProfile, StrategyProfile]): Promise<SelfPlayResult> => {
+      const play = async (seed: number, seats: [StrategyProfile, StrategyProfile], agents: [string, string]): Promise<SelfPlayResult> => {
         await tick();
         try {
           const result = harness.playSelfPlayGame({ content: content as never, seed, strategy: seats[0], seatStrategies: seats, recordDecisions: false, ...(rules ? { rules } : {}) });
           state.games++; run.games++; checkpoint.games = state.games;
           if (result.valid && result.report && options.onGame) {
-            try { await options.onGame(result.report); } catch (error) { log(`epoch tally failed (ignored): ${error instanceof Error ? error.message : String(error)}`); }
+            try { await options.onGame(result.report, agents); } catch (error) { log(`epoch tally failed (ignored): ${error instanceof Error ? error.message : String(error)}`); }
           }
           return result;
         } catch (error) {
@@ -291,16 +293,17 @@ export function createLeague(options: LeagueOptions) {
             const [a, b] = [latest[i], latest[j]];
             const key = pairKey(a.agent, b.agent);
             if (checkpoint.ratedPairs.includes(key)) continue;
-            let shared = false;
+            const shared = [false, false];
             for (const seed of Array.from({ length: settings.seedsPerBlock }, () => store.nextSeed++)) for (const seat of [0, 1] as const) {
               if (stopped()) break;
-              const result = await play(seed, seat === 0 ? [a.profile, b.profile] : [b.profile, a.profile]);
+              const result = await play(seed, seat === 0 ? [a.profile, b.profile] : [b.profile, a.profile], seat === 0 ? [a.agent, b.agent] : [b.agent, a.agent]);
               if (!result.valid || !result.report) continue;
               rate(a, b, scoreFor(result, seat));
-              if (settings.ecoObserves && !shared && options.publish) {
-                shared = true;
+              if (settings.ecoObserves && !shared[seat] && options.publish) {
+                shared[seat] = true;
                 try {
-                  options.publish({ id: `league-${a.label}-vs-${b.label}-s${seed}`.replace(/[^\w.@-]/g, '-'), source: 'league', recordedAt: now(), seed, durationMs: result.durationMs, valid: true, report: result.report, stratG: null, seats: seat === 0 ? [a.agent, b.agent] : [b.agent, a.agent], ...(rulesHash ? { rulesHash } : {}) });
+                  const [first, second] = seat === 0 ? [a, b] : [b, a];
+                  options.publish({ id: `league-${first.label}-vs-${second.label}-s${seed}`.replace(/[^\w.@-]/g, '-'), source: 'league', recordedAt: now(), seed, durationMs: result.durationMs, valid: true, report: result.report, stratG: null, seats: seat === 0 ? [a.agent, b.agent] : [b.agent, a.agent], ...(rulesHash ? { rulesHash } : {}) });
                 } catch (error) { log(`publishing a league game failed (ignored): ${error instanceof Error ? error.message : String(error)}`); }
               }
             }
@@ -312,6 +315,7 @@ export function createLeague(options: LeagueOptions) {
         }
 
         if (stopped()) break;
+        if (settings.learning === false) { resume = null; continue; }
         state.phase = 'trial';
         checkpoint.phase = 'trial';
         // Rotate who learns first each round; everyone else stays frozen during a trial.
@@ -352,8 +356,9 @@ export function createLeague(options: LeagueOptions) {
               for (const seat of [0, 1] as const) {
                 if (stopped()) break;
                 const seats = (mine: StrategyProfile): [StrategyProfile, StrategyProfile] => seat === 0 ? [mine, opponent.profile] : [opponent.profile, mine];
-                const base = await play(seed, seats(arms.control));
-                const trial = await play(seed, seats(arms.experiment));
+                const agents: [string, string] = seat === 0 ? [learner.id, opponent.agent] : [opponent.agent, learner.id];
+                const base = await play(seed, seats(arms.control), agents);
+                const trial = await play(seed, seats(arms.experiment), agents);
                 outcome.games += 2;
                 if (base.valid && base.report) rate(control, opponent, scoreFor(base, seat));
                 if (!base.valid || !base.report || !trial.valid || !trial.report) { outcome.invalid += Number(!base.valid || !base.report) + Number(!trial.valid || !trial.report); continue; }

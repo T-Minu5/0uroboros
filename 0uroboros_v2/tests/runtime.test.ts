@@ -125,6 +125,24 @@ describe("Local Runtime session", () => {
     expect(session.state.market[0].supply).toBe(7);
   });
 
+  it("places Draft purchases on top of the draw pile when draftToDrawTop is on", () => {
+    const session = createSession({
+      carryover: false, priorityPreference: "higher", random: seededRandom(11),
+      practiceMarket: [starterCards[0], starterCards[1]], draftToDrawTop: true,
+    });
+    cycle(session);
+    const player = session.state.players[0];
+    player.wallet = 10;
+    const beforeDraw = player.draw.length;
+    const beforeDiscard = player.discard.length;
+    const pile = session.state.market[0];
+    const purchase = session.buy(pile.id, Date.now());
+    expect(player.draw).toHaveLength(beforeDraw + 1);
+    expect(player.discard).toHaveLength(beforeDiscard);
+    expect(player.draw[0].id).toBe(purchase.cardId);
+    expect(purchase.text).toMatch(/on top of the deck/);
+  });
+
   it("deals the remaining deck first and fills each new-Cycle hand from shuffled Discard", () => {
     const session = make(); cycle(session);
     const held = session.state.players.map(player => player.draw.length + player.discard.length);

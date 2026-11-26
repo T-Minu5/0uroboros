@@ -74,6 +74,8 @@ export const RoomSettingsSchema = z.object({
   mostCircuitsBonusVP: z.number().int().min(0).max(50).default(6),
   /** Collapse VP for controlling a Node; ties award nothing. 0 disables. Default 1. */
   nodeWinVP: z.number().int().min(0).max(50).default(1),
+  /** When true, Draft purchases go on top of the draw pile instead of Discard. Default false. */
+  draftToDrawTop: z.boolean().default(false),
   /** VP for destroying each Server; absent → engine defaults. */
   serverVP: z.object({ primary: z.number().int().min(0).max(50), backup: z.number().int().min(0).max(50) }).optional(),
   /**

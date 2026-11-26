@@ -26,6 +26,7 @@ export function cardsInPlay(roots: unknown, catalog: readonly Card[]): Card[] {
     }
     for (const [key, field] of Object.entries(record)) {
       if (key === 'cardId') reference(field);
+      else if (key === 'cardIds' && Array.isArray(field)) field.forEach(reference);
       else if (key === 'formIds' && Array.isArray(field)) field.forEach(reference);
       else walk(field);
     }

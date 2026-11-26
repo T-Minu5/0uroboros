@@ -4,7 +4,7 @@ import { CardFace } from './CardFace';
 import type { Card } from '@0uroboros/engine/game';
 import { DRAFT_COPIES_PER_PLAYER, type MarketPile } from '@0uroboros/engine/evaluationMarket';
 import type { SessionView } from '@0uroboros/engine/runtime';
-import { describeMod, modBadge } from '@0uroboros/engine/effects/catalog';
+import { modBadge } from '@0uroboros/engine/effects/catalog';
 import { isStep, type AnyEffect, type EffectStep } from '@0uroboros/engine/effects/types';
 import type { Zone } from './ZoneDrawer';
 
@@ -51,7 +51,6 @@ export function DraftPanel({view,busy,now,seconds,acquired,cycleStart,inspect,ac
  const attachStep=useMemo(()=>privilege?rewardSteps(privilege).find(step=>step.action==='attachModifier'):undefined,[privilege]);
  const modId=typeof attachStep?.modifier==='string'?attachStep.modifier:undefined;
  const badge=modId?modBadge({id:modId}):'[MOD]';
- const modDescription=modId?describeMod({id:modId}):privilege?.text??'';
  const autoClaimed=useRef(false);
  const [autoLeft,setAutoLeft]=useState(30);
 
@@ -106,7 +105,7 @@ export function DraftPanel({view,busy,now,seconds,acquired,cycleStart,inspect,ac
    <div className='privilege-copy'>
     <small>CIRCUIT · FREE{privilege.awardTrailing?' · TRAILING PLAYER':''}{modReward?' · MOD':''}</small>
     <h2>{privilege.name}</h2>
-    <p>{modReward?`${badge} ${modDescription}`:privilege.text}</p>
+    <p className='privilege-text'>{privilege.text}</p>
     {modReward&&!claimed&&<small className='circuit-auto-claim'>Pick an eligible Character to attach the mod.</small>}
     {!modReward&&!claimed&&<small className='circuit-auto-claim'>Auto-awards in {autoLeft}s</small>}
    </div>

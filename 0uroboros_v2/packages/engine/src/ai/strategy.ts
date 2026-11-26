@@ -1,4 +1,5 @@
 import { type Card, type CardTrigger } from '../game';
+import type { CardIf } from '../effects/cardIfs';
 import { migrateEffects } from '../effects/migrate';
 import type { AnyEffect, ChoiceOption, EffectStep, Who } from '../effects/types';
 
@@ -291,6 +292,56 @@ function triggerCrypto(card: Card): number {
     sum + ('then' in trigger ? triggerFirings(trigger) * effectTotal(trigger.then, 'gainCrypto') : trigger.kind === 'mirrorCrypto' ? MIRRORED_CRYPTO : 0), 0);
 }
 
+/**
+ * How often an If check is expected to match when this card (or its host moment) resolves.
+ * Rough priors so Then and optional Else both count toward Draft / deploy value.
+ */
+function ifMatchRate(rule: CardIf): number {
+  switch (rule.kind) {
+    case 'firstRevealed':
+      return rule.scope === 'thisNode' ? 0.45 : rule.scope === 'turn' ? 0.4 : 0.35;
+    case 'lastRevealed':
+      return 0.25;
+    case 'twoAtLocation':
+      return 0.2;
+    case 'enemyPlayedHere':
+      return 0.35;
+    case 'cardPlayedHere':
+      return 0.4;
+    case 'selfPlayedHere':
+      return 0.35;
+    case 'enemyPlayedHereThisTurn':
+      return 0.4;
+    case 'nodeOutcome':
+      return rule.outcome === 'tie' ? 0.2 : 0.4;
+  }
+}
+
+/** Expected worth of card If/Then/Else packages (Else is optional). */
+function ifValue(card: Card, w: StrategyWeights, m: Multipliers): number {
+  return (card.ifs ?? []).reduce((sum, rule) => {
+    const rate = ifMatchRate(rule);
+    const thenWorth = listValue(rule.then, w, m);
+    const elseWorth = rule.else?.length ? listValue(rule.else, w, m) : 0;
+    return sum + rate * thenWorth + (1 - rate) * elseWorth;
+  }, 0);
+}
+
+/** Expected Crypto from If Then/Else gainCrypto steps. */
+function ifCrypto(card: Card): number {
+  return (card.ifs ?? []).reduce((sum, rule) => {
+    const rate = ifMatchRate(rule);
+    const thenCrypto = effectTotal(rule.then, 'gainCrypto');
+    const elseCrypto = rule.else?.length ? effectTotal(rule.else, 'gainCrypto') : 0;
+    return sum + rate * thenCrypto + (1 - rate) * elseCrypto;
+  }, 0);
+}
+
+/** Cards whose If package wants an early reveal (first in window / host already live). */
+function ifWantsEarly(card: Card): boolean {
+  return (card.ifs ?? []).some(rule => rule.kind === 'firstRevealed' || rule.kind === 'enemyPlayedHere');
+}
+
 /** Average On Reveal Crypto of the forms a random morph can become (the new form reveals as if played). */
 function morphCrypto(card: Card, context: StrategyContext | undefined, depth: number): number {
   if (!context?.lookup || depth > 1) return 0;
@@ -314,7 +365,7 @@ const printedPower = (card: Card) => card.powerSource ? 2 : (card.power ?? 0) + 
  */
 export function cryptoPlays(card: Card, context?: StrategyContext): boolean {
   if (card.type !== 'Crypto') return true;
-  if (printedPower(card) > 0 || card.triggers?.length) return true;
+  if (printedPower(card) > 0 || card.triggers?.length || card.ifs?.length) return true;
   if (stepsOf(card.onReveal).some(step => step.action !== 'gainCrypto')) return true;
   return revealCrypto(card, context) > (card.cryptoValue ?? 0);
 }
@@ -330,7 +381,7 @@ function cryptoSupport(card: Card, w: StrategyWeights, m: Multipliers, context?:
   if (!cryptoPlays(card, context)) return 0;
   const others = stepsOf(card.onReveal).filter(step => step.action !== 'gainCrypto' && step.action !== 'morph');
   return w.power * printedPower(card) + listValue(others, w, m) + sumEffects(card.onCollapse, w, m)
-    + sumEffects(card.recurring, w, m) + triggerValue(card, w, m);
+    + sumEffects(card.recurring, w, m) + triggerValue(card, w, m) + ifValue(card, w, m);
 }
 
 /** Crypto that pays under `minCryptoValue` and does little else: Shyte. It is never bought, and trashed once the deck's Crypto per hand holds without it. */
@@ -346,8 +397,8 @@ export function optionValue(steps: readonly EffectStep[], profile: StrategyProfi
 
 /** Expected Crypto one draw of this card yields. Crypto cards pay on reveal or auto-pay at Draft; other cards' Crypto (net of any payment) depends on being deployed. */
 export function cryptoPerDraw(card: Card, context?: StrategyContext): number {
-  if (card.type === 'Crypto') return cryptoPayout(card, context) + 0.7 * triggerCrypto(card);
-  return 0.7 * (netCrypto(stepsOf(card.onReveal)) + triggerCrypto(card));
+  if (card.type === 'Crypto') return cryptoPayout(card, context) + 0.7 * (triggerCrypto(card) + ifCrypto(card));
+  return 0.7 * (netCrypto(stepsOf(card.onReveal)) + triggerCrypto(card) + ifCrypto(card));
 }
 
 /** Expected Crypto a five-card hand from this deck produces: Crypto per card slot, times five. */
@@ -396,6 +447,7 @@ export function handValue(card: Card, profile: StrategyProfile, context: Strateg
     + sumEffects(card.recurring, w, m) * lasting
     + (card.schedule ?? []).reduce((sum, entry) => sum + sumEffects(entry.effects, w, m), 0)
     + triggerValue(card, w, m) * lasting
+    + ifValue(card, w, m)
     + (card.duration ? w.duration : 0);
 }
 
@@ -484,18 +536,26 @@ export function planDraft(options: readonly DraftOption[], wallet: number, profi
  * they react to); then draw engines, which fuel later turns; Drain matters most in the endgame.
  */
 export function deployPriority(card: Card, profile: StrategyProfile, context: StrategyContext): number {
-  const total = (action: EffectStep['action'], enemy = false) => effectTotal(card.onReveal, action, enemy);
+  const total = (action: EffectStep['action'], enemy = false) =>
+    effectTotal(card.onReveal, action, enemy)
+    + (card.ifs ?? []).reduce((sum, rule) => {
+      const rate = ifMatchRate(rule);
+      return sum + rate * effectTotal(rule.then, action, enemy) + (1 - rate) * effectTotal(rule.else, action, enemy);
+    }, 0);
   const attack = strategyPhase(profile, context.cycle) === 'endgame' ? 1 : midgameShare(profile, context.cycle);
   const host = card.triggers?.length ? 12 : 0;
-  return host + total('draw') * 2 + ((card.power ?? 0) + (card.powerDelta ?? 0)) * 0.5 + attack * total('damageServer', true) / 50 + (card.type === 'VP' ? 10 : 0);
+  const ifEarly = ifWantsEarly(card) ? 10 : card.ifs?.length ? 4 : 0;
+  return host + ifEarly + total('draw') * 2 + ((card.power ?? 0) + (card.powerDelta ?? 0)) * 0.5 + attack * total('damageServer', true) / 50 + (card.type === 'VP' ? 10 : 0);
 }
 
 /**
- * Cards worth deploying on any Runtime turn: a draw fuels the later turns, and card Ongoing fires only while its host
- * is revealed. Everything else resolves the same on turn 3, so it waits until it takes a lane.
+ * Cards worth deploying on any Runtime turn: a draw fuels the later turns, card Ongoing fires only while its host
+ * is revealed, and firstRevealed If cards want an early empty-window reveal. Everything else resolves the same on
+ * turn 3, so it waits until it takes a lane.
  */
 export function playsEarly(card: Card): boolean {
-  return effectTotal(card.onReveal, 'draw') > 0 || Boolean(card.triggers?.length);
+  return effectTotal(card.onReveal, 'draw') > 0 || Boolean(card.triggers?.length) || ifWantsEarly(card)
+    || (card.ifs ?? []).some(rule => effectTotal(rule.then, 'draw') > 0 || effectTotal(rule.else, 'draw') > 0);
 }
 
 type WhenPlayed = Extract<CardTrigger, { kind: 'whenPlayed' }>;

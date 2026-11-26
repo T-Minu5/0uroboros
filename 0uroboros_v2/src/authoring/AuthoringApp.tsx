@@ -1,6 +1,6 @@
 import { useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { CARD_CLASSES, POWER_SOURCES, isSolarMonk, type Card, type CardModifier, type PowerSource } from '@0uroboros/engine/game';
-import { MOD_HOOK_LABELS, createStep, describeCard, describeLocation, describeMod, describeSteps, modBadge } from '@0uroboros/engine/effects/catalog';
+import { MOD_HOOK_LABELS, createStep, describeCard, describeCircuitReward, describeLocation, describeMod, describeSteps, modBadge } from '@0uroboros/engine/effects/catalog';
 import { BUILTIN_MODIFIERS, type EffectStep, type ModDefinition, type ModifierKind } from '@0uroboros/engine/effects/types';
 import { BUILTIN_MOD_FIELDS, DEFAULT_BUILTIN_MODS, builtinMod, setBuiltinModDetails, type BuiltinModDetails } from '@0uroboros/engine/builtinMods';
 import { CARD_ART_PLACEHOLDER, cardArtworkPath } from '@0uroboros/engine/cardArtwork';
@@ -300,6 +300,7 @@ function CardEditor({ item: card, cards, update, applyAdvanced, onPendingChange 
         {card.type === 'VP' && <SelectField field="cardClass" label="VP subtype" value={cardClassOf(card)} options={vpClasses} onChange={changeClass} hint={isSolarMonk(card) ? 'Also a Character: deploys free and counts for effects that target Characters.' : 'Deploys free.'} />}
       </div>
       <div className="au-toggle-row"><Toggle field="generated" label="Generated" checked={isGeneratedCard(card)} onChange={generated => patch({ generated: generated || undefined })} hint="Created only by card effects. Never offered in Draft." /></div>
+      <div className="au-toggle-row"><Toggle field="ephemeral" label="Remove at cleanup" checked={!!card.ephemeral} onChange={ephemeral => patch({ ephemeral: ephemeral || undefined })} hint="Cycle token: at end of Cycle the card is removed from the game instead of Discard, Trash, Destroyed, or Effect Bank. Same fate if it is destroyed or trashed mid-Cycle. Runtime-class cards already do this." /></div>
       <div className="au-printed-field">
         <TextField field="effect" label="Printed text" value={card.effect} onChange={effect => patch({ effect })} multiline hint="Printed on the card face. Keep it short; it sets as tags under the name." />
         {derivedPrinted && derivedPrinted !== card.effect.trim() && <div className="au-derived">
@@ -619,13 +620,13 @@ const TRAILING_HINT = 'Only when Location counts differ: goes to the player who 
 function CircuitEditor({ item: reward, cards, update, applyAdvanced, onPendingChange }: EditorProps<AuthoredCircuitReward>) {
   const mods = useContext(ModsContext);
   const patch = (changes: Partial<AuthoredCircuitReward>) => update({ ...reward, ...changes });
-  const derived = describeSteps(reward.effects, 'circuit', asCards(cards), mods);
+  const derived = describeCircuitReward(reward.effects, asCards(cards), mods);
   /* Text follows the effects until it is edited by hand; edited wording is kept, with the
      generated line shown underneath to regenerate from. */
   const syncEffects = (effects: EffectStep[]) => {
     const following = !reward.text.trim() || reward.text.trim() === derived;
     if (!following) { patch({ effects }); return; }
-    patch({ effects, text: describeSteps(effects, 'circuit', asCards(cards), mods) });
+    patch({ effects, text: describeCircuitReward(effects, asCards(cards), mods) });
   };
   return <div className="au-properties au-standalone-properties"><section className="au-panel"><SectionTitle title="Circuit reward properties" /><div className="au-field-grid">
     <TextField field="name" label="Name" value={reward.name} onChange={name => patch({ name })} />

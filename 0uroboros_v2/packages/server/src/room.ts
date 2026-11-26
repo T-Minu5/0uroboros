@@ -201,6 +201,7 @@ export class Room {
       draftSeconds: this.settings.draftSeconds > 0 ? this.settings.draftSeconds : null,
       mostCircuitsBonusVP: this.settings.mostCircuitsBonusVP,
       nodeWinVP: this.settings.nodeWinVP,
+      draftToDrawTop: this.settings.draftToDrawTop,
       ...(this.settings.serverVP ? { serverVP: { ...this.settings.serverVP } } : {}),
       endGameAwards: mergeEndGameAwards(this.settings.endGameAwards),
       random: seededRandom(this.config.seed), aiSeats, seatNames: names, recordDecisions: false,

@@ -55,6 +55,11 @@ export type GameSetup = {
   endGameAwardsOn: boolean;
   /** From the League epoch: whether Configure offers the End-game VP switch. Off means the epoch's setting applies. */
   endGameAwardsPlayerChoice: boolean;
+  /**
+   * From the League epoch: Draft purchases go on top of the draw pile instead of Discard.
+   * Not a Configure choice — Apply Epoch sets it for every client game.
+   */
+  draftToDrawTop: boolean;
 };
 
 export { DEFAULT_END_GAME_AWARDS, END_GAME_AWARD_LABELS, type EndGameAwardId, type EndGameAwards };
@@ -82,7 +87,7 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
     middleNodesOnly?: unknown; circuitRewards?: unknown; noCircuitRewards?: unknown;
     trailingRewards?: unknown; noTrailingRewards?: unknown;
     mostCircuitsBonusVP?: unknown; nodeWinVP?: unknown; endGameAwards?: unknown;
-    endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown;
+    endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown; draftToDrawTop?: unknown;
   };
   // Explicit true/false wins; missing keys default off (snowball tests start without Circuit privileges).
   const circuitRewards = value.circuitRewards === true || value.noCircuitRewards === false
@@ -112,6 +117,7 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
     endGameAwards: sanitizeEndGameAwards(value.endGameAwards),
     endGameAwardsOn: value.endGameAwardsOn === false ? false : true,
     endGameAwardsPlayerChoice: value.endGameAwardsPlayerChoice === true,
+    draftToDrawTop: value.draftToDrawTop === true,
   };
 }
 
@@ -149,9 +155,9 @@ export function circuitModeFlags(mode: CircuitMode): Pick<GameSetup, 'noLocation
 export const circuitModeLabel = (mode: CircuitMode) => CIRCUIT_MODES.find(item => item.id === mode)!.label;
 
 /**
- * Rules pushed from a league epoch with "Apply Epoch" (`content/client-rules.json`). They replace the reward, VP
- * and End-game award settings of every client game; the player picks timers and Circuit mode (plus End-game VP
- * when the epoch allows). The epoch's Circuit mode only governs League games.
+ * Rules pushed from a league epoch with "Apply Epoch" (`content/client-rules.json`). They replace the reward, VP,
+ * End-game award and Draft-destination settings of every client game; the player picks timers and Circuit mode
+ * (plus End-game VP when the epoch allows). The epoch's Circuit mode only governs League games.
  */
 export type ClientRulesFile = {
   appliedAt: string | null;
@@ -161,6 +167,8 @@ export type ClientRulesFile = {
     noCircuitRewards: boolean; noTrailingRewards: boolean;
     /** Missing in files applied before these switches existed: End-game VP on, no player choice. */
     endGameAwardsOn?: boolean; endGameAwardsPlayerChoice?: boolean;
+    /** Missing in older applies: Draft buys go to Discard. */
+    draftToDrawTop?: boolean;
   } | null;
 };
 
@@ -174,6 +182,7 @@ export function withClientRules(setup: GameSetup, file: ClientRulesFile | null |
     trailingRewards: !rules.noCircuitRewards && !rules.noTrailingRewards,
     endGameAwardsPlayerChoice: rules.endGameAwardsPlayerChoice === true,
     endGameAwardsOn: rules.endGameAwardsPlayerChoice === true ? setup.endGameAwardsOn : rules.endGameAwardsOn !== false,
+    draftToDrawTop: rules.draftToDrawTop === true,
   });
 }
 

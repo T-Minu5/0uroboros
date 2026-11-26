@@ -89,18 +89,21 @@ describe('Morph recipes', () => {
     expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe('form-a');
   });
 
-  it('sequential evolve defers until cleanup, then keeps advancing from the same recipe without form Morph effects', () => {
+  it('sequential evolve from a generator becomes the first form immediately and runs its On Reveal', () => {
     const morph: EvaluationEffect = { kind: 'morph', formIds: ['form-a', 'form-b'], selection: 'sequential' };
     const a = card('form-a', { onReveal: [{ kind: 'crypto', amount: 11 }] });
     const b = card('form-b', { onReveal: [{ kind: 'crypto', amount: 22 }] });
     const { game } = make([a, b]);
     deploy(game, card('evolver', { onReveal: [{ kind: 'crypto', amount: 1 }, morph] }));
     const reveal = finish(game);
-    expect(reveal.filter(event => event.kind === 'morph').map(event => event.amount)).toEqual([0]);
-    expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe('evolver');
-    expect(game.state.players[0].wallet).toBe(1);
+    expect(reveal.filter(event => event.cardId === 'evolver' && ['crypto', 'morph'].includes(event.kind)).map(event => [event.kind, event.amount, event.definitionId])).toEqual([
+      ['crypto', 1, undefined], ['morph', undefined, 'form-a'], ['crypto', 11, undefined],
+    ]);
+    expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe('form-a');
+    expect(game.state.players[0].wallet).toBe(12);
     game.endTurn(); finish(game);
     game.endTurn(); finish(game);
+    // Same-Cycle cleanup must not advance again after the generator's first transform.
     expect(game.state.players[0].discard.find(item => item.id === 'evolver')?.definitionId).toBe('form-a');
     game.endDraft(0); game.endDraft(1); game.nextCycle(); finish(game);
     game.state.nodeOrder = [0, 1, 2, 3, 4];
@@ -111,6 +114,21 @@ describe('Morph recipes', () => {
     game.endTurn(); finish(game);
     game.endTurn(); finish(game);
     expect(game.state.players[0].discard.find(item => item.id === 'evolver')?.definitionId).toBe('form-b');
+  });
+
+  it('sequential evolve defers when the live card is already a form', () => {
+    const morph: EvaluationEffect = { kind: 'morph', formIds: ['form-a', 'form-b'], selection: 'sequential' };
+    const a = card('form-a', { onReveal: [{ kind: 'crypto', amount: 11 }, morph] });
+    const b = card('form-b', { onReveal: [{ kind: 'crypto', amount: 22 }] });
+    const { game } = make([a, b]);
+    deploy(game, card('form-a', { onReveal: [{ kind: 'crypto', amount: 11 }, morph] }));
+    const reveal = finish(game);
+    expect(reveal.filter(event => event.kind === 'morph').map(event => event.amount)).toEqual([0]);
+    expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe('form-a');
+    expect(game.state.players[0].wallet).toBe(11);
+    game.endTurn(); finish(game);
+    game.endTurn(); finish(game);
+    expect(game.state.players[0].discard.find(item => item.id === 'form-a')?.definitionId).toBe('form-b');
   });
 
   it('cycleForms wraps sequential evolution back to the first form', () => {
@@ -145,7 +163,9 @@ describe('Morph recipes', () => {
     const { game } = make([a]);
     deploy(game, card('evolver', { power: 2, onReveal: [morph] }));
     finish(game);
-    expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe('evolver');
+    // Generator first play transforms immediately; resetAfterCycle restores at cleanup.
+    expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe('form-a');
+    expect(game.state.players[0].wallet).toBe(5);
     game.endTurn(); finish(game);
     game.endTurn(); finish(game);
     // Evolve applies, then reset restores the original form before banking/discard.

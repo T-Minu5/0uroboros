@@ -27,6 +27,7 @@ export function replayGame(replay: ReplayRecord, content: CompiledContent, strat
     draftSeconds: replay.settings.draftSeconds > 0 ? replay.settings.draftSeconds : null,
     mostCircuitsBonusVP: replay.settings.mostCircuitsBonusVP,
     nodeWinVP: replay.settings.nodeWinVP,
+    draftToDrawTop: replay.settings.draftToDrawTop,
     endGameAwards: mergeEndGameAwards(replay.settings.endGameAwards),
     random: seededRandom(replay.seed), aiSeats: replay.aiSeats, seatNames: replay.seatNames, recordDecisions: false,
     ...(profile ? { strategy: profile } : {}),

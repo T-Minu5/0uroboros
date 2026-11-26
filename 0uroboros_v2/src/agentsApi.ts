@@ -14,9 +14,33 @@ export type AgentSettings = {
   dv8: { enabled: boolean };
   vpDog: { enabled: boolean };
   last2go: { enabled: boolean };
-  league: { rounds: number; seedsPerBlock: number; ecoObserves: boolean };
+  league: { rounds: number; seedsPerBlock: number; ecoObserves: boolean; learning: boolean };
   leagueRules: SelfPlayRules;
   ecoStrat: { enabled: boolean; observeHumanGames: boolean; continuous: boolean; reportEvery: number; baselineGames: number };
+};
+/** League economy sums; older epochs lack the optional fields because they were recorded before tracking began. */
+export type EconomyTally = {
+  games: number;
+  walletByCycle?: number[]; walletSamples?: number[];
+  cardVp?: number; locationVp?: number; circuitVp?: number; vpSamples?: number;
+  agents?: Record<string, AgentTally>; agentGames?: number;
+  kills?: { games: number; first: number; firstCycles: number; second: number; secondCycles: number };
+  drainByCycle?: number[]; drainSamples?: number[];
+};
+export type DeckClass = 'Action' | 'Utility' | 'Hacker' | 'Attack' | 'Horror';
+/** One League agent's sums over the seats it played in an epoch. */
+export type AgentTally = {
+  seats: number; cycles: number; locationVp: number; cardVp: number; effectVp: number;
+  banked: number; spent: number; deck: Record<DeckClass, number>;
+  crypto?: number; vpCards?: number; deckSize?: number; deckSeats?: number;
+};
+export type ContentChange = {
+  at: string; afterGames: number; fromRevision: number | null; toRevision: number | null;
+  added: string[]; removed: string[]; edited: string[]; otherChanged: boolean;
+  draftCostChanged: { from: string; to: string } | null;
+};
+export type ContentFingerprint = {
+  revision: number | null; cards: { id: string; name: string; hash: string }[]; other: string; draftCost: string;
 };
 /** One league ruleset and its results; `metrics` compares it with the latest earlier epoch that had games. */
 export type MetricRow = {
@@ -25,9 +49,11 @@ export type MetricRow = {
 };
 export type LeagueEpoch = {
   id: number; startedAt: string; rules: SelfPlayRules; rulesHash: string; changes: RuleChange[]; eloWiped: boolean; note?: string;
-  runs: number; tally: { games: number };
+  runs: number; tally: EconomyTally;
   standings: { agent: string; elo: number | null; games: number; wins: number; losses: number; ties: number }[] | null;
   reportId?: string | null; comparedWith: number | null; metrics: MetricRow[];
+  content?: { first: ContentFingerprint; last: ContentFingerprint; afterGames: number };
+  contentChanges?: ContentChange[];
 };
 /** Strat-G, T-5, DV-8, VP-Dog and Last2Go share one learning loop and report the same status. */
 export type LearnerStatus = {

@@ -1,5 +1,5 @@
 {
-  "revision": 1434,
+  "revision": 1676,
   "document": {
     "version": 3,
     "cards": [
@@ -121,7 +121,7 @@
         "type": "Character",
         "cost": 2,
         "art": "/assets/card_art/base cards/action/atomic-unit.png",
-        "effect": "+1 Crypto. You may move this once",
+        "effect": "+1 Crypto. +1 Card. You may move this once",
         "power": 2,
         "durationPeriod": "runtime",
         "pool": "Base",
@@ -131,6 +131,14 @@
         "onReveal": [
           {
             "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          },
+          {
+            "action": "draw",
             "target": {
               "type": "player",
               "who": "self"
@@ -147,9 +155,9 @@
         "type": "Character",
         "cost": 2,
         "art": "/assets/card_art/base cards/action/atomic-mass.png",
-        "effect": "+1 Card for the next 4 turns. You may move this once.",
-        "power": 2,
-        "duration": 4,
+        "effect": "+1 Card for the next 3 turns. You may move this once.",
+        "power": 1,
+        "duration": 3,
         "durationPeriod": "runtime",
         "pool": "Base",
         "enabled": true,
@@ -163,7 +171,8 @@
             },
             "amount": 1
           }
-        ]
+        ],
+        "selfMove": "cycle"
       },
       {
         "id": "thorn-shadow",
@@ -207,7 +216,7 @@
         "type": "Character",
         "cost": 3,
         "art": "/assets/card_art/base cards/action/dash-dot.png",
-        "effect": "+1 Card. +2 Crypto. Push 1 power left and 1 right.",
+        "effect": "+1 Card. +1 Crypto. Push 1 power left and 1 right.",
         "power": 3,
         "onReveal": [
           {
@@ -224,7 +233,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           },
           {
             "action": "transferPower",
@@ -248,7 +257,7 @@
         "type": "Character",
         "cost": 4,
         "art": "/assets/card_art/base cards/action/slash-dot.png",
-        "effect": "+3 Cards.",
+        "effect": "+3 Cards. If you win this Node, +1 Crypto.",
         "power": 3,
         "onReveal": [
           {
@@ -262,7 +271,23 @@
         ],
         "pool": "Base",
         "enabled": true,
-        "cardClass": "Action"
+        "cardClass": "Action",
+        "ifs": [
+          {
+            "kind": "nodeOutcome",
+            "outcome": "win",
+            "then": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "the-inbetweener",
@@ -271,9 +296,17 @@
         "type": "Character",
         "cost": 4,
         "art": "/assets/card_art/base cards/action/the-inbetweener.png",
-        "effect": "At random: +2 Crypto and Pull 1 power from left and right .or +2 Cards and Push 1 power left and right. ",
+        "effect": "+2 Crypto. +1  Card.\nAt random: Push or Pull 1 power left and right ",
         "power": 3,
         "onReveal": [
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 2
+          },
           {
             "action": "morph",
             "formIds": [
@@ -295,7 +328,7 @@
         "type": "Character",
         "cost": 0,
         "art": "/assets/card_art/base cards/action/wave-form.png",
-        "effect": "+2 Crypto. Pull 1 power, split from the left and right.",
+        "effect": "+1 Card. Pull 1 power from the left and right.",
         "power": 3,
         "pool": "Base",
         "enabled": true,
@@ -303,12 +336,12 @@
         "generated": true,
         "onReveal": [
           {
-            "action": "gainCrypto",
+            "action": "draw",
             "target": {
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           },
           {
             "action": "transferPower",
@@ -316,7 +349,7 @@
               "type": "node",
               "which": "neighbours"
             },
-            "amount": 1,
+            "amount": 2,
             "direction": "split",
             "flow": "pull"
           }
@@ -329,12 +362,12 @@
         "type": "Character",
         "cost": 0,
         "art": "/assets/card_art/base cards/action/particle-form.png",
-        "effect": "+2 Cards. Push 1 power, split left and right.",
+        "effect": "+1 Card. Push 1 power, left and right.",
         "power": 3,
         "onReveal": [
           {
             "action": "draw",
-            "amount": 2,
+            "amount": 1,
             "target": {
               "type": "player",
               "who": "self"
@@ -346,7 +379,7 @@
               "type": "node",
               "which": "neighbours"
             },
-            "amount": 1,
+            "amount": 2,
             "direction": "split",
             "flow": "push"
           }
@@ -433,7 +466,7 @@
         "definitionId": "byte-drone",
         "name": "Byte Drone",
         "type": "Character",
-        "cost": 5,
+        "cost": 6,
         "art": "/assets/card_art/base cards/action/byte-drone.png",
         "effect": "+2 Crypto for the next 4 Cycles.",
         "power": 3,
@@ -458,7 +491,7 @@
         "definitionId": "recursive-seance",
         "name": "Recursive Seance",
         "type": "Character",
-        "cost": 6,
+        "cost": 7,
         "art": "/assets/card_art/base cards/action/recursive-seance.png",
         "power": 3,
         "duration": 9,
@@ -485,7 +518,7 @@
         "type": "Character",
         "cost": 5,
         "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
-        "effect": "+2 Cards. +2 Crypto.",
+        "effect": "+2 Cards. +1 Crypto.",
         "power": 2,
         "onReveal": [
           {
@@ -502,7 +535,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           }
         ],
         "pool": "Base",
@@ -555,20 +588,11 @@
         "type": "Character",
         "cost": 6,
         "art": "/assets/card_art/base cards/action/the-tesseract-magi.png",
-        "effect": "+2 Crypto and +1 card on reveal. +1 Card for the next 7 turns.",
+        "effect": "+1 Card, for the next 8 turns.",
         "power": 3,
-        "duration": 7,
+        "duration": 8,
         "durationPeriod": "runtime",
-        "onReveal": [
-          {
-            "action": "gainCrypto",
-            "target": {
-              "type": "player",
-              "who": "self"
-            },
-            "amount": 2
-          }
-        ],
+        "onReveal": [],
         "pool": "Base",
         "enabled": true,
         "cardClass": "Action",
@@ -588,10 +612,10 @@
         "definitionId": "root-rune",
         "name": "Root Rune",
         "type": "Character",
-        "cost": 7,
+        "cost": 9,
         "art": "/assets/card_art/base cards/action/root-rune.png",
         "effect": "+3 Cards. +2 Crypto.",
-        "power": 3,
+        "power": 2,
         "onReveal": [
           {
             "action": "draw",
@@ -619,10 +643,10 @@
         "definitionId": "astra-ascii",
         "name": "Astra Ascii",
         "type": "Character",
-        "cost": 9,
+        "cost": 10,
         "art": "/assets/card_art/base cards/action/astra-ascii.png",
-        "effect": "Push 1 power left and 1 right. +2 Cards. +3 Crypto.",
-        "power": 4,
+        "effect": "Push 1 power left and 1 right. +3 Cards. +3 Crypto.",
+        "power": 3,
         "onReveal": [
           {
             "action": "transferPower",
@@ -636,7 +660,7 @@
           },
           {
             "action": "draw",
-            "amount": 2,
+            "amount": 3,
             "target": {
               "type": "player",
               "who": "self"
@@ -660,7 +684,7 @@
         "definitionId": "shiva-of-cern",
         "name": "The Shiva of CERN",
         "type": "Character",
-        "cost": 11,
+        "cost": 12,
         "art": "/assets/card_art/base cards/action/shiva-of-cern.png",
         "effect": "+4 Cards. +4 Crypto.",
         "power": 4,
@@ -869,12 +893,12 @@
         "type": "Character",
         "cost": 3,
         "art": "/assets/card_art/base cards/utility/ghost-key.png",
-        "effect": "+2 Crypto. Push or pull 1 power. You may trash a card from your hand.",
+        "effect": "+1 Crypto. Push or pull 1 power. You may trash a card from your hand.",
         "power": 2,
         "onReveal": [
           {
             "action": "gainCrypto",
-            "amount": 2,
+            "amount": 1,
             "target": {
               "type": "player",
               "who": "self"
@@ -914,7 +938,7 @@
         "type": "Character",
         "cost": 5,
         "art": "/assets/card_art/base cards/utility/banishing-ritual.png",
-        "effect": "Create hologram at mirrored Node. +1 Crypto.",
+        "effect": "Create hologram at mirrored Node. +2 Crypto.",
         "power": 2,
         "onReveal": [
           {
@@ -926,7 +950,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 1
+            "amount": 2
           }
         ],
         "pool": "Base",
@@ -945,6 +969,14 @@
         "power": 3,
         "onReveal": [
           {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 2
+          },
+          {
             "action": "trashCards",
             "amount": 3,
             "target": {
@@ -956,14 +988,6 @@
               "mode": "choose"
             },
             "min": 1
-          },
-          {
-            "action": "gainCrypto",
-            "target": {
-              "type": "player",
-              "who": "self"
-            },
-            "amount": 2
           }
         ],
         "pool": "Base",
@@ -1025,7 +1049,7 @@
         "cost": 3,
         "art": "/assets/card_art/base cards/utility/byte-heist.png",
         "effect": "+2 Crypto.",
-        "power": 1,
+        "power": 3,
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -1039,7 +1063,7 @@
         "pool": "Crypto",
         "enabled": true,
         "storyText": "Pocket a Byte-coin and yield both tactical advantage and lasting prosperity.",
-        "cryptoValue": 1
+        "cryptoValue": 0
       },
       {
         "id": "code-sniper",
@@ -1098,7 +1122,7 @@
         "cost": 6,
         "art": "/assets/card_art/base cards/utility/kilo-cycle.png",
         "effect": "+3 Crypto.",
-        "power": 1,
+        "power": 4,
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -1112,17 +1136,17 @@
         "durationPeriod": "cycle",
         "pool": "Crypto",
         "enabled": true,
-        "cryptoValue": 3
+        "cryptoValue": 0
       },
       {
         "id": "chronos-cache",
         "definitionId": "chronos-cache",
         "name": "Crypt-Cache",
         "type": "Crypto",
-        "cost": 8,
+        "cost": 9,
         "art": "/assets/card_art/uploads/chronos-cache.png",
         "effect": "+5 Crypto.",
-        "power": 1,
+        "power": 4,
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -1136,7 +1160,7 @@
         "durationPeriod": "cycle",
         "pool": "Crypto",
         "enabled": true,
-        "cryptoValue": 1
+        "cryptoValue": 0
       },
       {
         "id": "dit-bot",
@@ -1145,7 +1169,7 @@
         "type": "Character",
         "cost": 0,
         "art": "/assets/card_art/uploads/dit-dot.png",
-        "effect": "For the next 4 Cycles, +2 Cards,+2 Crypto,+2 Power to a card in hand.",
+        "effect": "For the next 4 Cycles, +2 Cards, +2 Power to a card in hand.",
         "power": 1,
         "duration": 4,
         "durationPeriod": "cycle",
@@ -1156,14 +1180,6 @@
         "recurring": [
           {
             "action": "draw",
-            "target": {
-              "type": "player",
-              "who": "self"
-            },
-            "amount": 2
-          },
-          {
-            "action": "gainCrypto",
             "target": {
               "type": "player",
               "who": "self"
@@ -1241,14 +1257,14 @@
         "type": "Character",
         "power": 3,
         "cost": 6,
-        "effect": "Leech: Drain -100 on collapse. Last 3 cycles",
+        "effect": "Leech: Drain -150 on collapse. Last 3 cycles",
         "art": "/assets/card_art/uploads/v-0-d-nyc.png",
         "duration": 2,
         "durationPeriod": "cycle",
         "onCollapse": [
           {
             "action": "damageServer",
-            "amount": 100,
+            "amount": 150,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1268,12 +1284,12 @@
         "type": "Character",
         "cost": 2,
         "art": "/assets/card_art/chaos cards/attack/nyx-luna.png",
-        "effect": "Drain -75 Backup. +1 Crypto.",
+        "effect": "Drain -60 Backup. +1 Crypto.",
         "power": 3,
         "onReveal": [
           {
             "action": "damageServer",
-            "amount": 75,
+            "amount": 60,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1335,7 +1351,7 @@
         "cost": 4,
         "art": "/assets/card_art/chaos cards/attack/rezz-blade.png",
         "effect": "Drain -100. +2 Cards.",
-        "power": 4,
+        "power": 3,
         "onReveal": [
           {
             "action": "damageServer",
@@ -1367,9 +1383,17 @@
         "type": "Character",
         "cost": 4,
         "art": "/assets/card_art/chaos cards/attack/invocation-of-the-sword.png",
-        "effect": "Enemy must discard 2 cards from their hand.",
+        "effect": "+1 Crypto. Enemy must discard 2 cards from their hand.",
         "power": 2,
         "onReveal": [
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          },
           {
             "action": "discardCards",
             "amount": 2,
@@ -1482,7 +1506,7 @@
         "type": "Character",
         "cost": 4,
         "art": "/assets/card_art/chaos cards/attack/bloodlet-drone.png",
-        "effect": "Leech: Drain -50, for the next 4 Cycles.",
+        "effect": "Leech: Drain -75, for the next 4 Cycles.",
         "power": 4,
         "duration": 4,
         "durationPeriod": "cycle",
@@ -1497,7 +1521,7 @@
               "who": "opponent",
               "server": "auto"
             },
-            "amount": 50
+            "amount": 75
           }
         ],
         "foreignBank": true
@@ -1542,12 +1566,12 @@
         "type": "Character",
         "cost": 5,
         "art": "/assets/card_art/chaos cards/attack/1337-speaker.png",
-        "effect": "Drain -150 Backup. +2 Crypto.",
+        "effect": "Drain -175 Backup. +1 Crypto.",
         "power": 2,
         "onReveal": [
           {
             "action": "damageServer",
-            "amount": 150,
+            "amount": 175,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1560,7 +1584,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           }
         ],
         "pool": "Chaos",
@@ -1740,7 +1764,7 @@
         "type": "Character",
         "cost": 6,
         "art": "/assets/card_art/chaos cards/horrors/cicada-3301.png",
-        "effect": "Remove -1 Power from 3 revealed enemy cards. Drain -150. Repair +50.",
+        "effect": "Remove -1 Power from 2 revealed enemy cards. Drain -150. Repair +75.",
         "power": 3,
         "onReveal": [
           {
@@ -1768,7 +1792,7 @@
           },
           {
             "action": "repairServer",
-            "amount": 50,
+            "amount": 75,
             "target": {
               "type": "server",
               "who": "self",
@@ -1922,14 +1946,14 @@
         "definitionId": "node-feratu",
         "name": "Node Feratu",
         "type": "Character",
-        "cost": 8,
+        "cost": 7,
         "art": "/assets/card_art/chaos cards/horrors/node-feratu.png",
-        "effect": "Drain -225. Repair +225.",
+        "effect": "Drain -200. Repair +200.",
         "power": 1,
         "onReveal": [
           {
             "action": "damageServer",
-            "amount": 225,
+            "amount": 200,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1938,7 +1962,7 @@
           },
           {
             "action": "repairServer",
-            "amount": 225,
+            "amount": 200,
             "target": {
               "type": "server",
               "who": "self",
@@ -1957,12 +1981,12 @@
         "type": "Character",
         "cost": 8,
         "art": "/assets/card_art/chaos cards/horrors/the-azimuthal-kill.png",
-        "effect": "On reveal: Drain -125. Next 2 Cycles: Drain -25.  At the end of the Cycle 3 Drain -400 from enemy's Backup. ",
+        "effect": "Drain -175 on reveal.  Drain -25 for 2 Cycles.  Drain -400 from Backup server on cycle 4's end . ",
         "power": 2,
         "onReveal": [
           {
             "action": "damageServer",
-            "amount": 125,
+            "amount": 175,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1974,7 +1998,7 @@
         "durationPeriod": "cycle",
         "schedule": [
           {
-            "at": 1,
+            "at": 2,
             "effects": [
               {
                 "action": "damageServer",
@@ -1984,21 +2008,6 @@
                   "who": "opponent",
                   "server": "auto"
                 }
-              }
-            ],
-            "timing": "start"
-          },
-          {
-            "at": 2,
-            "effects": [
-              {
-                "action": "damageServer",
-                "target": {
-                  "type": "server",
-                  "who": "opponent",
-                  "server": "auto"
-                },
-                "amount": 25
               }
             ],
             "timing": "start"
@@ -2008,12 +2017,12 @@
             "effects": [
               {
                 "action": "damageServer",
-                "amount": 25,
                 "target": {
                   "type": "server",
                   "who": "opponent",
                   "server": "auto"
-                }
+                },
+                "amount": 25
               }
             ],
             "timing": "start"
@@ -2044,27 +2053,11 @@
         "definitionId": "tihkal-hound",
         "name": "Tihkal Hound",
         "type": "Character",
-        "cost": 10,
+        "cost": 9,
         "art": "/assets/card_art/chaos cards/horrors/tihkal-hound.png",
-        "effect": "Drain -300. Drain -100, for the next 4 Cycles.",
+        "effect": "Drain -250. Drain -100, for the next 3 Cycles.",
         "power": 4,
         "onReveal": [
-          {
-            "action": "damageServer",
-            "amount": 300,
-            "target": {
-              "type": "server",
-              "who": "opponent",
-              "server": "auto"
-            }
-          }
-        ],
-        "duration": 4,
-        "durationPeriod": "cycle",
-        "pool": "Chaos",
-        "enabled": true,
-        "cardClass": "Horror",
-        "recurring": [
           {
             "action": "damageServer",
             "target": {
@@ -2072,7 +2065,60 @@
               "who": "opponent",
               "server": "auto"
             },
-            "amount": 100
+            "amount": 250
+          }
+        ],
+        "duration": 4,
+        "durationPeriod": "cycle",
+        "pool": "Chaos",
+        "enabled": true,
+        "cardClass": "Horror",
+        "recurring": [],
+        "schedule": [
+          {
+            "at": 2,
+            "timing": "start",
+            "effects": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 100
+              }
+            ]
+          },
+          {
+            "at": 3,
+            "timing": "start",
+            "effects": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 100
+              }
+            ]
+          },
+          {
+            "at": 4,
+            "timing": "start",
+            "effects": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 100
+              }
+            ]
           }
         ]
       },
@@ -2259,7 +2305,7 @@
         "type": "VP",
         "cost": 9,
         "art": "/assets/card_art/volume/6vp-b.png",
-        "effect": "Repair +75, for the next 4 Cycles.",
+        "effect": "Repair +50, for the next 4 Cycles.",
         "power": 1,
         "vp": 5,
         "pool": "VP",
@@ -2274,7 +2320,7 @@
               "who": "self",
               "server": "auto"
             },
-            "amount": 75
+            "amount": 50
           }
         ]
       },
@@ -2285,7 +2331,7 @@
         "type": "VP",
         "cost": 9,
         "art": "/assets/card_art/volume/6vp.png",
-        "effect": "Repair +25 every turn.",
+        "effect": "Repair +15 every turn.",
         "power": 1,
         "vp": 5,
         "duration": 99,
@@ -2293,7 +2339,7 @@
         "recurring": [
           {
             "action": "repairServer",
-            "amount": 25,
+            "amount": 15,
             "target": {
               "type": "server",
               "who": "self",
@@ -2312,7 +2358,7 @@
         "type": "VP",
         "cost": 11,
         "art": "/assets/card_art/volume/10vp.png",
-        "effect": "Repair +80 for the next 3 Cycles.",
+        "effect": "Repair +60 for the next 3 Cycles.",
         "power": 1,
         "vp": 6,
         "pool": "VP",
@@ -2327,7 +2373,7 @@
               "who": "self",
               "server": "auto"
             },
-            "amount": 80
+            "amount": 60
           }
         ]
       },
@@ -2338,7 +2384,7 @@
         "type": "VP",
         "cost": 12,
         "art": "/assets/card_art/volume/10vp-b.png",
-        "effect": "Repair +40, every turn.",
+        "effect": "Repair +30, every turn.",
         "power": 1,
         "vp": 7,
         "duration": 99,
@@ -2346,7 +2392,7 @@
         "recurring": [
           {
             "action": "repairServer",
-            "amount": 40,
+            "amount": 30,
             "target": {
               "type": "server",
               "who": "self",
@@ -2364,9 +2410,9 @@
         "name": "Jump ship",
         "type": "Character",
         "power": 2,
-        "cost": 2,
+        "cost": 3,
         "art": "/assets/card_art/uploads/jump-ship.png",
-        "effect": "Move a revealed card of yours here left or right. +1 Crypto.",
+        "effect": "Move a revealed card of yours here, left or right. +1 Crypto.",
         "onReveal": [
           {
             "action": "moveCard",
@@ -2535,7 +2581,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 1
+            "amount": 2
           }
         ],
         "id": "trash-collector",
@@ -2543,7 +2589,7 @@
         "name": "Trash Collector",
         "power": 0,
         "cost": 6,
-        "effect": "+2 Crypto. Ongoing: When a card is trashed, +2 Power to this card.",
+        "effect": "+2 Crypto. Ongoing: When a card is trashed, +1 Card, +2 Power to this card.",
         "pool": "Base",
         "cardClass": "Utility",
         "triggers": [
@@ -2563,6 +2609,14 @@
                 "pick": {
                   "mode": "choose"
                 }
+              },
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
               }
             ]
           }
@@ -2587,7 +2641,7 @@
         "name": "Kim Dracula",
         "power": 0,
         "cost": 6,
-        "effect": "+2 Crypto. Ongoing: When a card is destroyed, +2 Cards and +2 Power.",
+        "effect": "+2 Crypto. Ongoing: When a card is destroyed, +4 Cards and +3 Power.",
         "pool": "Chaos",
         "cardClass": "Hacker",
         "triggers": [
@@ -2597,7 +2651,7 @@
             "then": [
               {
                 "action": "draw",
-                "amount": 2,
+                "amount": 4,
                 "target": {
                   "type": "player",
                   "who": "self"
@@ -2611,7 +2665,7 @@
                   "where": "board",
                   "relation": "self"
                 },
-                "amount": 2,
+                "amount": 3,
                 "pick": {
                   "mode": "choose"
                 }
@@ -2799,7 +2853,7 @@
         "power": 2,
         "vp": 1,
         "art": "/assets/card_art/uploads/dama-de-fuego.png",
-        "effect": "Reset 1 of your card's Power here. +1 Card. +2 Crypto. ",
+        "effect": "Reset 1 of your card's Power here. +1 Card. +1 Crypto. ",
         "onReveal": [
           {
             "action": "restoreCard",
@@ -2829,7 +2883,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           }
         ]
       },
@@ -2846,10 +2900,10 @@
         "power": 2,
         "vp": 1,
         "art": "/assets/card_art/uploads/501-ar-2.png",
-        "effect": "Restore +1  to 2 of your revealed cards. On collapse +2 Crypto",
+        "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
         "onReveal": [
           {
-            "action": "healCard",
+            "action": "changePower",
             "target": {
               "type": "card",
               "who": "self",
@@ -2857,8 +2911,7 @@
             },
             "amount": 1,
             "pick": {
-              "mode": "random",
-              "count": 2
+              "mode": "random"
             }
           }
         ],
@@ -2869,7 +2922,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           }
         ],
         "durationPeriod": "runtime"
@@ -2975,7 +3028,7 @@
         "cardClass": "Hacker",
         "pool": "Chaos",
         "power": 2,
-        "cost": 4,
+        "cost": 5,
         "art": "/assets/card_art/uploads/rezz-rizz.png",
         "effect": "+1 Card. +2 Crypto. Aura +1.",
         "aura": 1,
@@ -3092,7 +3145,7 @@
             "resetAfterCycle": true
           }
         ],
-        "cryptoValue": 1
+        "cryptoValue": 0
       },
       {
         "id": "card-t2g3tg0s",
@@ -3525,7 +3578,7 @@
         "generated": false,
         "enabled": true,
         "cost": 10,
-        "power": 1,
+        "power": 2,
         "art": "/assets/card_art/uploads/mary-mallon-1.png",
         "effect": "Mary evolves after each play: -75, then -150, -300, and finally -600.",
         "onReveal": [
@@ -4063,11 +4116,11 @@
         "type": "Character",
         "cardClass": "Attack",
         "generated": false,
-        "enabled": false,
-        "cost": 6,
+        "enabled": true,
+        "cost": 8,
         "power": 0,
-        "art": "/assets/card_art/uploads/skinwalker.png",
-        "effect": "Morph into a powerful form for a cycle. Draining between 75-300 and other gains",
+        "art": "/assets/card_art/uploads/skinwalker-2.png",
+        "effect": "Morph into a powerful form for a cycle. Draining between 100-300 and other gains",
         "onReveal": [
           {
             "action": "morph",
@@ -4075,7 +4128,6 @@
               "card-pphowcun",
               "card-qziwas0q",
               "card-tb850wdz",
-              "card-qdv3299k",
               "card-silc43gk"
             ],
             "selection": "random",
@@ -4086,72 +4138,189 @@
       {
         "id": "card-pphowcun",
         "definitionId": "card-pphowcun",
-        "name": "Hell-Hound",
+        "name": "Lamia",
         "pool": "Chaos",
         "type": "Character",
-        "cardClass": "Hacker",
+        "cardClass": "Attack",
         "generated": true,
         "enabled": true,
         "cost": 0,
-        "power": 0,
-        "art": "/assets/card_art/uploads/hell-hound-form.png",
-        "effect": "Power 0."
+        "power": 2,
+        "art": "/assets/card_art/uploads/lamia.png",
+        "effect": "Remove 1 Power from 2 revealed enemy cards. Drain -300.",
+        "onReveal": [
+          {
+            "action": "changePower",
+            "target": {
+              "type": "card",
+              "who": "opponent",
+              "where": "board"
+            },
+            "amount": -1,
+            "pick": {
+              "mode": "random",
+              "count": 2
+            },
+            "transfer": false
+          },
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 300
+          }
+        ]
       },
       {
         "id": "card-qdv3299k",
         "definitionId": "card-qdv3299k",
-        "name": "Spider Form",
+        "name": "Widow Maker",
         "pool": "Chaos",
         "type": "Character",
         "cardClass": "Hacker",
         "generated": true,
         "enabled": true,
         "cost": 0,
-        "power": 0,
+        "power": -2,
         "art": "/assets/library/card_art/chaos cards/horrors/spider-form.png",
-        "effect": "Power 0."
+        "effect": "If a card is played on this side, that card absorbs this and gains its Power (−2).",
+        "onReveal": [],
+        "ifs": [
+          {
+            "kind": "selfPlayedHere",
+            "match": {},
+            "then": [
+              {
+                "action": "merge",
+                "target": {
+                  "type": "card",
+                  "who": "any",
+                  "where": "thisNode",
+                  "relation": "trigger"
+                },
+                "absorbPower": true,
+                "intoTarget": true
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "card-qziwas0q",
         "definitionId": "card-qziwas0q",
-        "name": "Leviathan Form",
+        "name": "Empusa",
         "pool": "Chaos",
         "type": "Character",
-        "cardClass": "Hacker",
+        "cardClass": "Attack",
         "generated": true,
         "enabled": true,
         "cost": 0,
-        "power": 0,
-        "art": "/assets/library/card_art/chaos cards/horrors/leviathan-form.png",
-        "effect": "Power 0."
+        "power": 2,
+        "art": "/assets/card_art/uploads/empusa.png",
+        "effect": "Drain -100. Ongoing: When the enemy Drains your Server, +1 Card.",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 100
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "when",
+            "event": "enemyDrainsYou",
+            "then": [
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "card-silc43gk",
         "definitionId": "card-silc43gk",
-        "name": "Viper Form",
+        "name": "Banshee",
         "pool": "Chaos",
         "type": "Character",
-        "cardClass": "Hacker",
+        "cardClass": "Attack",
         "generated": true,
         "enabled": true,
         "cost": 0,
-        "power": 0,
-        "art": "/assets/library/card_art/chaos cards/horrors/viper-form.png",
-        "effect": "Power 0."
+        "power": 2,
+        "art": "/assets/card_art/uploads/banshee.png",
+        "effect": "Drain -150. Ongoing: Reflect 25% of enemy Drain back",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 150
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "reflectDrain",
+            "percent": 25,
+            "random": false
+          }
+        ]
       },
       {
         "id": "card-tb850wdz",
         "definitionId": "card-tb850wdz",
-        "name": "Wasp Form",
+        "name": "Lilith",
         "pool": "Chaos",
         "type": "Character",
-        "cardClass": "Hacker",
+        "cardClass": "Attack",
         "generated": true,
         "enabled": true,
         "cost": 0,
-        "power": 0,
-        "art": "/assets/library/card_art/chaos cards/horrors/wasp-form.png",
-        "effect": "Power 0."
+        "power": 2,
+        "art": "/assets/card_art/uploads/lilith.png",
+        "effect": "Drain -200. If: You win this Node, +3 Crypto.",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 200
+          }
+        ],
+        "ifs": [
+          {
+            "kind": "nodeOutcome",
+            "outcome": "win",
+            "then": [
+              {
+                "action": "gainCrypto",
+                "amount": 3,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "card-ofxi9tfh",
@@ -4191,7 +4360,7 @@
         "cost": 0,
         "power": 2,
         "art": "/assets/library/card_art/base cards/utility/alpha-team.png",
-        "effect": "+1 Card or +2 Crypto.",
+        "effect": "+1 Card or +2 Crypto. \nIf you tie this Node, +2 Crypto.",
         "onReveal": [
           {
             "action": "choice",
@@ -4202,7 +4371,7 @@
                 "effects": [
                   {
                     "action": "draw",
-                    "amount": 1,
+                    "amount": 2,
                     "target": {
                       "type": "player",
                       "who": "self"
@@ -4226,6 +4395,22 @@
               }
             ]
           }
+        ],
+        "ifs": [
+          {
+            "kind": "nodeOutcome",
+            "outcome": "tie",
+            "then": [
+              {
+                "action": "gainCrypto",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
+          }
         ]
       },
       {
@@ -4240,7 +4425,7 @@
         "cost": 0,
         "power": 2,
         "art": "/assets/library/card_art/base cards/utility/bravo-team.png",
-        "effect": "+2 Cards or +3 Crypto.",
+        "effect": "+2 Cards or +3 Crypto. If you win this Node:. +1 VP.",
         "onReveal": [
           {
             "action": "choice",
@@ -4275,6 +4460,22 @@
               }
             ]
           }
+        ],
+        "ifs": [
+          {
+            "kind": "nodeOutcome",
+            "outcome": "win",
+            "then": [
+              {
+                "action": "gainVP",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ]
+          }
         ]
       },
       {
@@ -4289,7 +4490,7 @@
         "cost": 0,
         "power": 2,
         "art": "/assets/library/card_art/base cards/utility/charlie-team.png",
-        "effect": "+3 Cards or Drain -150.",
+        "effect": "+3 Cards or Drain -150. If you lose this Node:.+1 VP.",
         "onReveal": [
           {
             "action": "choice",
@@ -4322,6 +4523,22 @@
                     "amount": 150
                   }
                 ]
+              }
+            ]
+          }
+        ],
+        "ifs": [
+          {
+            "kind": "nodeOutcome",
+            "outcome": "lose",
+            "then": [
+              {
+                "action": "gainVP",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
               }
             ]
           }
@@ -4372,10 +4589,10 @@
         "cardClass": "Hacker",
         "generated": false,
         "enabled": true,
-        "cost": 4,
-        "power": 2,
+        "cost": 3,
+        "power": 1,
         "art": "/assets/card_art/uploads/delete-detritus.png",
-        "effect": "You may destroy a card in your hand. If you do +2 Crypto.",
+        "effect": "You may destroy a card in your hand, if you do +2 Crypto.",
         "onReveal": [
           {
             "action": "destroyCard",
@@ -4502,7 +4719,7 @@
         "cost": 4,
         "power": 2,
         "art": "/assets/card_art/uploads/slash-n1.png",
-        "effect": "Drain -75. You may destroy a card in your hand. If you do +2 Crypto.",
+        "effect": "Drain -75. You may destroy a card in your hand or discard pile, if you do +2 Crypto.",
         "onReveal": [
           {
             "action": "damageServer",
@@ -4549,7 +4766,7 @@
         "cost": 4,
         "power": 3,
         "art": "/assets/card_art/uploads/hack-n1.png",
-        "effect": "Drain -75. +1 Card. +1 Crypto.",
+        "effect": "Drain -100. +1 Card. +1 Crypto.",
         "onReveal": [
           {
             "action": "damageServer",
@@ -4558,7 +4775,7 @@
               "who": "opponent",
               "server": "auto"
             },
-            "amount": 75
+            "amount": 100
           },
           {
             "action": "draw",
@@ -4574,7 +4791,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           }
         ]
       },
@@ -4691,7 +4908,7 @@
         "type": "Character",
         "cardClass": "Utility",
         "power": 1,
-        "cost": 5,
+        "cost": 4,
         "art": "/assets/card_art/uploads/expo-net2.png",
         "effect": "Ongoing: Increase the Power here randomly between 10–100%.",
         "pool": "Base",
@@ -4738,10 +4955,10 @@
         "name": "Ms. Mosquito",
         "type": "Character",
         "cardClass": "Hacker",
-        "power": 2,
+        "power": 1,
         "cost": 4,
         "art": "/assets/card_art/uploads/ms-mosquito.png",
-        "effect": "+1 Crypto. Ongoing: +4 Cards when any card is destroyed",
+        "effect": "+1 Crypto. Ongoing: +1 Power, +2 Cards when any card is destroyed",
         "pool": "Chaos",
         "enabled": true,
         "onReveal": [
@@ -4761,10 +4978,23 @@
             "then": [
               {
                 "action": "draw",
-                "amount": 4,
+                "amount": 2,
                 "target": {
                   "type": "player",
                   "who": "self"
+                }
+              },
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "self"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "choose"
                 }
               }
             ]
@@ -4811,7 +5041,7 @@
         "cost": 7,
         "vp": 2,
         "art": "/assets/card_art/uploads/luz-del-501.png",
-        "effect": "Ongoing: Restore +1 Power to 2 of your cards when your enemy Drains your Server.",
+        "effect": "Ongoing: +1 Power to your 2 weakest revealed cards, when the enemy Drains your Server.",
         "pool": "VP",
         "enabled": true,
         "onReveal": [],
@@ -4821,15 +5051,15 @@
             "event": "enemyDrainsYou",
             "then": [
               {
-                "action": "healCard",
-                "amount": 1,
+                "action": "changePower",
                 "target": {
                   "type": "card",
                   "who": "self",
                   "where": "board"
                 },
+                "amount": 1,
                 "pick": {
-                  "mode": "choose",
+                  "mode": "weakest",
                   "count": 2
                 }
               }
@@ -4842,11 +5072,11 @@
         "definitionId": "crypto-canary",
         "name": "Crypto-Canary",
         "type": "Crypto",
-        "power": 2,
+        "power": 1,
         "cost": 2,
-        "cryptoValue": 1,
+        "cryptoValue": 0,
         "art": "/assets/card_art/uploads/crypto-canary.png",
-        "effect": "On Reveal: +1 Crypto. Ongoing: If the enemy accesses your deck or hand +5 Crypto. Can move once a Cycle.",
+        "effect": "On Reveal: +1 Crypto. Ongoing: If the enemy accesses your deck or hand +2 Crypto. Can move once a Cycle.",
         "pool": "Crypto",
         "enabled": true,
         "selfMove": "cycle",
@@ -4867,7 +5097,7 @@
             "then": [
               {
                 "action": "gainCrypto",
-                "amount": 5,
+                "amount": 2,
                 "target": {
                   "type": "player",
                   "who": "self"
@@ -4923,7 +5153,7 @@
         "cost": 8,
         "power": 1,
         "art": "/assets/card_art/uploads/wax0n-wax0ff.png",
-        "effect": "Ongoing: Reflect 25% of enemy Drain back",
+        "effect": "Ongoing: Reflect 20% of enemy Drain back",
         "onReveal": [],
         "triggers": [
           {
@@ -4941,8 +5171,8 @@
         "type": "Crypto",
         "generated": false,
         "enabled": true,
-        "cost": 10,
-        "cryptoValue": 1,
+        "cost": 13,
+        "cryptoValue": 0,
         "art": "/assets/card_art/uploads/crypto-achangel.png",
         "effect": "Ongoing: Mirror any Crypto the enemy gains",
         "onReveal": [],
@@ -5005,8 +5235,8 @@
         "type": "Crypto",
         "generated": false,
         "enabled": true,
-        "cost": 5,
-        "cryptoValue": 1,
+        "cost": 6,
+        "cryptoValue": 0,
         "art": "/assets/card_art/uploads/crypto-theif.png",
         "effect": "Steal 2 Crypto from enemy wallet.",
         "onReveal": [
@@ -5020,7 +5250,7 @@
             "amount": 2
           }
         ],
-        "power": 0
+        "power": 1
       },
       {
         "id": "card-kcc86x0f",
@@ -5030,8 +5260,8 @@
         "type": "Crypto",
         "generated": false,
         "enabled": true,
-        "cost": 4,
-        "cryptoValue": 1,
+        "cost": 5,
+        "cryptoValue": 0,
         "art": "/assets/card_art/uploads/crypto-drone.png",
         "effect": "Ongoing: When you play a Crypto card at this Location, +1 Crypto.",
         "onReveal": [],
@@ -5066,7 +5296,7 @@
         "generated": false,
         "enabled": true,
         "cost": 2,
-        "cryptoValue": 1,
+        "cryptoValue": 0,
         "art": "/assets/card_art/uploads/crypto-wraith.png",
         "effect": "+1 Crypto. Bump 1 Crypto from enemy wallet (neither player receives it).",
         "onReveal": [
@@ -5102,8 +5332,8 @@
         "cardClass": "Action",
         "generated": false,
         "enabled": true,
-        "cost": 7,
-        "power": 0,
+        "cost": 8,
+        "power": 1,
         "art": "/assets/card_art/base cards/action/packet-sniffer.png",
         "effect": "Ongoing: When the enemy Drains your Server, +1 Crypto. +1 Card.",
         "onReveal": [],
@@ -5140,10 +5370,10 @@
         "type": "Crypto",
         "generated": false,
         "enabled": true,
-        "cost": 4,
-        "cryptoValue": 1,
+        "cost": 3,
+        "cryptoValue": 0,
         "art": "/assets/card_art/crypto/print-crypto-echo.png",
-        "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +3 Crypto.",
+        "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +2 Crypto.",
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -5165,12 +5395,12 @@
                   "type": "player",
                   "who": "self"
                 },
-                "amount": 3
+                "amount": 2
               }
             ]
           }
         ],
-        "power": 1
+        "power": 2
       },
       {
         "id": "card-b4fjznmc",
@@ -5358,8 +5588,18 @@
         "power": 1,
         "vp": 2,
         "art": "/assets/card_art/uploads/r-0-1-matrix.png",
-        "effect": "Ongoing: When a Volume card is played this Cycle, +1 VP.",
-        "onReveal": [],
+        "effect": "Ongoing: When a Volume card is played this Cycle, +1 VP. Repair +25.",
+        "onReveal": [
+          {
+            "action": "repairServer",
+            "target": {
+              "type": "server",
+              "who": "self",
+              "server": "auto"
+            },
+            "amount": 25
+          }
+        ],
         "triggers": [
           {
             "kind": "whenPlayed",
@@ -5392,17 +5632,8 @@
         "cost": 2,
         "power": 1,
         "art": "/assets/card_art/uploads/trixy.png",
-        "effect": "Ongoing: When the enemy accesses your deck, Drain -125. +1 Crypto. ",
-        "onReveal": [
-          {
-            "action": "gainCrypto",
-            "target": {
-              "type": "player",
-              "who": "self"
-            },
-            "amount": 1
-          }
-        ],
+        "effect": "Ongoing: When the enemy accesses your deck, Drain -125.",
+        "onReveal": [],
         "triggers": [
           {
             "kind": "listenAccess",
@@ -5431,7 +5662,7 @@
         "generated": false,
         "enabled": true,
         "cost": 11,
-        "power": 3,
+        "power": 4,
         "art": "/assets/card_art/uploads/0ni-exe.png",
         "effect": "Ongoing: Reflect 35% of enemy Drain back",
         "onReveal": [],
@@ -5529,7 +5760,7 @@
         "cost": 5,
         "power": 0,
         "art": "/assets/card_art/uploads/bitten-brittin.png",
-        "effect": "Gain 2 Batz on top of your deck.  Absorb any Batz played here gaining its power and +1 crypto",
+        "effect": "Gain 2 Batz on top of your deck. Absorb any Batz played here, gaining its Power and Attack, then +1 Crypto.",
         "onReveal": [
           {
             "action": "gainCard",
@@ -5542,6 +5773,15 @@
             "cardIds": [
               "card-v25fcky3"
             ]
+          },
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 0
           }
         ],
         "triggers": [
@@ -5565,7 +5805,8 @@
                 "pick": {
                   "mode": "random"
                 },
-                "absorbPower": true
+                "absorbPower": true,
+                "absorbDrain": true
               },
               {
                 "action": "gainCrypto",
@@ -5768,7 +6009,8 @@
           {
             "kind": "protectCrypto"
           }
-        ]
+        ],
+        "power": 1
       },
       {
         "id": "card-qzq05qzx",
@@ -5878,7 +6120,7 @@
         "enabled": true,
         "cost": 5,
         "power": 2,
-        "art": "/assets/card_art/uploads/andras-asura.png",
+        "art": "/assets/card_art/uploads/andras-asura2.png",
         "effect": "Drain -150 from Backup server If this is the last card revealed this cycle. \nOtherwise, Drain -50 when Enemy plays a card here.",
         "onReveal": [],
         "ifs": [
@@ -5926,8 +6168,17 @@
         "cost": 3,
         "power": 1,
         "art": "/assets/card_art/uploads/bug-hunter.png",
-        "effect": "Ongoing: When a Glitch or Lesion is played at this location, destroy it. Then +2 Power to this card and +2 Crypto.",
-        "onReveal": [],
+        "effect": "+1 Crypto. Ongoing: When a Glitch or Lesion is played here destroy it for +2 Power and +2 Crypto.",
+        "onReveal": [
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          }
+        ],
         "triggers": [
           {
             "kind": "whenPlayed",
@@ -6012,10 +6263,10 @@
         "type": "Crypto",
         "generated": false,
         "enabled": true,
-        "cost": 6,
-        "cryptoValue": 1,
+        "cost": 5,
+        "cryptoValue": 0,
         "art": "/assets/card_art/uploads/3r41n-34n6.png",
-        "effect": "+1 Crypto. Ongoing: When an enemy card attacks your crypto, destroy it.",
+        "effect": "+1 Crypto. Ongoing: When enemy card attacks your crypto, destroy that card and +2 Cards",
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -6040,6 +6291,14 @@
                   "where": "board",
                   "relation": "trigger"
                 }
+              },
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
               }
             ]
           }
@@ -6057,7 +6316,7 @@
         "cost": 7,
         "power": 1,
         "art": "/assets/card_art/uploads/t-minu5.png",
-        "effect": "+1 Card. Ongoing: When an enemy moves a card, destroy it, then +3 Crypto.",
+        "effect": "+1 Card. Ongoing: When an enemy moves a card, destroy it, then +2 Crypto.",
         "onReveal": [
           {
             "action": "draw",
@@ -6079,7 +6338,7 @@
                   "type": "player",
                   "who": "self"
                 },
-                "amount": 3,
+                "amount": 2,
                 "then": [
                   {
                     "action": "destroyCard",
@@ -6170,7 +6429,8 @@
                 "amount": 100
               }
             ],
-            "serverWhose": "self"
+            "serverWhose": "self",
+            "actor": "self"
           }
         ]
       },
@@ -6183,76 +6443,38 @@
         "cardClass": "Solar-monk",
         "generated": false,
         "enabled": true,
-        "cost": 5,
-        "power": 1,
-        "vp": 1,
+        "cost": 6,
+        "power": 2,
+        "vp": 2,
         "art": "/assets/card_art/uploads/calavera-dorada.png",
-        "effect": "+1 Card for 2 Cycles. On Cycle 3: +2 Cards and Repair backup server +100. ",
-        "onReveal": [
+        "effect": "+1 Power to the top 2 cards of your deck. Repair backup server +25, for the next 3 Cycles.",
+        "onReveal": [],
+        "duration": 3,
+        "recurring": [
           {
-            "action": "draw",
+            "action": "changePower",
             "target": {
-              "type": "player",
-              "who": "self"
+              "type": "card",
+              "who": "self",
+              "where": "deckTop"
             },
-            "amount": 1
+            "amount": 1,
+            "pick": {
+              "mode": "choose",
+              "count": 2
+            }
+          },
+          {
+            "action": "repairServer",
+            "target": {
+              "type": "server",
+              "who": "self",
+              "server": "backup"
+            },
+            "amount": 25
           }
         ],
-        "duration": 3,
-        "recurring": [],
-        "schedule": [
-          {
-            "at": 1,
-            "timing": "start",
-            "effects": [
-              {
-                "action": "draw",
-                "target": {
-                  "type": "player",
-                  "who": "self"
-                },
-                "amount": 1
-              }
-            ]
-          },
-          {
-            "at": 2,
-            "timing": "start",
-            "effects": [
-              {
-                "action": "draw",
-                "target": {
-                  "type": "player",
-                  "who": "self"
-                },
-                "amount": 1
-              }
-            ]
-          },
-          {
-            "at": 3,
-            "timing": "start",
-            "effects": [
-              {
-                "action": "draw",
-                "target": {
-                  "type": "player",
-                  "who": "self"
-                },
-                "amount": 2
-              },
-              {
-                "action": "repairServer",
-                "target": {
-                  "type": "server",
-                  "who": "self",
-                  "server": "backup"
-                },
-                "amount": 100
-              }
-            ]
-          }
-        ]
+        "schedule": []
       },
       {
         "id": "card-ln5eh8hf",
@@ -6263,10 +6485,10 @@
         "cardClass": "Attack",
         "generated": false,
         "enabled": true,
-        "cost": 7,
+        "cost": 4,
         "power": 1,
         "art": "/assets/card_art/uploads/tia-goetia.png",
-        "effect": "+2 Crypto. Place a random attack card costing less than 8 from your Discard pile here .  ",
+        "effect": "+2 Crypto. Place a random attack card costing less than 6 from your Discard pile here .  ",
         "onReveal": [
           {
             "action": "placeCard",
@@ -6277,7 +6499,7 @@
               "filter": {
                 "cardType": "Character",
                 "cardClass": "Attack",
-                "maxCost": 7
+                "maxCost": 5
               }
             },
             "pick": {
@@ -6307,7 +6529,7 @@
         "power": 1,
         "vp": 3,
         "art": "/assets/card_art/uploads/rippack.png",
-        "effect": "You may pay 6 Crypto, if you do repair +500 to your server, +1 VP. Then destroy this card.",
+        "effect": "You may pay 6 Crypto, if you do repair +400 to your server, +1 VP. Then destroy this card.",
         "onReveal": [
           {
             "action": "payCrypto",
@@ -6324,7 +6546,7 @@
                   "who": "self",
                   "server": "auto"
                 },
-                "amount": 500
+                "amount": 400
               },
               {
                 "action": "gainVP",
@@ -6350,6 +6572,401 @@
             "optional": true
           }
         ]
+      },
+      {
+        "id": "card-b4ovua84",
+        "definitionId": "card-b4ovua84",
+        "name": "The Assay of Anubis",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Horror",
+        "generated": false,
+        "enabled": true,
+        "cost": 11,
+        "power": 0,
+        "art": "/assets/card_art/uploads/the-assay-of-anubis-2.png",
+        "effect": "Win this Node, +5 Crypto. \nTie, Drain -500.\nLose, Drain -400.\n",
+        "onReveal": [],
+        "ifs": [
+          {
+            "kind": "nodeOutcome",
+            "outcome": "win",
+            "then": [
+              {
+                "action": "gainCrypto",
+                "amount": 5,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "nodeOutcome",
+            "outcome": "lose",
+            "then": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 400
+              }
+            ]
+          },
+          {
+            "kind": "nodeOutcome",
+            "outcome": "tie",
+            "then": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 500
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-jr76r2hk",
+        "definitionId": "card-jr76r2hk",
+        "name": "Spit Jackal",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Attack",
+        "generated": false,
+        "enabled": true,
+        "cost": 9,
+        "power": 3,
+        "art": "/assets/card_art/uploads/spit-jackal.png",
+        "effect": "If: First card revealed at this Location, Drain -300, Draw 2, +2 Crypto; else Drain -350.",
+        "onReveal": [],
+        "ifs": [
+          {
+            "kind": "firstRevealed",
+            "scope": "thisNode",
+            "then": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 300
+              },
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              },
+              {
+                "action": "gainCrypto",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "else": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 350
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-uva6c8bo",
+        "definitionId": "card-uva6c8bo",
+        "name": "The Pitt Boss",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Action",
+        "generated": false,
+        "enabled": true,
+        "cost": 7,
+        "power": 1,
+        "art": "/assets/card_art/uploads/the-pitt-boss.png",
+        "effect": "If your enemy does not play a card here this turn, +2 Cards. +1 Crypto.",
+        "onReveal": [],
+        "ifs": [
+          {
+            "kind": "enemyPlayedHereThisTurn",
+            "match": {},
+            "then": [],
+            "else": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-5c66j961",
+        "definitionId": "card-5c66j961",
+        "name": "Yaz",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Attack",
+        "generated": false,
+        "enabled": true,
+        "cost": 7,
+        "power": 2,
+        "art": "/assets/card_art/uploads/yaz.png",
+        "effect": "Drain -275.  If enemy plays a card here, +1 Crypto.  ",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 275
+          }
+        ],
+        "ifs": [
+          {
+            "kind": "enemyPlayedHere",
+            "match": {},
+            "then": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-tr1upqhw",
+        "definitionId": "card-tr1upqhw",
+        "name": "M4N.0.W4R ",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Attack",
+        "generated": false,
+        "enabled": true,
+        "cost": 8,
+        "power": 1,
+        "art": "/assets/card_art/uploads/m4n-0-w4r.png",
+        "effect": "Aura +1.\nOngoing: When enemy draws a card, Drain -125 and +1 Crypto. \n",
+        "onReveal": [],
+        "aura": 1,
+        "triggers": [
+          {
+            "kind": "when",
+            "event": "enemyDraws",
+            "then": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 125
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-tnat5oln",
+        "definitionId": "card-tnat5oln",
+        "name": "Arachnid",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Hacker",
+        "generated": false,
+        "enabled": true,
+        "cost": 6,
+        "power": 0,
+        "art": "/assets/card_art/uploads/arachnid.png",
+        "effect": "Place a Widow Maker on the enemy's side on this node.",
+        "onReveal": [
+          {
+            "action": "placeCard",
+            "placeNode": "this",
+            "placeSide": "opponent",
+            "cardId": "card-qdv3299k"
+          }
+        ]
+      },
+      {
+        "id": "card-p2epw88t",
+        "definitionId": "card-p2epw88t",
+        "name": "Cerberus",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Attack",
+        "generated": false,
+        "enabled": true,
+        "cost": 6,
+        "power": 1,
+        "art": "/assets/card_art/uploads/cerberus.png",
+        "effect": "Drain -100. Summon Cerberus' Bark & Bite to random Nodes on your side. ",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 100
+          },
+          {
+            "action": "placeCard",
+            "cardId": "card-qtkm41ea",
+            "placeNode": "random"
+          },
+          {
+            "action": "placeCard",
+            "placeNode": "random",
+            "placeSide": "self",
+            "cardId": "card-s7qigw3f"
+          }
+        ]
+      },
+      {
+        "id": "card-qtkm41ea",
+        "definitionId": "card-qtkm41ea",
+        "name": "Cerberus Bark",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Attack",
+        "generated": true,
+        "enabled": true,
+        "cost": 0,
+        "power": 1,
+        "art": "/assets/card_art/uploads/cerberus-2.png",
+        "effect": "+2 Cards.",
+        "onReveal": [
+          {
+            "action": "draw",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 2
+          }
+        ],
+        "onCollapse": [
+          {
+            "action": "draw",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          }
+        ],
+        "ephemeral": true
+      },
+      {
+        "id": "card-s7qigw3f",
+        "definitionId": "card-s7qigw3f",
+        "name": "Cerberus Bite",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Attack",
+        "generated": true,
+        "enabled": true,
+        "cost": 0,
+        "power": 1,
+        "art": "/assets/card_art/uploads/cerberus-3.png",
+        "effect": "Drain -150.",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 150
+          }
+        ],
+        "ephemeral": true
+      },
+      {
+        "id": "card-9hm5qt11",
+        "definitionId": "card-9hm5qt11",
+        "name": "Mr Bink",
+        "pool": "Crypto",
+        "type": "Crypto",
+        "generated": false,
+        "enabled": true,
+        "cost": 8,
+        "cryptoValue": 0,
+        "art": "/assets/card_art/uploads/mr-bink.png",
+        "effect": "Pay 4 Crypto, and get +9 Crypto in return.",
+        "onReveal": [
+          {
+            "action": "payCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 4,
+            "then": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 9
+              }
+            ]
+          }
+        ],
+        "power": 1
       }
     ],
     "locations": [
@@ -8727,55 +9344,35 @@
         "name": "NewCardz",
         "cards": [
           {
-            "cardId": "card-t8s915o7",
-            "count": 1
-          },
-          {
             "cardId": "crypto-shyte",
             "count": 3
           },
           {
-            "cardId": "card-y2pvqyqx",
+            "cardId": "card-p2epw88t",
             "count": 1
           },
           {
-            "cardId": "card-xwyz1ked",
-            "count": 2
-          },
-          {
-            "cardId": "card-qvwrh5kf",
+            "cardId": "card-tnat5oln",
             "count": 1
           },
           {
-            "cardId": "card-ln5eh8hf",
+            "cardId": "card-jovdfv9n",
             "count": 1
           },
           {
-            "cardId": "rezz-blade",
+            "cardId": "card-5c66j961",
             "count": 1
           },
           {
-            "cardId": "rezz-razor",
+            "cardId": "card-uva6c8bo",
             "count": 1
           },
           {
-            "cardId": "card-tyhihejn",
-            "count": 2
-          },
-          {
-            "cardId": "chronos-cache",
+            "cardId": "card-jr76r2hk",
             "count": 1
           },
           {
-            "cardId": "card-kcc86x0f",
-            "count": 1
-          },
-          {
-            "cardId": "card-aro3pgdc",
-            "count": 1
-          },
-          {
-            "cardId": "eval-relocation-relay",
+            "cardId": "card-ofxi9tfh",
             "count": 1
           }
         ]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_CRYPTO_CARDS, EVALUATION_VP_CARDS, CURRENCY_CARD_IDS, DRAFT_AVOID_ROUNDS, DRAFT_COPIES_PER_PLAYER, DRAFT_EARLY_COST_MAX, DRAFT_EARLY_CYCLES, DRAFT_LATE_COST_BIAS_FROM, DRAFT_LATE_COST_BIAS_HEAVY_FROM, DRAFT_LATE_COST_THRESHOLD, DRAFT_LATE_COST_WEIGHT, DRAFT_LATE_COST_WEIGHT_HEAVY, DRAFT_SLOTS, DRAFT_SLOTS_TEN, chaosClassOf, createStrategicMarket, draftOffer, draftSlotPickWeight, isSolarMonk } from "@0uroboros/engine/evaluationMarket";
+import { EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_CRYPTO_CARDS, EVALUATION_VP_CARDS, CURRENCY_CARD_IDS, DRAFT_AVOID_ROUNDS, DRAFT_COPIES_PER_PLAYER, DRAFT_SLOTS, DRAFT_SLOTS_TEN, chaosClassOf, createStrategicMarket, draftCostBand, draftOffer, fitsDraftCost, isSolarMonk } from "@0uroboros/engine/evaluationMarket";
 import { createSession, DEFAULT_END_GAME_AWARDS, firstLegalSelection, seededRandom, type RuntimeSession, type RuntimeEvent, type SessionConfig } from "@0uroboros/engine/runtime";
 import { legalNodes, canDeploy, defaultServerVP, type Card } from "@0uroboros/engine/game";
 import { bundledContent } from "../src/contentPack/contentStore";
@@ -94,45 +94,28 @@ describe("Strategic evaluation Draft", () => {
     expect(chaosClassOf(EVALUATION_CHAOS_CARDS.find(card => card.name === "Nyx Luna")!)).toBe("Attack");
   });
 
-  it("weights high-cost Attack and Horror picks from Cycle 8 (+40%, +60% from Cycle 12)", () => {
-    const attack = { id: "attack" };
-    const horror = { id: "horror" };
-    const cheap = { cost: DRAFT_LATE_COST_THRESHOLD } as Card;
-    const pricey = { cost: DRAFT_LATE_COST_THRESHOLD + 1 } as Card;
-    expect(draftSlotPickWeight(attack, pricey, 7)).toBe(1);
-    expect(draftSlotPickWeight(attack, cheap, 8)).toBe(1);
-    expect(draftSlotPickWeight(attack, pricey, 8)).toBe(DRAFT_LATE_COST_WEIGHT);
-    expect(draftSlotPickWeight(horror, pricey, 11)).toBe(DRAFT_LATE_COST_WEIGHT);
-    expect(draftSlotPickWeight(horror, pricey, DRAFT_LATE_COST_BIAS_HEAVY_FROM)).toBe(DRAFT_LATE_COST_WEIGHT_HEAVY);
-    expect(draftSlotPickWeight(horror, pricey, 16)).toBe(DRAFT_LATE_COST_WEIGHT_HEAVY);
-    expect(draftSlotPickWeight({ id: "chaos-1" }, pricey, 14)).toBe(1);
-
-    const attackPool = EVALUATION_CHAOS_CARDS.filter(card => chaosClassOf(card) === "Attack");
-    const horrorPool = EVALUATION_CHAOS_CARDS.filter(card => chaosClassOf(card) === "Horror");
-    expect(attackPool.some(card => card.cost > DRAFT_LATE_COST_THRESHOLD)).toBe(true);
-    expect(horrorPool.some(card => card.cost > DRAFT_LATE_COST_THRESHOLD)).toBe(true);
-
-    const rate = (cycle: number, which: "Attack" | "Horror") => {
-      let high = 0, total = 0;
-      for (let seed = 1; seed <= 240; seed++) {
-        const offer = draftOffer(seededRandom(seed * 97 + cycle), bundledContent, new Set(), new Set(), cycle);
-        const pile = which === "Attack" ? offer[4] : offer[5];
-        total++;
-        if (pile.card.cost > DRAFT_LATE_COST_THRESHOLD) high++;
+  it("follows the Cycle cost guidance for every slot", () => {
+    expect(draftCostBand(1)).toMatchObject({ min: 1, max: 7 });
+    expect(draftCostBand(4)).toMatchObject({ min: 1, max: 8 });
+    expect(draftCostBand(5)).toEqual({ from: 5, to: 6 });
+    expect(draftCostBand(6)).toEqual({ from: 5, to: 6 });
+    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 0 } as Card, 2)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 12 } as Card, 1)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 0 } as Card, 3)).toBe(true);
+    expect(draftCostBand(7)).toEqual({ from: 7, to: 8 });
+    expect(draftCostBand(10)).toEqual({ from: 9, to: 12, attackHorrorMin: 4 });
+    expect(draftCostBand(16)).toEqual({ from: 13, to: 16, attackHorrorMin: 7 });
+    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 3 } as Card, 10, "Chaos")).toBe(false);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Horror", cost: 4 } as Card, 10, "Chaos")).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 6 } as Card, 14, "Chaos")).toBe(false);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Horror", cost: 7 } as Card, 14, "Chaos")).toBe(true);
+    for (const cycle of [1, 2, 3, 4, 5, 6, 7, 9, 12, 13, 16]) {
+      for (let seed = 1; seed <= 40; seed++) {
+        for (const pile of draftOffer(seededRandom(seed * 97 + cycle), bundledContent, new Set(), new Set(), cycle, DRAFT_SLOTS_TEN)) {
+          expect(fitsDraftCost(pile.card, cycle, pile.category), `cycle ${cycle}: ${pile.card.name} (${pile.card.cost})`).toBe(true);
+        }
       }
-      return high / total;
-    };
-    const earlyAttack = rate(5, "Attack");
-    const midAttack = rate(DRAFT_LATE_COST_BIAS_FROM, "Attack");
-    const lateAttack = rate(14, "Attack");
-    const earlyHorror = rate(5, "Horror");
-    const midHorror = rate(DRAFT_LATE_COST_BIAS_FROM, "Horror");
-    const lateHorror = rate(14, "Horror");
-    // Uniform midgame (Cycle 5) vs weighted late: high-cost share should rise once the bias starts.
-    expect(midAttack).toBeGreaterThan(earlyAttack);
-    expect(lateAttack).toBeGreaterThan(earlyAttack);
-    expect(midHorror).toBeGreaterThan(earlyHorror);
-    expect(lateHorror).toBeGreaterThan(earlyHorror);
+    }
   });
 
   it("enforces every Draft slot rule round-by-round across early and late Cycles", () => {
@@ -148,11 +131,7 @@ describe("Strategic evaluation Draft", () => {
         expect(pile.rotating).toBe(true);
         expect(pile.supply).toBe(DRAFT_COPIES_PER_PLAYER * 2);
         expect(pile.remaining).toEqual([DRAFT_COPIES_PER_PLAYER, DRAFT_COPIES_PER_PLAYER]);
-        if (cycle <= DRAFT_EARLY_CYCLES) {
-          const cost = Math.max(0, pile.card.cost);
-          expect(cost, `${label} early cost for ${pile.card.name}`).toBeGreaterThanOrEqual(1);
-          expect(cost, `${label} early cost for ${pile.card.name}`).toBeLessThanOrEqual(DRAFT_EARLY_COST_MAX);
-        }
+        expect(fitsDraftCost(pile.card, cycle, pile.category), `${label} cost for ${pile.card.name}`).toBe(true);
       }
       expect(["Action", "Utility"]).toContain(offer[0].card.cardClass);
       expect(["Action", "Utility"]).toContain(offer[1].card.cardClass);
@@ -211,11 +190,7 @@ describe("Strategic evaluation Draft", () => {
         const slot = DRAFT_SLOTS[index];
         expect(slot.matches({ card: pile.card, category: pile.category }), `live cycle ${cycle} slot ${slot.label}: ${pile.card.name}`).toBe(true);
         expect(pile.remaining).toEqual([2, 2]);
-        if (cycle <= DRAFT_EARLY_CYCLES) {
-          const cost = Math.max(0, pile.card.cost);
-          expect(cost).toBeGreaterThanOrEqual(1);
-          expect(cost).toBeLessThanOrEqual(DRAFT_EARLY_COST_MAX);
-        }
+        expect(fitsDraftCost(pile.card, cycle, pile.category)).toBe(true);
       }
       const ids = offer.map(pile => pile.card.definitionId ?? pile.card.id);
       const avoid = new Set(recent.flat());

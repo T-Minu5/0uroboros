@@ -36,6 +36,14 @@ describe('withClientRules', () => {
     expect(withClientRules(sanitizeGameSetup({}), file({ endGameAwardsOn: false }))).toMatchObject({ endGameAwardsOn: false });
     expect(withClientRules(playerOff, file({ endGameAwardsOn: true, endGameAwardsPlayerChoice: true }))).toMatchObject({ endGameAwardsOn: false, endGameAwardsPlayerChoice: true });
   });
+
+  it('takes Draft-to-top-of-deck from the applied epoch', () => {
+    const own = sanitizeGameSetup({});
+    expect(own.draftToDrawTop).toBe(false);
+    const rules = { serverVP: { primary: 12, backup: 22 }, nodeWinVP: 1, mostCircuitsBonusVP: 4, endGameAwards: DEFAULT_END_GAME_AWARDS, noCircuitRewards: true, noTrailingRewards: true };
+    expect(withClientRules(own, { appliedAt: 'x', epochId: 20, rules: { ...rules, draftToDrawTop: true } })).toMatchObject({ draftToDrawTop: true });
+    expect(withClientRules(own, { appliedAt: 'x', epochId: 19, rules })).toMatchObject({ draftToDrawTop: false });
+  });
 });
 
 describe('sanitizeGameSetup', () => {
@@ -43,7 +51,7 @@ describe('sanitizeGameSetup', () => {
     expect(sanitizeGameSetup(null)).toEqual({
       serverVP: { primary: 16, backup: 24 }, turnSeconds: null, draftSeconds: 300,
       noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
-      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: true, endGameAwardsPlayerChoice: false,
+      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: true, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
     });
     expect([...DRAFT_TIMER_CHOICES]).toEqual([60, 90, 120, 180, 240, 300, 600]);
   });
@@ -52,16 +60,16 @@ describe('sanitizeGameSetup', () => {
     expect(sanitizeGameSetup({ serverVP: { primary: 6.4, backup: -3 }, turnSeconds: 2, cryptoSwap: { enabled: true, cycle: 40 }, midCycleDraw: false })).toEqual({
       serverVP: { primary: 6, backup: 0 }, turnSeconds: null, draftSeconds: 300,
       noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
-      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: true, endGameAwardsPlayerChoice: false,
+      mostCircuitsBonusVP: 6, nodeWinVP: 1, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: true, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
     });
     expect(sanitizeGameSetup({
       serverVP: { primary: 10 }, turnSeconds: 45, draftSeconds: 90, noTrailingRewards: true,
       draftCrypto: true, middleNodesOnly: true, tenCardDraft: true, noActions: true,
-      mostCircuitsBonusVP: 99, nodeWinVP: 99, circuitRewards: true, endGameAwardsOn: false,
+      mostCircuitsBonusVP: 99, nodeWinVP: 99, circuitRewards: true, endGameAwardsOn: false, draftToDrawTop: true,
     })).toEqual({
       serverVP: { primary: 10, backup: 24 }, turnSeconds: 45, draftSeconds: 90,
       noLocations: false, middleNodesOnly: true, circuitRewards: true, trailingRewards: false,
-      mostCircuitsBonusVP: 50, nodeWinVP: 50, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: false, endGameAwardsPlayerChoice: false,
+      mostCircuitsBonusVP: 50, nodeWinVP: 50, endGameAwards: DEFAULT_END_GAME_AWARDS, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: true,
     });
     expect(sanitizeGameSetup({ draftSeconds: null }).draftSeconds).toBeNull();
     expect(sanitizeGameSetup({ noCircuitRewards: false })).toMatchObject({ circuitRewards: true });

@@ -70,6 +70,10 @@ export type ActionId =
 
 /** Spatial move for `moveCard`: adjacent left/right, or `either` (the source's owner picks). Omitted = a random Node. Distinct from `transferPower.direction`. */
 export type MoveDir = 'left' | 'right' | 'either';
+/** `placeCard` create-and-place: which Node receives the new card. */
+export type PlaceNode = 'this' | 'random' | 'mirrored';
+/** `placeCard` create-and-place: which side of the Node receives the new card. */
+export type PlaceSide = 'self' | 'opponent';
 
 /** Per-card dispositions Inspect (`scry`) may offer. Absent / empty on a step means all three. */
 export type InspectAction = 'keep' | 'discard' | 'trash';
@@ -104,7 +108,23 @@ export type EffectStep = {
    * Omit or leave empty for the full three-way Inspect.
    */
   inspectActions?: readonly InspectAction[];
+  /**
+   * Gain a card / placeCard create: a single definition id.
+   * On `placeCard`, when set (or `cardIds`), creates that card onto the board instead of taking from a pile.
+   */
   cardId?: string;
+  /**
+   * `placeCard` create only: Node for the new card. Default `this` (the resolving card’s Node).
+   * `random` picks among playable Nodes with room on the chosen side; `mirrored` is N1↔N5 / N2↔N4 (N3 fails).
+   */
+  placeNode?: PlaceNode;
+  /** `placeCard` create only: your side or the enemy side. Default `self`. */
+  placeSide?: PlaceSide;
+  /**
+   * `placeCard` create only: stamp the new copy as ephemeral so cleanup removes it from the game
+   * instead of Discard / Bank. The card definition’s own `ephemeral` flag also applies.
+   */
+  ephemeral?: boolean;
   /**
    * Gain a card: optional pool of definition IDs. When set (and longer than one), each copy is
    * picked from this list (`selection`, default `random`). A single `cardId` still means exactly that card.
@@ -112,6 +132,7 @@ export type EffectStep = {
    * (Glitch Witch, Merchant of Chaos, Heisenberg Hag, Crypto-Shyte gifts).
    * When neither is set, `filter` (+ optional `maxCost`) picks from the open catalog and
    * excludes Generated — that is the “gain a random / any matching card” path.
+   * Also used by `placeCard` create-and-place (one copy onto this Node).
    */
   cardIds?: readonly string[];
   /** Gain-by-filter / copyText: match cards by type, class, and/or definitionId. */
@@ -140,6 +161,13 @@ export type EffectStep = {
    * Prefer pairing with `absorbPower` in `then` when composing resource packages; this flag is shorthand.
    */
   absorbPower?: boolean;
+  /** `merge` only: add the victim's On Reveal Drain to the merger's own On Reveal Drain, so its next reveal drains more. */
+  absorbDrain?: boolean;
+  /**
+   * `merge` only: this card (the effect source) is the victim; the chosen target is the survivor.
+   * With `absorbPower`, the target gains this card’s live Power.
+   */
+  intoTarget?: boolean;
   /**
    * `changePower` only. Negative amount vs an enemy card normally steals (moves Power onto the source).
    * Set `transfer: false` to remove Power without giving it to the source.

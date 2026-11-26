@@ -1,50 +1,51 @@
 {
-  "appliedAt": "2026-11-22T03:44:48.232Z",
-  "epochId": 9,
+  "appliedAt": "2026-11-26T05:14:08.899Z",
+  "epochId": 24,
   "rules": {
     "serverVP": {
-      "primary": 16,
-      "backup": 24
+      "primary": 12,
+      "backup": 20
     },
     "nodeWinVP": 1,
-    "mostCircuitsBonusVP": 4,
+    "mostCircuitsBonusVP": 0,
     "endGameAwards": {
       "mostDestroyed": {
-        "enabled": true,
+        "enabled": false,
         "vp": 4
       },
       "mostTrashed": {
-        "enabled": true,
+        "enabled": false,
         "vp": 2
       },
       "mostPowerRemoved": {
-        "enabled": true,
+        "enabled": false,
         "vp": 4
       },
       "mostPowerBoosted": {
-        "enabled": true,
+        "enabled": false,
         "vp": 2
       },
       "mostCryptoBanked": {
-        "enabled": true,
+        "enabled": false,
         "vp": 2
       },
       "mostCryptoStolen": {
-        "enabled": true,
+        "enabled": false,
         "vp": 4
       },
       "mostServerRepair": {
         "enabled": true,
-        "vp": 2
+        "vp": 8
       },
       "mostDeckAttacks": {
-        "enabled": true,
+        "enabled": false,
         "vp": 4
       }
     },
-    "noCircuitRewards": false,
-    "noTrailingRewards": false,
+    "noCircuitRewards": true,
+    "noTrailingRewards": true,
     "endGameAwardsOn": false,
-    "endGameAwardsPlayerChoice": false
+    "endGameAwardsPlayerChoice": false,
+    "draftToDrawTop": true
   }
 }

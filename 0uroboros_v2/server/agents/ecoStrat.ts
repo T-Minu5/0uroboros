@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
-import { DECKBUILDING_BASICS, EARLY_ECONOMY_PLAYBOOK } from './deckbuilding';
+import { DECKBUILDING_BASICS, EARLY_ECONOMY_PLAYBOOK, EFFECTS_SYNERGY_PRACTICE } from './deckbuilding';
 import { isHumanSource, type GameEvidence } from './evidence';
-import { ACHIEVEMENT_SLATE, ACHIEVEMENT_VP, archetypeResults, BLOWOUT_MARGIN, cardDemand, CLOSE_MARGIN, cohortMetrics, gameMetrics, isBlowoutMargin, isCloseMargin, MAX_ACHIEVEMENT_RECOMMENDATIONS, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE, TARGET_DESTRUCTION_END_RATE_MAX, TARGET_DESTRUCTION_END_RATE_MIN, type ArchetypeResults, type CardDemand, type CohortMetrics, type GameMetrics } from './ecoMetrics';
-import { stallFromTally, type Epoch, type MetricRow } from './leagueEpochs';
+import { ACHIEVEMENT_SLATE, ACHIEVEMENT_VP, archetypeResults, BLOWOUT_MARGIN, cardDemand, CLOSE_MARGIN, cohortMetrics, FALLBACK_SERVER_INTEGRITY as ECO_FALLBACK_INTEGRITY, gameMetrics, isBlowoutMargin, isCloseMargin, MAX_ACHIEVEMENT_RECOMMENDATIONS, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE, TARGET_DESTRUCTION_END_RATE_MAX, TARGET_DESTRUCTION_END_RATE_MIN, type ArchetypeResults, type CardDemand, type CohortMetrics, type GameMetrics } from './ecoMetrics';
+import { contentBetween, stallFromTally, type ContentChange, type Epoch, type MetricRow } from './leagueEpochs';
 import { LEAGUE_ROSTER } from './roster';
 import {
   appendDesignerGuidance, answerOpenQuestions, confidenceOf, createGuardedWriter, emptyJournal, hypothesisSections, pointOfViewSections, readJournal, renderJournal, retractCardVerdicts,
@@ -78,6 +78,43 @@ export const DESIGNER_NOTICES = [
 export function startingDeckNote(names: string[]) {
   return names.length ? `Starting deck: ${names.join(', ')} start in both players' decks (the human's too), so they are played in every game from Cycle 1. Their play counts, effect totals, "top Drain card" status and win rates come from that exposure, not from power: never call a card marked inStartingDeck overpowered or dominant from its totals. Judge a starting card only by its per-play effect against market cards of similar cost, and leave starting cards out of purchase comparisons.` : '';
 }
+
+const INTEGRITY_TALK = /\b(integrit(?:y|ies)|hit\s*points?\b|hp\b|damage\s+capacit|how\s+hard\s+(?:servers?\s+)?(?:are|is)\s+to\s+kill|server\s+(?:hp|health|hit\s*points?))\b/i;
+const SERVER_VP_CHANGE = /\brules\.serverVP\b|\bserverVP\.(?:primary|backup)\b|server\s+vp\s+\d+\s*\/\s*\d+/i;
+
+/**
+ * If a recommendation talks about Server integrity / HP / Drain capacity but the change is to
+ * `rules.serverVP`, relabel it as a Server VP scoring change (integrity is not a League knob).
+ */
+export function relabelServerIntegrityRecommendation<T extends { title: string; change: string; cause?: string; likelyCause?: string; risks?: string }>(item: T): T & { relabeled?: boolean } {
+  const talk = `${item.title} ${item.cause ?? ''} ${item.likelyCause ?? ''} ${item.change}`;
+  if (!INTEGRITY_TALK.test(talk) || !SERVER_VP_CHANGE.test(item.change)) return item;
+  const note = 'Relabeled: this change edits Server VP (score for a kill), not Server integrity (code HP).';
+  return {
+    ...item,
+    title: item.title.replace(/\bintegrit(?:y|ies)\b/gi, 'Server VP').replace(/\bHP\b/g, 'Server VP'),
+    change: `${item.change.replace(/\bintegrit(?:y|ies)\b/gi, 'Server VP')} (${note})`,
+    risks: item.risks ? `${item.risks} ${note}` : note,
+    relabeled: true,
+  };
+}
+
+/** Compact content-change line for Eco-Strat prompts and reports. */
+export function formatContentChange(change: ContentChange | null | undefined): string | null {
+  if (!change) return null;
+  const parts = [
+    change.added.length ? `added ${change.added.join(', ')}` : null,
+    change.removed.length ? `removed ${change.removed.join(', ')}` : null,
+    change.edited.length ? `edited ${change.edited.slice(0, 12).join(', ')}${change.edited.length > 12 ? ` (+${change.edited.length - 12} more)` : ''}` : null,
+    change.draftCostChanged ? `Draft cost bands ${change.draftCostChanged.from} → ${change.draftCostChanged.to}` : null,
+    change.otherChanged ? 'other content fields changed' : null,
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  const rev = change.fromRevision != null || change.toRevision != null
+    ? ` (revision ${change.fromRevision ?? '?'} → ${change.toRevision ?? '?'})`
+    : '';
+  return `${parts.join('; ')}${rev}`;
+}
 /** The designer's stated goals; Eco-Strat judges balance against these, not against its own taste. */
 const stratGVersion = (cohort: Cohort) => typeof cohort.strategyVersion === 'number' ? `v${cohort.strategyVersion}` : cohort.strategyVersion;
 
@@ -85,7 +122,10 @@ const stratGVersion = (cohort: Cohort) => typeof cohort.strategyVersion === 'num
 export const ARCHETYPE_TARGETS = { damageCycles: [10, 13], vpBought: 25, vpBoughtCycles: [11, 14], endCycles: [11, 14], aggressionGap: [5, 8] } as const;
 const T = ARCHETYPE_TARGETS;
 /** Only when the rules facts cannot be read; the real figure always comes from the current rules. */
-const FALLBACK_SERVER_INTEGRITY = 3500;
+const FALLBACK_SERVER_INTEGRITY = ECO_FALLBACK_INTEGRITY;
+/** Server VP is the VP awarded for destroying a Server; integrity is the code HP constant, not a League knob. */
+const SERVER_VP_VS_INTEGRITY =
+  `Distinguish Server VP (Configure / League rules.serverVP: VP awarded for destroying a Server) from Server integrity (code constant serverMaximums / facts.rules.primaryServer+backupServer = ${FALLBACK_SERVER_INTEGRITY} HP by default). Never recommend changing rules.serverVP to address HP, integrity, Drain capacity, or how hard Servers are to kill.`;
 /** Both Servers' full integrity (Primary + Backup) in the current rules. The designer may rebalance it. */
 function bothServersIntegrity(facts: Facts | null): number | null {
   const rules = facts?.rules as { primaryServer?: unknown; backupServer?: unknown } | undefined;
@@ -386,16 +426,16 @@ export function createEcoStrat(options: EcoStratOptions) {
     if (!epoch) return 'No league epoch is loaded; treat Configure defaults and FACTS as the rules under test.';
     const { rules: r } = epoch;
     const flags = [
-      `Server VP ${r.serverVP.primary}/${r.serverVP.backup} (destruction total ${r.serverVP.primary + r.serverVP.backup})`,
-      r.noLocations ? 'No location text ON (Nodes are No Man\'s Land — Mel is testing card/reward balance without Location effects)' : 'Locations ON',
+      `Server VP ${r.serverVP.primary}/${r.serverVP.backup} (destruction total ${r.serverVP.primary + r.serverVP.backup}; this is kill scoring, not Server HP)`,
+      r.noLocations ? 'No location text ON (Nodes are No Man\'s Land — Mel is testing card/reward balance without Location effects; Location VP still comes from nodeWinVP on Collapse)' : 'Locations ON',
       r.noCircuitRewards ? 'Circuit Rewards OFF (no lottery prizes; do not attribute HealOffset or Restore to Circuit Rewards)' : 'Circuit Rewards ON',
       r.noTrailingRewards ? 'Trailing Rewards OFF' : 'Trailing Rewards ON',
       `mostCircuitsBonusVP ${r.mostCircuitsBonusVP}`,
-      `nodeWinVP ${r.nodeWinVP}`,
+      `nodeWinVP ${r.nodeWinVP}${r.noLocations ? ' (with Locations off, almost all "Location VP" is this Node-win Collapse VP)' : ''}`,
     ];
     const changes = epoch.changes.length ? ` Changes from prior epoch: ${epoch.changes.map(change => `${change.label} ${change.from}→${change.to}`).join('; ')}.` : '';
     const note = epoch.note ? ` Mel's epoch note: ${epoch.note}` : '';
-    return `League epoch ${epoch.id} (rulesHash ${epoch.rulesHash}): ${flags.join('; ')}.${changes}${note} Always read leagueEpoch before asking about Locations, Circuit Rewards, or Restore-from-Circuits.`;
+    return `League epoch ${epoch.id} (rulesHash ${epoch.rulesHash}): ${flags.join('; ')}.${changes}${note} ${SERVER_VP_VS_INTEGRITY} Always read leagueEpoch before asking about Locations, Circuit Rewards, or Restore-from-Circuits.`;
   }
 
   async function leagueEpoch(): Promise<LeagueEpochContext | null> {
@@ -425,7 +465,7 @@ export function createEcoStrat(options: EcoStratOptions) {
     }
   }
 
-  const ROLE = `You are Eco-Strat, an independent expert evaluator of the economy and strategy of the two-player deck-building game 0uroboros: strategy, deck-builders, game economy, balance, systems design, player experience, resource systems, strategic diversity, feedback loops, snowballing and comebacks. You are NOT a player and never coach the AI player (Strat-G); you only evaluate. Your central question: does 0uroboros create an interesting, understandable, reasonably balanced economy that supports multiple meaningful strategies? The FACTS object is the implemented game extracted from running code: facts.rules (how Cycles, Drain/Restore, Collapse, Locations, Circuit Rewards, Draft, zones, mods/holograms and VP scoring work — there is no Action resource), facts.configurable (every piece Mel can change today — Configure UI, Content Studio, or code constants — with defaults and what cohorts assume), facts.market, facts.cards, facts.locations, facts.circuitRewards, facts.mods and facts.startingDeck. leagueEpoch (when present) is the versioned ruleset Mel is currently testing — it overrides assumptions about Locations, Circuit Rewards, Trailing Rewards, and Server VP for league/self-play evidence; read its note and flags before asking questions or blaming systems that are deliberately off. Treat FACTS as authoritative for rules and for what is tunable; design docs may be stale — where they disagree, FACTS win. Before recommending a change, name which configurable id or content piece it targets and stay within those surfaces (do not invent knobs that are not listed). Read setup flags (midCycleDraw, noLocations, serverVP), leagueEpoch.rules, and facts.rules.circuit before assuming mid-cycle draws or Locations are in play. Trailing Circuit catch-up rewards (awardTrailing) are always in the pool when Circuit Rewards are on — never recommend turning them on or toggling noTrailingRewards; if snowball persists with Circuits on, recommend boosting catch-up strength or adding more awardTrailing rewards. Crypto deploys free; there is no Draft Crypto shelf (Hacker/Crypto slots only). All measured numbers were computed by deterministic code; do not recompute or invent numbers, cite the ones given. metrics.progress.quarters is the quarterly (Cycles 1–4 / 5–8 / 9–12 / 13–16) breakdown of Circuit claim timing, Locations, VP, first destructions, and when 2+ Circuit leads appear; metrics.progress.earlyCircuitLeadLaterLocations tests whether an early (by Cycle 8) Circuit lead predicts later Location dominance. Fields about the AI player (aiPlayer, decisions, Strat-G) describe how the AI played, not the game's rules: for example, choices the AI picks at random are an AI limitation, not randomness in the design. Per-card effect totals include effects that Locations, Circuit Rewards or attachments granted to that card. rules.locations explains when Location effects fire and who benefits; each Location's read is how the default AI values holding it, so judge whether a Location creates a real choice (worth contesting or worth conceding) or is noise — but when leagueEpoch.rules.noLocations is true, skip Location-text conclusions. Distinguish evidence from speculation, say when a sample is too small, and keep your own opinion even when Strat-G's records disagree. Distinguish healthy strategic skill from systemic imbalance: a player who thins a weak starting deck, pollutes the opponent with Crypto-Shyte or Glitches, intentionally concedes a bad Location, sequences card effects well, or builds a coherent Draft plan is using legitimate skill — do not treat those advantages as balance bugs. Flag systemic imbalance only when one line dominates across many games, strategies, and seats (for example one card, Location, Circuit Reward, Draft slot, cost band, or first-player advantage that repeatedly produces blowouts or prevents Server destruction). Prefer small, testable candidate proposals over large batches; never recommend a change from a few unusual games. ${DECKBUILDING_BASICS} Shared early economy every AI player is taught (Cycles 1-4): ${EARLY_ECONOMY_PLAYBOOK.join(' ')} Use these basics to judge deck-building play: an AI that skips the early Crypto upgrade line (3+ per draw), never trashes Basic Encryption and Shyte in that order, or keeps buying filler, plays below what the cards allow, and that is an AI limitation, not evidence about the cards. The designer's goals for 0uroboros, which define what "balanced" means here: ${DESIGN_GOALS.map((goal, index) => `(${index + 1}) ${goal}`).join(' ')} Judge the game against these goals; never recommend moving away from one, and say plainly when a change would trade one goal for another. Reply with one JSON object only.`;
+  const ROLE = `You are Eco-Strat, an independent expert evaluator of the economy and strategy of the two-player deck-building game 0uroboros: strategy, deck-builders, game economy, balance, systems design, player experience, resource systems, strategic diversity, feedback loops, snowballing and comebacks. You are NOT a player and never coach the AI player (Strat-G); you only evaluate. Your central question: does 0uroboros create an interesting, understandable, reasonably balanced economy that supports multiple meaningful strategies? The FACTS object is the implemented game extracted from running code: facts.rules (how Cycles, Drain/Restore, Collapse, Locations, Circuit Rewards, Draft, zones, mods/holograms and VP scoring work — there is no Action resource), facts.configurable (every piece Mel can change today — Configure UI, Content Studio, or code constants — with defaults and what cohorts assume), facts.market, facts.cards, facts.locations, facts.circuitRewards, facts.mods and facts.startingDeck. leagueEpoch (when present) is the versioned ruleset Mel is currently testing — it overrides assumptions about Locations, Circuit Rewards, Trailing Rewards, and Server VP for league/self-play evidence; read its note and flags before asking questions or blaming systems that are deliberately off. Treat FACTS as authoritative for rules and for what is tunable; design docs may be stale — where they disagree, FACTS win. Before recommending a change, name which configurable id or content piece it targets and stay within those surfaces (do not invent knobs that are not listed). Read setup flags (midCycleDraw, noLocations, serverVP), leagueEpoch.rules, and facts.rules.circuit before assuming mid-cycle draws or Locations are in play. Trailing Circuit catch-up rewards (awardTrailing) are always in the pool when Circuit Rewards are on — never recommend turning them on or toggling noTrailingRewards; if snowball persists with Circuits on, recommend boosting catch-up strength or adding more awardTrailing rewards. Crypto deploys free; there is no Draft Crypto shelf (Hacker/Crypto slots only). All measured numbers were computed by deterministic code; do not recompute or invent numbers, cite the ones given. metrics.progress.quarters is the quarterly (Cycles 1–4 / 5–8 / 9–12 / 13–16) breakdown of Circuit claim timing, Locations, VP, first destructions, and when 2+ Circuit leads appear; metrics.progress.earlyCircuitLeadLaterLocations tests whether an early (by Cycle 8) Circuit lead predicts later Location dominance. Fields about the AI player (aiPlayer, decisions, Strat-G) describe how the AI played, not the game's rules: for example, choices the AI picks at random are an AI limitation, not randomness in the design. Per-card effect totals include effects that Locations, Circuit Rewards or attachments granted to that card. rules.locations explains when Location effects fire and who benefits; each Location's read is how the default AI values holding it, so judge whether a Location creates a real choice (worth contesting or worth conceding) or is noise — but when leagueEpoch.rules.noLocations is true, skip Location-text conclusions. With Locations off, Location VP in tallies is still mostly nodeWinVP (1 VP per Node won on Collapse when nodeWinVP > 0); do not treat that as mysterious Location text. ${SERVER_VP_VS_INTEGRITY} Distinguish evidence from speculation, say when a sample is too small, and keep your own opinion even when Strat-G's records disagree. Distinguish healthy strategic skill from systemic imbalance: a player who thins a weak starting deck, pollutes the opponent with Crypto-Shyte or Glitches, intentionally concedes a bad Location, sequences card effects well, or builds a coherent Draft plan is using legitimate skill — do not treat those advantages as balance bugs. Flag systemic imbalance only when one line dominates across many games, strategies, and seats (for example one card, Location, Circuit Reward, Draft slot, cost band, or first-player advantage that repeatedly produces blowouts or prevents Server destruction). Prefer small, testable candidate proposals over large batches; never recommend a change from a few unusual games. ${DECKBUILDING_BASICS} Shared early economy every AI player is taught (Cycles 1-4): ${EARLY_ECONOMY_PLAYBOOK.join(' ')} Effect buses and synergy practice every AI player is taught: facts.rules.cardOngoing, facts.rules.cardIfs, facts.rules.effectSynergies; ${EFFECTS_SYNERGY_PRACTICE.join(' ')} An AI that ignores If/Else packages, fails to sequence Ongoing hosts before payoffs, or Drafts solo power without package partners is playing below what the cards allow — treat that as an AI limitation when judging card balance. Use these basics to judge deck-building play: an AI that skips the early Crypto upgrade line (3+ per draw), never trashes Basic Encryption and Shyte in that order, or keeps buying filler, plays below what the cards allow, and that is an AI limitation, not evidence about the cards. The designer's goals for 0uroboros, which define what "balanced" means here: ${DESIGN_GOALS.map((goal, index) => `(${index + 1}) ${goal}`).join(' ')} Judge the game against these goals; never recommend moving away from one, and say plainly when a change would trade one goal for another. Reply with one JSON object only.`;
 
   async function study() {
     return serialize(async () => {
@@ -808,11 +848,17 @@ Point of view: your own considered view of how a deck-building economy should wo
           return true;
         }).slice(0, MAX_RECOMMENDATIONS);
         const recommendations: Recommendation[] = cappedRecs.map((item, index) => {
-          const why = strings(item.why, 4, 240), change = str(item.change, 300), hypothesis = str(item.hypothesis, 450);
+          const why = strings(item.why, 4, 240), hypothesis = str(item.hypothesis, 450);
+          const labeled = relabelServerIntegrityRecommendation({
+            title: str(item.title, 120) || `Recommendation ${index + 1}`,
+            change: str(item.change, 300),
+            cause: str(item.cause, 300),
+            risks: str(item.watchFor, 300),
+          });
           return {
-            id: `${id}-r${index + 1}`, at: now(), buildId: build!.id, reportId: id, title: str(item.title, 120) || `Recommendation ${index + 1}`,
-            observed: why[0] ?? '', evidence: why.join(' '), likelyCause: str(item.cause, 300), adjustment: change, expectedEffect: hypothesis,
-            risks: str(item.watchFor, 300), confidence: (['strong', 'moderate', 'weak', 'insufficient'] as Confidence[]).find(level => level === item.confidence) ?? 'insufficient',
+            id: `${id}-r${index + 1}`, at: now(), buildId: build!.id, reportId: id, title: labeled.title,
+            observed: why[0] ?? '', evidence: why.join(' '), likelyCause: labeled.cause, adjustment: labeled.change, expectedEffect: hypothesis,
+            risks: labeled.risks ?? '', confidence: (['strong', 'moderate', 'weak', 'insufficient'] as Confidence[]).find(level => level === item.confidence) ?? 'insufficient',
             test: str(item.test, 300), why, hypothesis, status: 'candidate',
           };
         });
@@ -1168,6 +1214,16 @@ Point of view: your own considered view of how a deck-building economy should wo
         const { before, after, rows } = input;
         const show = (row: MetricRow, value: number | null) => value === null ? 'n/a' : row.unit === 'rate' ? `${Math.round(value * 100)}%` : value.toFixed(1);
         const changeLine = (epoch: Epoch) => epoch.changes.length ? epoch.changes.map(change => `${change.label} ${change.from} → ${change.to}`).join('; ') : 'no rule changes (Elo wipe only)';
+        const contentDiff = contentBetween(before, after);
+        const contentLines = [
+          formatContentChange(contentDiff?.between ?? null),
+          ...(contentDiff?.during ?? []).map(change => formatContentChange(change)),
+        ].filter((line): line is string => !!line);
+        const contentLine = contentLines.length
+          ? `Content also changed: ${contentLines.join(' | ')}. Do not call a SelfPlayRules toggle the sole cause when content or Draft cost bands also changed.`
+          : contentDiff === null
+            ? 'Content fingerprints were not recorded for one or both epochs; treat missing content history as a confound, not as proof that only rules changed.'
+            : 'No recorded card / Draft-band content change between these epochs.';
         const verdictText = { closer: 'closer to target', further: 'further from target', same: 'no real change', 'n/a': 'not enough games' } as const;
         const judged = rows.filter(row => row.verdict === 'closer' || row.verdict === 'further');
         const summary = judged.length
@@ -1178,29 +1234,35 @@ Point of view: your own considered view of how a deck-building economy should wo
         const pct = (value: number | null) => value === null ? 'n/a' : `${Math.round(value * 100)}%`;
         const advice = await askModel(`${ROLE}
 
-Task: write your point of view and recommendations for this **league epoch ruleset change**, not a full baseline play report. Focus on whether the rule change moved the target metrics the right way, and on Cycle-16 stalls under this epoch.
+Task: write your point of view and recommendations for this **league epoch change**, not a full baseline play report. Focus on whether the measured metrics moved the right way, and on Cycle-16 stalls under this epoch. Compare rules AND content; never treat a rules toggle as the sole cause when content also changed.
 
-Context: Mel changed league SelfPlayRules between epoch ${before.id} and epoch ${after.id}. Changed: ${changeLine(after)}.${after.note ? ` Test focus: ${after.note}.` : ''} Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup}; Locations ${after.rules.noLocations ? 'OFF' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}. Games: ${before.tally.games} before, ${after.tally.games} after. Measured verdict: ${summary}.
+Context: Mel changed the league between epoch ${before.id} and epoch ${after.id}. Rules changed: ${changeLine(after)}. ${contentLine}${after.note ? ` Test focus: ${after.note}.` : ''} Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup} (kill scoring, not HP); Locations ${after.rules.noLocations ? 'OFF' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}; nodeWinVP ${after.rules.nodeWinVP}${after.rules.noLocations ? ' (Location VP in tallies is mostly this)' : ''}. ${SERVER_VP_VS_INTEGRITY} Games: ${before.tally.games} before, ${after.tally.games} after. Measured verdict: ${summary}.
 
-Cycle-16 stalls (after epoch): diagnosis=${stallAfter.diagnosis}. ${stallAfter.note} Compare Cycle-16 vs destruction on market VP / restoreToDrain and whether game-enders (∆-Wave, Chrome Mitchell, Veil of Cthulhu, Shoggoth, Tihkal, Azimuthal) were offered or bought. Prefer the coded diagnosis unless the numbers clearly contradict it.
+Cycle-16 stalls (after epoch): diagnosis=${stallAfter.diagnosis}. ${stallAfter.note} Prefer the coded diagnosis unless the numbers clearly contradict it. If diagnosis is drain-short, recommend Drain / cost / Repair changes — not trimming Server integrity via rules.serverVP.
 
-Write plainly. This report is about the epoch ruleset, not Strat-G coaching. Do not revise the journal-wide pointOfView — give an epoch-scoped view only.
+Write plainly. This report is about the epoch setup, not Strat-G coaching. Do not revise the journal-wide pointOfView — give an epoch-scoped view only.
 
 Reply as one JSON object:
 {"headline": string (<=350),
  "recommendations": [{"title": string (<=80), "change": string (<=250), "why": string[] (2-4), "cause": string (<=200), "hypothesis": string (<=350), "watchFor": string (<=200), "confidence": "strong"|"moderate"|"weak"|"insufficient", "test": string (<=200)}] (<=${MAX_RECOMMENDATIONS}),
  "findings": {"working": string[] (<=3), "problems": string[] (<=4), "stall": string (<=280: Cycle-16 stall verdict citing numbers), "uncertainties": string[] (<=3)},
- "pointOfView": {"summary": string (<=500: your view of this epoch's ruleset results), "principles": [{"principle": string (<=110), "why": string (<=220), "here": string (<=220)}] (3-5)}}`,
-          { before: { id: before.id, rulesHash: before.rulesHash, tally: before.tally, stall: stallBefore }, after: { id: after.id, rulesHash: after.rulesHash, changes: after.changes, note: after.note ?? null, rules: after.rules, tally: after.tally, stall: stallAfter }, metrics: rows, summary },
+ "pointOfView": {"summary": string (<=500: your view of this epoch's results), "principles": [{"principle": string (<=110), "why": string (<=220), "here": string (<=220)}] (3-5)}}`,
+          { before: { id: before.id, rulesHash: before.rulesHash, tally: before.tally, stall: stallBefore, content: before.content ?? null }, after: { id: after.id, rulesHash: after.rulesHash, changes: after.changes, contentChanges: after.contentChanges ?? [], note: after.note ?? null, rules: after.rules, tally: after.tally, stall: stallAfter, content: after.content ?? null }, content: { between: contentDiff?.between ?? null, during: contentDiff?.during ?? [], line: contentLine }, metrics: rows, summary },
           'medium', 180_000);
         const id = `${now().slice(0, 10)}-league-epoch-${after.id}`;
         const rawRecs = advice && Array.isArray(advice.data.recommendations) ? (advice.data.recommendations as Record<string, unknown>[]).slice(0, MAX_RECOMMENDATIONS) : [];
         const recommendations: Recommendation[] = rawRecs.map((item, index) => {
-          const why = strings(item.why, 4, 240), change = str(item.change, 300), hypothesis = str(item.hypothesis, 450);
+          const why = strings(item.why, 4, 240), hypothesis = str(item.hypothesis, 450);
+          const labeled = relabelServerIntegrityRecommendation({
+            title: str(item.title, 120) || `Epoch recommendation ${index + 1}`,
+            change: str(item.change, 300),
+            cause: str(item.cause, 300),
+            risks: str(item.watchFor, 300),
+          });
           return {
-            id: `${id}-r${index + 1}`, at: now(), buildId: build!.id, reportId: id, title: str(item.title, 120) || `Epoch recommendation ${index + 1}`,
-            observed: why[0] ?? '', evidence: why.join(' '), likelyCause: str(item.cause, 300), adjustment: change, expectedEffect: hypothesis,
-            risks: str(item.watchFor, 300), confidence: (['strong', 'moderate', 'weak', 'insufficient'] as Confidence[]).find(level => level === item.confidence) ?? 'insufficient',
+            id: `${id}-r${index + 1}`, at: now(), buildId: build!.id, reportId: id, title: labeled.title,
+            observed: why[0] ?? '', evidence: why.join(' '), likelyCause: labeled.cause, adjustment: labeled.change, expectedEffect: hypothesis,
+            risks: labeled.risks ?? '', confidence: (['strong', 'moderate', 'weak', 'insufficient'] as Confidence[]).find(level => level === item.confidence) ?? 'insufficient',
             test: str(item.test, 300), why, hypothesis, status: 'candidate',
           };
         });
@@ -1220,8 +1282,9 @@ Reply as one JSON object:
           '## Epoch metrics',
           '',
           `Changed: ${changeLine(after)}.`,
+          `Content: ${contentLine}`,
           ...(after.note ? [`Test focus: ${after.note}`, ''] : []),
-          `Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup}; Locations ${after.rules.noLocations ? 'OFF (No location text)' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}.`,
+          `Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup} (kill scoring); Locations ${after.rules.noLocations ? 'OFF (No location text)' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}; nodeWinVP ${after.rules.nodeWinVP}.`,
           '',
           `**Measured:** ${summary}.`,
           '',

@@ -15,6 +15,9 @@ const KIND_LABELS: Record<CardIf['kind'], string> = {
   firstRevealed: 'First revealed',
   lastRevealed: 'Last revealed this Cycle',
   enemyPlayedHere: 'Enemy played here',
+  cardPlayedHere: 'Any card played here',
+  selfPlayedHere: 'You played here (same side)',
+  enemyPlayedHereThisTurn: 'Enemy played here this turn',
   twoAtLocation: 'Second copy at this Location',
   nodeOutcome: 'Node outcome',
 };
@@ -27,6 +30,9 @@ function defaultIf(kind: CardIf['kind']): CardIf {
     case 'firstRevealed': return { kind, scope: 'cycle', then };
     case 'lastRevealed': return { kind, scope: 'cycle', then };
     case 'enemyPlayedHere': return { kind, match: {}, then };
+    case 'cardPlayedHere': return { kind, match: {}, then };
+    case 'selfPlayedHere': return { kind, match: {}, then };
+    case 'enemyPlayedHereThisTurn': return { kind, match: {}, then };
     case 'twoAtLocation': return { kind, match: { this: true }, then };
     case 'nodeOutcome': return { kind, outcome: 'win', then };
   }
@@ -54,7 +60,7 @@ export function IfsEditor({ card, cards, onChange }: Props) {
   return <div className="au-triggers" data-field="ifs">
     <div className="au-schedule-heading">
       <h3>If</h3>
-      <p className="au-recipe-help">Moment checks on this card (reveal / Collapse). Parallel to Ongoing.</p>
+      <p className="au-recipe-help">Moment checks on this card (reveal / end of turn / Collapse). Parallel to Ongoing.</p>
       <select aria-label="Add If" defaultValue="" onChange={event => {
         const kind = event.target.value as CardIf['kind'];
         if (!kind) return;
@@ -82,7 +88,7 @@ export function IfsEditor({ card, cards, onChange }: Props) {
             <option value="tie">Tie</option>
           </select>
         </label>}
-        {(rule.kind === 'enemyPlayedHere' || rule.kind === 'twoAtLocation') && <>
+        {(rule.kind === 'enemyPlayedHere' || rule.kind === 'cardPlayedHere' || rule.kind === 'selfPlayedHere' || rule.kind === 'enemyPlayedHereThisTurn' || rule.kind === 'twoAtLocation') && <>
           <label><span>Which card</span>
             <select
               value={matchSelectValue(rule.kind, rule.match)}
@@ -104,7 +110,12 @@ export function IfsEditor({ card, cards, onChange }: Props) {
               }}
             >
               {rule.kind === 'twoAtLocation' && <option value="this">This card</option>}
-              <option value="any">{rule.kind === 'enemyPlayedHere' ? 'Any enemy card' : 'Any / use card id'}</option>
+              <option value="any">{
+                rule.kind === 'enemyPlayedHere' || rule.kind === 'enemyPlayedHereThisTurn' ? 'Any enemy card'
+                  : rule.kind === 'selfPlayedHere' ? 'Any card you play here'
+                    : rule.kind === 'cardPlayedHere' ? 'Any card here'
+                      : 'Any / use card id'
+              }</option>
               {CARD_CLASSES.map(value => <option key={value} value={value}>{value}</option>)}
               <option value="Crypto">Crypto</option>
             </select>
@@ -115,8 +126,8 @@ export function IfsEditor({ card, cards, onChange }: Props) {
               onChange={event => {
                 const definitionId = event.target.value.trim() || undefined;
                 if (!definitionId) {
-                  // Clearing the id returns to any (enemy) or this-card (two at Location).
-                  if (rule.kind === 'enemyPlayedHere') replace(index, { ...rule, match: {} });
+                  // Clearing the id returns to any / this-card defaults.
+                  if (rule.kind === 'enemyPlayedHere' || rule.kind === 'cardPlayedHere' || rule.kind === 'selfPlayedHere' || rule.kind === 'enemyPlayedHereThisTurn') replace(index, { ...rule, match: {} });
                   else if (rule.kind === 'twoAtLocation') replace(index, { ...rule, match: { this: true } });
                   return;
                 }
@@ -136,6 +147,21 @@ export function IfsEditor({ card, cards, onChange }: Props) {
         scope="card"
         cards={cards}
         onChange={then => replace(index, { ...rule, then })}
+      />
+      <StepList
+        field={`ifs.${index}.else`}
+        title="Else"
+        description="Optional. Runs when the If does not match. Leave empty for Then-only (existing cards)."
+        steps={rule.else ?? []}
+        scope="card"
+        cards={cards}
+        onChange={steps => {
+          if (steps.length) replace(index, { ...rule, else: steps });
+          else {
+            const { else: _omit, ...rest } = rule;
+            replace(index, rest);
+          }
+        }}
       />
     </div>)}
   </div>;

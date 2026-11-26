@@ -82,6 +82,11 @@ export type PowerSource = typeof POWER_SOURCES[number];
 export type Card = {
   cardClass?: CardClass;
   generated?: boolean;
+  /**
+   * Cycle token: at cleanup (and when retired) the card is removed from the game instead of
+   * Discard / Trash / Destroyed / Effect Bank. Runtime-class cards already behave this way.
+   */
+  ephemeral?: boolean;
   definitionId?: string;
   vp?: number;
   cryptoValue?: number;
@@ -337,12 +342,20 @@ export function shuffleCards(cards: readonly Card[], random: RandomSource): Card
   return next;
 }
 
+/** Discard becoming the new draw pile: three full shuffles, each on fresh rolls from the session's seeded source. */
+export const DISCARD_RESHUFFLES = 3;
+export function reshuffleDiscard(discard: readonly Card[], random: RandomSource): Card[] {
+  let next = [...discard];
+  for (let pass = 0; pass < DISCARD_RESHUFFLES; pass++) next = shuffleCards(next, random);
+  return next;
+}
+
 export function drawCards(zones: DeckZones, count: number, random: RandomSource): DeckZones {
   if (!Number.isInteger(count) || count < 0) throw new Error("Draw count must be a nonnegative integer.");
   const next = { draw: [...zones.draw], hand: [...zones.hand], discard: [...zones.discard] };
   // Exhaust the current draw pile in order before shuffling Discard to pay the remainder.
   for (let n = 0; n < count; n++) {
-    if (!next.draw.length) { next.draw = shuffleCards(next.discard, random); next.discard = []; }
+    if (!next.draw.length) { next.draw = reshuffleDiscard(next.discard, random); next.discard = []; }
     const card = next.draw.shift();
     if (!card) break;
     next.hand.push(card);

@@ -11,6 +11,7 @@ describe('cards in play', () => {
     card('moth'),
     card('blade'),
     card('reward-source', { onReveal: [{ kind: 'gain', cardId: 'blade' }] }),
+    card('pool-source', { onReveal: [{ action: 'gainCard', cardIds: ['blade'] }] }),
     card('unused'),
   ] as Card[];
 
@@ -22,5 +23,10 @@ describe('cards in play', () => {
   it('follows morph forms and gained cards through the catalog', () => {
     const view = { nodes: [{ cards: [[{ card: { ...catalog[0], id: '1:larva' } }]] }], reward: { effects: [{ kind: 'gain', cardId: 'reward-source' }] } };
     expect(cardsInPlay(view, catalog).map(found => found.definitionId).sort()).toEqual(['blade', 'larva', 'moth', 'pupa', 'reward-source']);
+  });
+
+  it('follows gainCard cardIds pools', () => {
+    const view = { hand: [{ ...catalog.find(card => card.definitionId === 'pool-source')!, id: '1:pool' }] };
+    expect(cardsInPlay(view, catalog).map(found => found.definitionId).sort()).toEqual(['blade', 'pool-source']);
   });
 });

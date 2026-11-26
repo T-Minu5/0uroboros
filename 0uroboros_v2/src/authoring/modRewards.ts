@@ -1,5 +1,5 @@
 import type { Card } from '@0uroboros/engine/game';
-import { describeSteps } from '@0uroboros/engine/effects/catalog';
+import { describeCircuitReward } from '@0uroboros/engine/effects/catalog';
 import type { EffectStep } from '@0uroboros/engine/effects/types';
 import type { AuthoredCircuitReward, AuthoredMod, ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 
@@ -9,7 +9,7 @@ export function modRewardEffects(modId: string): EffectStep[] {
 }
 
 const rewardText = (effects: EffectStep[], document: ContentDocument) =>
-  describeSteps(effects, 'circuit', document.cards as unknown as Card[], document.mods ?? []);
+  describeCircuitReward(effects, document.cards as unknown as Card[], document.mods ?? []);
 
 /** The Circuit reward created alongside a new card mod; `document` must already hold the mod. */
 export function createModReward(id: string, mod: AuthoredMod, document: ContentDocument): AuthoredCircuitReward {

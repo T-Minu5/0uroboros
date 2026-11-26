@@ -39,7 +39,7 @@ describe("Runtime V1 rules", () => {
   });
 });
 
-import { applyServerEffect, controlledWeights, defaultServerVP, drawCards, mirroredOpening, nodeWinner, revealOrder, selectCircuitNode, transferProbability, type Deployment } from "@0uroboros/engine/game";
+import { applyServerEffect, controlledWeights, defaultServerVP, DISCARD_RESHUFFLES, drawCards, mirroredOpening, nodeWinner, revealOrder, selectCircuitNode, transferProbability, type Deployment } from "@0uroboros/engine/game";
 
 describe("Canonical engine primitives", () => {
   it("mirrors the five-card opening and remaining deck while keeping distinct owned instances", () => {
@@ -70,7 +70,7 @@ describe("Canonical engine primitives", () => {
     expect(result.hand).toHaveLength(5);
     expect(result.hand.slice(0, remaining)).toEqual(draw);
     expect(result.hand.slice(remaining).every(card => discard.includes(card))).toBe(true);
-    expect(shuffleCalls).toBe(discard.length - 1);
+    expect(shuffleCalls).toBe(DISCARD_RESHUFFLES * (discard.length - 1));
     expect(result.draw).toHaveLength(5);
     expect(result.discard).toEqual([]);
     expect(new Set([...result.hand, ...result.draw].map(card => card.id)).size).toBe(10);

@@ -13,17 +13,17 @@ import { unlockedRuntimeHacks, type RevealRecord, type RuntimeHackDefinition } f
 import { EVALUATION_LOCATIONS, EVALUATION_CIRCUIT_REWARDS, NO_MANS_LAND, type LocationRewardEffect, type CircuitRewardDefinition } from "./content";
 import type { CompiledContent } from './authoring/contentModel';
 import {
-  type Card, type CardClass, type CardModifier, type PlayerId, type RandomSource, type Deployment, type Servers,
+  type Card, type CardClass, type CardType, type CardModifier, type PlayerId, type RandomSource, type Deployment, type Servers,
   type OpeningSchedule,
   applyServerEffect, serverMaximums, defaultServerVP, drawCards,
   initialWeights, MIDDLE_NODES, legalNodes, playableNodes, mirroredOpening, nodeWinner, projectedEndGameAwardVP, TRAILING_REWARDS_FROM_CYCLE, trailingPlayer,
   selectCircuitNode, revealOrder, starterEffects, canDeploy,
-  shuffleCards, effectiveCardPower, cardPowerFloor, expandDeck, DEFAULT_STARTING_DECK, setPowerDelta, isCharacterCard,
+  shuffleCards, reshuffleDiscard, effectiveCardPower, cardPowerFloor, expandDeck, DEFAULT_STARTING_DECK, setPowerDelta, isCharacterCard,
 } from "./game";
 import { ACTIONS, describeCard, describeStep, describeSteps, inspectActionsFor, modBadge, optionText } from "./effects/catalog";
 import { migrateEffects } from "./effects/migrate";
 import { builtinMod } from "./builtinMods";
-import { DECK_ENDS, filterClasses, isBuiltinModifier, type ActionId, type AnyEffect, type CardFilter, type CardWhere, type ChoiceOption as ChoiceOptionStep, type EffectStep, type InspectAction, type ModDefinition, type ModHook, type ModifierRef, type Scope, type ServerSlot, type Target, type Who } from "./effects/types";
+import { DECK_ENDS, filterClasses, isBuiltinModifier, isStep, type ActionId, type AnyEffect, type CardFilter, type CardWhere, type ChoiceOption as ChoiceOptionStep, type EffectStep, type InspectAction, type ModDefinition, type ModHook, type ModifierRef, type Scope, type ServerSlot, type Target, type Who } from "./effects/types";
 import { MULTIPLY_MAX, MULTIPLY_MIN, REFLECT_PERCENTS, type CardTrigger, type ListenWhose, type TriggerEvent } from "./effects/triggers";
 import type { CardIf } from "./effects/cardIfs";
 import { formatAmount, transferFlow, transferText } from "./transferText";
@@ -101,6 +101,11 @@ export type SessionConfig = {
   draftCrypto?: boolean;
   /** Only Nodes 2–4 are in play; one opens each Runtime turn. Nodes 1 and 5 stay closed. */
   middleNodesOnly?: boolean;
+  /**
+   * When true, Draft purchases go on top of the draw pile instead of Discard, so they can be drawn
+   * before the current draw pile runs out. League / self-play toggle; default false (Discard).
+   */
+  draftToDrawTop?: boolean;
   /** When true, Draft uses the optional 10-slot offer; default is the 8-slot offer. */
   tenCardDraft?: boolean;
   /**
@@ -611,6 +616,8 @@ export class RuntimeSession {
   private nodeDrainThisCycle: [number, number][] = Array.from({ length: 5 }, () => [0, 0]);
   /** Reveals at Nodes this Cycle (for cardPlayedHere / playsThisTurn / cardPlayed). */
   private nodePlaysThisCycle: NodePlayRecord[] = [];
+  /** `enemyPlayedHereThisTurn` Ifs already resolved: `cardId:turn`. */
+  private resolvedEnemyPlayedHereThisTurn = new Set<string>();
   /** Reveals counted toward Runtime Hack combos (definitionId + node/cycle/turn). */
   private revealLog: RevealRecord[] = [];
   /** Runtime Hacks already awarded: `hackId:owner`. */
@@ -744,6 +751,7 @@ export class RuntimeSession {
     this.awardedLocationEvents.clear();
     this.nodeDrainThisCycle = Array.from({ length: 5 }, () => [0, 0] as [number, number]);
     this.nodePlaysThisCycle = [];
+    this.resolvedEnemyPlayedHereThisTurn.clear();
     this.revealCountCycle = 0;
     this.revealCountTurn = 0;
     this.revealCountNodeCycle = [0, 0, 0, 0, 0];
@@ -1001,9 +1009,9 @@ export class RuntimeSession {
     if (card.modifiers?.length) delete card.modifiers;
   }
 
-  /** Runtime cards are single-cycle: once played they leave the game instead of entering any zone. */
+  /** Runtime / ephemeral cards leave the game instead of entering Discard, Trash, Destroyed, or Bank. */
   private isRuntimeCard(card: Card): boolean {
-    return card.cardClass === "Runtime";
+    return card.cardClass === "Runtime" || !!card.ephemeral;
   }
 
   /** Cards that count Runtime turns: turn durations, plus any duration carrying Recurring or Scheduled steps. */
@@ -1355,6 +1363,7 @@ export class RuntimeSession {
     this.state.phase = "reveal";
     this.flushDeferredMoves();
     this.enqueueRevealWindow();
+    this.queue.push(() => this.enqueueEnemyPlayedHereThisTurnIfs());
     this.queue.push(() => this.enqueueRuntimeSchedule("end"));
     this.queue.push(() => {
       this.recalculate();
@@ -1363,6 +1372,9 @@ export class RuntimeSession {
       if (this.state.turn < 3) {
         this.state.turn++;
         this.revealCountTurn = 0;
+        for (const key of [...this.resolvedEnemyPlayedHereThisTurn]) {
+          if (key.endsWith(`:${this.state.turn - 1}`)) this.resolvedEnemyPlayedHereThisTurn.delete(key);
+        }
         // Turn-window matching scopes to the new turn; keep the full reveal log for game / cycle / location hacks.
         this.relocatedThisTurn.forEach(set => set.clear());
         for (const key of [...this.awardedLocationEvents]) {
@@ -1474,31 +1486,37 @@ export class RuntimeSession {
     const rules = placement.card.ifs ?? [];
     const callbacks: (() => RuntimeEvent)[] = [];
     const ctx = this.cardContext(placement);
-    const fire = (then: readonly EffectStep[]) => {
-      for (const step of then) callbacks.push(() => this.resolveStep(ctx, step));
+    const fire = (ctxLocal: typeof ctx, steps: readonly EffectStep[] | undefined) => {
+      for (const step of steps ?? []) callbacks.push(() => this.resolveStep(ctxLocal, step));
+    };
+    const branch = (ctxLocal: typeof ctx, matched: boolean, rule: { then: readonly EffectStep[]; else?: readonly EffectStep[] }) => {
+      fire(ctxLocal, matched ? rule.then : rule.else);
     };
     for (const rule of rules) {
       if (rule.kind === "firstRevealed") {
         const count = rule.scope === "turn" ? this.revealCountTurn
           : rule.scope === "cycle" ? this.revealCountCycle
           : this.revealCountNodeCycle[placement.node] ?? 0;
-        if (count === 1) fire(rule.then);
+        branch(ctx, count === 1, rule);
       } else if (rule.kind === "lastRevealed") {
-        if (lastInWindow && this.state.turn >= 3) fire(rule.then);
+        branch(ctx, !!(lastInWindow && this.state.turn >= 3), rule);
       } else if (rule.kind === "twoAtLocation") {
-        if (this.matchingRevealedAtNode(placement, rule) === 2) fire(rule.then);
+        branch(ctx, this.matchingRevealedAtNode(placement, rule) === 2, rule);
       }
     }
-    // Hosts already on the board: enemyPlayedHere only.
+    // Hosts already on the board: enemyPlayedHere / cardPlayedHere / selfPlayedHere.
     // twoAtLocation fires solely on the revealing card (the second copy) — never on the first,
     // or both would Merge each other and vanish.
     for (const host of this.state.nodes[placement.node]?.cards.flat() ?? []) {
       if (host.card.id === placement.card.id || !host.revealed) continue;
       for (const rule of host.card.ifs ?? []) {
-        if (rule.kind === "enemyPlayedHere" && placement.owner !== host.owner && this.matchesIfIdentity(placement.card, rule.match)) {
-          const hostCtx = this.cardContext(host);
-          for (const step of rule.then) callbacks.push(() => this.resolveStep(hostCtx, step));
-        }
+        if (rule.kind !== "enemyPlayedHere" && rule.kind !== "cardPlayedHere" && rule.kind !== "selfPlayedHere") continue;
+        const hostCtx = { ...this.cardContext(host), triggerPlacement: placement };
+        const sideOk = rule.kind === "cardPlayedHere" ? true
+          : rule.kind === "selfPlayedHere" ? placement.owner === host.owner
+            : placement.owner !== host.owner;
+        const matched = sideOk && this.matchesIfIdentity(placement.card, rule.match);
+        branch(hostCtx, matched, rule);
       }
     }
     if (callbacks.length) this.queue.unshift(...callbacks);
@@ -1531,6 +1549,54 @@ export class RuntimeSession {
       .length;
   }
 
+  /** True when an enemy play was recorded at `host`'s Node during the current Runtime turn. */
+  private enemyPlayedAtNodeThisTurn(
+    host: Deployment,
+    match: { definitionId?: string; cardClass?: CardClass; cardType?: CardType },
+  ): boolean {
+    const turn = this.state.turn;
+    const catalog = this.config.content?.cards ?? EVALUATION_ALL_CARDS;
+    return this.nodePlaysThisCycle.some(play => {
+      if (play.node !== host.node || play.owner === host.owner || play.turn !== turn) return false;
+      if (match.definitionId && play.definitionId !== match.definitionId) return false;
+      if (match.cardClass && play.cardClass !== match.cardClass) return false;
+      if (match.cardType) {
+        const definition = catalog.find(card => (card.definitionId ?? card.id) === play.definitionId);
+        if (!definition || definition.type !== match.cardType) return false;
+      }
+      return true;
+    });
+  }
+
+  /**
+   * After this turn’s reveal window: resolve `enemyPlayedHereThisTurn` on revealed hosts
+   * (Then if an enemy played here this turn, Else if not).
+   */
+  private enqueueEnemyPlayedHereThisTurnIfs(): RuntimeEvent {
+    const callbacks: (() => RuntimeEvent)[] = [];
+    const turn = this.state.turn;
+    for (const node of this.state.nodes) {
+      for (const host of node.cards.flat()) {
+        if (!host.revealed) continue;
+        for (const rule of host.card.ifs ?? []) {
+          if (rule.kind !== "enemyPlayedHereThisTurn") continue;
+          const key = `${host.card.id}:${turn}`;
+          if (this.resolvedEnemyPlayedHereThisTurn.has(key)) continue;
+          this.resolvedEnemyPlayedHereThisTurn.add(key);
+          const matched = this.enemyPlayedAtNodeThisTurn(host, rule.match);
+          const steps = matched ? rule.then : rule.else;
+          if (!steps?.length) continue;
+          const ctx = this.cardContext(host);
+          for (const step of steps) callbacks.push(() => this.resolveStep(ctx, step));
+        }
+      }
+    }
+    if (callbacks.length) this.queue.unshift(...callbacks);
+    return this.event("reward", callbacks.length
+      ? `Enemy-played-here-this-turn Ifs resolve (${callbacks.length}).`
+      : "No enemy-played-here-this-turn Ifs.", { amount: callbacks.length, turn });
+  }
+
   private fireNodeOutcomeIfs(node: number): RuntimeEvent {
     const winner = this.state.nodes[node].winner;
     const callbacks: (() => RuntimeEvent)[] = [];
@@ -1538,9 +1604,11 @@ export class RuntimeSession {
       for (const rule of placement.card.ifs ?? []) {
         if (rule.kind !== "nodeOutcome") continue;
         const outcome = winner === null ? "tie" : winner === placement.owner ? "win" : "lose";
-        if (rule.outcome !== outcome) continue;
+        const matched = rule.outcome === outcome;
+        const steps = matched ? rule.then : rule.else;
+        if (!steps?.length) continue;
         const ctx = this.cardContext(placement);
-        for (const step of rule.then) callbacks.push(() => this.resolveStep(ctx, step));
+        for (const step of steps) callbacks.push(() => this.resolveStep(ctx, step));
       }
     }
     if (callbacks.length) this.queue.unshift(...callbacks);
@@ -1817,19 +1885,33 @@ export class RuntimeSession {
     const selection=effect.selection??"sequential";
     const current=deployed?.card??banked!.card;
     // Evolve (sequential): remember the recipe on this physical card and advance at cleanup after a play.
-    // Runtime/scheduled morphs (nextTurn) and Collapse still advance immediately. Random morphs always do.
+    // Generator first play (current definition is not yet a form): transform immediately and run the form's On Reveal
+    // so Entropic Infantry becomes Alpha on first reveal with Alpha's choice + Collapse Ifs. Later plays of a form
+    // still defer until cleanup. Runtime/scheduled morphs (nextTurn) and Collapse still advance immediately.
     if(selection==="sequential"){
       this.morphRecipes.set(id,{formIds:[...formIds],...(effect.cycleForms?{cycleForms:true}:{})});
       if(effect.resetAfterCycle && !this.morphOrigins.has(id))this.morphOrigins.set(id,structuredClone(current));
-      const defer= !nextTurn && this.state.phase!=="collapse";
+      const currentDef=current.definitionId??current.id;
+      const alreadyForm=formIds.includes(currentDef);
+      const defer=alreadyForm && !nextTurn && this.state.phase!=="collapse";
       if(defer){
+        // Seed progress at the live form so cleanup advances to the *next* form (not form 0 again).
+        const formIndex=formIds.indexOf(currentDef);
+        if(formIndex>=0){
+          const key=JSON.stringify(formIds);
+          const progress=this.morphProgress.get(id)??new Map<string,number>();
+          if(!progress.has(key))progress.set(key,formIndex);
+          this.morphProgress.set(id,progress);
+        }
         this.pendingEvolve.add(id);
         return this.event("morph",`${current.name} will evolve after this play.`,{
           node:deployed?.node,owner,cardId:id,targetCardId:id,targetOwner:owner,
           source:"card",sourceName:current.name,amount:0,
         });
       }
-      const event=this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,undefined,nextTurn,false);
+      // First transform from a generator runs form On Reveal; subsequent/scheduled evolves do not.
+      const runFormReveal=!alreadyForm;
+      const event=this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,undefined,nextTurn,runFormReveal);
       this.evolvedThisCycle.add(id);
       return event;
     }
@@ -2411,7 +2493,7 @@ export class RuntimeSession {
     for (let index = 0; index < count; index++) {
       if (!player.draw.length) {
         if (!player.discard.length) break;
-        player.draw = shuffleCards(player.discard, this.config.random);
+        player.draw = reshuffleDiscard(player.discard, this.config.random);
         player.discard = [];
       }
       const card = player.draw.shift();
@@ -4083,31 +4165,52 @@ export class RuntimeSession {
   private resolveMergeAbsorb(ctx: EffectContext, step: EffectStep, target: Deployment): RuntimeEvent {
     const source = ctx.source;
     if (!target.revealed || target.card.id === source.card.id) return this.noTarget(ctx, step);
-    const power = this.cardPower(target, false);
+    const intoTarget = !!step.intoTarget;
+    const survivor = intoTarget ? target : source;
+    const victim = intoTarget ? source : target;
+    if (!victim.revealed) return this.noTarget(ctx, step);
+    const power = this.cardPower(victim, false);
     this.lastAbsorbedPower = power;
-    const lane = this.state.nodes[target.node]?.cards[target.owner];
-    const index = lane ? lane.indexOf(target) : -1;
+    const lane = this.state.nodes[victim.node]?.cards[victim.owner];
+    const index = lane ? lane.indexOf(victim) : -1;
     if (index < 0) return this.noTarget(ctx, step);
-    const stacked = this.stackMergedSameCardEffects(source.card, target.card);
+    const stacked = this.stackMergedSameCardEffects(survivor.card, victim.card);
     lane!.splice(index, 1);
-    this.runtimeTimers.delete(target.card.id);
-    this.expiredOnBoard.delete(target.card.id);
-    this.stripModifiers(target.card);
+    this.runtimeTimers.delete(victim.card.id);
+    this.expiredOnBoard.delete(victim.card.id);
+    this.stripModifiers(victim.card);
     this.recalculate();
     this.refreshScores();
     if (step.absorbPower) {
-      setPowerDelta(source.card, (source.card.powerDelta ?? 0) + power);
+      setPowerDelta(survivor.card, (survivor.card.powerDelta ?? 0) + power);
       this.recalculate();
     }
+    const drain = step.absorbDrain && !stacked ? this.absorbDrain(survivor.card, victim.card) : 0;
     this.queue.unshift(...(step.then ?? []).map(next => () => this.resolveStep(ctx, next)));
     const bits = [
-      `${source.card.name} merges with ${target.card.name} (removed from the game)`,
+      intoTarget
+        ? `${survivor.card.name} absorbs ${victim.card.name} (removed from the game)`
+        : `${survivor.card.name} merges with ${victim.card.name} (removed from the game)`,
       stacked ? "stacking its effects" : null,
       step.absorbPower ? `absorbing ${power} Power` : null,
+      drain ? `absorbing Drain ${drain}` : null,
     ].filter(Boolean);
     return this.event("trash", `${bits.join(", ")}.`, {
-      ...this.base(ctx), targetCardId: target.card.id, targetOwner: target.owner, targetNode: target.node, amount: 1,
+      ...this.base(ctx), targetCardId: victim.card.id, targetOwner: victim.owner, targetNode: victim.node, amount: 1,
     });
+  }
+
+  /** Adds the victim's On Reveal Drain on the enemy to the survivor's first such step (or a new one); returns the amount. */
+  private absorbDrain(survivor: Card, absorbed: Card): number {
+    const drains = (card: Card) => (card.onReveal ?? []).filter((step): step is EffectStep => isStep(step) && step.action === "damageServer" && typeof step.target === "object" && step.target.type === "server" && step.target.who === "opponent");
+    const amount = drains(absorbed).reduce((sum, step) => sum + Math.max(0, step.amount ?? 0), 0);
+    if (!amount) return 0;
+    const [own] = drains(survivor);
+    if (own) own.amount = (own.amount ?? 0) + amount;
+    else survivor.onReveal = [...(survivor.onReveal ?? []), { action: "damageServer", target: { type: "server", who: "opponent", server: "auto" }, amount }];
+    const text = describeCard(survivor as Parameters<typeof describeCard>[0], this.config.content?.cards ?? EVALUATION_ALL_CARDS, this.mods);
+    if (text) survivor.effect = text;
+    return amount;
   }
 
   private resolveAbsorbPower(ctx: EffectContext): RuntimeEvent {
@@ -4160,12 +4263,99 @@ export class RuntimeSession {
     });
   }
 
-  /** Place a card from hand / Trash / destroyed onto this Node face-up. */
+  /**
+   * After placeCard seats a face-up card, run the same reveal follow-ups as a normal reveal:
+   * If bus (so hosts like Widow Maker see it), On Reveal, then Location play recording.
+   */
+  private enqueuePlacedCardReveal(placement: Deployment): void {
+    this.revealCountCycle++;
+    this.revealCountTurn++;
+    if (placement.node >= 0 && placement.node < this.revealCountNodeCycle.length) this.revealCountNodeCycle[placement.node]++;
+    if (this.turnTimed(placement.card)) {
+      const duration = placement.card.duration ?? 0, cycleBound = placement.card.durationPeriod !== "runtime";
+      const timer: RuntimeTimer = {
+        placement, age: 1, formStartAge: 1,
+        formExpiresAt: duration === 99 || cycleBound ? Infinity : duration,
+        morphTriggers: [], ...(cycleBound ? { cycleBound } : {}),
+      };
+      this.rememberMorphTriggers(timer, placement.card);
+      this.runtimeTimers.set(placement.card.id, timer);
+      this.expiredOnBoard.delete(placement.card.id);
+    }
+    const revealEffects = this.hookEffects(placement.card, "onReveal");
+    const placedCtx = this.cardContext(placement);
+    const followers: (() => RuntimeEvent)[] = [
+      () => this.fireRevealIfs(placement, false),
+      ...revealEffects.map(effect => () => this.resolveStep(placedCtx, effect)),
+      () => this.recordNodePlay(placement),
+    ];
+    if ((this.state.nodes[placement.node]?.location?.onPlay?.length ?? 0) > 0) {
+      followers.splice(1 + revealEffects.length, 0, () => this.enqueueLocationOnPlay(placement));
+    }
+    this.queue.unshift(...followers);
+  }
+
+  /** Place a card from hand / Trash / destroyed onto this Node face-up, or create a named card on a chosen Node/side. */
   private resolvePlaceCard(ctx: EffectContext, step: EffectStep): RuntimeEvent {
-    const node = ctx.node ?? (ctx.source.node >= 0 ? ctx.source.node : null);
+    const sourceNode = ctx.node ?? (ctx.source.node >= 0 ? ctx.source.node : null);
+    const controller = ctx.source.owner;
+    const seatAt = (card: Card, node: number, owner: PlayerId): RuntimeEvent => {
+      if (this.occupancy(node, owner) >= 4) return this.noTarget(ctx, step, {}, "This Node is full.");
+      const placement: Deployment = {
+        card, owner, node, order: ++this.order, revealed: true, revealSequence: ++this.revealCounter,
+      };
+      this.state.nodes[node].cards[owner].push(placement);
+      this.playedThisCycle.add(card.id);
+      this.recalculate();
+      this.enqueuePlacedCardReveal(placement);
+      const side = owner === controller ? "" : " (enemy side)";
+      return this.event("move", `${ctx.source.card.name}: place ${card.name} at Node ${node + 1}${side}.`, {
+        ...this.base(ctx), targetCardId: card.id, targetOwner: owner, targetNode: node, amount: 1,
+      });
+    };
+    const poolIds = step.cardIds?.length ? [...step.cardIds] : step.cardId ? [step.cardId] : [];
+    if (poolIds.length) {
+      if (sourceNode === null) return this.noTarget(ctx, step);
+      const owner: PlayerId = step.placeSide === "opponent" ? (controller === 0 ? 1 : 0) : controller;
+      let node: number | null = sourceNode;
+      if (step.placeNode === "mirrored") {
+        node = this.mirroredNode(sourceNode);
+        if (node === null) {
+          return this.event("move", `${ctx.source.card.name}: no mirrored Node (center).`, {
+            ...this.base(ctx), amount: 0,
+          });
+        }
+        if (!this.playableNodeList().includes(node)) {
+          return this.noTarget(ctx, step, {}, "Mirrored Node is out of play.");
+        }
+      } else if (step.placeNode === "random") {
+        const open = this.playableNodeList().filter(index => this.occupancy(index, owner) < 4);
+        if (!open.length) return this.noTarget(ctx, step, {}, "No Node has room.");
+        node = open[Math.floor(this.config.random() * open.length)]!;
+      }
+      if (node === null) return this.noTarget(ctx, step);
+      const catalog = this.config.content?.cards ?? EVALUATION_ALL_CARDS;
+      const byId = (id: string) => catalog.find(card => (card.definitionId ?? card.id) === id || card.id === id);
+      const pool = poolIds.map(id => {
+        const definition = byId(id);
+        if (!definition) throw new Error(`Place definition unavailable: ${id}`);
+        return definition;
+      });
+      const definition = pool.length === 1 || step.selection === "sequential"
+        ? pool[0]!
+        : pool[Math.floor(this.config.random() * pool.length)]!;
+      const card = {
+        ...structuredClone(definition),
+        id: `${owner}:generated-${++this.acquired}`,
+        ...(step.ephemeral || definition.ephemeral ? { ephemeral: true as const } : {}),
+      };
+      return seatAt(card, node, owner);
+    }
+    const node = sourceNode;
     if (node === null) return this.noTarget(ctx, step);
-    const owner = ctx.source.owner;
+    const owner = controller;
     if (this.occupancy(node, owner) >= 4) return this.noTarget(ctx, step, {}, "This Node is full.");
+    const seat = (card: Card): RuntimeEvent => seatAt(card, node, owner);
     const where = step.target?.type === "card" ? step.target.where : "hand";
     const filter = step.filter ?? (step.target?.type === "card" ? step.target.filter : undefined);
     const fromDeck = where === "deck";
@@ -4189,17 +4379,7 @@ export class RuntimeSession {
       from.splice(index, 1);
       // A deck choice showed its contents, so the order is reset.
       if (fromDeck && chosen) this.state.players[owner].draw = shuffleCards(this.state.players[owner].draw, this.config.random);
-      const placement: Deployment = {
-        card, owner, node, order: ++this.order, revealed: true, revealSequence: ++this.revealCounter,
-      };
-      this.state.nodes[node].cards[owner].push(placement);
-      this.playedThisCycle.add(card.id);
-      this.recalculate();
-      this.queueLocationConditionCheck(node);
-      this.queueLocationEvent("cardPlayed", node, owner, card);
-      return this.event("move", `${ctx.source.card.name}: place ${card.name} at Node ${node + 1}.`, {
-        ...this.base(ctx), targetCardId: card.id, targetOwner: owner, targetNode: node, amount: 1,
-      });
+      return seat(card);
     };
     if ((step.pick?.mode ?? "choose") === "random") {
       return place(candidates[Math.floor(this.config.random() * candidates.length)]);
@@ -4622,7 +4802,10 @@ export class RuntimeSession {
         }
         this.state.nodes.forEach(node => { node.cards[owner] = []; });
         const expired = player.bank.filter(entry => entry.expiresCycle !== undefined && entry.expiresCycle <= this.state.cycle);
-        for (const entry of expired) this.state.players[entry.owner].discard.push(entry.card);
+        for (const entry of expired) {
+          if (this.isRuntimeCard(entry.card)) this.retire(entry.card, entry.owner, "discard");
+          else this.state.players[entry.owner].discard.push(entry.card);
+        }
         player.bank = player.bank.filter(entry => !expired.includes(entry));
       });
       this.expiredOnBoard.clear();
@@ -4748,13 +4931,16 @@ export class RuntimeSession {
     pile.supply--;
     if (pile.remaining) pile.remaining[owner]--;
     const card = { ...pile.card, id: `${owner}:acquired-${++this.acquired}` };
-    player.discard.push(card);
+    const toDrawTop = !!this.config.draftToDrawTop;
+    if (toDrawTop) player.draw.unshift(card);
+    else player.discard.push(card);
     this.purchases.push({
       cycle: this.state.cycle, owner, definitionId: pile.card.definitionId ?? pile.card.id, name: pile.card.name, category: pile.category, cost,
       vp: cardVP(pile.card),
     });
     this.refreshScores();
-    return this.event("purchase", `${this.say(owner, "You acquire", "acquires")} ${pile.card.name} to Discard for ${cost} Crypto.`, { owner, targetOwner: owner, cardId: card.id, definitionId: card.definitionId, target: "wallet", amount: cost, before: player.wallet + cost, after: player.wallet });
+    const where = toDrawTop ? "on top of the deck" : "to Discard";
+    return this.event("purchase", `${this.say(owner, "You acquire", "acquires")} ${pile.card.name} ${where} for ${cost} Crypto.`, { owner, targetOwner: owner, cardId: card.id, definitionId: card.definitionId, target: "wallet", amount: cost, before: player.wallet + cost, after: player.wallet });
   }
 
   endDraft(owner: PlayerId = 0): RuntimeEvent {

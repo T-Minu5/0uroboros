@@ -309,7 +309,7 @@ describe('Eco metrics Circuit differential and market VP', () => {
     expect(cohort.endedBy.destruction).toBe(4);
     expect(cohort.cycle16Stall.cycle16.gameEnders.anyBoughtShare).toBe(0);
     expect(cohort.cycle16Stall.destruction.gameEnders.anyBoughtShare).toBe(1);
-    expect(['missing-enders', 'mixed', 'repair-and-vp']).toContain(cohort.cycle16Stall.diagnosis);
+    expect(['drain-short', 'missing-enders', 'mixed', 'repair-and-vp']).toContain(cohort.cycle16Stall.diagnosis);
 
     const tally = emptyTally();
     for (const game of [...cycle16Games, ...destructionGames]) addToTally(tally, game);

@@ -3,7 +3,7 @@ import { EVALUATION_ALL_CARDS, EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EV
 import { EVALUATION_LOCATIONS, EVALUATION_CIRCUIT_REWARDS, type EvaluationLocation, type CircuitRewardDefinition } from '../content';
 import { CARD_ART_PLACEHOLDER } from '../cardArtwork';
 import { HISTORIC_SOURCE_METADATA } from '../historicCatalog';
-import { describeLocation, validateSteps, type ValidationCards } from '../effects/catalog';
+import { describeLocation, modRewardNote, validateSteps, type ValidationCards } from '../effects/catalog';
 import { liftLocationSchedule, migrateCard, migrateEffects, migrateLocation, migrateRewardEffects } from '../effects/migrate';
 import { MOD_HOOKS, isBuiltinModifier, type AnyEffect, type EffectStep, type ModDefinition, type Scope } from '../effects/types';
 import { validateLocationCondition, type LocationCondition } from '../locationConditions';
@@ -272,7 +272,7 @@ export function validateContent(value: unknown): string[] {
   cards.forEach((item, index) => {
     const p = `cards[${index}]`;
     if (!record(item)) { errors.push(`${p}: expected a card object`); return; }
-    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'generated', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
+    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
     requiredId(item.id, `${p}.id`, errors);
     if (item.definitionId !== undefined) requiredId(item.definitionId, `${p}.definitionId`, errors);
     requiredText(item.name, `${p}.name`, errors, 200);
@@ -284,6 +284,7 @@ export function validateContent(value: unknown): string[] {
     if (item.type === 'Character' && !['Base', 'Chaos'].includes(String(item.pool)) || item.type === 'VP' && item.pool !== 'VP' || item.type === 'Crypto' && item.pool !== 'Crypto') errors.push(`${p}.pool: incompatible with card type`);
     if (typeof item.enabled !== 'boolean') errors.push(`${p}.enabled: expected boolean`);
     if(item.generated!==undefined&&typeof item.generated!=='boolean')errors.push(`${p}.generated: expected boolean`);
+    if(item.ephemeral!==undefined&&typeof item.ephemeral!=='boolean')errors.push(`${p}.ephemeral: expected boolean`);
     if(item.cardClass!==undefined&&!CARD_CLASSES.includes(item.cardClass as CardClass))errors.push(`${p}.cardClass: expected ${CARD_CLASSES.slice(0,-1).join(', ')} or ${CARD_CLASSES.at(-1)}`);
     else if(item.cardClass!==undefined&&item.type==='Crypto')errors.push(`${p}.cardClass: Crypto cards have no subtype`);
     else if(item.cardClass!==undefined&&(item.type==='VP')!==VP_CLASSES.includes(item.cardClass as CardClass))errors.push(`${p}.cardClass: ${item.type==='VP'?'VP cards are Volumes or Solar-monks':`${item.cardClass} is a VP subtype`}`);
@@ -323,6 +324,8 @@ export function validateContent(value: unknown): string[] {
         if (!rule || typeof rule !== 'object' || !('kind' in rule)) { errors.push(`${ip}: expected If rule`); return; }
         const then = (rule as { then?: unknown }).then;
         if (then !== undefined) steps(then, `${ip}.then`, 'card');
+        const otherwise = (rule as { else?: unknown }).else;
+        if (otherwise !== undefined) steps(otherwise, `${ip}.else`, 'card');
       });
     }
     if (item.schedule !== undefined) {
@@ -552,6 +555,13 @@ export function normalizeDocument(value: ContentDocument | unknown): ContentDocu
   return copy;
 }
 
+/** A mod reward's text always says what the mod does: hand-written "(…)" lines are kept, otherwise the generated ones are added. */
+function withModNotes(text: string, effects: readonly EffectStep[], cards: readonly Card[], mods: readonly ModDefinition[]): string {
+  if (/^\(/m.test(text)) return text;
+  const notes = [...new Set(effects.flatMap(step => modRewardNote(step, cards, mods) ?? []))];
+  return notes.length ? [text.trim(), ...notes].filter(Boolean).join('\n') : text;
+}
+
 export function compileContent(doc: ContentDocument): CompiledContent {
   const errors = validateContent(upgradeDocument(doc));
   if (errors.length) throw new Error(`Invalid authored content:\n${errors.join('\n')}`);
@@ -565,9 +575,9 @@ export function compileContent(doc: ContentDocument): CompiledContent {
     if (!card.generated) cardsByPool[pool].push(card);
   }
   const locations = normalized.locations.filter(location => location.enabled).map(({ enabled: _enabled, ...location }) => location);
-  const circuitRewards = normalized.circuitRewards.filter(reward => reward.enabled).map(({ enabled: _enabled, ...reward }) => ({ ...reward, effect: reward.effects[0] }));
-  const runtimeHacks = normalized.runtimeHacks!.filter(hack => hack.enabled).map(({ enabled: _enabled, ...hack }) => hack);
   const mods = normalized.mods!.filter(mod => mod.enabled).map(({ enabled: _enabled, ...mod }) => mod);
+  const circuitRewards = normalized.circuitRewards.filter(reward => reward.enabled).map(({ enabled: _enabled, ...reward }) => ({ ...reward, text: withModNotes(reward.text, reward.effects, cards, mods), effect: reward.effects[0] }));
+  const runtimeHacks = normalized.runtimeHacks!.filter(hack => hack.enabled).map(({ enabled: _enabled, ...hack }) => hack);
   const activeDeck = normalized.startingDecks!.find(deck => deck.id === normalized.activeStartingDeckId)!;
   const startingDeck = expandDeck(activeDeck.cards, cards);
   const opponents = normalized.opponents!.map(opponent => structuredClone(opponent));

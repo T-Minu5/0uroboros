@@ -97,8 +97,8 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   },
   merge: {
     id: 'merge', label: 'Merge (absorb a card)', family: 'Board',
-    help: 'Absorb a revealed card at this Location. The other card is removed from the game (no destroy bus). Merging another instance of the same card is automatic (no choice) and stacks its effects onto the survivor (e.g. two Batz → one Batz that draws/gains twice). With If “second copy here”, only the second revealed copy Merges. Optional absorb Power adds its live Power as a lasting bonus. Then-steps run on success.',
-    targets: [{ type: 'card', roles: SIDES, where: ['thisNode'] }],
+    help: 'Absorb a revealed card at this Location. The other card is removed from the game (no destroy bus). Merging another instance of the same card is automatic (no choice) and stacks its effects onto the survivor (e.g. two Batz → one Batz that draws/gains twice). With If “second copy here”, only the second revealed copy Merges. Optional absorb Power adds its live Power as a lasting bonus. “Into target” reverses roles so this card is absorbed by the target. Then-steps run on success.',
+    targets: [{ type: 'card', roles: SIDES, where: ['thisNode'], relations: ['trigger'] }],
     picks: ['choose', 'random'], chooser: true, optional: true,
     scopes: ['card', 'location', 'locationPlay', 'locationCondition', 'locationEvent'],
   },
@@ -135,7 +135,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   },
   placeCard: {
     id: 'placeCard', label: 'Place a card here', family: 'Board',
-    help: 'Place a card from hand, your Discard, your deck, the Trash, or destroyed onto this Node face-up. Filter by card or subtype; pick at random or by choice (a deck choice shuffles the deck after).',
+    help: 'Place a card from hand, your Discard, your deck, the Trash, or destroyed onto this Node face-up (it On Reveals as if played). Filter by card or subtype; pick at random or by choice (a deck choice shuffles the deck after). Or create a named card (including Generated) in one step onto this Node, a random Node, or the mirrored Node — on your side or the enemy side. Create can mark the copy ephemeral so cleanup removes it from the game.',
     targets: [{ type: 'card', roles: ['ally'], where: ['hand', 'discard', 'deck', 'trash', 'destroyed'] }],
     picks: ['choose', 'random'], chooser: true, optional: true,
     scopes: ['location', 'locationPlay', 'locationCondition', 'locationEvent', 'card'],
@@ -423,6 +423,23 @@ export function describeMod(mod: ModHooks & { id?: string }, cards: readonly Car
   if (!hooks.length && mod.id === 'aura-farming') return 'When revealed: +1 Card.';
   return hooks.map(hook => `${MOD_HOOK_LABELS[hook]}: ${describeSteps(mod[hook]!, 'card', cards, mods)}`).join(' ');
 }
+/** "(what the mod does)" for a step attaching one named mod; null for random pools, other actions or unknown mods. */
+export function modRewardNote(step: EffectStep, cards: readonly Card[] = [], mods: readonly ModDefinition[] = []): string | null {
+  if (step.action !== 'attachModifier' || step.modifierPool?.length || !step.modifier) return null;
+  const ref = step.modifier;
+  if (isBuiltinModifier(ref)) {
+    const amount = ref === 'powerAuraAtLocation' ? step.amount ?? 1 : ref === 'multiplyNodePower' ? step.amount ?? 1.5 : undefined;
+    return `(${builtinMod(ref, amount).name}.)`;
+  }
+  const mod = mods.find(entry => entry.id === ref);
+  const text = mod ? describeMod(mod, cards, mods) : '';
+  return text ? `(${text})` : null;
+}
+/** A Circuit reward's generated text: its effects, then a "(what it does)" line for each mod it attaches. */
+export function describeCircuitReward(effects: readonly EffectStep[], cards: readonly Card[] = [], mods: readonly ModDefinition[] = []): string {
+  const notes = [...new Set(effects.flatMap(step => modRewardNote(step, cards, mods) ?? []))];
+  return [describeSteps(effects, 'circuit', cards, mods), ...notes].filter(Boolean).join('\n');
+}
 export const MAX_DEPTH = 5;
 
 /** Who a target may name in this scope, in display order. */
@@ -467,9 +484,11 @@ export function matchTargetSpec(action: ActionId, target: Target | undefined, sc
   return targetsFor(action, scope).find(spec => spec.type === target.type) ?? null;
 }
 
-export function targetIssue(action: ActionId, target: Target | undefined, scope: Scope): string | null {
+export function targetIssue(action: ActionId, target: Target | undefined, scope: Scope, step?: EffectStep): string | null {
   const specs = targetsFor(action, scope);
   if (!specs.length) return target ? 'this effect takes no target' : null;
+  // placeCard create-and-place: named cardId / cardIds need no pile target.
+  if (action === 'placeCard' && !target && (step?.cardId || step?.cardIds?.length)) return null;
   if (!target || typeof target !== 'object') return 'target required';
   const spec = specs.find(entry => entry.type === target.type);
   if (!spec) return `expected a ${specs.map(entry => entry.type).join(' or ')} target here`;
@@ -810,7 +829,11 @@ function describeHead(step: EffectStep, scope: Scope, cards: readonly Card[], mo
     case 'reclaimStolen':
       return 'Reclaim a stolen card here (swap seats; it On Reveals again for you)';
     case 'merge': {
-      const power = step.absorbPower ? ', absorbing its Power' : '';
+      const absorbed = [step.absorbPower ? 'Power' : '', step.absorbDrain ? 'Drain' : ''].filter(Boolean).join(' and ');
+      const power = absorbed ? `, absorbing its ${absorbed}` : '';
+      if (step.intoTarget) {
+        return cardAction(step, scope, target => `Be absorbed by ${target}${power}`, `be absorbed by${power}`);
+      }
       const filter = step.target?.type === 'card' ? step.target.filter : undefined;
       const named = [
         ...(filter?.definitionId ? [filter.definitionId] : []),
@@ -871,6 +894,19 @@ function describeHead(step: EffectStep, scope: Scope, cards: readonly Card[], mo
     case 'deckSwap':
       return `Swap the top ${plural(amount, 'card')} of both decks`;
     case 'placeCard': {
+      const pool = step.cardIds?.length ? step.cardIds : step.cardId ? [step.cardId] : [];
+      if (pool.length) {
+        const names = pool.map(id => cardName(cards, id) ?? id);
+        const label = names.length === 1 ? names[0] : names.join(' / ');
+        const node = step.placeNode === 'random' ? 'a random Node'
+          : step.placeNode === 'mirrored' ? 'the mirrored Node'
+            : 'this Node';
+        const side = step.placeSide === 'opponent'
+          ? (scope === 'card' ? 'enemy side' : 'the other side')
+          : (scope === 'card' ? 'your side' : 'this side');
+        const life = step.ephemeral ? '; removed at cleanup' : '';
+        return `Create ${label} onto ${node} (${side})${life}`;
+      }
       const where = step.target?.type === 'card' ? step.target.where : 'hand';
       const from = where === 'trash' ? 'the shared Trash'
         : where === 'destroyed' ? `${possessive(who, scope)} destroyed pile`
@@ -1009,7 +1045,11 @@ export function describeCard(card: CardSteps, cards: readonly Card[] = [], mods:
   const ifs = (card.ifs ?? []).map(rule => {
     const lead = describeCardIf(rule);
     const then = text(rule.then);
-    return then ? `${lead.replace(/\.$/, '')}, ${then}` : lead;
+    const otherwise = rule.else?.length ? text(rule.else) : '';
+    if (!then && !otherwise) return lead;
+    if (then && otherwise) return `${lead.replace(/\.$/, '')}, ${then}; else ${otherwise}`;
+    if (then) return `${lead.replace(/\.$/, '')}, ${then}`;
+    return `${lead.replace(/\.$/, '')}; else ${otherwise}`;
   });
   return [
     card.powerSource ? powerSourceText(card.powerSource) : '',
@@ -1088,7 +1128,7 @@ function mergeServerPairs(steps: readonly EffectStep[]): EffectStep[] {
 export type ValidationCards = { enabledIds: ReadonlySet<string>; types: ReadonlyMap<string, Card['type']>; modIds?: ReadonlySet<string> };
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
-const STEP_FIELDS = new Set(['action', 'amount', 'target', 'pick', 'optional', 'min', 'then', 'destination', 'inspectActions', 'cardId', 'cardIds', 'filter', 'maxCost', 'modifier', 'modifierPool', 'formIds', 'selection', 'cycleForms', 'resetAfterCycle', 'direction', 'flow', 'moveDir', 'absorbPower', 'transfer', 'prompt', 'options', 'choose']);
+const STEP_FIELDS = new Set(['action', 'amount', 'target', 'pick', 'optional', 'min', 'then', 'destination', 'inspectActions', 'cardId', 'cardIds', 'placeNode', 'placeSide', 'ephemeral', 'filter', 'maxCost', 'modifier', 'modifierPool', 'formIds', 'selection', 'cycleForms', 'resetAfterCycle', 'direction', 'flow', 'moveDir', 'absorbPower', 'absorbDrain', 'intoTarget', 'transfer', 'prompt', 'options', 'choose']);
 
 function amountIssue(spec: AmountSpec, value: unknown): string | null {
   if (spec.integer === false) {
@@ -1113,7 +1153,7 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
   if (asCost && !COST_ACTIONS.includes(action)) errors.push(`${p}.action: ${spec.label} cannot be an option cost`);
   for (const key of Object.keys(item)) if (!STEP_FIELDS.has(key)) errors.push(`${p}.${key}: unsupported field`);
   const step = item as EffectStep;
-  const issue = targetIssue(action, step.target, scope);
+  const issue = targetIssue(action, step.target, scope, step);
   if (issue) errors.push(`${p}.target: ${issue}`);
   if (asCost && step.target && 'who' in step.target && !whoChoices({ type: 'player', roles: ['ally'] }, scope).includes(step.target.who)) errors.push(`${p}.target: a cost is paid by the player choosing`);
   if (step.target?.type === 'card' && step.target.filter !== undefined) {
@@ -1191,7 +1231,7 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
       });
     }
   }
-  if (action === 'gainCard') {
+  if (action === 'gainCard' || action === 'placeCard') {
     const pool = step.cardIds as unknown;
     if (pool !== undefined) {
       if (!Array.isArray(pool) || pool.length > 64) errors.push(`${p}.cardIds: expected up to 64 IDs`);
@@ -1207,19 +1247,37 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
       if (typeof step.cardId !== 'string' || !idPattern.test(step.cardId)) errors.push(`${p}.cardId: use 1–80 letters, numbers, underscores or hyphens`);
       else if (!cards.enabledIds.has(step.cardId)) errors.push(`${p}.cardId: unknown card ${step.cardId}`);
     }
-    if (step.filter !== undefined) {
-      const filter = step.filter as Record<string, unknown>;
-      if (!record(filter)) errors.push(`${p}.filter: expected an object`);
-      else {
-        for (const key of Object.keys(filter)) if (!['cardType', 'cardClass', 'definitionId', 'minCost', 'maxCost'].includes(key)) errors.push(`${p}.filter.${key}: unsupported field`);
+    if (action === 'gainCard') {
+      if (step.filter !== undefined) {
+        const filter = step.filter as Record<string, unknown>;
+        if (!record(filter)) errors.push(`${p}.filter: expected an object`);
+        else {
+          for (const key of Object.keys(filter)) if (!['cardType', 'cardClass', 'definitionId', 'minCost', 'maxCost'].includes(key)) errors.push(`${p}.filter.${key}: unsupported field`);
+        }
+      }
+      if (step.maxCost !== undefined && (!Number.isFinite(step.maxCost) || step.maxCost < 0 || step.maxCost > 100)) {
+        errors.push(`${p}.maxCost: expected a number from 0 to 100`);
+      }
+      const byFilter = step.filter !== undefined || step.maxCost !== undefined;
+      if (pool === undefined && step.cardId === undefined && !byFilter) errors.push(`${p}.cardId: pick a card, a pool, or a subtype/cost filter`);
+      if (step.selection !== undefined && !['sequential', 'random'].includes(String(step.selection))) errors.push(`${p}.selection: expected sequential or random`);
+    } else if (step.selection !== undefined && !['sequential', 'random'].includes(String(step.selection))) {
+      errors.push(`${p}.selection: expected sequential or random`);
+    }
+    if (action === 'placeCard') {
+      if (step.placeNode !== undefined && !['this', 'random', 'mirrored'].includes(String(step.placeNode))) {
+        errors.push(`${p}.placeNode: expected this, random or mirrored`);
+      }
+      if (step.placeSide !== undefined && !['self', 'opponent'].includes(String(step.placeSide))) {
+        errors.push(`${p}.placeSide: expected self or opponent`);
+      }
+      if ((step.placeNode !== undefined || step.placeSide !== undefined || step.ephemeral !== undefined) && !step.cardId && !step.cardIds?.length) {
+        errors.push(`${p}.placeNode: only available when creating a named card`);
+      }
+      if (step.ephemeral !== undefined && typeof step.ephemeral !== 'boolean') {
+        errors.push(`${p}.ephemeral: expected true or false`);
       }
     }
-    if (step.maxCost !== undefined && (!Number.isFinite(step.maxCost) || step.maxCost < 0 || step.maxCost > 100)) {
-      errors.push(`${p}.maxCost: expected a number from 0 to 100`);
-    }
-    const byFilter = step.filter !== undefined || step.maxCost !== undefined;
-    if (pool === undefined && step.cardId === undefined && !byFilter) errors.push(`${p}.cardId: pick a card, a pool, or a subtype/cost filter`);
-    if (step.selection !== undefined && !['sequential', 'random'].includes(String(step.selection))) errors.push(`${p}.selection: expected sequential or random`);
   } else if (step.cardId !== undefined || step.cardIds !== undefined) {
     if (step.cardIds !== undefined) errors.push(`${p}.cardIds: unsupported field`);
     if (step.cardId !== undefined) {
@@ -1227,6 +1285,13 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
       else if (action !== 'attachModifier') errors.push(`${p}.cardId: unsupported field`);
       else if (!cards.enabledIds.has(step.cardId)) errors.push(`${p}.cardId: unknown card ${step.cardId}`);
     }
+    if (step.placeNode !== undefined) errors.push(`${p}.placeNode: unsupported field`);
+    if (step.placeSide !== undefined) errors.push(`${p}.placeSide: unsupported field`);
+    if (step.ephemeral !== undefined) errors.push(`${p}.ephemeral: unsupported field`);
+  } else {
+    if (step.placeNode !== undefined) errors.push(`${p}.placeNode: unsupported field`);
+    if (step.placeSide !== undefined) errors.push(`${p}.placeSide: unsupported field`);
+    if (step.ephemeral !== undefined) errors.push(`${p}.ephemeral: unsupported field`);
   }
   if (MOD_ACTIONS.includes(action)) {
     const knownRef = (ref: unknown) => isBuiltinModifier(ref) || (typeof ref === 'string' && !!cards.modIds?.has(ref));
@@ -1286,7 +1351,13 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
   } else if (step.moveDir !== undefined) errors.push(`${p}.moveDir: unsupported field`);
   if (action === 'merge') {
     if (step.absorbPower !== undefined && typeof step.absorbPower !== 'boolean') errors.push(`${p}.absorbPower: expected true or false`);
-  } else if (step.absorbPower !== undefined) errors.push(`${p}.absorbPower: unsupported field`);
+    if (step.absorbDrain !== undefined && typeof step.absorbDrain !== 'boolean') errors.push(`${p}.absorbDrain: expected true or false`);
+    if (step.intoTarget !== undefined && typeof step.intoTarget !== 'boolean') errors.push(`${p}.intoTarget: expected true or false`);
+  } else {
+    if (step.absorbPower !== undefined) errors.push(`${p}.absorbPower: unsupported field`);
+    if (step.absorbDrain !== undefined) errors.push(`${p}.absorbDrain: unsupported field`);
+    if (step.intoTarget !== undefined) errors.push(`${p}.intoTarget: unsupported field`);
+  }
   if (step.transfer !== undefined) {
     if (action !== 'changePower') errors.push(`${p}.transfer: unsupported field`);
     else if (typeof step.transfer !== 'boolean') errors.push(`${p}.transfer: expected true or false`);

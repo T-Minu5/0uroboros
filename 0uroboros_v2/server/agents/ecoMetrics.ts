@@ -340,7 +340,11 @@ export function gameMetrics(report: MatchReport): GameMetrics {
     economy: {
       spent: pair(seat => sum(ownPurchases(seat).map(item => item.cost))), purchases: pair(seat => ownPurchases(seat).length),
       walletByCycle: timeline.map(row => row.wallet),
-      walletLeftAtDraftEnd: pair(seat => round(mean(draftEnds.filter(item => item.owner === seat).map(item => item.walletLeft)))),
+      walletLeftAtDraftEnd: pair(seat => {
+        const recorded = draftEnds.filter(item => item.owner === seat).map(item => item.walletLeft);
+        // League games skip decision records, so the Draft's opening Wallet less that seat's buys stands in.
+        return round(mean(recorded.length ? recorded : report.cycles.map(cycle => Math.max(0, cycle.wallet[seat] - sum(ownPurchases(seat).filter(item => item.cycle === cycle.cycle).map(item => item.cost))))));
+      }),
       cryptoGained: t?.cryptoGained ?? [0, 0], drawn: t?.drawn ?? [0, 0], actionsGained: t?.actionsGained ?? [0, 0],
       finalDeckSize: pair(seat => sum(Object.values(report.decks[seat] ?? {}))),
       byCategory: SEATS.map(seat => ownPurchases(seat).reduce<Record<string, number>>((tally, item) => { tally[item.category] = (tally[item.category] ?? 0) + 1; return tally; }, {})) as [Record<string, number>, Record<string, number>],
@@ -835,14 +839,39 @@ export function isGameEnder(definitionId: string, name = ''): boolean {
   return /(?:^|[\s(])(?:the\s+)?(?:shoggoth|veil of cthulhu|azimuthal(?:\s+kill)?|tihkal(?:\s+hound)?|delta[- ]?wave|chrome\s*mitchell)(?:$|[\s)])/i.test(name.trim());
 }
 
-export type StallDiagnosis = 'repair-and-vp' | 'missing-enders' | 'mixed' | 'unclear';
+export type StallDiagnosis = 'drain-short' | 'repair-and-vp' | 'missing-enders' | 'mixed' | 'unclear';
+/**
+ * Both Servers' full integrity (Primary 2000 + Backup 1500). Matches `serverMaximums` in the engine.
+ * This is a code constant, not a League / Configure knob; Server VP is separate.
+ */
+export const SERVER_INTEGRITY = 3500;
+/** Alias kept for callers that only need a fallback when facts are unavailable. */
+export const FALLBACK_SERVER_INTEGRITY = SERVER_INTEGRITY;
+
+/** Per-seat, per-Cycle rates; null when the Cycle count was not recorded (older epoch tallies). */
+export type StallRates = { avgCycles: number | null; drainPerSeatPerCycle: number | null; restorePerSeatPerCycle: number | null; marketVpPerSeatPerCycle: number | null };
+/** Each game's highest-Drain seat: what it dealt, what its victim repaired, and the share of games where it dealt less than both Servers' integrity. */
+export type TopDrainer = { avgDrain: number; avgVictimRestore: number; shortShare: number | null };
+/** What the stall diagnosis reads; tallies fill it without the per-card ender table. */
+export type StallBucket = {
+  games: number; avgMarketVpPerSeat: number; avgRestorePerSeat: number; avgDrainPerSeat: number; restoreToDrain: number;
+  rates?: StallRates; topDrainer?: TopDrainer | null;
+  gameEnders: { anyOfferedShare: number | null; anyAffordableShare: number | null; anyBoughtShare: number | null };
+};
+
+export function stallRates(games: number, cycles: number | null, drain: number, restore: number, marketVp: number): StallRates {
+  const seatCycles = cycles ? cycles * 2 : 0;
+  const per = (total: number) => seatCycles ? round(total / seatCycles) : null;
+  return { avgCycles: games && cycles ? round(cycles / games, 1) : null, drainPerSeatPerCycle: per(drain), restorePerSeatPerCycle: per(restore), marketVpPerSeatPerCycle: per(marketVp) };
+}
 
 /** Per-ending-bucket stats for Cycle-16 stall diagnosis. */
-export function endingBucket(rows: { report: MatchReport; m: GameMetrics }[]) {
+export function endingBucket(rows: { report: MatchReport; m: GameMetrics }[], integrity = SERVER_INTEGRITY) {
   const n = rows.length;
   const totalDrain = sum(rows.map(row => sum(row.m.drain)));
   const totalRestore = sum(rows.map(row => sum(row.m.restore)));
   const perSeat = (fn: (m: GameMetrics, seat: Seat) => number) => round(mean(rows.flatMap(row => SEATS.map(seat => fn(row.m, seat)))));
+  const tops = rows.map(row => { const top: Seat = row.m.drain[1] > row.m.drain[0] ? 1 : 0; return { drain: row.m.drain[top], victimRestore: row.m.restore[1 - top] }; });
   const enderPresence = (row: { report: MatchReport }) => {
     const offered = new Set<string>();
     let affordable = false;
@@ -882,6 +911,8 @@ export function endingBucket(rows: { report: MatchReport; m: GameMetrics }[]) {
     avgDrainPerSeat: perSeat((m, seat) => m.drain[seat]),
     restoreToDrain: totalDrain ? round(totalRestore / totalDrain) : 0,
     avgHealOffset: perSeat((m, seat) => m.healOffset[seat]),
+    rates: stallRates(n, sum(rows.map(row => row.m.cycles)), totalDrain, totalRestore, sum(rows.map(row => sum(row.m.marketVp)))),
+    topDrainer: { avgDrain: round(mean(tops.map(top => top.drain))), avgVictimRestore: round(mean(tops.map(top => top.victimRestore))), shortShare: rate(tops.filter(top => top.drain < integrity).length, n) },
     gameEnders: {
       anyOfferedShare: rate(presence.filter(item => item.offered).length, n),
       anyAffordableShare: rate(presence.filter(item => item.affordable).length, n),
@@ -894,12 +925,25 @@ export function endingBucket(rows: { report: MatchReport; m: GameMetrics }[]) {
 
 export type EndingBucket = ReturnType<typeof endingBucket>;
 
-export function diagnoseCycle16Stall(cycle16: EndingBucket, destruction: EndingBucket): { diagnosis: StallDiagnosis; note: string } {
+/**
+ * Game totals are not comparable across endings: a Cycle-16 game runs longer than a destruction game, so it piles up more
+ * Repair and market VP just by lasting. The comparison uses per-seat, per-Cycle rates whenever the Cycle counts are known.
+ */
+export function diagnoseCycle16Stall(cycle16: StallBucket, destruction: StallBucket, integrity = SERVER_INTEGRITY): { diagnosis: StallDiagnosis; note: string } {
   if (cycle16.games < 3) return { diagnosis: 'unclear', note: `Only ${cycle16.games} Cycle-16 game(s); need a few more before diagnosing stall causes.` };
-  const repairVp = cycle16.games >= 3 && (
-    (destruction.games >= 3 && (cycle16.restoreToDrain >= destruction.restoreToDrain * 1.15 || cycle16.avgMarketVpPerSeat >= destruction.avgMarketVpPerSeat * 1.2))
-    || (destruction.games < 3 && (cycle16.restoreToDrain >= 0.55 || cycle16.avgMarketVpPerSeat >= 8))
-  );
+  const [c16Rates, destRates] = [cycle16.rates, destruction.rates];
+  const compared = destruction.games >= 3;
+  const ratesKnown = compared && c16Rates?.drainPerSeatPerCycle != null && destRates?.drainPerSeatPerCycle != null;
+  const above = (now: number | null | undefined, base: number | null | undefined, factor: number) => now != null && base != null && base > 0 && now >= base * factor;
+  const repairVp = ratesKnown
+    ? above(c16Rates!.restorePerSeatPerCycle, destRates!.restorePerSeatPerCycle, 1.15) || above(c16Rates!.marketVpPerSeatPerCycle, destRates!.marketVpPerSeatPerCycle, 1.2)
+    : compared
+      ? cycle16.restoreToDrain >= destruction.restoreToDrain * 1.15 || cycle16.avgMarketVpPerSeat >= destruction.avgMarketVpPerSeat * 1.2
+      : cycle16.restoreToDrain >= 0.55 || cycle16.avgMarketVpPerSeat >= 8;
+  // Drain is recorded as applied, so a stalled game's top drainer is always under integrity + Repair; only raw Drain under integrity is a signal.
+  const shortShare = cycle16.topDrainer?.shortShare ?? null;
+  const slowDrain = ratesKnown && c16Rates!.drainPerSeatPerCycle! <= destRates!.drainPerSeatPerCycle! * 0.85;
+  const drainShort = slowDrain || (shortShare !== null && shortShare >= 0.35);
   const c16Buy = cycle16.gameEnders.anyBoughtShare ?? 0;
   const destBuy = destruction.gameEnders.anyBoughtShare ?? 0;
   const c16Afford = cycle16.gameEnders.anyAffordableShare ?? 0;
@@ -907,11 +951,19 @@ export function diagnoseCycle16Stall(cycle16: EndingBucket, destruction: EndingB
     (c16Buy <= 0.25 && (destruction.games < 3 || destBuy >= Math.max(0.35, c16Buy + 0.2)))
     || (c16Afford <= 0.3 && c16Buy <= 0.2)
   );
+  if (drainShort) {
+    const evidence = [
+      slowDrain ? `Drain ${c16Rates!.drainPerSeatPerCycle} per seat per Cycle against ${destRates!.drainPerSeatPerCycle} in destruction games` : null,
+      shortShare !== null && cycle16.topDrainer ? `the top drainer dealt under both Servers' integrity (${integrity}) in ${Math.round(shortShare * 100)}% of them (average ${Math.round(cycle16.topDrainer.avgDrain)} Drain while its victim repaired ${Math.round(cycle16.topDrainer.avgVictimRestore)})` : null,
+    ].filter(Boolean).join('; ');
+    const also = [repairVp ? 'Repair or market VP per Cycle is also elevated, but secondary' : null, missingEnders ? 'game-enders are also rarely bought' : null].filter(Boolean).join('; ');
+    return { diagnosis: 'drain-short', note: `Cycle-16 games mostly lack the Drain to kill both Servers: ${evidence}.${also ? ` ${also[0].toUpperCase()}${also.slice(1)}.` : ''}` };
+  }
   if (repairVp && missingEnders) {
     return { diagnosis: 'mixed', note: 'Cycle-16 games show both elevated market VP / Server repair relative to destruction endings, and rare game-ender buys (∆-Wave, Chrome Mitchell, Veil of Cthulhu, Shoggoth, Tihkal, Azimuthal).' };
   }
   if (repairVp) {
-    return { diagnosis: 'repair-and-vp', note: 'Cycle-16 games lean toward market VP and/or Server repair stalling the race more than missing finishers.' };
+    return { diagnosis: 'repair-and-vp', note: `Cycle-16 games lean toward market VP and/or Server repair stalling the race more than missing finishers${ratesKnown ? ', measured per seat per Cycle' : ' (game totals; longer games inflate these)'}.` };
   }
   if (missingEnders) {
     return { diagnosis: 'missing-enders', note: 'Cycle-16 games rarely see game-enders bought (or even affordable); destruction endings buy them more often when comparable.' };
