@@ -1,5 +1,5 @@
 {
-  "packRevision": 1667,
+  "packRevision": 1676,
   "files": [
     "assets/HUDs/Elipse_test.svg",
     "assets/HUDs/circles.svg",
@@ -394,6 +394,8 @@
     "assets/card_art/depth/cebbcff6f5b0ecfa42bf-v2.depth.webp",
     "assets/card_art/depth/cfe5b174a1b7fe0391ae-v2.color.webp",
     "assets/card_art/depth/cfe5b174a1b7fe0391ae-v2.depth.webp",
+    "assets/card_art/depth/cfee5ae510fb373a942d-v2.color.webp",
+    "assets/card_art/depth/cfee5ae510fb373a942d-v2.depth.webp",
     "assets/card_art/depth/d196ec5b54d5b193599b-v2.color.webp",
     "assets/card_art/depth/d196ec5b54d5b193599b-v2.depth.webp",
     "assets/card_art/depth/d51d5328fbfa880bbf9c-v2.color.webp",
@@ -530,6 +532,7 @@
     "assets/card_art/uploads/marlie-murder.png",
     "assets/card_art/uploads/mary-mallon-1.png",
     "assets/card_art/uploads/mel-anoma.png",
+    "assets/card_art/uploads/mr-bink.png",
     "assets/card_art/uploads/ms-mosquito.png",
     "assets/card_art/uploads/not-a-total-loss-3.png",
     "assets/card_art/uploads/not-a-total-loss.png",
