@@ -24,6 +24,7 @@ PORT=8787
 HOST=0.0.0.0
 OUROBOROS_DB=/var/lib/0uroboros/ouroboros.sqlite
 OUROBOROS_TRUST_PROXY=off
+OUROBOROS_DEV_LOGIN=off
 ENV
   chmod 600 /etc/0uroboros/server.env
 fi
