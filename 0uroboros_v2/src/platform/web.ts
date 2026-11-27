@@ -31,8 +31,6 @@ const storage = {
 export class WebAuth implements AuthProvider {
   readonly methods: AuthProvider['methods'];
   readonly signInNative?: () => Promise<Session>;
-  /** Present only under Vite `import.meta.env.DEV` — stripped from production client builds. */
-  readonly devSkipLogin?: () => Promise<Session>;
   private current: Session | null;
   private listeners = new Set<(session: Session | null) => void>();
   constructor(private readonly httpUrl: string, private readonly native?: Pick<HostBridge, 'nativeAuth' | 'nativeCredential'>) {
@@ -47,12 +45,17 @@ export class WebAuth implements AuthProvider {
       this.set(session);
       return session;
     };
+    // Assigned only in Vite DEV so production never ships the property or /auth/dev-login call.
     if (import.meta.env.DEV) {
-      this.devSkipLogin = async () => {
-        const body = await this.call('POST', '/auth/dev-login', {}) as { session: string; account: AccountSummary };
-        this.applyAccount(body.session, body.account);
-        return this.current!;
-      };
+      Object.defineProperty(this, 'devSkipLogin', {
+        value: async () => {
+          const body = await this.call('POST', '/auth/dev-login', {}) as { session: string; account: AccountSummary };
+          this.applyAccount(body.session, body.account);
+          return this.current!;
+        },
+        enumerable: false,
+        configurable: true,
+      });
     }
   }
   session() { return this.current; }

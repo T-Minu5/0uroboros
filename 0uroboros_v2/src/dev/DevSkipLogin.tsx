@@ -21,7 +21,13 @@ export function DevSkipLogin({ busy, onBusy, onNote }: Props) {
   };
 
   return (
-    <button type='button' className='secondary-button login-dev-skip' disabled={busy} onClick={() => void skip()}>
+    <button
+      type='button'
+      className='secondary-button'
+      disabled={busy}
+      onClick={() => void skip()}
+      style={{ alignSelf: 'flex-start', marginTop: 8, opacity: 0.85, fontSize: 11 }}
+    >
       Dev: skip login
     </button>
   );

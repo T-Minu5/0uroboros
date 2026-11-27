@@ -419,5 +419,4 @@
 .login-field input:focus{outline:1px solid #1fffb1;outline-offset:1px}
 .login-form .primary-button{width:100%;margin-top:4px}
 .login-native{align-self:flex-start;margin-top:4px}
-.login-dev-skip{align-self:flex-start;margin-top:8px;opacity:.85;font-size:11px}
 .login-note{margin:0;font-size:12px;line-height:1.45;color:#9ff5d6}
