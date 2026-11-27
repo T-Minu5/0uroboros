@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { DEFAULT_SELF_PLAY_RULES, diffSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
-import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, END_GAME_AWARD_LABELS, END_GAME_AWARD_VP_MAX, MOST_CIRCUITS_BONUS_VP_MAX, NODE_WIN_VP_MAX, SERVER_VP_MAX, type EndGameAwardId } from './gameSetup';
+import { DEFAULT_SELF_PLAY_RULES, diffSelfPlayRules, sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
+import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, NODE_WIN_VP_MAX, SERVER_VP_MAX } from './gameSetup';
 import { Switch } from './leagueControls';
 
 const clamp = (value: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(value) || 0)));
+const emptyTier = () => ({ exceedsPower: 0, vp: 0 });
+const emptyMargin = () => ({ minMargin: 0, vp: 0 });
 
 function NumberRow({ label, hint, value, max, base, disabled, onChange }: { label: string; hint?: string; value: number; max: number; base: number; disabled: boolean; onChange: (value: number) => void }) {
   const changed = value !== base;
@@ -27,14 +29,15 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, busy, blocked, clientApplied, onApplyClient }: {
   current: SelfPlayRules; epochId: number | null; draft: SelfPlayRules; onDraft: (rules: SelfPlayRules) => void;
   onApply: (options: { wipeElo: boolean; note: string }) => Promise<boolean>; busy: boolean; blocked?: string;
-  /** Last Apply Epoch, which sets the game client's rewards, VP and End-game awards. */
+  /** Last Apply Epoch, which sets the game client's rewards and VP. */
   clientApplied: { appliedAt: string | null; epochId: number | null }; onApplyClient: () => Promise<void>;
 }) {
   const [wipeElo, setWipeElo] = useState(true);
   const [note, setNote] = useState('');
   const [applying, setApplying] = useState(false);
   const [clientBusy, setClientBusy] = useState(false);
-  const changes = diffSelfPlayRules(current, draft);
+  // Diff against sanitized draft so half-filled threshold rows don't count as pending epoch changes.
+  const changes = diffSelfPlayRules(current, sanitizeSelfPlayRules(draft));
   /** Draft changes are applied as a new epoch first (with the footer's Wipe Elo and note), then pushed to the game client. */
   const applyClient = async () => {
     setClientBusy(true);
@@ -49,13 +52,29 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
   const changedKeys = new Set(changes.map(change => change.key));
   const locked = busy || applying;
   const set = (patch: Partial<SelfPlayRules>) => onDraft({ ...draft, ...patch });
-  const setAward = (id: EndGameAwardId, patch: Partial<{ enabled: boolean; vp: number }>) => set({ endGameAwards: { ...draft.endGameAwards, [id]: { ...draft.endGameAwards[id], ...patch } } });
   const flag = (key: string) => changedKeys.has(key) ? ' is-changed' : '';
   const apply = async () => {
     setApplying(true);
     try { if (await onApply({ wipeElo, note: note.trim() })) setNote(''); } finally { setApplying(false); }
   };
-  const isDefault = !diffSelfPlayRules(DEFAULT_SELF_PLAY_RULES, draft).length;
+  const isDefault = !diffSelfPlayRules(DEFAULT_SELF_PLAY_RULES, sanitizeSelfPlayRules(draft)).length;
+  const tiers = draft.nodePowerVPTiers ?? [];
+  const currentTiers = current.nodePowerVPTiers ?? [];
+  const tier0 = tiers[0] ?? emptyTier();
+  const tier1 = tiers[1] ?? emptyTier();
+  const currentTier0 = currentTiers[0] ?? emptyTier();
+  const currentTier1 = currentTiers[1] ?? emptyTier();
+  const margin = draft.nodeWinMarginVP ?? emptyMargin();
+  const currentMargin = current.nodeWinMarginVP ?? emptyMargin();
+  // Keep incomplete threshold edits in the draft; sanitize on apply drops rows that still lack both fields.
+  const setTier = (index: 0 | 1, patch: Partial<{ exceedsPower: number; vp: number }>) => {
+    const next = [tiers[0] ?? emptyTier(), tiers[1] ?? emptyTier()];
+    next[index] = { ...next[index]!, ...patch };
+    set({ nodePowerVPTiers: next });
+  };
+  const setMargin = (patch: Partial<{ minMargin: number; vp: number }>) => {
+    set({ nodeWinMarginVP: { minMargin: margin.minMargin || 0, vp: margin.vp || 0, ...patch } });
+  };
 
   return <section className='lc-panel lr-panel' aria-labelledby='league-rules-title'>
     <header className='lc-panel-head lr-head'>
@@ -65,7 +84,7 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
       </span>
       <span className='lr-client'>
         <button type='button' className='lc-button lc-primary' disabled={locked || clientBusy || epochId === null || (changes.length > 0 && !!blocked)}
-          title={changes.length ? (blocked ?? `Apply the ${changes.length} draft change${changes.length === 1 ? '' : 's'} as a new epoch${wipeElo ? ' (wiping Elo)' : ''}, then use it in the game client`) : 'Use this epoch’s rewards, VP and End-game awards in the game client'}
+          title={changes.length ? (blocked ?? `Apply the ${changes.length} draft change${changes.length === 1 ? '' : 's'} as a new epoch${wipeElo ? ' (wiping Elo)' : ''}, then use it in the game client`) : 'Use this epoch’s rewards and VP in the game client'}
           onClick={() => void applyClient()}>{clientBusy ? 'Applying' : 'Apply Epoch'}</button>
         <small aria-live='polite'>{clientApplied.appliedAt ? `Applied epoch ${clientApplied.epochId ?? '?'} · ${appliedLabel(clientApplied.appliedAt)}` : 'Not applied yet'}</small>
       </span>
@@ -93,20 +112,15 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
       <NumberRow label='Primary Server' hint='For destroying it' value={draft.serverVP.primary} base={current.serverVP.primary} max={SERVER_VP_MAX} disabled={locked} onChange={primary => set({ serverVP: { ...draft.serverVP, primary } })}/>
       <NumberRow label='Backup Server' hint='For destroying it' value={draft.serverVP.backup} base={current.serverVP.backup} max={SERVER_VP_MAX} disabled={locked} onChange={backup => set({ serverVP: { ...draft.serverVP, backup } })}/>
       <NumberRow label='Node win' hint='Each Collapse; ties give 0' value={draft.nodeWinVP} base={current.nodeWinVP} max={NODE_WIN_VP_MAX} disabled={locked} onChange={nodeWinVP => set({ nodeWinVP })}/>
-      <NumberRow label='Most Circuits' hint={draft.endGameAwardsOn ? 'End of game; ties give 0' : 'Off with End-game VP'} value={draft.mostCircuitsBonusVP} base={current.mostCircuitsBonusVP} max={MOST_CIRCUITS_BONUS_VP_MAX} disabled={locked || !draft.endGameAwardsOn} onChange={mostCircuitsBonusVP => set({ mostCircuitsBonusVP })}/>
     </Group>
 
-    <Group title='End-game awards'>
-      <div className={`lr-row${flag('endGameAwardsOn')}`}><Switch label='End-game VP' hint='Awards and the Most Circuits bonus' on={draft.endGameAwardsOn} disabled={locked} onChange={endGameAwardsOn => set({ endGameAwardsOn })}/></div>
-      <div className={`lr-row${flag('endGameAwardsPlayerChoice')}`}><Switch label='End-game VP settings' hint={draft.endGameAwardsPlayerChoice ? 'Players can turn End-game VP on or off in Configure' : 'Not a Configure choice; this epoch decides'} on={draft.endGameAwardsPlayerChoice} disabled={locked} onChange={endGameAwardsPlayerChoice => set({ endGameAwardsPlayerChoice })}/></div>
-      <ul className='lr-awards'>{(Object.keys(draft.endGameAwards) as EndGameAwardId[]).map(id => {
-        const award = draft.endGameAwards[id];
-        const changed = changedKeys.has(`award.${id}.enabled`) || changedKeys.has(`award.${id}.vp`);
-        return <li key={id} className={changed ? 'is-changed' : undefined}>
-          <Switch label={END_GAME_AWARD_LABELS[id]} on={award.enabled} disabled={locked || !draft.endGameAwardsOn} onChange={enabled => setAward(id, { enabled })}/>
-          <input type='number' inputMode='numeric' aria-label={`${END_GAME_AWARD_LABELS[id]} VP`} min={0} max={END_GAME_AWARD_VP_MAX} value={award.vp} disabled={locked || !award.enabled || !draft.endGameAwardsOn} onChange={event => setAward(id, { vp: clamp(event.target.value, END_GAME_AWARD_VP_MAX) })}/>
-        </li>;
-      })}</ul>
+    <Group title='Node thresholds'>
+      <NumberRow label='Power over X' hint='Winning Power must exceed' value={tier0.exceedsPower} base={currentTier0.exceedsPower} max={NODE_WIN_VP_MAX} disabled={locked} onChange={exceedsPower => setTier(0, { exceedsPower })}/>
+      <NumberRow label='Power over X VP' hint='VP when over X (or Y if that also matches)' value={tier0.vp} base={currentTier0.vp} max={NODE_WIN_VP_MAX} disabled={locked} onChange={vp => setTier(0, { vp })}/>
+      <NumberRow label='Power over Y' hint='Winning Power must exceed (replaces X if both match)' value={tier1.exceedsPower} base={currentTier1.exceedsPower} max={NODE_WIN_VP_MAX} disabled={locked} onChange={exceedsPower => setTier(1, { exceedsPower })}/>
+      <NumberRow label='Power over Y VP' hint='VP when over Y; does not stack with X' value={tier1.vp} base={currentTier1.vp} max={NODE_WIN_VP_MAX} disabled={locked} onChange={vp => setTier(1, { vp })}/>
+      <NumberRow label='Win by margin' hint='Winner Power − loser ≥ this' value={margin.minMargin} base={currentMargin.minMargin} max={NODE_WIN_VP_MAX} disabled={locked} onChange={minMargin => setMargin({ minMargin })}/>
+      <NumberRow label='Win-by VP' hint='Extra VP for that margin' value={margin.vp} base={currentMargin.vp} max={NODE_WIN_VP_MAX} disabled={locked} onChange={vp => setMargin({ vp })}/>
     </Group>
 
     <footer className='lr-apply'>

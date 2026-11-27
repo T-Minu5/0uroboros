@@ -254,6 +254,7 @@ export class OnlineClient implements GameClient {
   subscribe(listener: (change: ClientChange) => void) { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }
   deploy(cardId: string, node: number) { return this.must({ type: 'deploy', cardId, node }); }
   relocateCard(cardId: string, node: number) { return this.must({ type: 'relocate', cardId, node }); }
+  activate(cardId: string) { return this.must({ type: 'activate', cardId }); }
   undoAllPlanning() { return this.must({ type: 'undoPlanning' }); }
   undoLastPlanning() { return this.must({ type: 'undoLastPlanning' }); }
   endTurn() { return this.command({ type: 'endTurn' }); }

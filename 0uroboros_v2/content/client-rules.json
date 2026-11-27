@@ -1,6 +1,6 @@
 {
-  "appliedAt": "2026-11-26T05:14:08.899Z",
-  "epochId": 24,
+  "appliedAt": "2026-11-27T03:58:23.876Z",
+  "epochId": 27,
   "rules": {
     "serverVP": {
       "primary": 12,
@@ -34,7 +34,7 @@
         "vp": 4
       },
       "mostServerRepair": {
-        "enabled": true,
+        "enabled": false,
         "vp": 8
       },
       "mostDeckAttacks": {
@@ -46,6 +46,17 @@
     "noTrailingRewards": true,
     "endGameAwardsOn": false,
     "endGameAwardsPlayerChoice": false,
-    "draftToDrawTop": true
+    "draftToDrawTop": true,
+    "nodePowerVPTiers": [
+      {
+        "exceedsPower": 10,
+        "vp": 1
+      },
+      {
+        "exceedsPower": 15,
+        "vp": 2
+      }
+    ],
+    "nodeWinMarginVP": null
   }
 }

@@ -1000,6 +1000,7 @@ type CardSteps = {
   onReveal?: readonly EffectStep[];
   onCollapse?: readonly EffectStep[];
   recurring?: readonly EffectStep[];
+  activate?: readonly EffectStep[];
   schedule?: readonly { at: number; timing?: 'start' | 'end'; effects: readonly EffectStep[] }[];
   duration?: number;
   durationPeriod?: 'cycle' | 'runtime';
@@ -1036,7 +1037,8 @@ export function describeCard(card: CardSteps, cards: readonly Card[] = [], mods:
   const scheduled = !!card.schedule?.some(entry => entry.effects.length);
   const ongoing = (card.triggers ?? []).map(trigger => {
     const lead = describeTrigger(trigger);
-    if (trigger.kind === 'when' || trigger.kind === 'whenPlayed' || trigger.kind === 'listenAccess') {
+    if (trigger.kind === 'when' || trigger.kind === 'whenPlayed' || trigger.kind === 'listenAccess'
+      || trigger.kind === 'powerDoubled' || trigger.kind === 'powerTripled' || trigger.kind === 'powerLost' || trigger.kind === 'powerReached') {
       const then = text(trigger.then);
       return then ? `${lead.replace(/\.$/, '')}, ${then}` : lead;
     }
@@ -1051,6 +1053,7 @@ export function describeCard(card: CardSteps, cards: readonly Card[] = [], mods:
     if (then) return `${lead.replace(/\.$/, '')}, ${then}`;
     return `${lead.replace(/\.$/, '')}; else ${otherwise}`;
   });
+  const activate = card.activate?.length ? `Activate (once per game): ${text(card.activate)}` : '';
   return [
     card.powerSource ? powerSourceText(card.powerSource) : '',
     text(card.onReveal),
@@ -1059,6 +1062,7 @@ export function describeCard(card: CardSteps, cards: readonly Card[] = [], mods:
     ...(card.schedule ?? []).filter(entry => entry.effects.length).map(entry => `${scheduleLead(entry.at, entry.timing, turns ? 'Runtime turn' : 'Cycle')}: ${text(entry.effects)}`),
     scheduled && !card.recurring?.length && span && card.duration! < 99 ? `Lasts ${span.replace(/^for the next /, '')}.` : '',
     card.foreignBank && card.duration ? 'After Collapse, enters the enemy Effect Bank.' : '',
+    activate,
     ...ongoing,
     ...ifs,
     card.aura ? auraText(card.aura) : '',

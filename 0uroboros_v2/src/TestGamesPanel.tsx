@@ -38,7 +38,8 @@ function useRulesDraft(current: SelfPlayRules | undefined, hash: string | undefi
     try { const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as { base?: string; rules?: unknown } | null; return saved?.base ? { base: saved.base, rules: sanitizeSelfPlayRules(saved.rules) } : null; } catch { return null; }
   });
   // A draft made against older rules is dropped once the rules it was based on are replaced.
-  const live = draft && hash && draft.base === hash ? draft.rules : current;
+  // Sanitize the live epoch so older API payloads always have node threshold fields.
+  const live = draft && hash && draft.base === hash ? draft.rules : (current ? sanitizeSelfPlayRules(current) : current);
   const update = (rules: SelfPlayRules) => {
     if (!hash) return;
     const next = { base: hash, rules };
@@ -274,8 +275,8 @@ export function LeagueGamesPanel({ agents }: { agents: AgentsApi }) {
   const reportIds = new Set(docs.map(doc => doc.id));
 
   return <div className='league-games'>
-    <LeagueRulesPanel current={status.rules.current} epochId={epoch?.id ?? null} draft={draft} onDraft={setDraft} busy={leagueBusy} blocked={rulesBlocked}
-      onApply={options => applyRules(draft, options)} clientApplied={status.clientRules ?? { appliedAt: null, epochId: null }} onApplyClient={applyClientRules}/>
+    <LeagueRulesPanel current={sanitizeSelfPlayRules(status.rules.current)} epochId={epoch?.id ?? null} draft={draft} onDraft={setDraft} busy={leagueBusy} blocked={rulesBlocked}
+      onApply={options => applyRules(sanitizeSelfPlayRules(draft), options)} clientApplied={status.clientRules ?? { appliedAt: null, epochId: null }} onApplyClient={applyClientRules}/>
 
     <div className='league-main'>
       <section className='lc-panel league-standings' aria-labelledby='standings-title'>

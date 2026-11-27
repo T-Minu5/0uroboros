@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""After the current League run finishes, start 4 full runs, then ask Eco-Strat for a report."""
+"""After the current League run finishes, start N full runs, then ask Eco-Strat for a report.
+
+Usage: python3 scripts/league-four-then-report.py [runs]
+Default runs: 4 (or LEAGUE_RUNS env).
+"""
 from __future__ import annotations
 
 import json
+import os
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -13,7 +19,15 @@ STATUS = f"{BASE}/api/agents/status"
 RUN = f"{BASE}/api/agents/league/run"
 REPORT = f"{BASE}/api/agents/eco-strat/report"
 POLL = 20
-RUNS = 4
+
+
+def parse_runs() -> int:
+    if len(sys.argv) > 1:
+        return max(1, int(sys.argv[1]))
+    return max(1, int(os.environ.get("LEAGUE_RUNS", "4")))
+
+
+RUNS = parse_runs()
 
 
 def get(url: str):

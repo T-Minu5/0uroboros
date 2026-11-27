@@ -4,7 +4,7 @@ import {
 } from '@0uroboros/engine/runtime';
 
 describe('endGameStandings', () => {
-  it('lists Most Circuits and enabled awards with live tallies', () => {
+  it('lists Circuits and award stats with zero VP (End-game VP retired)', () => {
     const session = createSession({
       carryover: true, priorityPreference: 'higher',
       random: seededRandom(7),
@@ -24,14 +24,14 @@ describe('endGameStandings', () => {
       'mostDeckAttacks',
     ]);
     expect(view.endGameStandings[0]).toMatchObject({
-      id: 'mostCircuits', label: 'Circuits Won', vp: 6, scores: [0, 0], leader: null,
+      id: 'mostCircuits', label: 'Circuits Won', vp: 0, scores: [0, 0], leader: null,
     });
-    expect(view.endGameStandings.find(row => row.id === 'mostServerRepair')).toMatchObject({ vp: 2 });
-    expect(view.endGameStandings.find(row => row.id === 'mostDeckAttacks')).toMatchObject({ vp: 4 });
+    expect(view.endGameStandings.find(row => row.id === 'mostServerRepair')).toMatchObject({ vp: 0 });
+    expect(view.endGameStandings.find(row => row.id === 'mostDeckAttacks')).toMatchObject({ vp: 0 });
     for (const row of view.endGameStandings) {
       expect(row.scores).toEqual([0, 0]);
       expect(row.leader).toBeNull();
-      expect(row.vp).toBeGreaterThan(0);
+      expect(row.vp).toBe(0);
     }
   });
 
@@ -46,7 +46,6 @@ describe('endGameStandings', () => {
       },
     });
     const absolute = session.view(0).endGameStandings;
-    // Force a lead on absolute seat 0 for destroyed / circuits via the public tally shape.
     const patched = absolute.map(row =>
       row.id === 'mostDestroyed'
         ? { ...row, scores: [4, 1] as [number, number], leader: 0 as const }
@@ -61,6 +60,7 @@ describe('endGameStandings', () => {
     expect(mirrored.endGameStandings.find(row => row.id === 'mostCircuits')).toMatchObject({
       scores: [1, 2], leader: 1,
     });
-    expect(mirrored.endGameStandings.some(row => row.id === 'mostTrashed')).toBe(false);
+    // Stats HUD always lists every former award metric, even when the legacy enabled flag is off.
+    expect(mirrored.endGameStandings.some(row => row.id === 'mostTrashed')).toBe(true);
   });
 });

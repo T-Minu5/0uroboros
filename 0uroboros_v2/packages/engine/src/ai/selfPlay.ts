@@ -3,9 +3,14 @@
  * (`aiSeats: [0, 1]`). Cards and costs are untouched; the optional `SelfPlayRules` set the Configure options.
  */
 import { compileContent, type CompiledContent, type ContentDocument } from "../authoring/contentModel";
-import { defaultMostCircuitsBonusVP, defaultNodeWinVP, defaultServerVP, type Servers } from "../game";
-import { createSession, DEFAULT_END_GAME_AWARDS, END_GAME_AWARD_LABELS, seededRandom, type EndGameAwardId, type EndGameAwards, type MatchReport, type RuntimeSession } from "../runtime";
+import { defaultNodeWinVP, defaultServerVP, type Servers } from "../game";
+import { createSession, DEFAULT_END_GAME_AWARDS, seededRandom, type EndGameAwardId, type EndGameAwards, type MatchReport, type RuntimeSession } from "../runtime";
 import type { StrategyProfile } from "./strategy";
+
+/** Extra Collapse VP when the winner's Power strictly exceeds a threshold. */
+export type NodePowerVPTier = { exceedsPower: number; vp: number };
+/** Extra Collapse VP when the winner's margin is at least `minMargin`. */
+export type NodeWinMarginVP = { minMargin: number; vp: number };
 
 /** The Configure options that change the game itself (no timers, no opponent); shared by every AI self-play run. */
 export type SelfPlayRules = {
@@ -14,12 +19,24 @@ export type SelfPlayRules = {
   middleNodesOnly: boolean;
   noCircuitRewards: boolean;
   noTrailingRewards: boolean;
+  /**
+   * Legacy field: End-game Most Circuits VP is retired. Sanitize always forces 0; kept so older
+   * epoch JSON still loads.
+   */
   mostCircuitsBonusVP: number;
   nodeWinVP: number;
+  /** Up to two power tiers: winning Power > exceedsPower; only the highest matching tier awards VP. */
+  nodePowerVPTiers: NodePowerVPTier[];
+  /** When set, winner margin ≥ minMargin awards vp. */
+  nodeWinMarginVP: NodeWinMarginVP | null;
+  /**
+   * Legacy End-game achievement slate. Awards no longer grant VP; kept for older epoch JSON and
+   * season-stat metric labels. Sanitize forces every award disabled.
+   */
   endGameAwards: EndGameAwards;
-  /** Master switch: off disables every end-game award and the Most Circuits bonus (their VP stays stored). */
+  /** Legacy master switch; always forced off. */
   endGameAwardsOn: boolean;
-  /** When on, the game client's Configure screen lets the player turn end-game VP on or off. */
+  /** Legacy Configure choice; always forced off. */
   endGameAwardsPlayerChoice: boolean;
   /**
    * When on, Draft purchases go on top of the draw pile instead of Discard (seen sooner).
@@ -31,23 +48,50 @@ export type SelfPlayRules = {
 const RULE_VP_MAX = 50;
 const clampInt = (value: unknown, fallback: number) => typeof value === "number" && Number.isFinite(value) ? Math.min(RULE_VP_MAX, Math.max(0, Math.round(value))) : fallback;
 
+function sanitizeNodePowerVPTiers(raw: unknown): NodePowerVPTier[] {
+  if (!Array.isArray(raw)) return [];
+  const tiers: NodePowerVPTier[] = [];
+  for (const entry of raw.slice(0, 2)) {
+    if (!entry || typeof entry !== "object") continue;
+    const exceedsPower = clampInt((entry as { exceedsPower?: unknown }).exceedsPower, -1);
+    const vp = clampInt((entry as { vp?: unknown }).vp, 0);
+    if (exceedsPower < 0 || vp <= 0) continue;
+    tiers.push({ exceedsPower, vp });
+  }
+  return tiers.sort((a, b) => a.exceedsPower - b.exceedsPower);
+}
+
+function sanitizeNodeWinMarginVP(raw: unknown): NodeWinMarginVP | null {
+  if (!raw || typeof raw !== "object") return null;
+  const minMargin = clampInt((raw as { minMargin?: unknown }).minMargin, 0);
+  const vp = clampInt((raw as { vp?: unknown }).vp, 0);
+  if (minMargin <= 0 || vp <= 0) return null;
+  return { minMargin, vp };
+}
+
+/** Disabled awards preserving stored VP amounts for older clients. */
+function retiredEndGameAwards(raw: unknown): EndGameAwards {
+  const awardsIn = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<EndGameAwardId, { enabled?: unknown; vp?: unknown }>>;
+  const endGameAwards = structuredClone(DEFAULT_END_GAME_AWARDS);
+  for (const id of Object.keys(endGameAwards) as EndGameAwardId[]) {
+    const next = awardsIn[id];
+    if (next && typeof next === "object") endGameAwards[id] = { enabled: false, vp: clampInt(next.vp, endGameAwards[id].vp) };
+    else endGameAwards[id] = { ...endGameAwards[id], enabled: false };
+  }
+  return endGameAwards;
+}
+
 /** Circuit and Trailing rewards default off, matching the Configure defaults. */
 export const DEFAULT_SELF_PLAY_RULES: SelfPlayRules = {
   serverVP: { ...defaultServerVP }, noLocations: false, middleNodesOnly: false, noCircuitRewards: true, noTrailingRewards: true,
-  mostCircuitsBonusVP: defaultMostCircuitsBonusVP, nodeWinVP: defaultNodeWinVP, endGameAwards: structuredClone(DEFAULT_END_GAME_AWARDS),
-  endGameAwardsOn: true, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
+  mostCircuitsBonusVP: 0, nodeWinVP: defaultNodeWinVP, nodePowerVPTiers: [], nodeWinMarginVP: null,
+  endGameAwards: retiredEndGameAwards(DEFAULT_END_GAME_AWARDS),
+  endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
 };
 
 export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
   const value = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof SelfPlayRules, unknown>>;
   const servers = (value.serverVP && typeof value.serverVP === "object" ? value.serverVP : {}) as Partial<Servers>;
-  const awardsIn = (value.endGameAwards && typeof value.endGameAwards === "object" ? value.endGameAwards : {}) as Partial<Record<EndGameAwardId, { enabled?: unknown; vp?: unknown }>>;
-  const endGameAwards = structuredClone(DEFAULT_END_GAME_AWARDS);
-  for (const id of Object.keys(endGameAwards) as EndGameAwardId[]) {
-    const next = awardsIn[id];
-    if (!next || typeof next !== "object") continue;
-    endGameAwards[id] = { enabled: typeof next.enabled === "boolean" ? next.enabled : endGameAwards[id].enabled, vp: clampInt(next.vp, endGameAwards[id].vp) };
-  }
   const flag = (key: keyof SelfPlayRules) => typeof value[key] === "boolean" ? value[key] as boolean : DEFAULT_SELF_PLAY_RULES[key] as boolean;
   const noCircuitRewards = flag("noCircuitRewards");
   return {
@@ -55,26 +99,30 @@ export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
     noLocations: flag("noLocations"), middleNodesOnly: flag("middleNodesOnly"),
     // Trailing rewards are a subset of Circuit rewards, so they cannot be on while Circuits are off.
     noCircuitRewards, noTrailingRewards: noCircuitRewards || flag("noTrailingRewards"),
-    mostCircuitsBonusVP: clampInt(value.mostCircuitsBonusVP, defaultMostCircuitsBonusVP), nodeWinVP: clampInt(value.nodeWinVP, defaultNodeWinVP),
-    endGameAwards,
-    endGameAwardsOn: flag("endGameAwardsOn"), endGameAwardsPlayerChoice: flag("endGameAwardsPlayerChoice"),
+    // End-game VP retired: always 0 / awards disabled regardless of legacy JSON.
+    mostCircuitsBonusVP: 0,
+    nodeWinVP: clampInt(value.nodeWinVP, defaultNodeWinVP),
+    nodePowerVPTiers: sanitizeNodePowerVPTiers(value.nodePowerVPTiers),
+    nodeWinMarginVP: sanitizeNodeWinMarginVP(value.nodeWinMarginVP),
+    endGameAwards: retiredEndGameAwards(value.endGameAwards),
+    endGameAwardsOn: false,
+    endGameAwardsPlayerChoice: false,
     draftToDrawTop: flag("draftToDrawTop"),
   };
 }
 
-/** Keys added after epochs were hashed; left out of the hash while at their default so older hashes still match. */
-const HASH_OPTIONAL: Record<string, number | boolean> = { endGameAwardsOn: true, endGameAwardsPlayerChoice: false, draftToDrawTop: false };
+/** Keys left out of the hash while at their default so older hashes still match when possible. */
+const HASH_OPTIONAL: Record<string, number | boolean> = { draftToDrawTop: false };
 
-/** The rules a session plays: with end-game VP off, awards are disabled and the Most Circuits bonus is 0. */
-export function effectiveEndGameRules(rules: SelfPlayRules): Pick<SelfPlayRules, "endGameAwards" | "mostCircuitsBonusVP"> {
-  if (rules.endGameAwardsOn) return { endGameAwards: structuredClone(rules.endGameAwards), mostCircuitsBonusVP: rules.mostCircuitsBonusVP };
-  const endGameAwards = structuredClone(rules.endGameAwards);
-  for (const id of Object.keys(endGameAwards) as EndGameAwardId[]) endGameAwards[id].enabled = false;
-  return { endGameAwards, mostCircuitsBonusVP: 0 };
+/** Session always plays with end-game awards off and Most Circuits bonus 0. */
+export function effectiveEndGameRules(_rules: SelfPlayRules): Pick<SelfPlayRules, "endGameAwards" | "mostCircuitsBonusVP"> {
+  return { endGameAwards: retiredEndGameAwards(DEFAULT_END_GAME_AWARDS), mostCircuitsBonusVP: 0 };
 }
 
 /** Flat, labelled view of a ruleset; the basis for hashes and diffs. */
 export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label: string; value: number | boolean }[] {
+  const tiers = rules.nodePowerVPTiers ?? [];
+  const margin = rules.nodeWinMarginVP;
   return [
     { key: "serverVP.primary", label: "Primary Server VP", value: rules.serverVP.primary },
     { key: "serverVP.backup", label: "Backup Server VP", value: rules.serverVP.backup },
@@ -82,14 +130,13 @@ export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label
     { key: "middleNodesOnly", label: "Middle Nodes only", value: rules.middleNodesOnly },
     { key: "circuitRewards", label: "Circuit rewards", value: !rules.noCircuitRewards },
     { key: "trailingRewards", label: "Trailing rewards", value: !rules.noTrailingRewards },
-    { key: "mostCircuitsBonusVP", label: "Most Circuits bonus VP", value: rules.mostCircuitsBonusVP },
     { key: "nodeWinVP", label: "Node win VP", value: rules.nodeWinVP },
-    ...(Object.keys(rules.endGameAwards) as EndGameAwardId[]).flatMap(id => [
-      { key: `award.${id}.enabled`, label: `${END_GAME_AWARD_LABELS[id]} award`, value: rules.endGameAwards[id].enabled },
-      { key: `award.${id}.vp`, label: `${END_GAME_AWARD_LABELS[id]} VP`, value: rules.endGameAwards[id].vp },
-    ]),
-    { key: "endGameAwardsOn", label: "End-game VP", value: rules.endGameAwardsOn },
-    { key: "endGameAwardsPlayerChoice", label: "End-game VP settings", value: rules.endGameAwardsPlayerChoice },
+    { key: "nodePowerVPTiers.0.exceedsPower", label: "Node power tier 1 threshold", value: tiers[0]?.exceedsPower ?? 0 },
+    { key: "nodePowerVPTiers.0.vp", label: "Node power tier 1 VP", value: tiers[0]?.vp ?? 0 },
+    { key: "nodePowerVPTiers.1.exceedsPower", label: "Node power tier 2 threshold", value: tiers[1]?.exceedsPower ?? 0 },
+    { key: "nodePowerVPTiers.1.vp", label: "Node power tier 2 VP", value: tiers[1]?.vp ?? 0 },
+    { key: "nodeWinMarginVP.minMargin", label: "Node win-by margin", value: margin?.minMargin ?? 0 },
+    { key: "nodeWinMarginVP.vp", label: "Node win-by VP", value: margin?.vp ?? 0 },
     { key: "draftToDrawTop", label: "Draft to top of deck", value: rules.draftToDrawTop },
   ];
 }
@@ -132,7 +179,18 @@ export function playSelfPlayGame(options: { content: CompiledContent; seed: numb
   try {
     const rules = options.rules ? sanitizeSelfPlayRules(options.rules) : null;
     session = createSession({
-      ...(rules ? (({ endGameAwardsOn: _on, endGameAwardsPlayerChoice: _choice, ...played }) => ({ ...played, serverVP: { ...rules.serverVP }, ...effectiveEndGameRules(rules) }))(rules) : {}),
+      ...(rules ? {
+        serverVP: { ...rules.serverVP },
+        noLocations: rules.noLocations,
+        middleNodesOnly: rules.middleNodesOnly,
+        noCircuitRewards: rules.noCircuitRewards,
+        noTrailingRewards: rules.noTrailingRewards,
+        draftToDrawTop: rules.draftToDrawTop,
+        nodeWinVP: rules.nodeWinVP,
+        nodePowerVPTiers: rules.nodePowerVPTiers,
+        nodeWinMarginVP: rules.nodeWinMarginVP,
+        ...effectiveEndGameRules(rules),
+      } : {}),
       carryover: true, priorityPreference: "higher", random: seededRandom(options.seed),
       strategicMarket: true, evaluationContent: true, content: options.content,
       strategy: structuredClone(options.strategy), aiSeats: [0, 1], recordDecisions: options.recordDecisions ?? true,

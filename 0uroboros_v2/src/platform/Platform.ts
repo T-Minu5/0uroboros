@@ -6,11 +6,26 @@
  * preload / native bridge before the page scripts run, and `src/platform/host.ts` builds the Platform from it (the
  * e-mail sign-in and session handling are shared with the web). `src/platform/index.ts` falls back to the web.
  */
-import type { AccountSummary } from '@0uroboros/protocol/messages';
+import type { AccountAvatar, AccountSummary, RatingSummary } from '@0uroboros/protocol/messages';
 
 export type PlatformKind = 'web' | 'desktop' | 'ipad';
 
 export type Session = { token: string; account: AccountSummary };
+
+/** Season metrics returned by GET /auth/me (mirrors server SeasonStatsSummary). */
+export type SeasonStatsSummary = {
+  seasonId: string;
+  gamesPlayed: number;
+  totals: Record<string, number>;
+  averages: Record<string, number>;
+};
+
+/** Full profile payload from GET /auth/me. */
+export type MePayload = {
+  account: AccountSummary;
+  rating: RatingSummary | null;
+  seasonStats: SeasonStatsSummary | null;
+};
 
 /** Sign-in. Each identity provider ends in the same session token the game server understands. */
 export interface AuthProvider {
@@ -20,11 +35,23 @@ export interface AuthProvider {
   onChange(listener: (session: Session | null) => void): () => void;
   /** E-mail magic link: asks the server to mail one. Resolves with the message to show. */
   requestMagicLink(email: string): Promise<string>;
+  /** Username + e-mail signup; server mails a confirm link. */
+  signup(username: string, email: string): Promise<string>;
+  /** Waitlist interest while public signup is closed. */
+  submitInterest(firstName: string, lastName: string, email: string): Promise<string>;
   /** Steam / Apple: performs the host's native sign-in and exchanges it for a session. */
   signInNative?(): Promise<Session>;
   /** Picks up a session delivered out of band (the magic link's redirect, a deep link). Returns true when one was found. */
   completeSignIn(): Promise<boolean>;
   rename(name: string): Promise<Session>;
+  setAvatar(avatar: AccountAvatar): Promise<Session>;
+  /** Refresh account + rating + season stats for the signed-in session. */
+  fetchMe(): Promise<MePayload>;
+  /**
+   * Vite-dev only: open a session without a magic link. Omitted from production client builds.
+   * Server also refuses this unless local ConsoleMailer / non-Fly.
+   */
+  devSkipLogin?(): Promise<Session>;
   signOut(): Promise<void>;
 }
 

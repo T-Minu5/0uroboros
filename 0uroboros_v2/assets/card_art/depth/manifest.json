@@ -1486,6 +1486,15 @@
       "height": 300,
       "focus": 0.3306
     },
+    "/assets/card_art/uploads/the-hobo-mancer.png": {
+      "sha": "e22c11ad4d3386ee045ccd15e174bb4be2609d42df0308325297f84cdb268a5e",
+      "v": 2,
+      "color": "/assets/card_art/depth/e22c11ad4d3386ee045c-v2.color.webp",
+      "depth": "/assets/card_art/depth/e22c11ad4d3386ee045c-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3112
+    },
     "/assets/card_art/uploads/the-pitt-boss.png": {
       "sha": "d9dde966aa4e54c6f9ad82348f5cf06361339e893c3efd1fa02ec5eebb4c626e",
       "v": 2,

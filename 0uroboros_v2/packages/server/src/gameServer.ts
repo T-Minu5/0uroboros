@@ -2,12 +2,17 @@
  * HTTP + WebSocket front for the Lobby.
  *
  * HTTP:  GET  /healthz                 liveness
- *        POST /auth/magic-link {email} mail a one-time sign-in link
+ *        POST /auth/signup {username,email} start signup; mails a confirm link
+ *        POST /auth/interest {firstName,lastName,email} waitlist lead (signup UI suppressed)
+ *        POST /auth/dev-login {email?}   local-dev only: session without e-mail (disabled in production)
+ *        GET  /auth/verify-signup?token=   confirm e-mail, create account, session (`#session=` redirect)
+ *        POST /auth/magic-link {email} mail a one-time sign-in link (verified accounts only)
  *        GET  /auth/verify?token=      exchange the link for a session; redirects to the web client with `#session=`
  *        POST /auth/steam {ticket,name} Steam session ticket -> session (desktop build)
  *        POST /auth/apple {identityToken,name} Sign in with Apple -> session (iPad build)
  *        GET  /auth/me                 bearer session -> account
  *        POST /auth/name {name}        rename the signed-in account
+ *        POST /auth/avatar {…}         save the signed-in account's card portrait
  *        POST /auth/sign-out           end the bearer session
  *        GET  /evidence?since=<ms>     finished games with match reports (admin bearer token), for Eco-Strat
  *        GET  /pack/<hash>             a content pack this server has played, immutable; `/pack/current` -> metadata
@@ -25,9 +30,10 @@ import { PROTOCOL_VERSION, parseClientMessage, type AccountSummary, type ClientM
 import { Lobby, type LobbyConfig } from "./lobby";
 import type { Room } from "./room";
 import type { PlayerId } from "@0uroboros/engine/game";
-import { Auth, AuthError } from "./auth";
+import { Auth, AuthError, captureLead } from "./auth";
 import type { Account, PackRecord, ResultRecord } from "./store";
 import { ConcurrencyLimiter, RateLimiter, clientIp } from "./rateLimit";
+import { DEFAULT_SEASON_ID, recordSeasonStats, summariseSeasonStats } from "./seasonStats";
 import { MatchQueue, matchWindow, rateResult, summariseRating } from "./matchmaking";
 import { LogReporter, parseClientError, type ErrorReporter } from "./errorReporting";
 import { PACK_HASH_PATTERN } from "@0uroboros/content/hash";
@@ -74,7 +80,9 @@ type Client = { socket: WebSocket; ip: string; room: Room | null; seat: PlayerId
 
 const MAX_BODY = 4 * 1024;
 const PACKS_KEPT = 2;
-const summary = (account: Account): AccountSummary => ({ id: account.id, name: account.name, email: account.email });
+const summary = (account: Account): AccountSummary => ({
+  id: account.id, name: account.name, email: account.email, avatar: account.avatar,
+});
 
 export class GameServer {
   readonly lobby: Lobby;
@@ -119,6 +127,13 @@ export class GameServer {
   private finished(record: ResultRecord) {
     const rated = rateResult(this.config.store, record, this.config.scheduler.now());
     if (rated) this.config.log?.({ event: "rated", code: record.code, elo: rated.map(rating => Math.round(rating.elo)) });
+    try { recordSeasonStats(this.config.store, record); }
+    catch (error) { this.config.log?.({ event: "season-stats-error", code: record.code, message: error instanceof Error ? error.message : String(error) }); }
+  }
+
+  private seasonSummaryFor(accountId: string) {
+    const seasonId = this.config.store.seasonId?.() ?? DEFAULT_SEASON_ID;
+    return summariseSeasonStats(this.config.store.seasonStats(seasonId, accountId), seasonId);
   }
 
   listen(port: number, host = "0.0.0.0"): Promise<number> {
@@ -183,6 +198,36 @@ export class GameServer {
       if (!this.authCalls.take(ip)) return json(response, 429, { error: "Too many requests; try again in a minute." });
       try {
         switch (`${request.method} ${url.pathname}`) {
+          case "POST /auth/signup": {
+            if (!this.magicLinks.take(ip)) return json(response, 429, { error: "Too many sign-up requests; try again later." });
+            const body = await readJson(request) as { username?: unknown; email?: unknown };
+            await auth.signup(typeof body.username === "string" ? body.username : "", typeof body.email === "string" ? body.email : "");
+            return json(response, 200, { ok: true, message: "Check your e-mail to confirm your account." });
+          }
+          case "POST /auth/interest": {
+            if (!this.magicLinks.take(ip)) return json(response, 429, { error: "Too many requests; try again later." });
+            const body = await readJson(request) as { firstName?: unknown; lastName?: unknown; email?: unknown };
+            captureLead(this.config.store, {
+              firstName: typeof body.firstName === "string" ? body.firstName : "",
+              lastName: typeof body.lastName === "string" ? body.lastName : "",
+              email: typeof body.email === "string" ? body.email : "",
+            });
+            return json(response, 200, { ok: true, message: "Thanks — we'll be in touch when 0uroboros is ready to play." });
+          }
+          case "POST /auth/dev-login": {
+            const body = await readJson(request).catch(() => ({})) as { email?: unknown };
+            const { session, account } = auth.devLogin(typeof body.email === "string" ? body.email : undefined);
+            return json(response, 200, { session, account: summary(account) });
+          }
+          case "GET /auth/verify-signup": {
+            const { session, account } = auth.verifySignup(url.searchParams.get("token") ?? "");
+            if (this.config.webOrigin && !(request.headers.accept ?? "").includes("application/json")) {
+              response.writeHead(302, { location: `${this.config.webOrigin.replace(/\/$/, "")}/#session=${session}`, "cache-control": "no-store" });
+              response.end();
+              return;
+            }
+            return json(response, 200, { session, account: summary(account) });
+          }
           case "POST /auth/magic-link": {
             if (!this.magicLinks.take(ip)) return json(response, 429, { error: "Too many sign-in links requested; try again later." });
             const body = await readJson(request) as { email?: unknown };
@@ -208,7 +253,13 @@ export class GameServer {
           }
           case "GET /auth/me": {
             const account = auth.authenticate(bearer(request));
-            return account ? json(response, 200, { account: summary(account), rating: summariseRating(this.config.store.rating(account.id)) }) : json(response, 401, { error: "Signed out." });
+            return account
+              ? json(response, 200, {
+                account: summary(account),
+                rating: summariseRating(this.config.store.rating(account.id)),
+                seasonStats: this.seasonSummaryFor(account.id),
+              })
+              : json(response, 401, { error: "Signed out." });
           }
           case "POST /auth/name": {
             const account = auth.authenticate(bearer(request));
@@ -217,6 +268,14 @@ export class GameServer {
             const renamed = auth.rename(account, typeof body.name === "string" ? body.name : "");
             for (const client of this.clients) if (client.account?.id === renamed.id) client.account = renamed;
             return json(response, 200, { account: summary(renamed) });
+          }
+          case "POST /auth/avatar": {
+            const account = auth.authenticate(bearer(request));
+            if (!account) return json(response, 401, { error: "Signed out." });
+            const body = await readJson(request) as { avatar?: unknown };
+            const updated = auth.setAvatar(account, body.avatar ?? body);
+            for (const client of this.clients) if (client.account?.id === updated.id) client.account = updated;
+            return json(response, 200, { account: summary(updated) });
           }
           case "POST /auth/sign-out": {
             const token = bearer(request);

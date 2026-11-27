@@ -33,6 +33,7 @@ export interface GameClient {
   subscribe(listener: (change: ClientChange) => void): () => void;
   deploy(cardId: string, node: number): Maybe<RuntimeEvent>;
   relocateCard(cardId: string, node: number): Maybe<RuntimeEvent>;
+  activate(cardId: string): Maybe<RuntimeEvent>;
   undoAllPlanning(): Maybe<RuntimeEvent>;
   undoLastPlanning(): Maybe<RuntimeEvent>;
   endTurn(): Maybe<RuntimeEvent | null>;
@@ -85,6 +86,7 @@ export class LocalClient implements GameClient {
   subscribe(listener: (change: ClientChange) => void) { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }
   deploy(cardId: string, node: number) { return this.session.deploy(cardId, node); }
   relocateCard(cardId: string, node: number) { return this.session.relocateCard(cardId, node); }
+  activate(cardId: string) { return this.session.activate(cardId); }
   undoAllPlanning() { return this.session.undoAllPlanning(); }
   undoLastPlanning() { return this.session.undoLastPlanning(); }
   endTurn() { return this.session.endTurn(); }

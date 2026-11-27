@@ -11,6 +11,7 @@
  *   OUROBOROS_AUTH        "on" to enable e-mail sign-in (default on when OUROBOROS_PUBLIC_URL is set)
  *   RESEND_API_KEY        mail provider key; unset logs magic links to stdout instead of mailing them (dev only)
  *   MAIL_FROM             sender address for magic links, e.g. "0uroboros <play@0uroboros.example>"
+ *   OUROBOROS_DEV_LOGIN   "off" to disable POST /auth/dev-login; otherwise on when Resend/Fly are unset (local only)
  *   OUROBOROS_ADMIN_TOKEN bearer token for /evidence (the studio's Eco-Strat pull); unset disables the route
  *   STEAM_WEB_API_KEY, STEAM_APP_ID   enable /auth/steam (desktop build)
  *   APPLE_AUDIENCES       comma-separated bundle / Services ids; enables /auth/apple (iPad build)
@@ -32,18 +33,21 @@ async function main() {
   const env = process.env;
   const port = Number(env.PORT ?? 8787);
   const host = env.HOST ?? "0.0.0.0";
-  const store = env.OUROBOROS_DB ? await openSqliteStore(env.OUROBOROS_DB) : new MemoryStore();
+  const seasonId = env.OUROBOROS_SEASON?.trim() || "season-1";
+  const store = env.OUROBOROS_DB ? await openSqliteStore(env.OUROBOROS_DB, seasonId) : new MemoryStore(seasonId);
   const origins = (env.OUROBOROS_WEB_ORIGIN ?? "").split(",").map(origin => origin.trim()).filter(Boolean);
   const publicUrl = env.OUROBOROS_PUBLIC_URL ?? `http://localhost:${port}`;
   const authOn = env.OUROBOROS_AUTH ? env.OUROBOROS_AUTH !== "off" : !!env.OUROBOROS_PUBLIC_URL;
   const mailer = env.RESEND_API_KEY ? new ResendMailer(env.RESEND_API_KEY, env.MAIL_FROM ?? "0uroboros <onboarding@resend.dev>") : new ConsoleMailer(log);
   if (authOn && !env.RESEND_API_KEY) log({ event: "warning", message: "RESEND_API_KEY unset: magic links are logged, not mailed" });
+  // Hosted mail or Fly = never expose passwordless skip-login.
+  const allowDevLogin = authOn && !env.RESEND_API_KEY && !env.FLY_APP_NAME && env.OUROBOROS_DEV_LOGIN !== "off";
   const reporter = createReporter({ dsn: env.SENTRY_DSN, release: env.OUROBOROS_RELEASE, environment: env.FLY_APP_NAME ? "production" : "development", log });
   watchProcess(reporter);
   const server = new GameServer({
     content: publishedContent(), contentRevision: PACK_REVISION, scheduler: realScheduler, store, log,
     maxRooms: Number(env.OUROBOROS_MAX_ROOMS ?? 500),
-    auth: authOn ? new Auth({ store, mailer, publicUrl, identities: {
+    auth: authOn ? new Auth({ store, mailer, publicUrl, allowDevLogin, identities: {
       ...(env.STEAM_WEB_API_KEY && env.STEAM_APP_ID ? { steam: new SteamVerifier(env.STEAM_WEB_API_KEY, env.STEAM_APP_ID) } : {}),
       ...(env.APPLE_AUDIENCES ? { apple: new AppleVerifier(env.APPLE_AUDIENCES.split(",").map(a => a.trim()).filter(Boolean)) } : {}),
     } }) : undefined,
@@ -56,7 +60,7 @@ async function main() {
     trustProxy: env.OUROBOROS_TRUST_PROXY !== "off",
   });
   const bound = await server.listen(port, host);
-  log({ event: "listening", host, port: bound, contentRevision: PACK_REVISION, packHash: PACK_HASH, errors: env.SENTRY_DSN ? "sentry" : "log", store: env.OUROBOROS_DB ? "sqlite" : "memory", auth: authOn, mail: env.RESEND_API_KEY ? "resend" : "console", evidence: !!env.OUROBOROS_ADMIN_TOKEN, steam: !!(env.STEAM_WEB_API_KEY && env.STEAM_APP_ID), apple: !!env.APPLE_AUDIENCES });
+  log({ event: "listening", host, port: bound, contentRevision: PACK_REVISION, packHash: PACK_HASH, errors: env.SENTRY_DSN ? "sentry" : "log", store: env.OUROBOROS_DB ? "sqlite" : "memory", auth: authOn, mail: env.RESEND_API_KEY ? "resend" : "console", devLogin: allowDevLogin, evidence: !!env.OUROBOROS_ADMIN_TOKEN, steam: !!(env.STEAM_WEB_API_KEY && env.STEAM_APP_ID), apple: !!env.APPLE_AUDIENCES });
   const shutdown = async (signal: string) => {
     log({ event: "shutdown", signal });
     await server.close();

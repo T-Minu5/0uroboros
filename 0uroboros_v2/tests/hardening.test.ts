@@ -269,12 +269,13 @@ describe("game server hardening", () => {
     const { port, base, scheduler, store } = await serve();
     // Two signed-in players (sessions live in the shared store), so the game is rated.
     const mailer = new ConsoleMailer();
-    const signIn = async (email: string) => {
+    const signIn = async (email: string, name: string) => {
       const a = new Auth({ store, mailer, publicUrl: "http://api.test", now: () => scheduler.now() });
+      a.createVerified(email, name);
       await a.requestLink(email);
       return a.verify(new URL(mailer.lastLink!).searchParams.get("token")!).session;
     };
-    const adaSession = await signIn("ada@example.com"), boSession = await signIn("bo@example.com");
+    const adaSession = await signIn("ada@example.com", "Ada"), boSession = await signIn("bo@example.com", "Bo");
 
     const ada = await connect(port), bo = await connect(port), guest = await connect(port);
     ada.send({ type: "hello", protocol: PROTOCOL_VERSION, session: adaSession });

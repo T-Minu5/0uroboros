@@ -287,5 +287,137 @@
 .online-account b{color:#e8fff6}
 .online-link{padding:0;border:0;background:none;color:#9ff5d6;font:inherit;text-decoration:underline;cursor:pointer}
 
-.landing-auth{display:inline-flex;align-items:center;gap:10px}
+.landing-auth{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end;position:relative}
 .landing-auth-name{font:600 11px Inter,sans-serif;color:#c4bfd2;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.landing-auth .online-status{flex:1 1 100%;margin:0;text-align:right;font-size:11px}
+.profile-menu-trigger{
+  display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 4px;border:0;border-radius:0;cursor:pointer;
+  background:#0a0a14aa;box-shadow:inset 0 0 0 1px #ffffff22;color:#e8e6f0;
+}
+.profile-menu-trigger:hover{box-shadow:inset 0 0 0 1px #1fffb1}
+.profile-avatar-frame,.profile-avatar-empty{
+  width:24px;height:24px;border-radius:50%;overflow:hidden;display:inline-block;flex:0 0 auto;
+  box-shadow:inset 0 0 0 1px #ffffff33;background:#1a1528;
+}
+.profile-avatar-frame img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.profile-menu-dropdown{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:80;min-width:180px;
+  display:flex;flex-direction:column;padding:6px;gap:2px;
+  background:#0d0b18f2;box-shadow:0 12px 32px #000a, inset 0 0 0 1px #ffffff22;backdrop-filter:blur(12px);
+}
+.profile-menu-dropdown button{
+  text-align:left;border:0;background:transparent;color:#d8d4e4;padding:10px 12px;cursor:pointer;
+  font:600 12px Inter,sans-serif;
+}
+.profile-menu-dropdown button:hover,.profile-menu-dropdown button:focus-visible{background:#1fffb118;color:#fff}
+.profile-backdrop{
+  position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:#050614aa;backdrop-filter:blur(6px);
+}
+.profile-modal{
+  width:min(560px,100%);max-height:min(860px,92vh);overflow:auto;
+  background:#120e1cf2;box-shadow:0 24px 64px #000c, inset 0 0 0 1px #ffffff22;padding:22px 22px 18px;
+}
+.profile-modal header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.profile-modal header small{display:block;font:600 10px Orbitron;letter-spacing:.14em;color:#1fffb1}
+.profile-modal header h2{margin:4px 0 0;font:300 22px Orbitron;letter-spacing:.06em;color:#fff}
+.profile-modal .close{
+  width:36px;height:36px;border:0;background:#ffffff10;color:#fff;font-size:22px;cursor:pointer;line-height:1;
+}
+.profile-edit-form{display:flex;flex-direction:column;gap:14px}
+.profile-playerid{margin:0;font-size:11px;color:#8e97a8}
+.profile-playerid code{display:inline-block;margin-left:6px;color:#c4bfd2;font-size:10px;word-break:break-all}
+.profile-avatar-row{display:flex;align-items:center;gap:14px}
+/* Same 66×66 chamfer + 2px green stroke as the landing / online avatar. */
+.profile-avatar-shell{
+  --avatar-cut:11px;
+  display:block;width:66px;height:66px;padding:2px;flex:none;
+  background:var(--green,#1fffb1);overflow:hidden;
+  clip-path:polygon(var(--avatar-cut) 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - var(--avatar-cut)),calc(100% - var(--avatar-cut)) 100%,2px 100%,0 calc(100% - 2px),0 var(--avatar-cut));
+}
+.profile-avatar-shell>.player-avatar-frame{--avatar-cut:9px;width:100%;height:100%}
+.profile-avatar-shell>.player-avatar-frame>img{
+  width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;
+}
+.profile-avatar-shell.is-interactive{cursor:grab;touch-action:none}
+.profile-avatar-shell.is-interactive:active{cursor:grabbing}
+.avatar-editor-backdrop{z-index:95}
+.avatar-editor-modal{width:min(520px,100%)}
+.avatar-editor-body{display:flex;flex-direction:column;gap:14px}
+.avatar-editor-preview{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.avatar-editor-hint{margin:0;font-size:11px;color:#8e97a8}
+.avatar-crop-zoom{display:flex;align-items:center;gap:10px;width:min(240px,100%);font-size:11px;color:#9ff5d6}
+.avatar-crop-zoom input{flex:1}
+.profile-card-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;
+  max-height:220px;overflow:auto;padding:4px;
+}
+.profile-card-grid button{
+  display:flex;flex-direction:column;gap:6px;align-items:stretch;border:0;padding:6px;cursor:pointer;
+  background:#0a0a1466;box-shadow:inset 0 0 0 1px #ffffff18;color:#c4bfd2;font:600 10px Inter,sans-serif;text-align:left;
+}
+.profile-card-grid button.selected,.profile-card-grid button:hover{box-shadow:inset 0 0 0 1px #1fffb1;color:#fff}
+.profile-card-thumb{aspect-ratio:3/4;overflow:hidden;background:#1a1528}
+.profile-card-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.profile-edit-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.stats-hero{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.stats-hero .profile-avatar-frame,.stats-hero .profile-avatar-empty{width:56px;height:56px}
+.stats-hero strong{display:block;font:600 16px Orbitron;letter-spacing:.04em;color:#fff}
+.stats-hero code{font-size:10px;color:#8e97a8;word-break:break-all}
+.stats-rating{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.stats-rating div{background:#0a0a1466;padding:10px;box-shadow:inset 0 0 0 1px #ffffff18}
+.stats-rating dt{font:600 9px Orbitron;letter-spacing:.1em;color:#9ff5d6;margin:0 0 4px}
+.stats-rating dd{margin:0;font:600 16px Inter,sans-serif;color:#fff}
+.stats-metrics h3{margin:0 0 8px;font:600 11px Orbitron;letter-spacing:.1em;color:#9ff5d6}
+.stats-metrics ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stats-metrics li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;font-size:12px;color:#c4bfd2}
+.stats-metrics b{color:#fff}
+.stats-metrics small{color:#8e97a8;min-width:64px;text-align:right}
+
+/* Published-web login: same frosted left column as landing, art background instead of strike. */
+.app:has(.login-screen) .topline{z-index:60}
+.login-screen{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:stretch;justify-content:flex-start;
+  overflow:auto;background:#050614;
+}
+.login-screen .setup-note{
+  left:50%;right:auto;bottom:48px;transform:translateX(-50%);
+}
+.login-hero{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-color:#050614;background-position:center;background-size:cover;background-repeat:no-repeat;
+}
+.login-card.setup-card{
+  justify-content:center;padding-top:66px;padding-bottom:66px;
+}
+.login-card-center{
+  display:flex;flex-direction:column;justify-content:center;gap:16px;
+  width:100%;max-width:360px;margin:auto 0;min-height:min(420px,60vh);
+}
+.login-tabs{display:flex;gap:4px;margin:0 0 4px}
+.login-tabs button{
+  flex:1;height:34px;border:0;border-radius:0;cursor:pointer;
+  background:#0a0a1466;box-shadow:inset 0 0 0 1px #ffffff22;color:#9aa3b5;
+  font:600 11px/1 Orbitron;letter-spacing:.08em;text-transform:uppercase;
+}
+.login-tabs button.selected{background:#1fffb122;box-shadow:inset 0 0 0 1px #1fffb1;color:#e8fff6}
+.login-card h1{margin:0;font:300 36px/1.15 Orbitron;letter-spacing:.08em;color:#fff}
+.login-card h1.login-gestating,
+.login-screen .login-gestating{
+  margin:0 0 12px;font:300 36px/1.15 Orbitron;letter-spacing:.08em;
+  color:var(--green,#1fffb1);
+}
+.login-card-center>p{margin:0;font-size:13px;line-height:1.55;color:#abb4c6}
+.login-lead-copy{margin:0;font-size:13px;line-height:1.55;color:#000}
+.login-form{display:flex;flex-direction:column;gap:12px;margin:8px 0 0}
+.login-field{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#9ff5d6}
+.login-field input{
+  height:40px;padding:0 12px;border:0;border-radius:0;
+  background:#0a0a14e8;box-shadow:inset 0 0 0 1px #ffffff28;color:#e8e6f0;
+  font:14px Inter,sans-serif;
+}
+.login-field input:focus{outline:1px solid #1fffb1;outline-offset:1px}
+.login-form .primary-button{width:100%;margin-top:4px}
+.login-native{align-self:flex-start;margin-top:4px}
+.login-dev-skip{align-self:flex-start;margin-top:8px;opacity:.85;font-size:11px}
+.login-note{margin:0;font-size:12px;line-height:1.45;color:#9ff5d6}

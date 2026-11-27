@@ -81,6 +81,16 @@
 }
 .summary-cards-toggle:disabled{opacity:.6}
 
+.summary-achievement-detail{
+ flex:1 1 100%;list-style:none;margin:4px 0 0;padding:6px 0 2px 24px;
+ display:flex;flex-direction:column;gap:4px;
+}
+.summary-achievement-detail li{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ font-size:11px;color:#b6b9cd;
+}
+.summary-achievement-detail b{font:600 12px Orbitron;font-variant-numeric:tabular-nums;color:#d9dcea}
+
 .summary-cards{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px;min-width:0;max-width:100%;box-sizing:border-box}
 .summary-cards-scroll{
   flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;

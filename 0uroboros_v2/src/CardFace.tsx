@@ -133,5 +133,6 @@ export function CardFace({card,context='runtime',compact=false,remainingDuration
     {bankEffects!==undefined&&<span className="cf-bank-effects" data-effects-left={bankEffects??'infinite'} data-duration-period={durationKind} aria-label={bankEffects===null?'Effects never run out':`${bankEffects} ${bankEffects===1?'effect':'effects'} left to resolve`}><img src={DURATION_ICONS[durationKind]} alt=""/>{bankEffects!==null&&<b>{bankEffects}</b>}</span>}
     {bankEffects===undefined&&card.power!==undefined&&<b className={`cf-power card-power-value${powerState?` ${powerState}`:''}${powerChanging?' power-changing':''}`} data-card-power={card.power} aria-label={`Power ${card.power}${printed!==undefined?`, printed Power ${printed}`:''}`}>{card.power}</b>}
     {context==='draft'&&<span className="cf-cost" data-card-cost={card.cost} aria-label={`Draft cost ${card.cost}`}><b>{card.cost}</b><span className="cf-cost-icon" aria-hidden="true" style={{maskImage:'url(/assets/Icons/icon-crypto.svg)',WebkitMaskImage:'url(/assets/Icons/icon-crypto.svg)'}}/></span>}
+    {!!card.activate?.length&&<span className="cf-activate" aria-label="Activate once per game" title="Activate (once per game)"/>}
   </div>;
 }

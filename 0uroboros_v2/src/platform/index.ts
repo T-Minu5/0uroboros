@@ -10,4 +10,4 @@ export function platform(): Platform {
   return instance;
 }
 
-export type { AuthProvider, HostBridge, NativeCredential, Platform, PlatformKind, Session, StoreProvider, UpdateProvider } from './Platform';
+export type { AuthProvider, HostBridge, MePayload, NativeCredential, Platform, PlatformKind, SeasonStatsSummary, Session, StoreProvider, UpdateProvider } from './Platform';

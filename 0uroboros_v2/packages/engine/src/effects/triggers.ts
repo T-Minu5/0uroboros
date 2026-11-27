@@ -72,11 +72,20 @@ export type CardTrigger =
       /** Repair: whose Servers were repaired (relative to host). */
       serverWhose?: TriggerActor;
       then: EffectStep[];
-    };
+    }
+  /** Edge: live Power crosses printed × 2 from below. */
+  | { kind: 'powerDoubled'; then: EffectStep[] }
+  /** Edge: live Power crosses printed × 3 from below. */
+  | { kind: 'powerTripled'; then: EffectStep[] }
+  /** Edge: live Power crosses at-or-below printed − amount from above. */
+  | { kind: 'powerLost'; amount: number; then: EffectStep[] }
+  /** Edge: live Power crosses the target from below. */
+  | { kind: 'powerReached'; power: number; then: EffectStep[] };
 
 export const TRIGGER_KINDS = [
   'mirrorCrypto', 'reflectDrain', 'protectPower', 'protectCrypto', 'protectDestroy', 'protectDeckAccess', 'blockPlays',
   'multiplyNode', 'listenAccess', 'whenPlayed', 'when',
+  'powerDoubled', 'powerTripled', 'powerLost', 'powerReached',
 ] as const;
 export type TriggerKind = typeof TRIGGER_KINDS[number];
 
@@ -174,6 +183,14 @@ export function describeTrigger(trigger: CardTrigger): string {
           return 'Ongoing: When …';
       }
     }
+    case 'powerDoubled':
+      return 'Ongoing: When this card doubles its printed Power';
+    case 'powerTripled':
+      return 'Ongoing: When this card triples its printed Power';
+    case 'powerLost':
+      return `Ongoing: When this card loses ${trigger.amount} Power from printed`;
+    case 'powerReached':
+      return `Ongoing: When this card reaches ${trigger.power} Power`;
   }
 }
 

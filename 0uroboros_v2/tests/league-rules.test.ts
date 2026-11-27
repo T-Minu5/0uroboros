@@ -40,16 +40,15 @@ describe("league ruleset", () => {
     expect(selfPlayRulesHash(after)).not.toBe(selfPlayRulesHash(before));
   });
 
-  it("keeps older hashes while End-game VP switches sit at their defaults", () => {
+  it("hashes node thresholds and Draft-to-top, ignoring retired End-game VP fields", () => {
     const before = rules();
-    const { endGameAwardsOn: _on, endGameAwardsPlayerChoice: _choice, draftToDrawTop: _draft, ...legacy } = before;
-    expect(selfPlayRulesHash(sanitizeSelfPlayRules(legacy))).toBe(selfPlayRulesHash(before));
-    expect(selfPlayRulesHash(rules({ endGameAwardsOn: false }))).not.toBe(selfPlayRulesHash(before));
-    expect(selfPlayRulesHash(rules({ endGameAwardsPlayerChoice: true }))).not.toBe(selfPlayRulesHash(before));
+    expect(selfPlayRulesHash(sanitizeSelfPlayRules({ ...before, endGameAwardsOn: true, mostCircuitsBonusVP: 99 }))).toBe(selfPlayRulesHash(before));
     expect(selfPlayRulesHash(rules({ draftToDrawTop: true }))).not.toBe(selfPlayRulesHash(before));
-    expect(diffSelfPlayRules(before, rules({ endGameAwardsOn: false }))).toEqual([{ key: "endGameAwardsOn", label: "End-game VP", from: true, to: false }]);
-    expect(diffSelfPlayRules(rules({ endGameAwardsPlayerChoice: true }), before)).toEqual([{ key: "endGameAwardsPlayerChoice", label: "End-game VP settings", from: true, to: false }]);
     expect(diffSelfPlayRules(before, rules({ draftToDrawTop: true }))).toEqual([{ key: "draftToDrawTop", label: "Draft to top of deck", from: false, to: true }]);
+    expect(diffSelfPlayRules(before, rules({ nodePowerVPTiers: [{ exceedsPower: 10, vp: 2 }] }))).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: "nodePowerVPTiers.0.exceedsPower", to: 10 }),
+      expect.objectContaining({ key: "nodePowerVPTiers.0.vp", to: 2 }),
+    ]));
   });
 
   it("plays self-play games under the ruleset", () => {
@@ -183,10 +182,17 @@ describe("league rules settings and routes", () => {
       expect(client.status).toBe(200);
       expect(client.json.clientRules).toMatchObject({ epochId: 2, appliedAt: expect.any(String) });
       const written = JSON.parse(await readFile(join(root, "content/client-rules.json"), "utf8"));
-      expect(written).toMatchObject({ epochId: 2, rules: { nodeWinVP: 3, serverVP: DEFAULT_SELF_PLAY_RULES.serverVP, noCircuitRewards: true, noTrailingRewards: true, draftToDrawTop: false } });
+      expect(written).toMatchObject({
+        epochId: 2,
+        rules: {
+          nodeWinVP: 3, serverVP: DEFAULT_SELF_PLAY_RULES.serverVP, noCircuitRewards: true, noTrailingRewards: true,
+          draftToDrawTop: false, nodePowerVPTiers: [], nodeWinMarginVP: null, mostCircuitsBonusVP: 0,
+        },
+      });
       expect(written.rules).not.toHaveProperty("noLocations");
       expect(written.rules).not.toHaveProperty("middleNodesOnly");
       expect(written.rules).toHaveProperty("draftToDrawTop");
+      expect(written.rules).toHaveProperty("nodePowerVPTiers");
       system.settings.write({ agentsEnabled: false });
     } finally { await rm(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 }); }
   }, 60_000);

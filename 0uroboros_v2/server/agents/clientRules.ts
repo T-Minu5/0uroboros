@@ -3,16 +3,29 @@ import { writeFile } from 'node:fs/promises';
 import { sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
 
 /**
- * The game client's reward, VP, End-game award and Draft-destination rules, taken from a League epoch. Bundled into
+ * The game client's reward, VP and Draft-destination rules, taken from a League epoch. Bundled into
  * the client build (`content/client-rules.json`), so static deploys pick it up. Circuit mode and timers stay player
  * choices; the epoch's Circuit mode only governs League games.
  */
-export type ClientRules = Pick<SelfPlayRules, 'serverVP' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards' | 'endGameAwardsOn' | 'endGameAwardsPlayerChoice' | 'draftToDrawTop'>;
+export type ClientRules = Pick<SelfPlayRules,
+  'serverVP' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards'
+  | 'endGameAwardsOn' | 'endGameAwardsPlayerChoice' | 'draftToDrawTop' | 'nodePowerVPTiers' | 'nodeWinMarginVP'
+>;
 export type ClientRulesFile = { appliedAt: string | null; epochId: number | null; rules: ClientRules | null };
 
 export function clientRulesFor(epochId: number, rules: SelfPlayRules, appliedAt: string): ClientRulesFile {
-  const { serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards, endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop } = sanitizeSelfPlayRules(rules);
-  return { appliedAt, epochId, rules: { serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards, endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop } };
+  const sanitized = sanitizeSelfPlayRules(rules);
+  const {
+    serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
+    endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers, nodeWinMarginVP,
+  } = sanitized;
+  return {
+    appliedAt, epochId,
+    rules: {
+      serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
+      endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers, nodeWinMarginVP,
+    },
+  };
 }
 
 export function createClientRulesStore(file: string) {

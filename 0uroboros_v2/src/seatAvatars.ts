@@ -38,15 +38,31 @@ export function opponentSeatAvatar(opponentId: string): SeatAvatar | null {
   };
 }
 
-/** Optional account portrait (localStorage until accounts grow an avatar field). */
+/** Optional account portrait (server avatar mirrored to localStorage). */
 export function accountSeatAvatar(): SeatAvatar | null {
   try {
     const raw = localStorage.getItem(ACCOUNT_AVATAR_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SeatAvatar;
-    if (parsed?.src && parsed.label) return { src: parsed.src, focus: parsed.focus || '50% 20%', label: parsed.label };
+    if (!parsed?.src || !parsed.label) return null;
+    return {
+      src: parsed.src,
+      focus: parsed.focus || '50% 20%',
+      label: parsed.label,
+      ...(typeof parsed.zoom === 'number' ? { zoom: parsed.zoom } : {}),
+      ...(typeof parsed.x === 'number' ? { x: parsed.x } : {}),
+      ...(typeof parsed.y === 'number' ? { y: parsed.y } : {}),
+    };
   } catch { /* ignore */ }
   return null;
+}
+
+/** Draft-eligible gallery cards (same filter as The Card Gallery). */
+export function galleryAvatarCards(cards: readonly GalleryCard[]): GalleryCard[] {
+  return cards
+    .filter(card => card.enabled !== false && card.generated !== true)
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Landing/online picker selection (same storage as account portrait for now). */

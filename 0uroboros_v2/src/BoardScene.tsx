@@ -44,7 +44,7 @@ import { Singularity, SingularityContext, useSingularityPass, useSingularityFiel
 import { AUTHORED_NODE_X, AUTHORED_SERVER, SERVER_SHIFT, FAR_SHIFT, LANE_MARK_DX, LANE_MARK_HALF, LANE_MARK_Z, LANE_RIM, LANE_RIM_HX, LANE_RIM_RADIUS, LANE_SCALE, NEON_FAR_RAISE, NEON_FIELD_SHIFT, NEON_STATS_DROP, NODE_GROW, NODE_X, boardZ, warpFarZ, warpX } from './boardLayout';
 
 export { BOARD_SCAN_MS, boardScanTotalMs, NODE_X };
-export type BoardCard = {id:string; card?:Card; revealed:boolean;planned?:boolean;movable?:boolean;hologram?:boolean;silenced?:boolean};
+export type BoardCard = {id:string; card?:Card; revealed:boolean;planned?:boolean;movable?:boolean;hologram?:boolean;silenced?:boolean;activatable?:boolean;activated?:boolean};
 export type BoardNode = {cards:[BoardCard[],BoardCard[]]; powers:[number,number]; holograms?:[BoardCard[],BoardCard[]]; weight:number; title:string; text:string; reward?:string};
 export type BoardEffect = {id:number;kind:string;text:string;node?:number;player?:number;source?:string;sourceCardId?:string;targetCardId?:string;target?:string;targetOwner?:number;before?:number;after?:number};
 export type BoardProps = {
@@ -84,6 +84,8 @@ export type BoardProps = {
  /** Card clips play with their audio; otherwise they play muted. */
  videoSound?:boolean;
  legal:(node:number)=>string|null;drop:(node:number)=>void;inspect:(card:Card)=>void;
+ /** Spend a once-per-game Activate on a revealed owned board card. */
+ onActivate?:(cardId:string)=>void;
  planning?:boolean; onLocationInspect?:(index:number)=>void; onReady?:()=>void; effect:BoardEffect|null; selectedNode:number|null; hudAnchors?:{id:string;position:[number,number,number];content:ReactNode}[];
  onFieldDrag?:(event:ReactPointerEvent<HTMLButtonElement>,card:Card)=>void;
  /** Nodes a pending choice lets the player pick; they pulse until one is chosen. */
@@ -444,9 +446,10 @@ function NodeRegion({node,index,p}:{node:BoardNode;index:number;p:BoardProps}){
     <LaneTurnover x={x} index={index} side={side} turning={closed}/>
     <Anchor position={[x,.35,side===1?-2.65:2.2]}>
      <div className={`deployment-grid ${closed?'lane-closed':''} ${side===0?'local-drop':''} ${accepted&&side===0?'hovered-placement':''} ${open?'':'sealed'} ${sourceActive?'resolving-source':''}`} data-lane-node={index} data-lane-owner={side} data-node-drop={side===0?index:undefined} data-collapse-winner={!closed&&scanning&&(winning||tied)?'true':undefined} data-lane-lit={accepted&&side===0?'hover':!p.dragged&&winning?'winner':undefined}>
-      {node.cards[side].map(c=><button key={c.id} data-card-id={c.id} className={`field-card ${c.revealed||(side===0&&p.planning&&c.planned)?'revealed':'hidden-card'} ${c.movable?'movable-card':''} ${c.silenced&&c.revealed?'silenced-card':''} ${sourceActive&&p.effect?.sourceCardId===c.id?'active-source':''} ${side===1&&hovered&&p.destroyPreview?.has(c.id)?'destroy-eligible':''}`} aria-label={c.card&&(c.revealed||side===0)?`Inspect ${c.card.name}${c.movable?' · drag to relocate':''}`:'Face-down card'} draggable={false} onDragStart={event=>event.preventDefault()} onPointerDown={event=>{if(c.movable&&c.card&&p.onFieldDrag)p.onFieldDrag(event,c.card);}} onClick={()=>{if(c.card&&(c.revealed||side===0))p.inspect(c.card);}}>
+      {node.cards[side].map(c=><button key={c.id} data-card-id={c.id} className={`field-card ${c.revealed||(side===0&&p.planning&&c.planned)?'revealed':'hidden-card'} ${c.movable?'movable-card':''} ${c.silenced&&c.revealed?'silenced-card':''} ${c.activatable?'activatable-card':''} ${c.activated?'activated-card':''} ${sourceActive&&p.effect?.sourceCardId===c.id?'active-source':''} ${side===1&&hovered&&p.destroyPreview?.has(c.id)?'destroy-eligible':''}`} aria-label={c.card&&(c.revealed||side===0)?`Inspect ${c.card.name}${c.movable?' · drag to relocate':''}${c.activatable?' · Activate available':''}`:'Face-down card'} draggable={false} onDragStart={event=>event.preventDefault()} onPointerDown={event=>{if(c.movable&&c.card&&p.onFieldDrag)p.onFieldDrag(event,c.card);}} onClick={()=>{if(c.card&&(c.revealed||side===0))p.inspect(c.card);}}>
        {(c.revealed||(side===0&&p.planning&&c.planned))&&c.card?<FieldCardFace card={c.card} effect={c.revealed?p.effect:null} placed={!c.revealed} opponent={side===1} sound={p.videoSound} compact movableCue={Boolean(c.movable)} powerChanging={p.effect?.kind==='power'&&p.effect.targetCardId===c.id}/>:<img src={p.cardBacks?.[side]??servedArtPath(CARD_BACK)} alt='Face-down card'/>}
        {c.silenced&&c.revealed&&<svg className='silenced-icon' viewBox='0 0 24 22' role='img' aria-label='Ongoing silenced'><path d='M12 1.5 23 20.5H1Z' fill='#e0242b' stroke='#fff' strokeWidth='1.5' strokeLinejoin='round'/><path d='M12 8v6.5' stroke='#fff' strokeWidth='2.6' strokeLinecap='round'/><circle cx='12' cy='17.6' r='1.4' fill='#fff'/></svg>}
+       {(c.activatable||c.activated)&&c.revealed&&side===0&&<span className={`activate-badge${c.activatable?' is-ready':' is-spent'}`} aria-hidden={!c.activatable} onClick={event=>{event.stopPropagation();if(c.activatable)p.onActivate?.(c.id);}} title={c.activatable?'Activate (once per game)':'Activate spent'} role={c.activatable?'button':undefined}/>}
       </button>)}
       {(node.holograms?.[side]??[]).map(h=>h.card?<button key={h.id} type='button' data-card-id={h.id} data-hologram='true' className='field-card revealed hologram-card' aria-label={`Hologram of ${h.card.name}`} draggable={false} onDragStart={event=>event.preventDefault()} onClick={()=>p.inspect(h.card!)}>
        <FieldCardFace card={h.card} effect={null} placed={false} opponent={side===1} sound={false} compact/>

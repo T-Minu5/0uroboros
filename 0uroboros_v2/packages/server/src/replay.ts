@@ -25,8 +25,10 @@ export function replayGame(replay: ReplayRecord, content: CompiledContent, strat
     middleNodesOnly: replay.settings.middleNodesOnly,
     tenCardDraft: replay.settings.tenCardDraft,
     draftSeconds: replay.settings.draftSeconds > 0 ? replay.settings.draftSeconds : null,
-    mostCircuitsBonusVP: replay.settings.mostCircuitsBonusVP,
+    mostCircuitsBonusVP: 0,
     nodeWinVP: replay.settings.nodeWinVP,
+    nodePowerVPTiers: replay.settings.nodePowerVPTiers ?? [],
+    nodeWinMarginVP: replay.settings.nodeWinMarginVP ?? null,
     draftToDrawTop: replay.settings.draftToDrawTop,
     endGameAwards: mergeEndGameAwards(replay.settings.endGameAwards),
     random: seededRandom(replay.seed), aiSeats: replay.aiSeats, seatNames: replay.seatNames, recordDecisions: false,
@@ -57,6 +59,7 @@ function runCommand(session: RuntimeSession, seat: PlayerId, command: Command, n
   switch (command.type) {
     case "deploy": return session.deploy(command.cardId, command.node, seat);
     case "relocate": return session.relocateCard(command.cardId, command.node, seat);
+    case "activate": return session.activate(command.cardId, seat);
     case "undoPlanning": return session.undoAllPlanning(seat);
     case "undoLastPlanning": return session.undoLastPlanning(seat);
     case "endTurn": return session.endTurn(seat);

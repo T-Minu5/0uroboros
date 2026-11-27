@@ -20,6 +20,7 @@ const node = z.number().int().min(0).max(4);
 export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("deploy"), cardId, node }),
   z.object({ type: z.literal("relocate"), cardId, node }),
+  z.object({ type: z.literal("activate"), cardId }),
   z.object({ type: z.literal("undoPlanning") }),
   z.object({ type: z.literal("undoLastPlanning") }),
   z.object({ type: z.literal("endTurn") }),
@@ -70,17 +71,26 @@ export const RoomSettingsSchema = z.object({
   middleNodesOnly: z.boolean().default(false),
   /** When true, Draft offers 10 rotating cards; default is the 8-card offer. Configure no longer exposes this. */
   tenCardDraft: z.boolean().default(false),
-  /** End-game bonus VP for most Circuit wins; 0 disables. Eco-Strat initial default is 6. */
-  mostCircuitsBonusVP: z.number().int().min(0).max(50).default(6),
+  /** End-game Most Circuits VP is retired; kept for replay compat (always treated as 0). */
+  mostCircuitsBonusVP: z.number().int().min(0).max(50).default(0),
   /** Collapse VP for controlling a Node; ties award nothing. 0 disables. Default 1. */
   nodeWinVP: z.number().int().min(0).max(50).default(1),
+  /** Extra Collapse VP when winning Power exceeds a threshold; highest matching tier only. */
+  nodePowerVPTiers: z.array(z.object({
+    exceedsPower: z.number().int().min(0).max(50),
+    vp: z.number().int().min(0).max(50),
+  })).max(2).default([]),
+  /** Extra Collapse VP when the winner's margin is at least minMargin. */
+  nodeWinMarginVP: z.object({
+    minMargin: z.number().int().min(1).max(50),
+    vp: z.number().int().min(0).max(50),
+  }).nullable().default(null),
   /** When true, Draft purchases go on top of the draw pile instead of Discard. Default false. */
   draftToDrawTop: z.boolean().default(false),
   /** VP for destroying each Server; absent → engine defaults. */
   serverVP: z.object({ primary: z.number().int().min(0).max(50), backup: z.number().int().min(0).max(50) }).optional(),
   /**
-   * End-game achievement VP slate from Configure. Partial maps merge onto engine defaults;
-   * omitted keys keep their default enabled/vp. Absent entirely → server uses full defaults.
+   * Legacy End-game achievement slate. No longer grants VP; kept for older clients/replays.
    */
   endGameAwards: z.record(
     z.string(),
@@ -110,8 +120,17 @@ export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 // --- What the server sends -------------------------------------------------------------------------------------------
 
 export type SeatSummary = { name: string; connected: boolean; ai: boolean } | null;
-/** The signed-in player, as the client may know it. */
-export type AccountSummary = { id: string; name: string; email: string | null };
+/** Card-gallery crop the player chose as their portrait. */
+export type AccountAvatar = {
+  src: string;
+  label: string;
+  focus: string;
+  zoom?: number;
+  x?: number;
+  y?: number;
+};
+/** The signed-in player, as the client may know it. `id` is the stable playerID. */
+export type AccountSummary = { id: string; name: string; email: string | null; avatar: AccountAvatar | null };
 export type RoomStatus = "waiting" | "playing" | "finished";
 /** Which content pack the server plays; a client holding a different `hash` fetches this one from `url`. */
 export type PackInfo = { hash: string; revision: number | null; url: string | null };

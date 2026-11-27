@@ -25,6 +25,10 @@ const KINDS: { id: CardTrigger['kind']; label: string }[] = [
   { id: 'listenAccess', label: 'Listen (deck access)' },
   { id: 'whenPlayed', label: 'To me my X-men (when played)' },
   { id: 'when', label: 'When (resource formula)' },
+  { id: 'powerDoubled', label: 'When Power doubles' },
+  { id: 'powerTripled', label: 'When Power triples' },
+  { id: 'powerLost', label: 'When loses X Power' },
+  { id: 'powerReached', label: 'When reaches X Power' },
 ];
 
 const WHEN_EVENTS: { id: TriggerEvent; label: string }[] = [
@@ -66,8 +70,14 @@ function defaultTrigger(kind: CardTrigger['kind']): CardTrigger {
     case 'listenAccess': return { kind, whose: 'enemyAccessesYours', then: [{ action: 'gainCrypto', amount: 1, target: { type: 'player', who: 'self' } }] };
     case 'whenPlayed': return { kind, match: {}, scope: 'thisNode', then: [{ action: 'gainCrypto', amount: 1, target: { type: 'player', who: 'self' } }] };
     case 'when': return { kind, event: 'anyCardDestroyed', then: [{ action: 'draw', amount: 1, target: { type: 'player', who: 'self' } }] };
+    case 'powerDoubled': return { kind, then: [{ action: 'gainCrypto', amount: 1, target: { type: 'player', who: 'self' } }] };
+    case 'powerTripled': return { kind, then: [{ action: 'gainCrypto', amount: 1, target: { type: 'player', who: 'self' } }] };
+    case 'powerLost': return { kind, amount: 2, then: [{ action: 'gainCrypto', amount: 1, target: { type: 'player', who: 'self' } }] };
+    case 'powerReached': return { kind, power: 6, then: [{ action: 'gainCrypto', amount: 1, target: { type: 'player', who: 'self' } }] };
   }
 }
+
+const POWER_THEN_KINDS = new Set<CardTrigger['kind']>(['when', 'whenPlayed', 'listenAccess', 'powerDoubled', 'powerTripled', 'powerLost', 'powerReached']);
 
 type WhenPlayed = Extract<CardTrigger, { kind: 'whenPlayed' }>;
 
@@ -232,9 +242,15 @@ export function TriggersEditor({ card, cards, onChange }: Props) {
             onChange={match => replace(index, { ...trigger, match })}
           />
         </>}
+        {trigger.kind === 'powerLost' && <label><span>Power lost</span>
+          <input type="number" min={1} max={100} value={trigger.amount} onChange={event => replace(index, { ...trigger, amount: Math.min(100, Math.max(1, Number(event.target.value) || 1)) })} />
+        </label>}
+        {trigger.kind === 'powerReached' && <label><span>Power target</span>
+          <input type="number" min={-100} max={200} value={trigger.power} onChange={event => replace(index, { ...trigger, power: Math.min(200, Math.max(-100, Number(event.target.value) || 0)) })} />
+        </label>}
         <button type="button" className="au-button au-button-subtle au-schedule-remove" onClick={() => remove(index)}>Remove</button>
       </div>
-      {(trigger.kind === 'when' || trigger.kind === 'whenPlayed' || trigger.kind === 'listenAccess') && (
+      {POWER_THEN_KINDS.has(trigger.kind) && 'then' in trigger && (
         <StepList
           field={`triggers.${index}.then`}
           title="Then"

@@ -36,9 +36,9 @@ describe("nodeWinVP", () => {
     // Node 1 stays empty → Power 0–0 tie.
     session.endTurn();
     const events = drain(session).map(step => step.event);
-    const control = events.find(event => event.kind === "vp" && event.node === 0 && /controlling Node 1/.test(event.text));
+    const control = events.find(event => event.kind === "vp" && event.node === 0 && /\+1 VP for Node 1/.test(event.text));
     expect(control).toMatchObject({ owner: 0, amount: 1, target: "vp" });
-    expect(events.some(event => event.kind === "vp" && event.node === 1 && /controlling/.test(event.text ?? ""))).toBe(false);
+    expect(events.some(event => event.kind === "vp" && event.node === 1 && /\+.*VP for Node 2/.test(event.text ?? ""))).toBe(false);
     expect(session.state.players[0].rewardVP).toBe(1);
     expect(session.state.players[1].rewardVP).toBe(0);
     expect(session.view().finalScore?.[0].locationVP ?? session.state.players[0].rewardVP).toBeGreaterThanOrEqual(1);
@@ -64,7 +64,7 @@ describe("nodeWinVP", () => {
     });
     on.endTurn();
     const events = drain(on).map(step => step.event);
-    expect(events.some(event => event.kind === "vp" && /controlling Node 1/.test(event.text))).toBe(true);
+    expect(events.some(event => event.kind === "vp" && /\+1 VP for Node 1/.test(event.text))).toBe(true);
     expect(on.state.players[0].rewardVP).toBeGreaterThanOrEqual(1);
   });
 });

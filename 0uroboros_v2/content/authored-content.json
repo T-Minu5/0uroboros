@@ -1,5 +1,5 @@
 {
-  "revision": 1676,
+  "revision": 1704,
   "document": {
     "version": 3,
     "cards": [
@@ -48,7 +48,7 @@
         "name": "Tin Coin",
         "type": "Character",
         "power": 1,
-        "cost": 2,
+        "cost": 0,
         "effect": "+3 Crypto. Trash this card.",
         "art": "/assets/card_art/image_placeHolder.png",
         "onReveal": [
@@ -1141,7 +1141,7 @@
       {
         "id": "chronos-cache",
         "definitionId": "chronos-cache",
-        "name": "Crypt-Cache",
+        "name": "Crypto-Caché",
         "type": "Crypto",
         "cost": 9,
         "art": "/assets/card_art/uploads/chronos-cache.png",
@@ -2505,10 +2505,10 @@
         "type": "Character",
         "cardClass": "Runtime",
         "enabled": true,
-        "cost": 3,
-        "power": 2,
+        "cost": 0,
+        "power": 0,
         "art": "/assets/card_art/image_placeHolder.png",
-        "effect": "+2 Cards. +3 Power to your next revealed card. Trash this card.",
+        "effect": "+2 Cards. +3 Power to your next revealed card. ",
         "onReveal": [
           {
             "action": "draw",
@@ -2639,9 +2639,9 @@
         "id": "kim-dracula",
         "definitionId": "kim-dracula",
         "name": "Kim Dracula",
-        "power": 0,
+        "power": 1,
         "cost": 6,
-        "effect": "+2 Crypto. Ongoing: When a card is destroyed, +4 Cards and +3 Power.",
+        "effect": "+2 Crypto. Ongoing: When a card is destroyed, +3 Cards and +1 Power.",
         "pool": "Chaos",
         "cardClass": "Hacker",
         "triggers": [
@@ -2651,7 +2651,7 @@
             "then": [
               {
                 "action": "draw",
-                "amount": 4,
+                "amount": 3,
                 "target": {
                   "type": "player",
                   "who": "self"
@@ -2665,7 +2665,7 @@
                   "where": "board",
                   "relation": "self"
                 },
-                "amount": 3,
+                "amount": 1,
                 "pick": {
                   "mode": "choose"
                 }
@@ -2691,10 +2691,10 @@
         ],
         "id": "hack-attack",
         "definitionId": "hack-attack",
-        "name": "I Hate You",
-        "power": -2,
-        "cost": 5,
-        "effect": "Destroy the next revealed enemy card.\nTrash this card",
+        "name": "@$$.H013",
+        "power": -9,
+        "cost": 0,
+        "effect": "Destroy the next revealed enemy card.\n",
         "pool": "Base",
         "cardClass": "Runtime"
       },
@@ -4360,14 +4360,14 @@
         "cost": 0,
         "power": 2,
         "art": "/assets/library/card_art/base cards/utility/alpha-team.png",
-        "effect": "+1 Card or +2 Crypto. \nIf you tie this Node, +2 Crypto.",
+        "effect": "+2 Cards or +2 Crypto. \nIf you tie this Node, +2 Crypto.",
         "onReveal": [
           {
             "action": "choice",
             "options": [
               {
                 "id": "option-2",
-                "label": "+1 Card.",
+                "label": "+2 Cards.",
                 "effects": [
                   {
                     "action": "draw",
@@ -4425,22 +4425,26 @@
         "cost": 0,
         "power": 2,
         "art": "/assets/library/card_art/base cards/utility/bravo-team.png",
-        "effect": "+2 Cards or +3 Crypto. If you win this Node:. +1 VP.",
+        "effect": "Bump 2 cards from enemy Effect Bank or +3 Crypto. If you win this Node, +1 VP.",
         "onReveal": [
           {
             "action": "choice",
             "options": [
               {
                 "id": "option-1",
-                "label": "+2 Cards.",
+                "label": "Bump 2 cards from enemy Effect Bank",
                 "effects": [
                   {
-                    "action": "draw",
+                    "action": "bump",
                     "target": {
-                      "type": "player",
-                      "who": "self"
+                      "type": "zone",
+                      "who": "opponent",
+                      "zone": "bank"
                     },
-                    "amount": 2
+                    "amount": 2,
+                    "pick": {
+                      "mode": "random"
+                    }
                   }
                 ]
               },
@@ -4968,7 +4972,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 2
+            "amount": 1
           }
         ],
         "triggers": [
@@ -6258,7 +6262,7 @@
       {
         "id": "card-f7cwhyq6",
         "definitionId": "card-f7cwhyq6",
-        "name": "3R14N - 34N6!",
+        "name": "Killa-B",
         "pool": "Crypto",
         "type": "Crypto",
         "generated": false,
@@ -6307,7 +6311,7 @@
       {
         "id": "card-6qgklfyk",
         "definitionId": "card-6qgklfyk",
-        "name": "T-Minu5",
+        "name": "Killa-T",
         "pool": "Chaos",
         "type": "Character",
         "cardClass": "Hacker",
@@ -6967,6 +6971,260 @@
           }
         ],
         "power": 1
+      },
+      {
+        "id": "card-qfsa1vey",
+        "definitionId": "card-qfsa1vey",
+        "name": "The Hobo Mancer",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Utility",
+        "generated": false,
+        "enabled": true,
+        "cost": 6,
+        "power": 1,
+        "art": "/assets/card_art/uploads/the-hobo-mancer.png",
+        "effect": "Aura +1.\n\nGain 1 of 10 possible, helpful spells in your hand",
+        "onReveal": [
+          {
+            "action": "gainCard",
+            "target": {
+              "type": "zone",
+              "who": "self",
+              "zone": "hand"
+            },
+            "amount": 1,
+            "cardIds": [
+              "eval-burn-ledger",
+              "foder-fox",
+              "card-2342noax",
+              "card-g9cls82n",
+              "card-jbl0nbsu",
+              "hack-attack",
+              "card-0br7ayao",
+              "card-x43vk3s0",
+              "card-ehyvaykh",
+              "card-onop6y4d"
+            ],
+            "selection": "random"
+          }
+        ],
+        "aura": 1
+      },
+      {
+        "id": "card-x43vk3s0",
+        "definitionId": "card-x43vk3s0",
+        "name": "A Small Victory",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Runtime",
+        "generated": false,
+        "enabled": true,
+        "cost": 0,
+        "power": 3,
+        "art": "/assets/card_art/image_placeHolder.png",
+        "effect": "Steal -1 Power from 2 revealed enemy cards.",
+        "onReveal": [
+          {
+            "action": "changePower",
+            "target": {
+              "type": "card",
+              "who": "opponent",
+              "where": "board"
+            },
+            "amount": -1,
+            "pick": {
+              "mode": "random",
+              "count": 2
+            },
+            "transfer": true
+          }
+        ]
+      },
+      {
+        "id": "card-0br7ayao",
+        "definitionId": "card-0br7ayao",
+        "name": "Gimmie Gimmie",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Runtime",
+        "generated": false,
+        "enabled": true,
+        "cost": 0,
+        "power": 1,
+        "art": "/assets/card_art/image_placeHolder.png",
+        "effect": "+3 Cards.",
+        "onReveal": [
+          {
+            "action": "draw",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "id": "card-2342noax",
+        "definitionId": "card-2342noax",
+        "name": "Hobo Penny",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Runtime",
+        "generated": false,
+        "enabled": true,
+        "cost": 0,
+        "power": 2,
+        "art": "/assets/card_art/image_placeHolder.png",
+        "effect": "+1 Crypto. +1 Card.",
+        "onReveal": [
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          },
+          {
+            "action": "draw",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "card-ehyvaykh",
+        "definitionId": "card-ehyvaykh",
+        "name": "Magik Potion",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Runtime",
+        "generated": false,
+        "enabled": true,
+        "cost": 0,
+        "power": 0,
+        "art": "/assets/card_art/image_placeHolder.png",
+        "effect": "+1 Power to the 2 weakest revealed cards of yours. Aura +1.",
+        "onReveal": [
+          {
+            "action": "changePower",
+            "target": {
+              "type": "card",
+              "who": "self",
+              "where": "board"
+            },
+            "amount": 1,
+            "pick": {
+              "mode": "weakest",
+              "count": 2
+            }
+          }
+        ],
+        "aura": 1
+      },
+      {
+        "id": "card-g9cls82n",
+        "definitionId": "card-g9cls82n",
+        "name": "Bindle Byte",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Runtime",
+        "generated": false,
+        "enabled": true,
+        "cost": 0,
+        "power": 3,
+        "art": "/assets/card_art/image_placeHolder.png",
+        "effect": "+2 Crypto.",
+        "onReveal": [
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "id": "card-jbl0nbsu",
+        "definitionId": "card-jbl0nbsu",
+        "name": "Don't Tread on Me",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Runtime",
+        "generated": false,
+        "enabled": true,
+        "cost": 0,
+        "power": 0,
+        "art": "/assets/card_art/image_placeHolder.png",
+        "effect": "If enemy plays any card here, Steal 1 Power from it.",
+        "onReveal": [],
+        "ifs": [
+          {
+            "kind": "enemyPlayedHere",
+            "match": {},
+            "then": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "board",
+                  "relation": "previous"
+                },
+                "amount": -1,
+                "pick": {
+                  "mode": "choose"
+                },
+                "transfer": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-onop6y4d",
+        "definitionId": "card-onop6y4d",
+        "name": "Trim the Fat",
+        "pool": "Base",
+        "type": "Character",
+        "cardClass": "Runtime",
+        "generated": false,
+        "enabled": true,
+        "cost": 0,
+        "power": 1,
+        "art": "/assets/card_art/image_placeHolder.png",
+        "effect": "You may choose a card in your hand or Discard to destroy. If you do, +2 Crypto.",
+        "onReveal": [
+          {
+            "action": "destroyCard",
+            "target": {
+              "type": "card",
+              "who": "self",
+              "where": "handOrDiscard"
+            },
+            "pick": {
+              "mode": "choose"
+            },
+            "optional": true,
+            "then": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ]
+          }
+        ]
       }
     ],
     "locations": [

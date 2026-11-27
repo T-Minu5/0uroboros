@@ -22,6 +22,8 @@ type CardHooks = {
   schedule?: { at: number; timing?: 'start' | 'end'; effects: EffectStep[] }[];
   triggers?: Card['triggers'];
   ifs?: Card['ifs'];
+  /** Once-per-game Activate ability formulas. */
+  activate?: EffectStep[];
 };
 export type AuthoredCard = Omit<Card, keyof CardHooks> & CardHooks & {
   pool: CardPool;
@@ -272,7 +274,7 @@ export function validateContent(value: unknown): string[] {
   cards.forEach((item, index) => {
     const p = `cards[${index}]`;
     if (!record(item)) { errors.push(`${p}: expected a card object`); return; }
-    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
+    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'activate', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
     requiredId(item.id, `${p}.id`, errors);
     if (item.definitionId !== undefined) requiredId(item.definitionId, `${p}.definitionId`, errors);
     requiredText(item.name, `${p}.name`, errors, 200);
@@ -304,16 +306,25 @@ export function validateContent(value: unknown): string[] {
     if (item.foreignBank !== undefined && typeof item.foreignBank !== 'boolean') errors.push(`${p}.foreignBank: expected boolean`);
     else if (item.foreignBank === true && !integer(item.duration, 1, 100)) errors.push(`${p}.foreignBank: only valid when duration is set`);
     if ((Array.isArray(item.schedule) && item.schedule.length > 0 || Array.isArray(item.recurring) && item.recurring.length > 0) && !integer(item.duration, 1, 100)) errors.push(`${p}.duration: schedule and recurring effects require a duration`);
-    for (const hook of ['onReveal', 'onCollapse', 'recurring']) if (item[hook] !== undefined) steps(item[hook], `${p}.${hook}`, 'card');
+    for (const hook of ['onReveal', 'onCollapse', 'recurring', 'activate']) if (item[hook] !== undefined) steps(item[hook], `${p}.${hook}`, 'card');
     if (item.triggers !== undefined) {
       if (!Array.isArray(item.triggers) || item.triggers.length > 20) errors.push(`${p}.triggers: expected up to 20 Ongoing rules`);
       else item.triggers.forEach((trigger: unknown, at: number) => {
         const tp = `${p}.triggers[${at}]`;
         if (!trigger || typeof trigger !== 'object' || !('kind' in trigger)) { errors.push(`${tp}: expected Ongoing rule`); return; }
         const kind = String((trigger as { kind: string }).kind);
-        if (kind === 'when' || kind === 'whenPlayed' || kind === 'listenAccess') {
+        if (kind === 'when' || kind === 'whenPlayed' || kind === 'listenAccess'
+          || kind === 'powerDoubled' || kind === 'powerTripled' || kind === 'powerLost' || kind === 'powerReached') {
           const then = (trigger as { then?: unknown }).then;
           if (then !== undefined) steps(then, `${tp}.then`, 'card');
+        }
+        if (kind === 'powerLost') {
+          const amount = (trigger as { amount?: unknown }).amount;
+          if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 1 || amount > 100) errors.push(`${tp}.amount: expected integer from 1 to 100`);
+        }
+        if (kind === 'powerReached') {
+          const power = (trigger as { power?: unknown }).power;
+          if (typeof power !== 'number' || !Number.isInteger(power) || power < -100 || power > 200) errors.push(`${tp}.power: expected integer from -100 to 200`);
         }
       });
     }

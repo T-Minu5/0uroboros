@@ -199,8 +199,10 @@ export class Room {
       midCycleDraw: true, middleNodesOnly: this.settings.middleNodesOnly,
       tenCardDraft: this.settings.tenCardDraft,
       draftSeconds: this.settings.draftSeconds > 0 ? this.settings.draftSeconds : null,
-      mostCircuitsBonusVP: this.settings.mostCircuitsBonusVP,
+      mostCircuitsBonusVP: 0,
       nodeWinVP: this.settings.nodeWinVP,
+      nodePowerVPTiers: this.settings.nodePowerVPTiers ?? [],
+      nodeWinMarginVP: this.settings.nodeWinMarginVP ?? null,
       draftToDrawTop: this.settings.draftToDrawTop,
       ...(this.settings.serverVP ? { serverVP: { ...this.settings.serverVP } } : {}),
       endGameAwards: mergeEndGameAwards(this.settings.endGameAwards),
@@ -272,6 +274,7 @@ export class Room {
     switch (command.type) {
       case "deploy": return session.deploy(command.cardId, command.node, seat);
       case "relocate": return session.relocateCard(command.cardId, command.node, seat);
+      case "activate": return session.activate(command.cardId, seat);
       case "undoPlanning": return session.undoAllPlanning(seat);
       case "undoLastPlanning": return session.undoLastPlanning(seat);
       case "endTurn": return session.endTurn(seat);

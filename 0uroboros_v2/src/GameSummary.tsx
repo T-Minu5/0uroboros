@@ -45,13 +45,22 @@ function PlayerTally({ owner, score, color, leading, showEffects, showDestructio
  const deck = score.ownedDeck;
  const [vpOpen, setVpOpen] = useState(false);
  const [deckOpen, setDeckOpen] = useState(false);
- const rows: { key: string; label: string; value: number }[] = [
-  { key: 'locations', label: 'VP from locations', value: score.locationVP },
-  { key: 'circuit', label: 'VP from achievements', value: score.circuitVP },
+ const [achievementsOpen, setAchievementsOpen] = useState(false);
+ const detail = score.achievements;
+ const achievementLines = detail ? [
+  { key: 'margin', label: 'VP from Margin Wins', value: detail.margin },
+  ...detail.powerTiers.map(tier => ({
+   key: `power-${tier.exceedsPower}`,
+   label: `VP from Node Power ≥ ${tier.exceedsPower}`,
+   value: tier.vp,
+  })),
+ ] : [];
+ const canExpandAchievements = achievementLines.length > 0;
+ const trailing: { key: string; label: string; value: number }[] = [
   ...(showEffects ? [{ key: 'effects', label: 'Card effects', value: score.effectVP }] : []),
   ...(showDestruction ? [{ key: 'destruction', label: 'VP from server destruction', value: score.destructionVP }] : []),
  ];
- const totalDelay = (rows.length + 3) * ROW_STAGGER_MS;
+ const totalDelay = (4 + trailing.length) * ROW_STAGGER_MS;
  const total = useCountUp(score.total, totalDelay);
  return <article className={`summary-player ${leading ? 'leading' : ''}`} data-owner={owner} style={{ '--tally-accent': color.accent } as CSSProperties}>
   <header>
@@ -81,7 +90,25 @@ function PlayerTally({ owner, score, color, leading, showEffects, showDestructio
      </button>)}
     </div>}
    </li>
-   {rows.map((row, index) => <li key={row.key} style={{ '--row-index': index + 2 } as CSSProperties}>
+   <li style={{ '--row-index': 2 } as CSSProperties}>
+    <span className='summary-row-label'>VP from locations</span><b>{score.locationVP}</b>
+   </li>
+   <li style={{ '--row-index': 3 } as CSSProperties}>
+    {canExpandAchievements ? <>
+     <button className='summary-cards-toggle' aria-expanded={achievementsOpen} onClick={() => setAchievementsOpen(value => !value)}>
+      <span className='summary-row-label'><i aria-hidden='true'>{achievementsOpen ? '−' : '+'}</i>VP from achievements</span>
+      <b>{score.circuitVP}</b>
+     </button>
+     {achievementsOpen && <ul className='summary-achievement-detail' role='list'>
+      {achievementLines.map(line => <li key={line.key}>
+       <span>{line.label}</span><b>{line.value}</b>
+      </li>)}
+     </ul>}
+    </> : <>
+     <span className='summary-row-label'>VP from achievements</span><b>{score.circuitVP}</b>
+    </>}
+   </li>
+   {trailing.map((row, index) => <li key={row.key} style={{ '--row-index': index + 4 } as CSSProperties}>
     <span className='summary-row-label'>{row.label}</span><b>{row.value}</b>
    </li>)}
   </ul>
@@ -93,7 +120,8 @@ export function GameSummary({ view, colors, inspect, restart, onTallied }: Props
  const scores = view.finalScore;
  const showEffects = !!scores?.some(score => score.effectVP !== 0);
  const showDestruction = !!scores?.some(score => score.destructionVP !== 0);
- const rowCount = 3 + Number(showEffects) + Number(showDestruction);
+ // Deck, VP cards, Locations, Achievements, plus optional effect/destruction rows.
+ const rowCount = 4 + Number(showEffects) + Number(showDestruction);
  useEffect(() => {
   if(!scores || !onTallied) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

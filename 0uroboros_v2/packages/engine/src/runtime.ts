@@ -124,11 +124,20 @@ export type SessionConfig = {
    */
   nodeWinVP?: number;
   /**
+   * Extra Collapse VP when the winner's Power strictly exceeds a tier threshold.
+   * Only the highest matching tier awards VP (tiers do not stack).
+   */
+  nodePowerVPTiers?: readonly { exceedsPower: number; vp: number }[];
+  /**
+   * Extra Collapse VP when the winner's margin is at least `minMargin`.
+   */
+  nodeWinMarginVP?: { minMargin: number; vp: number } | null;
+  /**
    * Seconds to answer a mandatory choice before auto-picking a legal option.
    * `null` or `0` disables; unset defaults to 50. Peek uses its own `autoResolveMs`.
    */
   choiceSeconds?: number | null;
-  /** Configurable end-game achievement VP awards (ties award nothing). */
+  /** Legacy end-game achievement VP awards; no longer grant VP (ties award nothing). */
   endGameAwards?: Partial<EndGameAwards>;
   /** The clock Draft deadlines read; defaults to Date.now. Inject for tests and servers. */
   now?: () => number;
@@ -344,6 +353,14 @@ export type RuntimeEvent = {
 };
 export type VisibleCard = Card | { id: string; hidden: true };
 export type VisiblePlacement = Omit<Deployment, "card"> & { card: VisibleCard };
+/** Node threshold bonuses shown under VP from achievements on the end screen. */
+export type AchievementVPDetail = {
+  /** VP from win-by-margin bonuses across all Collapses. */
+  margin: number;
+  /** Per configured power threshold: VP awarded when that tier was the highest match. */
+  powerTiers: { exceedsPower: number; vp: number }[];
+};
+
 /** End-of-session VP tally by source; the parts always sum to `total`. */
 export type ScoreBreakdown = {
   total: number;
@@ -352,6 +369,11 @@ export type ScoreBreakdown = {
   /** Full revealed deck at gameover (zones + board + holograms), for the end-screen accordion. */
   ownedDeck: Card[];
   cardVP: number; locationVP: number; circuitVP: number; effectVP: number; destructionVP: number;
+  /**
+   * Margin + node-power threshold VP (also included in `circuitVP`). Used by the end-screen
+   * achievements accordion; absent when no threshold rules were configured.
+   */
+  achievements?: AchievementVPDetail;
 };
 /**
  * What one seat may see, with that seat at index 0 everywhere a value is indexed by seat (players, node cards and
@@ -378,7 +400,11 @@ export type SessionView = Omit<SessionState, "players" | "nodes" | "nodeOrder"> 
   playBlockedNodes: number[];
   /** Revealed board cards that have an Ongoing which is currently silenced (Silence effect or a suppressing Location). */
   silencedCardIds: string[];
-  /** Enabled end-game awards and Most Circuits, with live tallies (viewer at scores[0]). */
+  /** Card instance ids that have already spent their once-per-game Activate. */
+  activatedCardIds: string[];
+  /** Ids the viewing seat may Activate right now (revealed owned board cards with unused activate). */
+  activatableCardIds: string[];
+  /** End-game standings for the HUD (stats only; VP awards retired). Viewer at scores[0]. */
   endGameStandings: EndGameStanding[];
   players: [Omit<PlayerState, "draw"> & { draw: { id: string; hidden: true }[] }, Omit<PlayerState, "draw" | "hand"> & { draw: { id: string; hidden: true }[]; hand: { id: string; hidden: true }[] }];
   nodes: (Omit<NodeState, "cards"> & { cards: [VisiblePlacement[], VisiblePlacement[]] })[];
@@ -603,6 +629,11 @@ export class RuntimeSession {
   private revealCountNodeCycle: number[] = [0, 0, 0, 0, 0];
   /** Slices of `rewardVP` by where the VP came from; card effects are the remainder. */
   private rewardSources: [{ location: number; circuit: number }, { location: number; circuit: number }] = [{ location: 0, circuit: 0 }, { location: 0, circuit: 0 }];
+  /** Node threshold bonuses credited under achievements (`circuitVP`), not Locations. */
+  private thresholdVP: [
+    { margin: number; power: Record<number, number> },
+    { margin: number; power: Record<number, number> },
+  ] = [{ margin: 0, power: {} }, { margin: 0, power: {} }];
   private purchases: PurchaseRecord[] = [];
   private cycleRecords: CycleRecord[] = [];
   private bankResolvedCycle = 0;
@@ -624,6 +655,8 @@ export class RuntimeSession {
   private awardedRuntimeHacks = new Set<string>();
   /** Rotating Draft identities from the last few rounds (avoided when the pool allows). */
   private recentDraftOffers: string[][] = [];
+  /** Physical card ids that have spent their once-per-game Activate this match. */
+  private activatedCardIds = new Set<string>();
 
   constructor(config: SessionConfig) {
     if (typeof config.carryover !== "boolean" || !["higher", "lower"].includes(config.priorityPreference)) throw new Error("Explicit Action carryover and priority policy are required.");
@@ -786,7 +819,10 @@ export class RuntimeSession {
     const movableCardIds = Object.keys(moveDestinations);
     // Built seat-0-indexed with `me` redaction; a seat-1 reader gets the mirror below.
     // Absolute-seat standings; mirrorView reindexes when the reader is seat 1 (same as players/nodes).
-    const view = {...snapshot, seat: 0 as PlayerId, finalScore: this.state.phase === "gameover" ? [this.scoreBreakdown(0), this.scoreBreakdown(1)] : null, openNodes: this.openNodes(), playableNodes: [...this.playableNodeList()], canUndoPlanning: this.state.phase === "runtime" && !this.queue.length && !this.state.turnReady[me] && !!planning, planningCardIds: planning ? this.state.nodes.flatMap(node => node.cards[me]).filter(card => card.order > planning.order).map(card => card.card.id) : [], movableCardIds, moveDestinations, serverVP: { ...(this.config.serverVP ?? defaultServerVP) }, playBlockedNodes: [0, 1, 2, 3, 4].filter(node => this.playsBlocked(node)), silencedCardIds: this.silencedCardIds(), deck: structuredClone(this.activeCards(me).map(card => this.shownCard(card))).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)), endGameStandings: this.endGameStandings()} as unknown as SessionView;
+    const activatableCardIds = this.state.phase === "runtime" && !this.queue.length && !this.state.choice && !this.state.turnReady[me]
+      ? this.state.nodes.flatMap(node => node.cards[me]).filter(placement => this.canActivate(placement, me)).map(placement => placement.card.id)
+      : [];
+    const view = {...snapshot, seat: 0 as PlayerId, finalScore: this.state.phase === "gameover" ? [this.scoreBreakdown(0), this.scoreBreakdown(1)] : null, openNodes: this.openNodes(), playableNodes: [...this.playableNodeList()], canUndoPlanning: this.state.phase === "runtime" && !this.queue.length && !this.state.turnReady[me] && !!planning, planningCardIds: planning ? this.state.nodes.flatMap(node => node.cards[me]).filter(card => card.order > planning.order).map(card => card.card.id) : [], movableCardIds, moveDestinations, serverVP: { ...(this.config.serverVP ?? defaultServerVP) }, playBlockedNodes: [0, 1, 2, 3, 4].filter(node => this.playsBlocked(node)), silencedCardIds: this.silencedCardIds(), activatedCardIds: [...this.activatedCardIds], activatableCardIds, deck: structuredClone(this.activeCards(me).map(card => this.shownCard(card))).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)), endGameStandings: this.endGameStandings()} as unknown as SessionView;
     if (!this.state.circuitEligible.includes(me)) view.circuitReward.definition = null;
     view.players.forEach((player,owner)=>player.bank.forEach((entry,index)=>{const timer=this.runtimeTimers.get(entry.card.id);if(timer&&Number.isFinite(this.timerUntil(timer)))entry.remainingTurns=Math.max(0,this.timerUntil(timer)-timer.age);entry.effectsLeft=this.bankEffectsLeft(this.state.players[owner].bank[index]);}));
     const hidden = (_card: Card, index: number) => ({ id: `hidden-${index}`, hidden: true as const });
@@ -890,12 +926,26 @@ export class RuntimeSession {
     const holograms = this.state.nodes.flatMap(node => node.holograms.filter(holo => holo.owner === owner).map(holo => holo.card));
     const ownedDeck = structuredClone([...active, ...holograms].map(card => this.shownCard(card)));
     const vpCards = structuredClone(active.filter(card => cardVP(card) !== 0).sort((a, b) => Number(cardVP(a) < 0) - Number(cardVP(b) < 0)));
+    const tiers = this.config.nodePowerVPTiers ?? [];
+    const marginRule = this.config.nodeWinMarginVP;
+    const tracked = this.thresholdVP[owner];
+    const achievements: AchievementVPDetail | undefined =
+      tiers.length || marginRule
+        ? {
+          margin: tracked.margin,
+          powerTiers: tiers.map(tier => ({
+            exceedsPower: tier.exceedsPower,
+            vp: tracked.power[tier.exceedsPower] ?? 0,
+          })),
+        }
+        : undefined;
     return {
       total: player.totalVP, vpCards, ownedDeck,
       cardVP: vpCards.reduce((sum, card) => sum + cardVP(card), 0),
       locationVP: sources.location, circuitVP: sources.circuit,
       effectVP: player.rewardVP - sources.location - sources.circuit,
       destructionVP: player.destructionVP,
+      ...(achievements ? { achievements } : {}),
     };
   }
 
@@ -1142,6 +1192,72 @@ export class RuntimeSession {
     this.planningSnapshot[owner] = snapshot;
     this.planningSteps[owner].push(step);
     return event;
+  }
+
+  /** Spend a revealed board card's once-per-game Activate ability. */
+  activate(cardId: string, owner: PlayerId = 0): RuntimeEvent {
+    if (this.state.phase !== "runtime" || this.queue.length || this.state.choice) throw new Error("Activate is only available during Runtime with no open effects.");
+    this.assertHuman(owner);
+    if (this.state.turnReady[owner]) throw new Error("This seat has committed its turn.");
+    const placement = this.findLivePlacement(cardId);
+    if (!placement || !this.canActivate(placement, owner)) throw new Error("That card cannot Activate.");
+    this.activatedCardIds.add(placement.card.id);
+    const steps = this.steps(placement.card.activate, "card");
+    const ctx = this.cardContext(placement);
+    if (steps.length) this.queue.unshift(...steps.map(step => () => this.resolveStep(ctx, step)));
+    return this.event("actions", `${placement.card.name}: Activate.`, {
+      owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 1,
+    });
+  }
+
+  private canActivate(placement: Deployment, owner: PlayerId): boolean {
+    if (placement.owner !== owner || !placement.revealed || placement.node < 0) return false;
+    if (this.activatedCardIds.has(placement.card.id)) return false;
+    if (this.collapseResolvedNodes.has(placement.node)) return false;
+    return this.steps(placement.card.activate, "card").length > 0;
+  }
+
+  /**
+   * After a lasting Power change on a board card, enqueue edge-triggered power-threshold Ongoings
+   * on that same card (doubled / tripled / lost X / reached X).
+   */
+  private enqueuePowerThresholdReactions(card: Card, before: number, after: number): void {
+    if (before === after) return;
+    const host = this.findLivePlacement(card.id);
+    if (!host?.revealed || host.node < 0 || this.collapseResolvedNodes.has(host.node)) return;
+    if (!this.activeTriggerHosts().some(entry => entry.card.id === host.card.id)) return;
+    const printed = this.printedPower(card);
+    const callbacks: (() => RuntimeEvent)[] = [];
+    const ctx = this.cardContext(host);
+    for (const trigger of host.card.triggers ?? []) {
+      let fire = false;
+      switch (trigger.kind) {
+        case "powerDoubled":
+          fire = printed > 0 && before < printed * 2 && after >= printed * 2;
+          break;
+        case "powerTripled":
+          fire = printed > 0 && before < printed * 3 && after >= printed * 3;
+          break;
+        case "powerLost":
+          fire = before > printed - trigger.amount && after <= printed - trigger.amount;
+          break;
+        case "powerReached":
+          fire = before < trigger.power && after >= trigger.power;
+          break;
+        default:
+          break;
+      }
+      if (!fire || !("then" in trigger)) continue;
+      for (const step of trigger.then) callbacks.push(() => this.resolveStep(ctx, step));
+    }
+    if (callbacks.length) this.queue.unshift(...callbacks);
+  }
+
+  /** setPowerDelta + power-threshold Ongoing reactions when live Power actually changes. */
+  private applyPowerDelta(card: Card, nextDelta: number): void {
+    const before = this.livePower(card);
+    setPowerDelta(card, nextDelta);
+    this.enqueuePowerThresholdReactions(card, before, this.livePower(card));
   }
 
   private takePlanningSnapshot(owner: PlayerId): PlanningSnapshot {
@@ -3122,9 +3238,9 @@ export class RuntimeSession {
         if (!Number.isInteger(step.amount)) throw new Error("Card Power modifier must be an integer.");
         const before = this.livePower(card);
         const after = Math.max(cardPowerFloor(card), before + step.amount!);
-        setPowerDelta(card, after - this.printedPower(card));
+        this.applyPowerDelta(card, after - this.printedPower(card));
         const steal = ctx.scope === "card" && owner !== source.owner && step.amount! < 0 && this.state.nodes[source.node]?.cards[source.owner].includes(source);
-        if (steal) setPowerDelta(source.card, (source.card.powerDelta ?? 0) + (before - after));
+        if (steal) this.applyPowerDelta(source.card, (source.card.powerDelta ?? 0) + (before - after));
         this.recalculate();
         return this.event("power", `${source.card.name}: ${card.name} Power ${before} → ${after}.${steal && before > after ? ` ${source.card.name} steals ${before - after}.` : ""}`, { ...detail, amount: after - before, before, after });
       }
@@ -3286,7 +3402,7 @@ export class RuntimeSession {
     const amount = this.scaledPowerChange(node, step.amount ?? 1);
     const targets = this.revealedOnSides(node, owners).filter(placement => this.isCardTargetLegal(step, placement));
     if (!targets.length) return this.event("power", `${name}: No target.`, { ...base, amount: 0 });
-    for (const target of targets) setPowerDelta(target.card, (target.card.powerDelta ?? 0) + amount);
+    for (const target of targets) this.applyPowerDelta(target.card, (target.card.powerDelta ?? 0) + amount);
     this.recalculate();
     this.queueLocationConditionCheck(node);
     // One event per seat so Eco telemetry can credit lasting Power increases to the right cards.
@@ -4182,7 +4298,7 @@ export class RuntimeSession {
     this.recalculate();
     this.refreshScores();
     if (step.absorbPower) {
-      setPowerDelta(survivor.card, (survivor.card.powerDelta ?? 0) + power);
+      this.applyPowerDelta(survivor.card, (survivor.card.powerDelta ?? 0) + power);
       this.recalculate();
     }
     const drain = step.absorbDrain && !stacked ? this.absorbDrain(survivor.card, victim.card) : 0;
@@ -4218,7 +4334,7 @@ export class RuntimeSession {
     if (power === null || power === undefined) {
       return this.event("power", `${ctx.source.card.name}: nothing to absorb.`, { ...this.base(ctx), amount: 0 });
     }
-    setPowerDelta(ctx.source.card, (ctx.source.card.powerDelta ?? 0) + power);
+    this.applyPowerDelta(ctx.source.card, (ctx.source.card.powerDelta ?? 0) + power);
     this.lastAbsorbedPower = null;
     this.recalculate();
     return this.event("power", `${ctx.source.card.name}: absorb +${power} Power.`, {
@@ -4614,7 +4730,7 @@ export class RuntimeSession {
   private healCardPower(card: Card, amount?: number): number {
     const before = card.powerDelta ?? 0;
     const after = amount === undefined ? 0 : before < 0 ? Math.min(0, before + Math.max(0, amount)) : before;
-    setPowerDelta(card, after);
+    this.applyPowerDelta(card, after);
     return after - before;
   }
 
@@ -4623,11 +4739,11 @@ export class RuntimeSession {
     const delta = this.scaledPowerChange(target.node, amount, target);
     const before = this.cardPower(target, false);
     const after = Math.max(cardPowerFloor(target.card), before + delta);
-    setPowerDelta(target.card, after - this.printedPower(target.card));
+    this.applyPowerDelta(target.card, after - this.printedPower(target.card));
     /* A steal moves Power rather than destroying it, so the source card gains whatever the
        target actually lost — which is less than asked for when the target was nearly empty. */
     if (steal && before > after && this.state.nodes[source.node]?.cards[source.owner].includes(source)) {
-      setPowerDelta(source.card, (source.card.powerDelta ?? 0) + (before - after));
+      this.applyPowerDelta(source.card, (source.card.powerDelta ?? 0) + (before - after));
     }
     this.recalculate();
     if (target.revealed) this.queueLocationConditionCheck(target.node);
@@ -4674,20 +4790,51 @@ export class RuntimeSession {
         const winner = this.state.nodes[node].winner;
         const events: (() => RuntimeEvent)[] = [];
         const nodeVP = this.config.nodeWinVP ?? 0;
+        const powers = this.state.nodes[node].powers;
         // Control bonus: only a clear Power lead scores; tied Nodes award nothing.
-        if (winner !== null && nodeVP > 0) {
-          events.push(() => {
-            const credited = this.state.players[winner];
-            this.refreshScores();
-            const before = credited.totalVP;
-            credited.rewardVP += nodeVP;
-            this.rewardSources[winner].location += nodeVP;
-            this.refreshScores();
-            return this.event("vp", `${this.say(winner, "You earn", "earns")} +${nodeVP} VP for controlling Node ${node + 1}.`, {
-              node, owner: winner, targetOwner: winner, target: "vp", amount: nodeVP, before, after: credited.totalVP,
-              source: "location", sourceName: location?.name ?? `Node ${node + 1}`,
+        if (winner !== null) {
+          const winPower = powers[winner];
+          const losePower = powers[1 - winner];
+          const margin = winPower - losePower;
+          const control = nodeVP > 0 ? nodeVP : 0;
+          const parts: string[] = [];
+          if (control > 0) parts.push(`+${control} for control`);
+          // Highest matching tier only — thresholds do not stack (e.g. >10→1VP or >15→2VP).
+          let bestTier: { exceedsPower: number; vp: number } | null = null;
+          for (const tier of this.config.nodePowerVPTiers ?? []) {
+            if (winPower > tier.exceedsPower && tier.vp > 0
+              && (!bestTier || tier.exceedsPower > bestTier.exceedsPower)) {
+              bestTier = tier;
+            }
+          }
+          const powerBonus = bestTier?.vp ?? 0;
+          if (bestTier) parts.push(`+${bestTier.vp} for Power over ${bestTier.exceedsPower}`);
+          const marginRule = this.config.nodeWinMarginVP;
+          const marginBonus = marginRule && margin >= marginRule.minMargin && marginRule.vp > 0 ? marginRule.vp : 0;
+          if (marginBonus > 0) parts.push(`+${marginBonus} for winning by ${marginRule!.minMargin}+`);
+          const awarded = control + powerBonus + marginBonus;
+          if (awarded > 0) {
+            const detail = parts.join(", ");
+            const powerExceeds = bestTier?.exceedsPower ?? null;
+            events.push(() => {
+              const credited = this.state.players[winner];
+              this.refreshScores();
+              const before = credited.totalVP;
+              credited.rewardVP += awarded;
+              // Control stays under Locations; margin + power tiers under Achievements (circuitVP).
+              this.rewardSources[winner].location += control;
+              this.rewardSources[winner].circuit += powerBonus + marginBonus;
+              if (marginBonus > 0) this.thresholdVP[winner].margin += marginBonus;
+              if (powerBonus > 0 && powerExceeds !== null) {
+                this.thresholdVP[winner].power[powerExceeds] = (this.thresholdVP[winner].power[powerExceeds] ?? 0) + powerBonus;
+              }
+              this.refreshScores();
+              return this.event("vp", `${this.say(winner, "You earn", "earns")} +${awarded} VP for Node ${node + 1}${detail ? ` (${detail})` : ""}.`, {
+                node, owner: winner, targetOwner: winner, target: "vp", amount: awarded, before, after: credited.totalVP,
+                source: "location", sourceName: location?.name ?? `Node ${node + 1}`,
+              });
             });
-          });
+          }
         }
         if (location) {
           const ctx = this.locationContext(node);
@@ -5094,20 +5241,9 @@ export class RuntimeSession {
     return { wins, ties };
   }
 
-  /**
-   * Tallies Circuit wins from completed Cycle records (strict Location lead that Cycle) and, when
-   * `mostCircuitsBonusVP` > 0, credits that VP to the sole leader as circuit reward VP.
-   */
+  /** End-game Most Circuits VP is retired; counters remain for standings / season stats. */
   private awardMostCircuitsBonus(): string | null {
-    const bonus = this.config.mostCircuitsBonusVP ?? 0;
-    if (bonus <= 0) return null;
-    const { wins, ties } = this.circuitWinTally();
-    if (wins[0] === wins[1]) return null;
-    const leader = (wins[0] > wins[1] ? 0 : 1) as PlayerId;
-    this.state.players[leader].rewardVP += bonus;
-    this.rewardSources[leader].circuit += bonus;
-    const tally = `${wins[leader]}–${wins[1 - leader]}${ties ? ` with ${ties} tie${ties === 1 ? "" : "s"}` : ""}`;
-    return `${this.say(leader, "You earn", "earns")} +${bonus} VP for most Circuits won (${tally}).`;
+    return null;
   }
 
   private resolvedEndGameAwards(): EndGameAwards {
@@ -5123,8 +5259,8 @@ export class RuntimeSession {
     const rows: EndGameStanding[] = [];
     const lead = (scores: [number, number]): PlayerId | null =>
       scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1;
-    const circuitsVP = this.config.mostCircuitsBonusVP ?? 0;
-    if (circuitsVP > 0) {
+    // Stats HUD only — End-game VP is retired (vp always 0).
+    {
       const { wins } = this.circuitWinTally();
       const scores: [number, number] = [wins[0], wins[1]];
       if (options?.includeCurrentCycle) {
@@ -5135,12 +5271,11 @@ export class RuntimeSession {
       rows.push({
         id: "mostCircuits",
         label: END_GAME_STANDING_LABELS.mostCircuits,
-        vp: circuitsVP,
+        vp: 0,
         scores,
         leader: lead(scores),
       });
     }
-    const awards = this.resolvedEndGameAwards();
     const data = this.telemetry.data;
     const stats: Record<EndGameAwardId, [number, number]> = {
       mostDestroyed: data.cardsDestroyed,
@@ -5152,14 +5287,12 @@ export class RuntimeSession {
       mostServerRepair: data.restoreDone,
       mostDeckAttacks: data.enemyAccesses,
     };
-    for (const id of Object.keys(awards) as EndGameAwardId[]) {
-      const setting = awards[id];
-      if (!setting.enabled || setting.vp <= 0) continue;
+    for (const id of Object.keys(stats) as EndGameAwardId[]) {
       const scores = stats[id];
       rows.push({
         id,
         label: END_GAME_STANDING_LABELS[id],
-        vp: setting.vp,
+        vp: 0,
         scores: [scores[0], scores[1]],
         leader: lead(scores),
       });
@@ -5167,44 +5300,19 @@ export class RuntimeSession {
     return rows;
   }
 
-  /** Credits end-game achievement VP. Strict lead → that seat; ties (0–0 included) award nothing. */
-  private awardStatLead(label: string, stats: [number, number], vp: number): string | null {
-    if (vp <= 0 || stats[0] === stats[1]) return null;
-    const leader = (stats[0] > stats[1] ? 0 : 1) as PlayerId;
-    this.state.players[leader].rewardVP += vp;
-    this.rewardSources[leader].circuit += vp;
-    return `${this.say(leader, "You earn", "earns")} +${vp} VP for ${label} (${stats[leader]}–${stats[1 - leader]}).`;
-  }
-
+  /** End-game achievement VP is retired; telemetry still feeds standings and season stats. */
   private awardEndGameAchievements(): string[] {
-    const awards = this.resolvedEndGameAwards();
-    const data = this.telemetry.data;
-    const notes: string[] = [];
-    const push = (id: EndGameAwardId, stats: [number, number]) => {
-      const setting = awards[id];
-      if (!setting.enabled || setting.vp <= 0) return;
-      const note = this.awardStatLead(END_GAME_AWARD_LABELS[id], stats, setting.vp);
-      if (note) notes.push(note);
-    };
-    push("mostDestroyed", data.cardsDestroyed);
-    push("mostTrashed", data.cardsTrashed);
-    push("mostPowerRemoved", data.cardPowerDrained);
-    push("mostPowerBoosted", data.powerIncreased);
-    push("mostCryptoBanked", data.cryptoGained);
-    push("mostCryptoStolen", data.cryptoStolenBumped);
-    push("mostServerRepair", data.restoreDone);
-    push("mostDeckAttacks", data.enemyAccesses);
-    return notes;
+    return [];
   }
 
   private gameOver(reason: string): RuntimeEvent {
-    const bonusNotes = [this.awardMostCircuitsBonus(), ...this.awardEndGameAchievements()].filter(Boolean) as string[];
+    this.awardMostCircuitsBonus();
+    this.awardEndGameAchievements();
     this.refreshScores();
     this.state.phase = "gameover";
     const [local, opponent] = this.state.players.map(player => player.totalVP);
     this.state.winner = nodeWinner([local, opponent]);
-    const awardsText = bonusNotes.length ? ` ${bonusNotes.join(" ")}` : "";
-    this.state.endedReason = `${reason}${awardsText} ${local === opponent ? "Tie" : this.say(local > opponent ? 0 : 1, "You win", "wins")}, ${local} to ${opponent} VP.`;
+    this.state.endedReason = `${reason} ${local === opponent ? "Tie" : this.say(local > opponent ? 0 : 1, "You win", "wins")}, ${local} to ${opponent} VP.`;
     this.queue = []; this.state.choice = null; this.choiceResolver = null;
     return this.event("gameover", this.state.endedReason);
   }

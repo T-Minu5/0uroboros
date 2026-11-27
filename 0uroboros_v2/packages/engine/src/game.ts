@@ -103,6 +103,11 @@ export type Card = {
   onCollapse?: readonly AnyEffect[];
   /** Card Ongoing: reactive rules while revealed (silenced by Location suppressOngoing). */
   triggers?: readonly CardTrigger[];
+  /**
+   * Once-per-game Activate ability. The owner may spend it while this copy is revealed on the
+   * board during Runtime; the instance id is marked spent for the rest of the match.
+   */
+  activate?: readonly AnyEffect[];
   modifiers?: CardModifier[];
   storyText?: string;
   id: string;

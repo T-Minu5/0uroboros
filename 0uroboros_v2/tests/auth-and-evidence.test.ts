@@ -26,32 +26,38 @@ async function sqlite(): Promise<Store> {
 
 describe("magic-link auth", () => {
   for (const [label, open] of [["memory", async () => new MemoryStore() as Store], ["sqlite", sqlite]] as const) {
-    it(`${label}: mails a one-time link, creates the account on first use and keeps the session for 30 days`, async () => {
+    it(`${label}: signup confirm creates a verified account; magic link signs the same account back in`, async () => {
       const store = await open();
       let now = 1_000_000;
       const mailer = new ConsoleMailer();
       const auth = new Auth({ store, mailer, publicUrl: "https://api.test/", now: () => now });
 
-      await expect(auth.requestLink("not an email")).rejects.toBeInstanceOf(AuthError);
-      await auth.requestLink("  Ada@Example.COM ");
-      expect(mailer.lastLink).toMatch(/^https:\/\/api\.test\/auth\/verify\?token=[A-Za-z0-9_-]{40,}$/);
-      const token = tokenOf(mailer.lastLink!);
+      await expect(auth.signup("Ada", "not an email")).rejects.toBeInstanceOf(AuthError);
+      await auth.signup("Ada", "  Ada@Example.COM ");
+      expect(mailer.lastKind).toBe("signup-confirm");
+      expect(mailer.lastLink).toMatch(/^https:\/\/api\.test\/auth\/verify-signup\?token=[A-Za-z0-9_-]{40,}$/);
+      const confirm = tokenOf(mailer.lastLink!);
 
-      const first = auth.verify(token);
+      const first = auth.verifySignup(confirm);
       expect(first.account).toMatchObject({ email: "ada@example.com", name: "Ada" });
-      expect(() => auth.verify(token)).toThrow(/expired or was already used/);
+      expect(first.account.emailVerifiedAt).toBe(now);
+      expect(() => auth.verifySignup(confirm)).toThrow(/expired or was already used/);
       expect(auth.authenticate(first.session)?.id).toBe(first.account.id);
       expect(auth.authenticate("nonsense")).toBeNull();
 
-      // A second sign-in finds the same account; renames stick to it.
+      // Login magic link only for verified accounts; renames stick.
       await auth.requestLink("ada@example.com");
+      expect(mailer.lastKind).toBe("magic-link");
       const second = auth.verify(tokenOf(mailer.lastLink!));
       expect(second.account.id).toBe(first.account.id);
-      auth.rename(second.account, "  Ada   Lovelace  ");
-      expect(auth.authenticate(first.session)?.name).toBe("Ada Lovelace");
+      auth.rename(second.account, "AdaLove");
+      expect(auth.authenticate(first.session)?.name).toBe("AdaLove");
 
-      // Links expire; sessions outlive them, then expire too.
+      // Unknown e-mails do not get a login mail; expired tokens fail.
+      mailer.lastLink = null;
       await auth.requestLink("bo@example.com");
+      expect(mailer.lastLink).toBeNull();
+      await auth.requestLink("ada@example.com");
       const stale = tokenOf(mailer.lastLink!);
       now += MAGIC_LINK_TTL_MS + 1;
       expect(() => auth.verify(stale)).toThrow(AuthError);
@@ -65,14 +71,50 @@ describe("magic-link auth", () => {
     });
   }
 
-  it("refuses a fourth live link to the same address and never reveals whether the address exists", async () => {
+  it("refuses a fourth live link to the same verified address and never reveals whether the address exists", async () => {
     const store = new MemoryStore();
     const mailer = new ConsoleMailer();
     const auth = new Auth({ store, mailer, publicUrl: "http://localhost:8787" });
+    auth.createVerified("cy@example.com", "Cy");
     for (let i = 0; i < MAGIC_LINKS_PER_EMAIL; i++) await auth.requestLink("cy@example.com");
     await expect(auth.requestLink("cy@example.com")).rejects.toMatchObject({ status: 429 });
-    // Unknown and known addresses get the same success path.
+    // Unknown addresses succeed without mailing.
+    mailer.lastLink = null;
     await expect(auth.requestLink("nobody@example.com")).resolves.toBeUndefined();
+    expect(mailer.lastLink).toBeNull();
+  });
+
+  it("dev login opens a session only when allowDevLogin is set", async () => {
+    const store = new MemoryStore();
+    const mailer = new ConsoleMailer();
+    const locked = new Auth({ store, mailer, publicUrl: "http://api.test" });
+    expect(() => locked.devLogin()).toThrow(/not enabled/);
+    const open = new Auth({ store, mailer, publicUrl: "http://api.test", allowDevLogin: true });
+    const session = open.devLogin();
+    expect(session.account.name).toBe("Dev");
+    expect(open.authenticate(session.session)?.id).toBe(session.account.id);
+    open.createVerified("ada@example.com", "Ada");
+    expect(open.devLogin("ada@example.com").account.name).toBe("Ada");
+  });
+
+  it("enforces unique usernames, avatar saves, and login never auto-creates", async () => {
+    const store = new MemoryStore();
+    const mailer = new ConsoleMailer();
+    const auth = new Auth({ store, mailer, publicUrl: "http://api.test" });
+    const ada = auth.createVerified("ada@example.com", "Ada");
+    await expect(auth.signup("Ada", "other@example.com")).rejects.toMatchObject({ status: 400 });
+    await auth.signup("Bo", "bo@example.com");
+    const bo = auth.verifySignup(tokenOf(mailer.lastLink!));
+    expect(bo.account.name).toBe("Bo");
+    expect(() => auth.rename(bo.account, "Ada")).toThrow(/taken/);
+    expect(() => auth.rename(bo.account, "TooLongName1")).toThrow(/1–10/);
+    const withAvatar = auth.setAvatar(ada, { src: "/assets/card_art/x.png", label: "X", focus: "50% 20%", zoom: 1.5, x: 4, y: -2 });
+    expect(withAvatar.avatar).toMatchObject({ label: "X", zoom: 1.5, x: 4, y: -2 });
+    expect(store.accountById(ada.id)?.avatar?.label).toBe("X");
+    mailer.lastLink = null;
+    await auth.requestLink("ghost@example.com");
+    expect(mailer.lastLink).toBeNull();
+    expect(store.accountByEmail("ghost@example.com")).toBeNull();
   });
 
   it("ResendMailer posts the link to the provider and surfaces provider failures", async () => {
@@ -104,12 +146,12 @@ describe("native identities", () => {
     }) as typeof fetch);
     const auth = new Auth({ store, mailer: new ConsoleMailer(), publicUrl: "http://api", identities: { steam } });
 
-    const first = await auth.signInWith("steam", "ab".repeat(20), "Gamer Ada");
-    expect(first.account).toMatchObject({ name: "Gamer Ada", email: null });
+    const first = await auth.signInWith("steam", "ab".repeat(20), "GamerAda");
+    expect(first.account).toMatchObject({ name: "GamerAda", email: null });
     expect(calls[0]).toMatch(/^https:\/\/partner\.steam-api\.com\/ISteamUserAuth\/AuthenticateUserTicket\/v1\/\?key=KEY&appid=480&ticket=abab/);
     const again = await auth.signInWith("steam", "ab".repeat(20), "Renamed");
     expect(again.account.id).toBe(first.account.id);
-    expect(again.account.name).toBe("Gamer Ada");
+    expect(again.account.name).toBe("GamerAda");
     await expect(auth.signInWith("steam", "ef".repeat(20))).rejects.toMatchObject({ status: 401 });
     await expect(auth.signInWith("steam", "cd".repeat(20))).rejects.toMatchObject({ status: 403 });
     await expect(auth.signInWith("steam", "not hex")).rejects.toMatchObject({ status: 400 });
@@ -118,11 +160,10 @@ describe("native identities", () => {
     // An e-mail account that signs in on Steam while already signed in gets the Steam id linked, not a second account.
     const mailer = new ConsoleMailer();
     const emailAuth = new Auth({ store, mailer, publicUrl: "http://api", identities: { steam: { verify: async () => ({ subject: "steam-2" }) } } });
-    await emailAuth.requestLink("bo@example.com");
-    const bo = emailAuth.verify(tokenOf(mailer.lastLink!));
-    const linked = await emailAuth.signInWith("steam", "whatever", "Bo on Steam", bo.account);
-    expect(linked.account.id).toBe(bo.account.id);
-    expect(store.accountByIdentity("steam", "steam-2")?.id).toBe(bo.account.id);
+    const boAccount = emailAuth.createVerified("bo@example.com", "Bo");
+    const linked = await emailAuth.signInWith("steam", "whatever", "BoSteam", boAccount);
+    expect(linked.account.id).toBe(boAccount.id);
+    expect(store.accountByIdentity("steam", "steam-2")?.id).toBe(boAccount.id);
   });
 
   it("Apple: accepts only an RS256 token signed by Apple's published key for one of our audiences, and joins by e-mail", async () => {
@@ -140,8 +181,7 @@ describe("native identities", () => {
     const mailer = new ConsoleMailer();
     const auth = new Auth({ store, mailer, publicUrl: "http://api", identities: { apple }, now: () => now });
 
-    await auth.requestLink("ada@example.com");
-    const ada = auth.verify(tokenOf(mailer.lastLink!));
+    const ada = { account: auth.createVerified("ada@example.com", "Ada"), session: "" };
     const good = { iss: "https://appleid.apple.com", aud: "com.example.ouroboros", exp: now / 1000 + 300, sub: "001234.abc", email: "ada@example.com" };
     const signedIn = await auth.signInWith("apple", token(good));
     expect(signedIn.account.id).toBe(ada.account.id);
@@ -153,19 +193,19 @@ describe("native identities", () => {
     await expect(auth.signInWith("apple", token(good, "unknown-kid"))).rejects.toMatchObject({ status: 401 });
     const [h, p] = token(good).split(".");
     await expect(auth.signInWith("apple", `${h}.${p}.AAAA`)).rejects.toMatchObject({ status: 401 });
-    const fresh = await auth.signInWith("apple", token({ ...good, sub: "009.new", email: undefined }), "New Player");
-    expect(fresh.account).toMatchObject({ name: "New Player", email: null });
+    const fresh = await auth.signInWith("apple", token({ ...good, sub: "009.new", email: undefined }), "NewPlayer");
+    expect(fresh.account).toMatchObject({ name: "NewPlayer", email: null });
   });
 
   it("exposes /auth/steam over HTTP", async () => {
     const store = new MemoryStore();
-    const server = new GameServer({ content, contentRevision: PACK_REVISION, scheduler, store, auth: new Auth({ store, mailer: new ConsoleMailer(), publicUrl: "http://api", identities: { steam: { verify: async ticket => { if (ticket !== "good") throw new AuthError(401, "no"); return { subject: "s1", name: "Steam Ada" }; } } } }) });
+    const server = new GameServer({ content, contentRevision: PACK_REVISION, scheduler, store, auth: new Auth({ store, mailer: new ConsoleMailer(), publicUrl: "http://api", identities: { steam: { verify: async ticket => { if (ticket !== "good") throw new AuthError(401, "no"); return { subject: "s1", name: "SteamAda" }; } } } }) });
     const port = await server.listen(0, "127.0.0.1");
     try {
       const base = `http://127.0.0.1:${port}`;
       const post = (path: string, body: unknown) => fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const ok = await (await post("/auth/steam", { ticket: "good" })).json() as { session: string; account: { name: string } };
-      expect(ok.account.name).toBe("Steam Ada");
+      expect(ok.account.name).toBe("SteamAda");
       expect((await fetch(`${base}/auth/me`, { headers: { authorization: `Bearer ${ok.session}` } })).status).toBe(200);
       expect((await post("/auth/steam", { ticket: "bad" })).status).toBe(401);
       expect((await post("/auth/apple", { identityToken: "x" })).status).toBe(404);
@@ -208,34 +248,36 @@ describe("auth over HTTP and the wire", () => {
     return { socket, send, until, welcome, close: () => socket.close() };
   }
 
-  it("signs in through the HTTP routes, redirects the browser with the session, and seats the player under the account name", async () => {
+  it("signs up through HTTP, redirects with a session, and seats the player under the account name", async () => {
     const { port, base, mailer } = await serve({ webOrigin: "https://play.test" });
 
     // CORS for the web client only.
-    const preflight = await fetch(`${base}/auth/magic-link`, { method: "OPTIONS", headers: { origin: "https://play.test" } });
+    const preflight = await fetch(`${base}/auth/signup`, { method: "OPTIONS", headers: { origin: "https://play.test" } });
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get("access-control-allow-origin")).toBe("https://play.test");
     const other = await fetch(`${base}/healthz`, { headers: { origin: "https://evil.test" } });
     expect(other.headers.get("access-control-allow-origin")).toBeNull();
 
-    expect((await fetch(`${base}/auth/magic-link`, json({ email: "bad" }))).status).toBe(400);
-    const requested = await fetch(`${base}/auth/magic-link`, json({ email: "ada@example.com" }));
+    expect((await fetch(`${base}/auth/signup`, json({ username: "Ada", email: "bad" }))).status).toBe(400);
+    const requested = await fetch(`${base}/auth/signup`, json({ username: "Ada", email: "ada@example.com" }));
     expect(requested.status).toBe(200);
     const token = tokenOf(mailer.lastLink!);
 
-    // A browser following the link is sent back to the web client with the session in the fragment.
-    const redirect = await fetch(`${base}/auth/verify?token=${token}`, { redirect: "manual" });
+    // Confirm link signs the player in and redirects to the web client.
+    const redirect = await fetch(`${base}/auth/verify-signup?token=${token}`, { redirect: "manual" });
     expect(redirect.status).toBe(302);
     const location = redirect.headers.get("location")!;
     expect(location).toMatch(/^https:\/\/play\.test\/#session=[A-Za-z0-9_-]+$/);
     const session = location.split("#session=")[1]!;
-    expect((await fetch(`${base}/auth/verify?token=${token}`, { redirect: "manual" })).status).toBe(400);
+    expect((await fetch(`${base}/auth/verify-signup?token=${token}`, { redirect: "manual" })).status).toBe(400);
 
-    const me = await (await fetch(`${base}/auth/me`, { headers: { authorization: `Bearer ${session}` } })).json() as { account: { name: string; email: string } };
-    expect(me.account).toMatchObject({ name: "Ada", email: "ada@example.com" });
+    const me = await (await fetch(`${base}/auth/me`, { headers: { authorization: `Bearer ${session}` } })).json() as { account: { name: string; email: string; avatar: null } };
+    expect(me.account).toMatchObject({ name: "Ada", email: "ada@example.com", avatar: null });
     expect((await fetch(`${base}/auth/me`)).status).toBe(401);
     const renamed = await (await fetch(`${base}/auth/name`, json({ name: "Countess" }, session))).json() as { account: { name: string } };
     expect(renamed.account.name).toBe("Countess");
+    const avatared = await (await fetch(`${base}/auth/avatar`, json({ avatar: { src: "/a.png", label: "A", focus: "50% 20%", zoom: 1.2 } }, session))).json() as { account: { avatar: { label: string } } };
+    expect(avatared.account.avatar.label).toBe("A");
 
     // The ws hello carries the session; the seat takes the account's name, not the one the client typed.
     const ada = await connect(port, session);

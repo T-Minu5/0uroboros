@@ -1,10 +1,11 @@
-import { defaultMostCircuitsBonusVP, defaultNodeWinVP, defaultServerVP, type Servers } from '@0uroboros/engine/game';
+import { defaultNodeWinVP, defaultServerVP, type Servers } from '@0uroboros/engine/game';
 import {
   DEFAULT_END_GAME_AWARDS,
   END_GAME_AWARD_LABELS,
   type EndGameAwardId,
   type EndGameAwards,
 } from '@0uroboros/engine/runtime';
+import type { NodePowerVPTier, NodeWinMarginVP } from '@0uroboros/engine/ai/selfPlay';
 import clientRules from '../content/client-rules.json';
 
 /** Runtime turn countdown choices in seconds; null leaves turns untimed. */
@@ -36,24 +37,22 @@ export type GameSetup = {
    * Maps to session `noTrailingRewards: !trailingRewards`. Default off.
    */
   trailingRewards: boolean;
-  /**
-   * End-game bonus VP for the player who won more Circuits across the game (strict Location lead
-   * per Cycle). Eco-Strat initial default is 6; 0 disables the bonus.
-   */
+  /** Legacy; End-game Most Circuits VP is retired and always 0. */
   mostCircuitsBonusVP: number;
   /**
    * VP awarded on Collapse to whoever controls a Node (strict Power lead). Ties award nothing.
    * Default 1; 0 disables.
    */
   nodeWinVP: number;
-  /** Configurable end-game achievement awards; ties award nothing. */
+  /** Extra Collapse VP when winning Power exceeds a threshold; highest matching tier only. */
+  nodePowerVPTiers: NodePowerVPTier[];
+  /** Extra Collapse VP when the winner's margin is at least minMargin. */
+  nodeWinMarginVP: NodeWinMarginVP | null;
+  /** Legacy End-game achievement slate; awards no longer grant VP. */
   endGameAwards: EndGameAwards;
-  /**
-   * Player preference: when false, achievement awards and Most Circuits bonus are off for the next
-   * game. Epoch VP amounts stay stored so turning this back on restores them. Default on.
-   */
+  /** Legacy; always false. */
   endGameAwardsOn: boolean;
-  /** From the League epoch: whether Configure offers the End-game VP switch. Off means the epoch's setting applies. */
+  /** Legacy; always false. */
   endGameAwardsPlayerChoice: boolean;
   /**
    * From the League epoch: Draft purchases go on top of the draw pile instead of Discard.
@@ -72,13 +71,37 @@ function sanitizeEndGameAwards(raw: unknown): EndGameAwards {
   const awards = { ...DEFAULT_END_GAME_AWARDS };
   for (const id of Object.keys(awards) as EndGameAwardId[]) {
     const next = value[id];
-    if (!next || typeof next !== 'object') continue;
+    if (!next || typeof next !== 'object') {
+      awards[id] = { ...awards[id], enabled: false };
+      continue;
+    }
     awards[id] = {
-      enabled: next.enabled === false ? false : next.enabled === true ? true : awards[id].enabled,
+      enabled: false,
       vp: clampInt(next.vp, 0, END_GAME_AWARD_VP_MAX, awards[id].vp),
     };
   }
   return awards;
+}
+
+function sanitizeNodePowerVPTiers(raw: unknown): NodePowerVPTier[] {
+  if (!Array.isArray(raw)) return [];
+  const tiers: NodePowerVPTier[] = [];
+  for (const entry of raw.slice(0, 2)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const exceedsPower = clampInt((entry as { exceedsPower?: unknown }).exceedsPower, 0, NODE_WIN_VP_MAX, -1);
+    const vp = clampInt((entry as { vp?: unknown }).vp, 0, END_GAME_AWARD_VP_MAX, 0);
+    if (exceedsPower < 0 || vp <= 0) continue;
+    tiers.push({ exceedsPower, vp });
+  }
+  return tiers.sort((a, b) => a.exceedsPower - b.exceedsPower);
+}
+
+function sanitizeNodeWinMarginVP(raw: unknown): NodeWinMarginVP | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const minMargin = clampInt((raw as { minMargin?: unknown }).minMargin, 1, NODE_WIN_VP_MAX, 0);
+  const vp = clampInt((raw as { vp?: unknown }).vp, 0, END_GAME_AWARD_VP_MAX, 0);
+  if (minMargin <= 0 || vp <= 0) return null;
+  return { minMargin, vp };
 }
 
 export function sanitizeGameSetup(raw: unknown): GameSetup {
@@ -88,6 +111,7 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
     trailingRewards?: unknown; noTrailingRewards?: unknown;
     mostCircuitsBonusVP?: unknown; nodeWinVP?: unknown; endGameAwards?: unknown;
     endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown; draftToDrawTop?: unknown;
+    nodePowerVPTiers?: unknown; nodeWinMarginVP?: unknown;
   };
   // Explicit true/false wins; missing keys default off (snowball tests start without Circuit privileges).
   const circuitRewards = value.circuitRewards === true || value.noCircuitRewards === false
@@ -112,11 +136,13 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
     middleNodesOnly: value.middleNodesOnly === true,
     circuitRewards,
     trailingRewards,
-    mostCircuitsBonusVP: clampInt(value.mostCircuitsBonusVP, 0, MOST_CIRCUITS_BONUS_VP_MAX, defaultMostCircuitsBonusVP),
+    mostCircuitsBonusVP: 0,
     nodeWinVP: clampInt(value.nodeWinVP, 0, NODE_WIN_VP_MAX, defaultNodeWinVP),
+    nodePowerVPTiers: sanitizeNodePowerVPTiers(value.nodePowerVPTiers),
+    nodeWinMarginVP: sanitizeNodeWinMarginVP(value.nodeWinMarginVP),
     endGameAwards: sanitizeEndGameAwards(value.endGameAwards),
-    endGameAwardsOn: value.endGameAwardsOn === false ? false : true,
-    endGameAwardsPlayerChoice: value.endGameAwardsPlayerChoice === true,
+    endGameAwardsOn: false,
+    endGameAwardsPlayerChoice: false,
     draftToDrawTop: value.draftToDrawTop === true,
   };
 }
@@ -129,11 +155,9 @@ export function disabledEndGameAwards(awards: EndGameAwards): EndGameAwards {
 }
 
 /**
- * Rules actually sent into a session / room: when the Configure toggle is off, end-game achievement
- * awards and Most Circuits bonus are zeroed for that game only.
+ * End-game VP is retired: always returns awards disabled and Most Circuits bonus 0.
  */
 export function playEndGameRules(setup: GameSetup): Pick<GameSetup, 'endGameAwards' | 'mostCircuitsBonusVP'> {
-  if (setup.endGameAwardsOn) return { endGameAwards: setup.endGameAwards, mostCircuitsBonusVP: setup.mostCircuitsBonusVP };
   return { endGameAwards: disabledEndGameAwards(setup.endGameAwards), mostCircuitsBonusVP: 0 };
 }
 
@@ -156,8 +180,7 @@ export const circuitModeLabel = (mode: CircuitMode) => CIRCUIT_MODES.find(item =
 
 /**
  * Rules pushed from a league epoch with "Apply Epoch" (`content/client-rules.json`). They replace the reward, VP,
- * End-game award and Draft-destination settings of every client game; the player picks timers and Circuit mode
- * (plus End-game VP when the epoch allows). The epoch's Circuit mode only governs League games.
+ * and Draft-destination settings of every client game; the player picks timers and Circuit mode.
  */
 export type ClientRulesFile = {
   appliedAt: string | null;
@@ -165,10 +188,10 @@ export type ClientRulesFile = {
   rules: {
     serverVP: Servers; nodeWinVP: number; mostCircuitsBonusVP: number; endGameAwards: EndGameAwards;
     noCircuitRewards: boolean; noTrailingRewards: boolean;
-    /** Missing in files applied before these switches existed: End-game VP on, no player choice. */
     endGameAwardsOn?: boolean; endGameAwardsPlayerChoice?: boolean;
-    /** Missing in older applies: Draft buys go to Discard. */
     draftToDrawTop?: boolean;
+    nodePowerVPTiers?: NodePowerVPTier[];
+    nodeWinMarginVP?: NodeWinMarginVP | null;
   } | null;
 };
 
@@ -177,12 +200,14 @@ export function withClientRules(setup: GameSetup, file: ClientRulesFile | null |
   if (!rules) return setup;
   return sanitizeGameSetup({
     ...setup,
-    serverVP: rules.serverVP, nodeWinVP: rules.nodeWinVP, mostCircuitsBonusVP: rules.mostCircuitsBonusVP,
+    serverVP: rules.serverVP, nodeWinVP: rules.nodeWinVP, mostCircuitsBonusVP: 0,
     endGameAwards: rules.endGameAwards, circuitRewards: !rules.noCircuitRewards,
     trailingRewards: !rules.noCircuitRewards && !rules.noTrailingRewards,
-    endGameAwardsPlayerChoice: rules.endGameAwardsPlayerChoice === true,
-    endGameAwardsOn: rules.endGameAwardsPlayerChoice === true ? setup.endGameAwardsOn : rules.endGameAwardsOn !== false,
+    endGameAwardsPlayerChoice: false,
+    endGameAwardsOn: false,
     draftToDrawTop: rules.draftToDrawTop === true,
+    nodePowerVPTiers: rules.nodePowerVPTiers,
+    nodeWinMarginVP: rules.nodeWinMarginVP,
   });
 }
 
@@ -190,17 +215,15 @@ export function loadGameSetup(): GameSetup {
   let stored: unknown = null;
   try { stored = JSON.parse(localStorage.getItem(SETUP_KEY) ?? 'null'); } catch { stored = null; }
   const value = (stored && typeof stored === 'object' ? stored : {}) as Record<string, unknown>;
-  // Player choices: timers, Circuit mode, and End-game VP when the epoch offers it. Every other rule comes from the epoch.
   const file = clientRules as ClientRulesFile;
   const own = sanitizeGameSetup({
     turnSeconds: value.turnSeconds, draftSeconds: value.draftSeconds,
     noLocations: value.noLocations, middleNodesOnly: value.middleNodesOnly,
-    endGameAwardsOn: typeof value.endGameAwardsOn === 'boolean' ? value.endGameAwardsOn : file?.rules?.endGameAwardsOn,
   });
   return withClientRules(own, file);
 }
 
 export function saveGameSetup(setup: GameSetup) {
-  const { turnSeconds, draftSeconds, noLocations, middleNodesOnly, endGameAwardsOn, endGameAwardsPlayerChoice } = setup;
-  localStorage.setItem(SETUP_KEY, JSON.stringify({ turnSeconds, draftSeconds, noLocations, middleNodesOnly, ...(endGameAwardsPlayerChoice ? { endGameAwardsOn } : {}) }));
+  const { turnSeconds, draftSeconds, noLocations, middleNodesOnly } = setup;
+  localStorage.setItem(SETUP_KEY, JSON.stringify({ turnSeconds, draftSeconds, noLocations, middleNodesOnly }));
 }

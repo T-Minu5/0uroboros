@@ -2,8 +2,9 @@
  * The browser platform: e-mail magic-link sign-in against the game server's /auth routes, sessions in localStorage,
  * reload-to-update, no store.
  */
-import type { AccountSummary } from '@0uroboros/protocol/messages';
-import type { AuthProvider, HostBridge, Platform, Session, StoreProvider, UpdateProvider } from './Platform';
+import type { AccountAvatar, AccountSummary } from '@0uroboros/protocol/messages';
+import type { AuthProvider, HostBridge, MePayload, Platform, Session, StoreProvider, UpdateProvider } from './Platform';
+import { savePlayerAvatar } from '../seatAvatars';
 
 const SESSION_KEY = 'ouroboros.session';
 
@@ -30,6 +31,8 @@ const storage = {
 export class WebAuth implements AuthProvider {
   readonly methods: AuthProvider['methods'];
   readonly signInNative?: () => Promise<Session>;
+  /** Present only under Vite `import.meta.env.DEV` — stripped from production client builds. */
+  readonly devSkipLogin?: () => Promise<Session>;
   private current: Session | null;
   private listeners = new Set<(session: Session | null) => void>();
   constructor(private readonly httpUrl: string, private readonly native?: Pick<HostBridge, 'nativeAuth' | 'nativeCredential'>) {
@@ -44,6 +47,13 @@ export class WebAuth implements AuthProvider {
       this.set(session);
       return session;
     };
+    if (import.meta.env.DEV) {
+      this.devSkipLogin = async () => {
+        const body = await this.call('POST', '/auth/dev-login', {}) as { session: string; account: AccountSummary };
+        this.applyAccount(body.session, body.account);
+        return this.current!;
+      };
+    }
   }
   session() { return this.current; }
   onChange(listener: (session: Session | null) => void) { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }
@@ -58,19 +68,33 @@ export class WebAuth implements AuthProvider {
     return body.message ?? 'Check your e-mail for the sign-in link.';
   }
 
-  /** The magic link redirects back to the client with `#session=<token>`; exchange it for the account and store it. */
+  async signup(username: string, email: string) {
+    const body = await this.call('POST', '/auth/signup', { username, email }) as { message?: string };
+    return body.message ?? 'Check your e-mail to confirm your account.';
+  }
+
+  async submitInterest(firstName: string, lastName: string, email: string) {
+    const body = await this.call('POST', '/auth/interest', { firstName, lastName, email }) as { message?: string };
+    return body.message ?? "Thanks — we'll be in touch when 0uroboros is ready to play.";
+  }
+
+  /** The magic / confirm link redirects back with `#session=<token>`; exchange it for the account and store it. */
   async completeSignIn() {
     const match = /[#&]session=([A-Za-z0-9_-]+)/.exec(location.hash);
     if (match) {
       history.replaceState(null, '', location.pathname + location.search);
-      const account = await this.me(match[1]!);
-      if (account) { this.set({ token: match[1]!, account }); return true; }
+      const me = await this.mePayload(match[1]!);
+      if (me) {
+        this.applyAccount(match[1]!, me.account);
+        return true;
+      }
       return false;
     }
     // Validate a stored session once per page load; a revoked or expired one signs the player out.
     if (this.current) {
-      const account = await this.me(this.current.token).catch(() => this.current!.account);
-      if (!account) this.set(null); else if (account.name !== this.current.account.name) this.set({ token: this.current.token, account });
+      const me = await this.mePayload(this.current.token).catch(() => null);
+      if (!me) this.set(null);
+      else this.applyAccount(this.current.token, me.account);
     }
     return false;
   }
@@ -78,9 +102,23 @@ export class WebAuth implements AuthProvider {
   async rename(name: string) {
     if (!this.current) throw new Error('Sign in first.');
     const body = await this.call('POST', '/auth/name', { name }, this.current.token) as { account: AccountSummary };
-    const session = { token: this.current.token, account: body.account };
-    this.set(session);
-    return session;
+    this.applyAccount(this.current.token, body.account);
+    return this.current!;
+  }
+
+  async setAvatar(avatar: AccountAvatar) {
+    if (!this.current) throw new Error('Sign in first.');
+    const body = await this.call('POST', '/auth/avatar', { avatar }, this.current.token) as { account: AccountSummary };
+    this.applyAccount(this.current.token, body.account);
+    return this.current!;
+  }
+
+  async fetchMe() {
+    if (!this.current) throw new Error('Sign in first.');
+    const me = await this.mePayload(this.current.token);
+    if (!me) throw new Error('Signed out.');
+    this.applyAccount(this.current.token, me.account);
+    return me;
   }
 
   async signOut() {
@@ -89,11 +127,32 @@ export class WebAuth implements AuthProvider {
     if (token) await this.call('POST', '/auth/sign-out', {}, token).catch(() => undefined);
   }
 
-  private async me(token: string): Promise<AccountSummary | null> {
+  private applyAccount(token: string, account: AccountSummary) {
+    const normalised: AccountSummary = {
+      id: account.id,
+      name: account.name,
+      email: account.email ?? null,
+      avatar: account.avatar ?? null,
+    };
+    if (normalised.avatar) savePlayerAvatar(normalised.avatar);
+    this.set({ token, account: normalised });
+  }
+
+  private async mePayload(token: string): Promise<MePayload | null> {
     const response = await fetch(`${this.httpUrl}/auth/me`, { headers: { authorization: `Bearer ${token}` } });
     if (response.status === 401) return null;
     if (!response.ok) throw new Error(`Sign-in check failed (${response.status}).`);
-    return ((await response.json()) as { account: AccountSummary }).account;
+    const body = await response.json() as MePayload;
+    return {
+      account: {
+        id: body.account.id,
+        name: body.account.name,
+        email: body.account.email ?? null,
+        avatar: body.account.avatar ?? null,
+      },
+      rating: body.rating ?? null,
+      seasonStats: body.seasonStats ?? null,
+    };
   }
 
   private async call(method: string, path: string, body: unknown, token?: string): Promise<unknown> {
@@ -110,7 +169,16 @@ export class WebAuth implements AuthProvider {
 function readSession(): Session | null {
   try {
     const parsed = JSON.parse(storage.get(SESSION_KEY) ?? 'null') as Session | null;
-    return parsed && typeof parsed.token === 'string' && parsed.account ? parsed : null;
+    if (!parsed || typeof parsed.token !== 'string' || !parsed.account) return null;
+    return {
+      token: parsed.token,
+      account: {
+        id: parsed.account.id,
+        name: parsed.account.name,
+        email: parsed.account.email ?? null,
+        avatar: parsed.account.avatar ?? null,
+      },
+    };
   } catch { return null; }
 }
 

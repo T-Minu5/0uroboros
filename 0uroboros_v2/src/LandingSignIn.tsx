@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { platform, type Session } from './platform';
+import { ProfileMenu } from './ProfileMenu';
 
 /**
- * Landing-only header control: native sign-in (Steam / Apple) or sign out. E-mail magic links are off until
- * mail is set up, so the web build shows nothing here and everyone plays as a guest.
+ * Landing header control: profile menu when signed in; native Steam / Apple when e-mail login is gated by LoginScreen.
  */
 export function LandingSignIn() {
   const host = platform();
   const [session, setSession] = useState<Session | null>(() => host.auth.session());
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const hasEmail = host.auth.methods.includes('email');
+  const hasNative = !!host.auth.signInNative;
 
   useEffect(() => host.auth.onChange(setSession), [host]);
 
@@ -21,13 +23,10 @@ export function LandingSignIn() {
     finally { setBusy(false); }
   };
 
-  if (session) {
-    return <div className='landing-auth'>
-      <span className='landing-auth-name' title={session.account.email ?? undefined}>{session.account.name}</span>
-      <button type='button' className='settings-toggle' onClick={() => void host.auth.signOut()}>Sign out</button>
-    </div>;
-  }
-  if (!host.auth.signInNative) return null;
+  if (session) return <ProfileMenu/>;
+
+  // Web e-mail sign-in is on LoginScreen; only native hosts still offer a header button here.
+  if (hasEmail || !hasNative) return null;
 
   return <div className='landing-auth'>
     <button type='button' className='settings-toggle' disabled={busy} onClick={() => void native()}>

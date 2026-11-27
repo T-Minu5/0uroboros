@@ -109,6 +109,9 @@
 .world-anchor .field-card.silenced-card{position:relative}
 .world-anchor .field-card.silenced-card>:not(.silenced-icon){filter:grayscale(1) brightness(.85)}
 .world-anchor .field-card .silenced-icon{position:absolute;z-index:6;top:-6px;right:-6px;width:18px;height:17px;pointer-events:none;filter:drop-shadow(0 1px 2px #000c)}
+.world-anchor .field-card .activate-badge{position:absolute;z-index:7;left:-4px;top:-4px;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #000a;pointer-events:auto}
+.world-anchor .field-card .activate-badge.is-ready{background:#2dd4a8;cursor:pointer}
+.world-anchor .field-card .activate-badge.is-spent{background:#64748b;opacity:.55;pointer-events:none}
 /* The drag ghost holds the peak of the hover. */
 .pointer-card-host{position:fixed;left:0;top:0;width:0;height:0;z-index:1000;pointer-events:none;transform:none!important}
 .world-anchor .field-card.pointer-card{position:fixed;margin:0;z-index:1000;pointer-events:none;transition:none;animation:none;opacity:1;cursor:grabbing;will-change:transform}
