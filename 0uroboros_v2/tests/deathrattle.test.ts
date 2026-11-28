@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { describeCard } from '@0uroboros/engine/effects/catalog';
 import { scoreCard } from '@0uroboros/engine/authoring/cardBudget';
-import { validateContent, createDefaultContent, type AuthoredCard, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
+import { compileContent, normalizeDocument, validateContent, createDefaultContent, type AuthoredCard, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
+import authored from '../content/authored-content.json';
+
+const liveContent = compileContent(normalizeDocument((authored as { document: ContentDocument }).document));
+const liveCard = (name: string): Card =>
+  structuredClone(liveContent.cards.find(card => card.name === name)!);
 
 const pad = (id: string, extra: Partial<Card> = {}): Card =>
   ({ ...starterCards[0], id, definitionId: id, name: id, power: 2, onReveal: [], ...extra });
@@ -19,10 +24,11 @@ function finish(game: RuntimeSession) {
   }
 }
 
-function session(): RuntimeSession {
+function session(content?: typeof liveContent): RuntimeSession {
   const game = createSession({
     carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true,
     random: seededRandom(11), aiSeats: [], midCycleDraw: false, noLocations: true, noCircuitRewards: true,
+    ...(content ? { content } : {}),
   });
   game.state.nodeOrder = [0, 1, 2, 3, 4];
   game.state.players.forEach((player, seat) => {
@@ -211,6 +217,64 @@ describe('Deathrattle', () => {
     }));
     expect(game.state.players[1].wallet).toBe(4);
     expect(game.state.trash.some(card => card.id === 'hand-victim')).toBe(true);
+  });
+
+  it.each(['hand', 'board'] as const)('resolves every Recycle Bot effect when trashed from %s', origin => {
+    const game = session(liveContent);
+    const recycleBot = liveCard('Recycle Bot');
+    if (origin === 'hand') {
+      game.state.players[1].hand = [recycleBot];
+    } else {
+      play(game, recycleBot, 0, 1);
+    }
+
+    play(game, pad(`recycle-trasher-${origin}`, {
+      onReveal: [origin === 'hand'
+        ? {
+          action: 'trashCards',
+          amount: 1,
+          target: { type: 'card', who: 'opponent', where: 'hand' },
+        }
+        : {
+          action: 'trashCard',
+          target: { type: 'card', who: 'opponent', where: 'board' },
+          pick: { mode: 'first' },
+        }],
+    }));
+
+    expect(game.state.trash).toContain(recycleBot);
+    expect(recycleBot.powerDelta).toBe(1);
+    expect(game.state.players[1].wallet).toBe(2);
+    expect(game.state.players[1].discard.some(card => card.definitionId === 'card-h8pio21e')).toBe(true);
+  });
+
+  it.each(['hand', 'board'] as const)('lets Shyte-Scraper react when trashed from %s', origin => {
+    const game = session(liveContent);
+    const ally = pad(`scraper-ally-${origin}`, { power: 2 });
+    play(game, ally, 0, 1);
+    const scraper = liveCard('Shyte-Scraper');
+    if (origin === 'hand') {
+      game.state.players[1].hand = [scraper];
+    } else {
+      play(game, scraper, 1, 1);
+    }
+
+    play(game, pad(`scraper-trasher-${origin}`, {
+      onReveal: [origin === 'hand'
+        ? {
+          action: 'trashCards',
+          amount: 1,
+          target: { type: 'card', who: 'opponent', where: 'hand' },
+        }
+        : {
+          action: 'trashCard',
+          target: { type: 'card', who: 'opponent', where: 'board' },
+          pick: { mode: 'weakest' },
+        }],
+    }));
+
+    expect(game.state.trash).toContain(scraper);
+    expect(ally.powerDelta).toBe(1);
   });
 
   it('fires when destroyed or trashed from Discard', () => {

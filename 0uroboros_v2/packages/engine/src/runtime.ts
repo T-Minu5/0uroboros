@@ -421,6 +421,8 @@ type EffectContext = {
   scope: Scope;
   /** The resolving card, or a stand-in for a Location or Circuit; its owner is the controller. */
   source: Deployment;
+  /** Deathrattle source has already moved to Trash/Destroyed, but may still modify itself. */
+  departedSource?: boolean;
   /** The Location's Node (Location scopes). */
   node?: number;
   /** The Node's winner when the list started (Location scopes); null on a tie. */
@@ -3033,6 +3035,18 @@ export class RuntimeSession {
     const { card } = ctx.source;
     if (target.relation === "self") {
       if (step.action === "trashCard") return this.trashSelf(ctx);
+      if (ctx.departedSource && step.action === "changePower") {
+        if (!Number.isInteger(step.amount)) throw new Error("Card Power modifier must be an integer.");
+        const before = this.livePower(card);
+        const after = Math.max(cardPowerFloor(card), before + step.amount!);
+        this.applyPowerDelta(card, after - this.printedPower(card));
+        this.recalculate();
+        this.refreshScores();
+        return this.event("power", `${card.name}: ${card.name} Power ${before} → ${after}.`, {
+          ...this.base(ctx), targetCardId: card.id, targetOwner: ctx.source.owner,
+          amount: after - before, before, after,
+        });
+      }
       const self = this.state.nodes[ctx.source.node]?.cards[ctx.source.owner].includes(ctx.source) ? ctx.source : null;
       if (step.action === "moveCard") {
         if (!self) return this.noTarget(ctx, step);
@@ -3528,7 +3542,7 @@ export class RuntimeSession {
     const cause = hook.cause ?? "either";
     if (cause === "destroy" && zone !== "destroyed") return;
     if (cause === "trash" && zone !== "trash") return;
-    const ctx = this.cardContext(placement);
+    const ctx: EffectContext = { ...this.cardContext(placement), departedSource: true };
     const steps = this.steps(hook.effects, "card");
     if (!steps.length) return;
     this.queue.unshift(...steps.map(step => () => this.resolveStep(ctx, step)));

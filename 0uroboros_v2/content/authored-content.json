@@ -1,5 +1,5 @@
 {
-  "revision": 1794,
+  "revision": 1800,
   "document": {
     "version": 3,
     "cards": [
@@ -6908,16 +6908,7 @@
             "amount": 2
           }
         ],
-        "onCollapse": [
-          {
-            "action": "draw",
-            "target": {
-              "type": "player",
-              "who": "self"
-            },
-            "amount": 1
-          }
-        ],
+        "onCollapse": [],
         "ephemeral": true
       },
       {
@@ -7279,7 +7270,7 @@
         "cost": 3,
         "power": 1,
         "art": "/assets/card_art/uploads/trashbot.png",
-        "effect": "When Trashed: +1 Power to this card and +2 Crypto. Put Reclaimed Parts in your discard pile.",
+        "effect": "+1 Crypto. When Trashed: +1 Power to this and +2 Crypto. Put Reclaimed Parts in your discard pile.",
         "onReveal": [],
         "deathrattle": {
           "cause": "trash",
@@ -7477,7 +7468,7 @@
         "cost": 2,
         "power": 1,
         "art": "/assets/card_art/uploads/trashware.png",
-        "effect": "Gain a Scrap-bot in your hand",
+        "effect": "Gain a Shyte-Scraper in your hand",
         "onReveal": [
           {
             "action": "gainCard",
@@ -7496,7 +7487,7 @@
       {
         "id": "card-dqvvftlg",
         "definitionId": "card-dqvvftlg",
-        "name": "Scrap-bot",
+        "name": "Shyte-Scraper",
         "pool": "Base",
         "type": "Character",
         "cardClass": "Utility",
@@ -7505,7 +7496,7 @@
         "cost": 0,
         "power": 1,
         "art": "/assets/card_art/uploads/scrap-bot.png",
-        "effect": "+1 Card. When trash, +1 Power to one of your cards",
+        "effect": "+1 Crypto. When trash, +1 Power to one of your cards",
         "onReveal": [
           {
             "action": "gainCrypto",

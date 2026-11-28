@@ -24,7 +24,7 @@ type CardHooks = {
   ifs?: Card['ifs'];
   /** Once-per-game Activate ability formulas. */
   activate?: EffectStep[];
-  /** Deathrattle package when this revealed board card is destroyed and/or trashed. */
+  /** Deathrattle package when this card is destroyed/trashed from a supported zone. */
   deathrattle?: { cause: typeof DEATHRATTLE_CAUSES[number]; effects: EffectStep[] };
 };
 export type AuthoredCard = Omit<Card, keyof CardHooks> & CardHooks & {

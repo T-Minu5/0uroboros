@@ -82,7 +82,7 @@ export type PowerSource = typeof POWER_SOURCES[number];
 /** When a revealed board card's Deathrattle package may fire. */
 export const DEATHRATTLE_CAUSES = ['destroy', 'trash', 'either'] as const;
 export type DeathrattleCause = typeof DEATHRATTLE_CAUSES[number];
-/** Effects that resolve when this revealed board card is destroyed and/or trashed. */
+/** Effects that resolve when this card is destroyed and/or trashed from a supported zone. */
 export type CardDeathrattle = {
   cause: DeathrattleCause;
   effects: readonly AnyEffect[];
@@ -110,8 +110,8 @@ export type Card = {
   onReveal?: readonly AnyEffect[];
   onCollapse?: readonly AnyEffect[];
   /**
-   * Deathrattle: when this copy leaves the board while revealed into Destroyed and/or Trash
-   * (`cause`), run `effects` once. Does not fire off-board, unrevealed, Merge absorb, or cleanup.
+   * Deathrattle: when this copy is destroyed/trashed from hand or Discard, or leaves the board
+   * while revealed, run `effects` once. Does not fire from deck, unrevealed board, Merge, or cleanup.
    */
   deathrattle?: CardDeathrattle;
   /** Card Ongoing: reactive rules while revealed (except whenPlayed/Power-threshold listeners, silenced by Location suppressOngoing). */
