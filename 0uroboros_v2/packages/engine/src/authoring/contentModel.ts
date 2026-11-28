@@ -1,4 +1,4 @@
-import { expandDeck, starterEffects, CARD_CLASSES, POWER_SOURCES, DEFAULT_STARTING_DECK, MIN_STARTING_DECK_SIZE, VP_CLASSES, type Card, type CardClass, type DeckEntry, type LegacyEffect } from '../game';
+import { expandDeck, starterEffects, CARD_CLASSES, DEATHRATTLE_CAUSES, POWER_SOURCES, DEFAULT_STARTING_DECK, MIN_STARTING_DECK_SIZE, VP_CLASSES, type Card, type CardClass, type DeckEntry, type LegacyEffect } from '../game';
 import { EVALUATION_ALL_CARDS, EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_VP_CARDS, EVALUATION_CRYPTO_CARDS, DRAFT_OFFER_COUNT, cardGainsCrypto } from '../evaluationMarket';
 import { EVALUATION_LOCATIONS, EVALUATION_CIRCUIT_REWARDS, type EvaluationLocation, type CircuitRewardDefinition } from '../content';
 import { CARD_ART_PLACEHOLDER } from '../cardArtwork';
@@ -24,6 +24,8 @@ type CardHooks = {
   ifs?: Card['ifs'];
   /** Once-per-game Activate ability formulas. */
   activate?: EffectStep[];
+  /** Deathrattle package when this revealed board card is destroyed and/or trashed. */
+  deathrattle?: { cause: typeof DEATHRATTLE_CAUSES[number]; effects: EffectStep[] };
 };
 export type AuthoredCard = Omit<Card, keyof CardHooks> & CardHooks & {
   pool: CardPool;
@@ -274,7 +276,7 @@ export function validateContent(value: unknown): string[] {
   cards.forEach((item, index) => {
     const p = `cards[${index}]`;
     if (!record(item)) { errors.push(`${p}: expected a card object`); return; }
-    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'activate', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
+    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'activate', 'deathrattle', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
     requiredId(item.id, `${p}.id`, errors);
     if (item.definitionId !== undefined) requiredId(item.definitionId, `${p}.definitionId`, errors);
     requiredText(item.name, `${p}.name`, errors, 200);
@@ -307,6 +309,16 @@ export function validateContent(value: unknown): string[] {
     else if (item.foreignBank === true && !integer(item.duration, 1, 100)) errors.push(`${p}.foreignBank: only valid when duration is set`);
     if ((Array.isArray(item.schedule) && item.schedule.length > 0 || Array.isArray(item.recurring) && item.recurring.length > 0) && !integer(item.duration, 1, 100)) errors.push(`${p}.duration: schedule and recurring effects require a duration`);
     for (const hook of ['onReveal', 'onCollapse', 'recurring', 'activate']) if (item[hook] !== undefined) steps(item[hook], `${p}.${hook}`, 'card');
+    if (item.deathrattle !== undefined) {
+      if (!record(item.deathrattle)) errors.push(`${p}.deathrattle: expected { cause, effects }`);
+      else {
+        const cause = item.deathrattle.cause;
+        if (!(DEATHRATTLE_CAUSES as readonly unknown[]).includes(cause)) {
+          errors.push(`${p}.deathrattle.cause: expected destroy, trash, or either`);
+        }
+        steps(item.deathrattle.effects, `${p}.deathrattle.effects`, 'card');
+      }
+    }
     if (item.triggers !== undefined) {
       if (!Array.isArray(item.triggers) || item.triggers.length > 20) errors.push(`${p}.triggers: expected up to 20 Ongoing rules`);
       else item.triggers.forEach((trigger: unknown, at: number) => {

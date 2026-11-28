@@ -169,7 +169,7 @@ describe("live Crypto cards", () => {
     const payout = (cardName: string) => cryptoPayout(name(cardName), liveContext(2));
     expect(payout("Crypto-Binary")).toBe(2);
     expect(payout("Crypto-Cycle")).toBe(3);
-    expect(payout("Crypt-Cache")).toBe(5);
+    expect(payout("Crypto-Caché")).toBe(5);
     expect(payout("Crypto-Heist")).toBe(2);
     expect(payout("Crypto-Alchemist")).toBeCloseTo((1 + 2 + 3 + 5) / 4, 5);
     expect(payout("Crypto-Shyte")).toBe(1);
@@ -184,12 +184,12 @@ describe("live Crypto cards", () => {
     }
   });
 
-  it("opens on a 3-payer, then a 5-payer, with a 2-payer as the cheaper fallback", () => {
+  it("opens on the strongest affordable Crypto package", () => {
     const options = ["Crypto-Cycle", "Crypto-Binary", "Slash-Dot"].map(liveOption);
-    expect(planDraft(options, 6, DEFAULT_STRATEGY, liveContext(1))).toEqual(["Crypto-Cycle"]);
+    expect(planDraft(options, 6, DEFAULT_STRATEGY, liveContext(1))).toEqual(["Crypto-Binary", "Crypto-Binary"]);
     expect(planDraft(["Crypto-Binary", "Slash-Dot"].map(liveOption), 5, DEFAULT_STRATEGY, liveContext(1))).toContain("Crypto-Binary");
     const withCycle = [...liveDeck, { ...name("Crypto-Cycle"), id: "cycle#owned" }];
-    expect(planDraft(["Crypt-Cache", "Crypto-Cycle"].map(liveOption), 9, DEFAULT_STRATEGY, liveContext(2, withCycle))).toContain("Crypt-Cache");
+    expect(planDraft(["Crypto-Caché", "Crypto-Cycle"].map(liveOption), 9, DEFAULT_STRATEGY, liveContext(2, withCycle))).toContain("Crypto-Caché");
   });
 
   it("keeps Crypto-Shyte while the hand needs its Crypto, and trashes it once denser payers cover it", () => {
@@ -200,7 +200,7 @@ describe("live Crypto cards", () => {
     const withCycle = [...liveDeck, { ...name("Crypto-Cycle"), id: "cycle#owned" }];
     expect(thinningPicks(hand, DEFAULT_STRATEGY, liveContext(2, withCycle), 2)).toEqual([]);
     // One 5-payer stands in for the Shytes: every one that leaves raises Crypto per hand.
-    const withCache = [...liveDeck, { ...name("Crypt-Cache"), id: "cache#owned" }];
+    const withCache = [...liveDeck, { ...name("Crypto-Caché"), id: "cache#owned" }];
     expect(thinningPicks(shytes, DEFAULT_STRATEGY, liveContext(2, withCache), 7).map(card => card.name)).toEqual(Array(7).fill("Crypto-Shyte"));
     expect(cryptoPerHand(withCache.filter(card => card.name !== "Crypto-Shyte"), liveContext(2))).toBeGreaterThan(cryptoPerHand(withCache, liveContext(2)));
     const withTwoCycles = [...withCycle, { ...name("Crypto-Cycle"), id: "cycle#owned-2" }];
@@ -208,10 +208,10 @@ describe("live Crypto cards", () => {
   });
 
   it("counts a dense payer as the Shytes it replaces when drafting", () => {
-    const options = ["Crypt-Cache", "Crypto-Binary"].map(liveOption);
-    expect(planDraft(options, 9, DEFAULT_STRATEGY, liveContext(6))).toContain("Crypt-Cache");
-    expect(draftScore(name("Crypt-Cache"), DEFAULT_STRATEGY, liveContext(6)))
-      .toBeGreaterThan(draftScore(name("Crypt-Cache"), DEFAULT_STRATEGY, liveContext(6, liveDeck.filter(card => card.name !== "Crypto-Shyte"))));
+    const options = ["Crypto-Caché", "Crypto-Binary"].map(liveOption);
+    expect(planDraft(options, 9, DEFAULT_STRATEGY, liveContext(6))).toContain("Crypto-Caché");
+    expect(draftScore(name("Crypto-Caché"), DEFAULT_STRATEGY, liveContext(6)))
+      .toBeGreaterThan(draftScore(name("Crypto-Caché"), DEFAULT_STRATEGY, liveContext(6, liveDeck.filter(card => card.name !== "Crypto-Shyte"))));
   });
 
   it("reads net Crypto through optional payments, as on Chrome Mitchell", () => {
@@ -219,7 +219,7 @@ describe("live Crypto cards", () => {
   });
 
   it("deploys Crypto with Power, Ongoing or a better reveal, and holds plain coins for the Draft", () => {
-    for (const cardName of ["Crypto-Heist", "Crypto-Vault", "Crypto-Archangel", "Crypto-Shyte", "Crypt-Cache"]) expect(cryptoPlays(name(cardName)), cardName).toBe(true);
+    for (const cardName of ["Crypto-Heist", "Crypto-Vault", "Crypto-Archangel", "Crypto-Shyte", "Crypto-Caché"]) expect(cryptoPlays(name(cardName)), cardName).toBe(true);
     expect(cryptoPlays(byId("byte-coin"))).toBe(false);
     expect(cryptoPlays(byId("mega-cache"))).toBe(false);
   });

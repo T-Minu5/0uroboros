@@ -1,0 +1,2730 @@
+{
+  "gameId": "game-mwzkl1s0",
+  "version": 49,
+  "startedAt": "2026-11-27T22:57:01.188Z",
+  "finished": false,
+  "notes": [
+    "Cycle 1: VP 2-3 (human-me), Servers 3500/3500, Locations won 2-3, Draft wallets 10/9. Human bought nothing; I bought Slash-Dot, Slash-Dot.",
+    "Cycle 2: VP 5-6 (human-me), Servers 3500/3500, Locations won 3-2, Draft wallets 10/11. Human bought Arachnid, Nyx Luna; I bought nothing.",
+    "Observation: the human already owns 2 Chaos cards by Cycle 2 - an early-aggression line. Watch my Servers.",
+    "Cycle 3: VP 8-9 (human-me), Servers 3500/3500, Locations won 2-3, Draft wallets 9/8. Human bought Recycle Regression; I bought Crypto-Canary, Crypto-Canary.",
+    "Observation: the human already owns 2 Chaos cards by Cycle 3 - an early-aggression line. Watch my Servers."
+  ],
+  "report": {
+    "strategyVersion": 49,
+    "strategyExperiment": null,
+    "cycle": 4,
+    "phase": "runtime",
+    "winner": null,
+    "endedReason": null,
+    "finalVP": [
+      8,
+      9
+    ],
+    "servers": [
+      3500,
+      3500
+    ],
+    "finalScore": [
+      {
+        "total": 8,
+        "vpCards": [],
+        "ownedDeck": [
+          {
+            "id": "0:acquired-12",
+            "definitionId": "card-b6g3cr8i",
+            "name": "Recycle Bot",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": false,
+            "cost": 3,
+            "power": 1,
+            "art": "/assets/card_art/uploads/trashbot.png",
+            "effect": "When Trashed: +1 Power to this card and +2 Crypto. Put Reclaimed Parts in your discard pile.",
+            "onReveal": [],
+            "deathrattle": {
+              "cause": "trash",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board",
+                    "relation": "self"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "choose"
+                  }
+                },
+                {
+                  "action": "gainCrypto",
+                  "target": {
+                    "type": "player",
+                    "who": "self"
+                  },
+                  "amount": 2
+                },
+                {
+                  "action": "gainCard",
+                  "target": {
+                    "type": "zone",
+                    "who": "self",
+                    "zone": "discard"
+                  },
+                  "amount": 1,
+                  "cardIds": [
+                    "card-h8pio21e"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "0:night-scythe-1",
+            "definitionId": "night-scythe",
+            "name": "Night Scythe",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/utility/night-scythe.png",
+            "effect": "+1 Crypto. You may trash 1 card from your hand. ",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 1,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Trim runtime code for stronger routines."
+          },
+          {
+            "id": "0:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:card-0i0yppbk-1",
+            "definitionId": "card-0i0yppbk",
+            "name": "Dumpster Fire",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": false,
+            "cost": 5,
+            "power": 2,
+            "art": "/assets/card_art/uploads/dumpster-fire.png",
+            "effect": "+1 Power for each card in the Trash.",
+            "onReveal": [],
+            "powerSource": "trash",
+            "basePower": 0
+          },
+          {
+            "id": "0:opulent-void-1",
+            "definitionId": "opulent-void",
+            "name": "Opulent Void",
+            "type": "Character",
+            "cost": 4,
+            "art": "/assets/card_art/base cards/utility/opulent-void.png",
+            "effect": "You may trash 1-3 Cards from your hand.  +2 Crypto.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 3,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "min": 1,
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Purify the runtime by offloading obsolete code for stronger routines."
+          },
+          {
+            "id": "0:acquired-7",
+            "definitionId": "nyx-luna",
+            "name": "Nyx Luna",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/chaos cards/attack/nyx-luna.png",
+            "effect": "Drain -60 Backup. +1 Crypto.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 60,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "backup"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Slip through the night and strike opponent's backup server."
+          },
+          {
+            "id": "0:acquired-6",
+            "definitionId": "card-tnat5oln",
+            "name": "Arachnid",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 6,
+            "power": 0,
+            "art": "/assets/card_art/uploads/arachnid.png",
+            "effect": "Place a Widow Maker on the enemy's side on this node.",
+            "onReveal": [
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "opponent",
+                "cardId": "card-qdv3299k"
+              }
+            ]
+          },
+          {
+            "id": "0:card-3r8a0mjs-1",
+            "definitionId": "card-3r8a0mjs",
+            "name": "Trashware",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": false,
+            "cost": 2,
+            "power": 1,
+            "art": "/assets/card_art/uploads/trashware.png",
+            "effect": "Gain a Scrap-bot in your hand",
+            "onReveal": [
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "hand"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-dqvvftlg"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Character",
+            "art": "/assets/card_art/uploads/trash-collector.png",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "id": "0:trash-collector-1",
+            "definitionId": "trash-collector",
+            "name": "The Trash Man",
+            "power": 8,
+            "cost": 6,
+            "effect": "+2 Crypto. Ongoing: When a card is trashed, +1 Card, +1 Power to this card.",
+            "cardClass": "Utility",
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "cardTrashedThisCycle",
+                "then": [
+                  {
+                    "action": "changePower",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "self"
+                    },
+                    "amount": 1,
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  },
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 8,
+            "basePower": 0
+          },
+          {
+            "id": "0:card-xfn2yxwc-1",
+            "definitionId": "card-xfn2yxwc",
+            "name": "Dumpster Dive",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": false,
+            "cost": 4,
+            "power": 2,
+            "art": "/assets/card_art/uploads/dumpster-diver.png",
+            "effect": "Place a card from the shared Trash onto this Node. +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "placeCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "trash"
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "0:generated-8",
+            "definitionId": "card-dqvvftlg",
+            "name": "Scrap-bot",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/scrap-bot.png",
+            "effect": "+1 Card. When trash, +1 Power to one of your cards",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "deathrattle": {
+              "cause": "trash",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "random"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "1:card-0i0yppbk-1",
+            "definitionId": "card-0i0yppbk",
+            "name": "Dumpster Fire",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": false,
+            "cost": 5,
+            "power": 2,
+            "art": "/assets/card_art/uploads/dumpster-fire.png",
+            "effect": "+1 Power for each card in the Trash.",
+            "onReveal": [],
+            "powerSource": "trash",
+            "basePower": 0
+          },
+          {
+            "id": "1:card-xfn2yxwc-1",
+            "definitionId": "card-xfn2yxwc",
+            "name": "Dumpster Dive",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": false,
+            "cost": 4,
+            "power": 2,
+            "art": "/assets/card_art/uploads/dumpster-diver.png",
+            "effect": "Place a card from the shared Trash onto this Node. +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "placeCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "trash"
+                },
+                "pick": {
+                  "mode": "random"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "id": "0:generated-4",
+            "definitionId": "card-dqvvftlg",
+            "name": "Scrap-bot",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/scrap-bot.png",
+            "effect": "+1 Card. When trash, +1 Power to one of your cards",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "deathrattle": {
+              "cause": "trash",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "random"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "cardVP": 0,
+        "locationVP": 7,
+        "circuitVP": 1,
+        "effectVP": 0,
+        "destructionVP": 0,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 10,
+              "vp": 1
+            },
+            {
+              "exceedsPower": 15,
+              "vp": 0
+            }
+          ]
+        }
+      },
+      {
+        "total": 9,
+        "vpCards": [],
+        "ownedDeck": [
+          {
+            "id": "1:acquired-2",
+            "definitionId": "slash-dot",
+            "name": "Slash-Dot",
+            "type": "Character",
+            "cost": 4,
+            "art": "/assets/card_art/base cards/action/slash-dot.png",
+            "effect": "+3 Cards. If you win this Node, +1 Crypto.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "draw",
+                "amount": 3,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Action",
+            "ifs": [
+              {
+                "kind": "nodeOutcome",
+                "outcome": "win",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 1,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:acquired-11",
+            "definitionId": "crypto-canary",
+            "name": "Crypto-Canary",
+            "type": "Crypto",
+            "power": 1,
+            "cost": 2,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/crypto-canary.png",
+            "effect": "On Reveal: +1 Crypto. Ongoing: If the enemy accesses your deck or hand +2 Crypto. Can move once a Cycle.",
+            "selfMove": "cycle",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "listenAccess",
+                "whose": "enemyAccessesYours",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:acquired-10",
+            "definitionId": "crypto-canary",
+            "name": "Crypto-Canary",
+            "type": "Crypto",
+            "power": 1,
+            "cost": 2,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/crypto-canary.png",
+            "effect": "On Reveal: +1 Crypto. Ongoing: If the enemy accesses your deck or hand +2 Crypto. Can move once a Cycle.",
+            "selfMove": "cycle",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "listenAccess",
+                "whose": "enemyAccessesYours",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:acquired-3",
+            "definitionId": "slash-dot",
+            "name": "Slash-Dot",
+            "type": "Character",
+            "cost": 4,
+            "art": "/assets/card_art/base cards/action/slash-dot.png",
+            "effect": "+3 Cards. If you win this Node, +1 Crypto.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "draw",
+                "amount": 3,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Action",
+            "ifs": [
+              {
+                "kind": "nodeOutcome",
+                "outcome": "win",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 1,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:night-scythe-1",
+            "definitionId": "night-scythe",
+            "name": "Night Scythe",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/utility/night-scythe.png",
+            "effect": "+1 Crypto. You may trash 1 card from your hand. ",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 1,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Trim runtime code for stronger routines."
+          },
+          {
+            "id": "1:opulent-void-1",
+            "definitionId": "opulent-void",
+            "name": "Opulent Void",
+            "type": "Character",
+            "cost": 4,
+            "art": "/assets/card_art/base cards/utility/opulent-void.png",
+            "effect": "You may trash 1-3 Cards from your hand.  +2 Crypto.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 3,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "min": 1,
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Purify the runtime by offloading obsolete code for stronger routines."
+          },
+          {
+            "type": "Character",
+            "art": "/assets/card_art/uploads/trash-collector.png",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "id": "1:trash-collector-1",
+            "definitionId": "trash-collector",
+            "name": "The Trash Man",
+            "power": 8,
+            "cost": 6,
+            "effect": "+2 Crypto. Ongoing: When a card is trashed, +1 Card, +1 Power to this card.",
+            "cardClass": "Utility",
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "cardTrashedThisCycle",
+                "then": [
+                  {
+                    "action": "changePower",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "self"
+                    },
+                    "amount": 1,
+                    "pick": {
+                      "mode": "choose"
+                    }
+                  },
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 8,
+            "basePower": 0
+          },
+          {
+            "id": "1:card-3r8a0mjs-1",
+            "definitionId": "card-3r8a0mjs",
+            "name": "Trashware",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": false,
+            "cost": 2,
+            "power": 1,
+            "art": "/assets/card_art/uploads/trashware.png",
+            "effect": "Gain a Scrap-bot in your hand",
+            "onReveal": [
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "hand"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-dqvvftlg"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:generated-1",
+            "definitionId": "card-dqvvftlg",
+            "name": "Scrap-bot",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/scrap-bot.png",
+            "effect": "+1 Card. When trash, +1 Power to one of your cards",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "deathrattle": {
+              "cause": "trash",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "random"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "1:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:generated-5",
+            "definitionId": "card-dqvvftlg",
+            "name": "Scrap-bot",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/scrap-bot.png",
+            "effect": "+1 Card. When trash, +1 Power to one of your cards",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "deathrattle": {
+              "cause": "trash",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "random"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "1:generated-9",
+            "definitionId": "card-dqvvftlg",
+            "name": "Scrap-bot",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "art": "/assets/card_art/uploads/scrap-bot.png",
+            "effect": "+1 Card. When trash, +1 Power to one of your cards",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "deathrattle": {
+              "cause": "trash",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "random"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "1:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          },
+          {
+            "id": "1:crypto-shyte-4",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host."
+          }
+        ],
+        "cardVP": 0,
+        "locationVP": 8,
+        "circuitVP": 1,
+        "effectVP": 0,
+        "destructionVP": 0,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 10,
+              "vp": 1
+            },
+            {
+              "exceedsPower": 15,
+              "vp": 0
+            }
+          ]
+        }
+      }
+    ],
+    "marketVp": [
+      0,
+      0
+    ],
+    "purchases": [
+      {
+        "cycle": 1,
+        "owner": 1,
+        "definitionId": "slash-dot",
+        "name": "Slash-Dot",
+        "category": "Base",
+        "cost": 4,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 1,
+        "definitionId": "slash-dot",
+        "name": "Slash-Dot",
+        "category": "Base",
+        "cost": 4,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 0,
+        "definitionId": "card-tnat5oln",
+        "name": "Arachnid",
+        "category": "Chaos",
+        "cost": 6,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 0,
+        "definitionId": "nyx-luna",
+        "name": "Nyx Luna",
+        "category": "Chaos",
+        "cost": 2,
+        "vp": 0
+      },
+      {
+        "cycle": 3,
+        "owner": 1,
+        "definitionId": "crypto-canary",
+        "name": "Crypto-Canary",
+        "category": "Crypto",
+        "cost": 2,
+        "vp": 0
+      },
+      {
+        "cycle": 3,
+        "owner": 1,
+        "definitionId": "crypto-canary",
+        "name": "Crypto-Canary",
+        "category": "Crypto",
+        "cost": 2,
+        "vp": 0
+      },
+      {
+        "cycle": 3,
+        "owner": 0,
+        "definitionId": "card-b6g3cr8i",
+        "name": "Recycle Bot",
+        "category": "Base",
+        "cost": 3,
+        "vp": 0
+      }
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "vp": [
+          2,
+          3
+        ],
+        "servers": [
+          3500,
+          3500
+        ],
+        "wallet": [
+          10,
+          9
+        ],
+        "locationsWon": [
+          2,
+          3
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          }
+        ],
+        "circuit": null,
+        "particleNode": 0,
+        "particleWinner": 1,
+        "deckSize": [
+          9,
+          10
+        ],
+        "market": [
+          {
+            "id": "card-qzq05qzx",
+            "name": "Access Binding",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "slash-dot",
+            "name": "Slash-Dot",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "koppy-kat",
+            "name": "Koppy-Kat",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "rezz-rizz",
+            "name": "Rezz-Rizz",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-t8s915o7",
+            "name": "Bitten Brittin",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "subroutine_succubus",
+            "name": "Subroutine Succubus",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-099bvoal",
+            "name": "i0N",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 2,
+        "vp": [
+          5,
+          6
+        ],
+        "servers": [
+          3500,
+          3500
+        ],
+        "wallet": [
+          10,
+          11
+        ],
+        "locationsWon": [
+          3,
+          2
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          }
+        ],
+        "circuit": null,
+        "particleNode": 0,
+        "particleWinner": 1,
+        "deckSize": [
+          9,
+          12
+        ],
+        "market": [
+          {
+            "id": "salem-surge",
+            "name": "Salem Surge ",
+            "category": "Base",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-k9xwj1ac",
+            "name": "Bug Basher",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-tnat5oln",
+            "name": "Arachnid",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "qubit-kid",
+            "name": "The Qubit Kid",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "nyx-luna",
+            "name": "Nyx Luna",
+            "category": "Chaos",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-rkztivvr",
+            "name": "The Tuathal Kill",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-55s9aexv",
+            "name": "Sun Scythe",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-soulvmyc",
+            "name": "R.0.1. Matrix",
+            "category": "VP",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 3,
+        "vp": [
+          8,
+          9
+        ],
+        "servers": [
+          3500,
+          3500
+        ],
+        "wallet": [
+          9,
+          8
+        ],
+        "locationsWon": [
+          2,
+          3
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          }
+        ],
+        "circuit": null,
+        "particleNode": 1,
+        "particleWinner": 1,
+        "deckSize": [
+          14,
+          13
+        ],
+        "market": [
+          {
+            "id": "card-xfn2yxwc",
+            "name": "Dumpster Dive",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-b6g3cr8i",
+            "name": "Recycle Bot",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "kim-dracula",
+            "name": "Kim Dracula",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "crypto-canary",
+            "name": "Crypto-Canary",
+            "category": "Crypto",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-qvwrh5kf",
+            "name": "Crimson Brujo",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "iterative-incubus",
+            "name": "Iterative Incubus",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-y2pvqyqx",
+            "name": "Bella the Blinding",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "basic-encryption",
+            "name": "Basic Encryption",
+            "category": "VP",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "decks": [
+      {
+        "card-b6g3cr8i": 1,
+        "night-scythe": 1,
+        "crypto-shyte": 2,
+        "card-0i0yppbk": 2,
+        "opulent-void": 1,
+        "nyx-luna": 1,
+        "card-tnat5oln": 1,
+        "card-3r8a0mjs": 1,
+        "trash-collector": 1,
+        "card-xfn2yxwc": 2,
+        "card-dqvvftlg": 2
+      },
+      {
+        "slash-dot": 2,
+        "crypto-shyte": 4,
+        "crypto-canary": 2,
+        "night-scythe": 1,
+        "opulent-void": 1,
+        "trash-collector": 1,
+        "card-3r8a0mjs": 1,
+        "card-dqvvftlg": 3
+      }
+    ],
+    "aiSeats": [
+      1
+    ],
+    "telemetry": {
+      "events": 715,
+      "drainDealt": [
+        0,
+        0
+      ],
+      "restoreDone": [
+        0,
+        0
+      ],
+      "drainBySource": {
+        "card": [
+          0,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "restoreBySource": {
+        "card": [
+          0,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "wastedRestores": [
+        0,
+        0
+      ],
+      "restoreEvents": [
+        0,
+        0
+      ],
+      "drainEvents": [
+        0,
+        0
+      ],
+      "drawn": [
+        13,
+        17
+      ],
+      "actionsGained": [
+        0,
+        0
+      ],
+      "cryptoGained": [
+        29,
+        28
+      ],
+      "vpGained": [
+        8,
+        9
+      ],
+      "powerIncreased": [
+        8,
+        8
+      ],
+      "cardPowerDrained": [
+        0,
+        0
+      ],
+      "cardPowerRestored": [
+        0,
+        0
+      ],
+      "cardsTrashed": [
+        6,
+        2
+      ],
+      "cardsDestroyed": [
+        0,
+        0
+      ],
+      "cryptoStolenBumped": [
+        0,
+        0
+      ],
+      "enemyAccesses": [
+        0,
+        0
+      ],
+      "destructions": [],
+      "cards": {
+        "trash-collector": {
+          "definitionId": "trash-collector",
+          "name": "The Trash Man",
+          "cost": 6,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            3,
+            3
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            7,
+            4
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            6,
+            6
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "night-scythe": {
+          "definitionId": "night-scythe",
+          "name": "Night Scythe",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "crypto-shyte": {
+          "definitionId": "crypto-shyte",
+          "name": "Crypto-Shyte",
+          "cost": 0,
+          "type": "Crypto",
+          "plays": [
+            0,
+            11
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            3,
+            11
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "opulent-void": {
+          "definitionId": "opulent-void",
+          "name": "Opulent Void",
+          "cost": 4,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            4,
+            4
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-xfn2yxwc": {
+          "definitionId": "card-xfn2yxwc",
+          "name": "Dumpster Dive",
+          "cost": 4,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            5,
+            0
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            12,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-0i0yppbk": {
+          "definitionId": "card-0i0yppbk",
+          "name": "Dumpster Fire",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            3,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-3r8a0mjs": {
+          "definitionId": "card-3r8a0mjs",
+          "name": "Trashware",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            2,
+            3
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            3
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "slash-dot": {
+          "definitionId": "slash-dot",
+          "name": "Slash-Dot",
+          "cost": 4,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            0,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            6
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-dqvvftlg": {
+          "definitionId": "card-dqvvftlg",
+          "name": "Scrap-bot",
+          "cost": 0,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            1,
+            4
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            4
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "locations": {},
+      "circuit": {},
+      "perCycle": [
+        {
+          "cycle": 1,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 237
+        },
+        {
+          "cycle": 2,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 274
+        },
+        {
+          "cycle": 3,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 203
+        },
+        {
+          "cycle": 4,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 1
+        }
+      ],
+      "failedOutcomes": [
+        0,
+        0
+      ],
+      "randomResults": 0,
+      "choices": [
+        8,
+        8
+      ]
+    },
+    "decisions": [
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "The Trash Man",
+        "definitionId": "trash-collector",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 12,
+        "nodeScore": 30,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Night Scythe",
+        "definitionId": "night-scythe",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 1.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "choice",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "source": "Night Scythe",
+        "prompt": "Night Scythe: select up to 1 card to trash.",
+        "picked": [],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Opulent Void",
+        "definitionId": "opulent-void",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 1.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "choice",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "source": "Opulent Void",
+        "prompt": "Opulent Void: select 1–3 cards to trash.",
+        "picked": [
+          "Dumpster Dive"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 27,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Trashware",
+        "definitionId": "card-3r8a0mjs",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 54,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Dumpster Fire",
+        "definitionId": "card-0i0yppbk",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0,
+        "nodeScore": 54,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 9,
+        "phase": "economy",
+        "bought": "Slash-Dot",
+        "cost": 4,
+        "plan": [
+          "Slash-Dot",
+          "Slash-Dot"
+        ],
+        "alternatives": [
+          {
+            "name": "Slash-Dot",
+            "cost": 4,
+            "score": 7.42
+          },
+          {
+            "name": "Access Binding",
+            "cost": 3,
+            "score": -1.94
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-qzq05qzx",
+            "score": -1.94
+          },
+          {
+            "id": "slash-dot",
+            "score": 7.42
+          },
+          {
+            "id": "koppy-kat",
+            "score": null
+          },
+          {
+            "id": "rezz-rizz",
+            "score": null
+          },
+          {
+            "id": "card-t8s915o7",
+            "score": null
+          },
+          {
+            "id": "subroutine_succubus",
+            "score": null
+          },
+          {
+            "id": "card-099bvoal",
+            "score": null
+          },
+          {
+            "id": "vault-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 5,
+        "phase": "economy",
+        "bought": "Slash-Dot",
+        "cost": 4,
+        "plan": [
+          "Slash-Dot"
+        ],
+        "alternatives": [
+          {
+            "name": "Slash-Dot",
+            "cost": 4,
+            "score": 2.27
+          },
+          {
+            "name": "Access Binding",
+            "cost": 3,
+            "score": -2.48
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-qzq05qzx",
+            "score": -2.48
+          },
+          {
+            "id": "slash-dot",
+            "score": 2.27
+          },
+          {
+            "id": "rezz-rizz",
+            "score": null
+          },
+          {
+            "id": "card-t8s915o7",
+            "score": null
+          },
+          {
+            "id": "card-099bvoal",
+            "score": null
+          },
+          {
+            "id": "vault-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 1,
+        "owner": 1,
+        "walletLeft": 1,
+        "phase": "economy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "The Trash Man",
+        "definitionId": "trash-collector",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 14,
+        "nodeScore": 30,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Slash-Dot",
+        "definitionId": "slash-dot",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 11.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Slash-Dot",
+        "definitionId": "slash-dot",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 11.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Night Scythe",
+        "definitionId": "night-scythe",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 1.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Opulent Void",
+        "definitionId": "opulent-void",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 1.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "source": "Night Scythe",
+        "prompt": "Night Scythe: select up to 1 card to trash.",
+        "picked": [],
+        "method": "strategy"
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "source": "Opulent Void",
+        "prompt": "Opulent Void: select 1–3 cards to trash.",
+        "picked": [
+          "Dumpster Fire"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Trashware",
+        "definitionId": "card-3r8a0mjs",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 8,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 5,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Scrap-bot",
+        "definitionId": "card-dqvvftlg",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 2,
+        "owner": 1,
+        "walletLeft": 11,
+        "phase": "economy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "The Trash Man",
+        "definitionId": "trash-collector",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 16,
+        "nodeScore": 30,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Trashware",
+        "definitionId": "card-3r8a0mjs",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Scrap-bot",
+        "definitionId": "card-dqvvftlg",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "card": "Scrap-bot",
+        "definitionId": "card-dqvvftlg",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Scrap-bot",
+        "definitionId": "card-dqvvftlg",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft",
+        "cycle": 3,
+        "owner": 1,
+        "wallet": 8,
+        "phase": "economy",
+        "bought": "Crypto-Canary",
+        "cost": 2,
+        "plan": [
+          "Crypto-Canary",
+          "Crypto-Canary"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Canary",
+            "cost": 2,
+            "score": 5.68
+          },
+          {
+            "name": "Dumpster Dive",
+            "cost": 4,
+            "score": 0.9
+          },
+          {
+            "name": "Recycle Bot",
+            "cost": 3,
+            "score": -5.96
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-xfn2yxwc",
+            "score": 0.9
+          },
+          {
+            "id": "card-b6g3cr8i",
+            "score": -5.96
+          },
+          {
+            "id": "kim-dracula",
+            "score": null
+          },
+          {
+            "id": "crypto-canary",
+            "score": 5.68
+          },
+          {
+            "id": "card-qvwrh5kf",
+            "score": null
+          },
+          {
+            "id": "iterative-incubus",
+            "score": null
+          },
+          {
+            "id": "card-y2pvqyqx",
+            "score": null
+          },
+          {
+            "id": "basic-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft",
+        "cycle": 3,
+        "owner": 1,
+        "wallet": 6,
+        "phase": "economy",
+        "bought": "Crypto-Canary",
+        "cost": 2,
+        "plan": [
+          "Crypto-Canary"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Canary",
+            "cost": 2,
+            "score": 5.51
+          },
+          {
+            "name": "Dumpster Dive",
+            "cost": 4,
+            "score": 1.01
+          },
+          {
+            "name": "Recycle Bot",
+            "cost": 3,
+            "score": -5.85
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-xfn2yxwc",
+            "score": 1.01
+          },
+          {
+            "id": "card-b6g3cr8i",
+            "score": -5.85
+          },
+          {
+            "id": "kim-dracula",
+            "score": null
+          },
+          {
+            "id": "crypto-canary",
+            "score": 5.51
+          },
+          {
+            "id": "card-y2pvqyqx",
+            "score": null
+          },
+          {
+            "id": "basic-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 3,
+        "owner": 1,
+        "walletLeft": 4,
+        "phase": "economy"
+      }
+    ]
+  }
+}

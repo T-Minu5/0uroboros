@@ -55,6 +55,15 @@
       "height": 300,
       "focus": 0.4204
     },
+    "/assets/card_art/base cards/action/Dot-Slash.png": {
+      "sha": "3b6e39caedb83059eed5732b50d21d736f306f718a79bd7e22baf35a6ed2349c",
+      "v": 2,
+      "color": "/assets/card_art/depth/3b6e39caedb83059eed5-v2.color.webp",
+      "depth": "/assets/card_art/depth/3b6e39caedb83059eed5-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5714
+    },
     "/assets/card_art/base cards/action/dotkrawler.png": {
       "sha": "615d3df6fb364bc8c029238fa6683acf72b3776b7039cd5433bd4de5aa78515f",
       "v": 2,
@@ -117,6 +126,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.4512
+    },
+    "/assets/card_art/base cards/action/salem_surge.png": {
+      "sha": "a8dfde20137661b1bc5acb3e8c1a99d342ad29271ce14a1c75b49f5f5e05b219",
+      "v": 2,
+      "color": "/assets/card_art/depth/a8dfde20137661b1bc5a-v2.color.webp",
+      "depth": "/assets/card_art/depth/a8dfde20137661b1bc5a-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.6798
     },
     "/assets/card_art/base cards/action/shiva-of-cern.png": {
       "sha": "6b59f2f2cebc6a55dcf2cc82a83998d2942a5e60b9fa2f818588197314e64b1b",
@@ -191,13 +209,13 @@
       "focus": 0.4261
     },
     "/assets/card_art/base cards/utility/chronos-cache.png": {
-      "sha": "a054b4d3d0619e80c2db9efac2922f9c31cc248cab0a32b220792a80d13d131f",
+      "sha": "6864cf6573f5f38be07c048c0a30c136dbb0acf25292101e7affc421dbcd9390",
       "v": 2,
-      "color": "/assets/card_art/depth/a054b4d3d0619e80c2db-v2.color.webp",
-      "depth": "/assets/card_art/depth/a054b4d3d0619e80c2db-v2.depth.webp",
+      "color": "/assets/card_art/depth/6864cf6573f5f38be07c-v2.color.webp",
+      "depth": "/assets/card_art/depth/6864cf6573f5f38be07c-v2.depth.webp",
       "width": 400,
       "height": 300,
-      "focus": 0.445
+      "focus": 0.4267
     },
     "/assets/card_art/base cards/utility/code-sniper.png": {
       "sha": "67964f82a68b728ae4b257ca4b7b27b6ee23235deb3a0112a4fbbfc22f1f2d64",
@@ -208,6 +226,33 @@
       "height": 300,
       "focus": 0.3524
     },
+    "/assets/card_art/base cards/utility/Dumpster-Diver.png": {
+      "sha": "f49cda109c8f25d8c958164c399dcf9c5d91d96854987eb732d7847a5400e5b1",
+      "v": 2,
+      "color": "/assets/card_art/depth/f49cda109c8f25d8c958-v2.color.webp",
+      "depth": "/assets/card_art/depth/f49cda109c8f25d8c958-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3083
+    },
+    "/assets/card_art/base cards/utility/expo-net.png": {
+      "sha": "ffb427aca26698bc15299729a988bb695993e2578284ea68762bb198100a7949",
+      "v": 2,
+      "color": "/assets/card_art/depth/ffb427aca26698bc1529-v2.color.webp",
+      "depth": "/assets/card_art/depth/ffb427aca26698bc1529-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3595
+    },
+    "/assets/card_art/base cards/utility/expo-net2.png": {
+      "sha": "cdf312f0cf556060534075f9a0f10b884af146ede2d44793efa5850fecd85cc2",
+      "v": 2,
+      "color": "/assets/card_art/depth/cdf312f0cf5560605340-v2.color.webp",
+      "depth": "/assets/card_art/depth/cdf312f0cf5560605340-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3595
+    },
     "/assets/card_art/base cards/utility/ghost-key.png": {
       "sha": "ec71556415a50b3cc632731265ad08990564f7282d702b5aae16d3334a111c4e",
       "v": 2,
@@ -216,6 +261,24 @@
       "width": 400,
       "height": 300,
       "focus": 0.2539
+    },
+    "/assets/card_art/base cards/utility/Holly-Hedge.png": {
+      "sha": "49e815b867e55241da9488d431da04816ab2466ae7bbf1b2f300e32736dd3bfb",
+      "v": 2,
+      "color": "/assets/card_art/depth/49e815b867e55241da94-v2.color.webp",
+      "depth": "/assets/card_art/depth/49e815b867e55241da94-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5491
+    },
+    "/assets/card_art/base cards/utility/Jump-Ship.png": {
+      "sha": "5b226b0217141c83a62d69fb8c2095d91a501cde79ce51e738511fe6d6e5ddb5",
+      "v": 2,
+      "color": "/assets/card_art/depth/5b226b0217141c83a62d-v2.color.webp",
+      "depth": "/assets/card_art/depth/5b226b0217141c83a62d-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5297
     },
     "/assets/card_art/base cards/utility/kilo-cycle.png": {
       "sha": "af2e1fe8606f8e9835d870e801eb7e4d3528d3d15b434d160cb02b17c064c3c6",
@@ -253,6 +316,15 @@
       "height": 300,
       "focus": 0.4219
     },
+    "/assets/card_art/base cards/utility/scanner-cloak.png": {
+      "sha": "b0d0da409d185c2470b01135d2f93907c512ab5dc8f57edb1df4681d927d864e",
+      "v": 2,
+      "color": "/assets/card_art/depth/b0d0da409d185c2470b0-v2.color.webp",
+      "depth": "/assets/card_art/depth/b0d0da409d185c2470b0-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4071
+    },
     "/assets/card_art/base cards/utility/summon-the-acolytes.png": {
       "sha": "966d1ef9bf186c1e4672d8da89ed02f969a27fec96118846677801a688f9395f",
       "v": 2,
@@ -289,15 +361,6 @@
       "height": 1205,
       "focus": 0.304
     },
-    "/assets/card_art/card backs/cardback_01_swordSnake": {
-      "sha": "928f5571dd0a01d5ad0158e1e2fdf418c8b1688451d48390feeae04db5c2dd26",
-      "v": 2,
-      "color": "/assets/card_art/depth/928f5571dd0a01d5ad01-v2.color.webp",
-      "depth": "/assets/card_art/depth/928f5571dd0a01d5ad01-v2.depth.webp",
-      "width": 921,
-      "height": 1317,
-      "focus": 0.8561
-    },
     "/assets/card_art/card backs/cardback_02_silicone.png": {
       "sha": "74b005a97987eee9bceb8a9796276fd98a448279c64bcab71eaca31a67cd13c2",
       "v": 2,
@@ -324,6 +387,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.6657
+    },
+    "/assets/card_art/chaos cards/attack/Bloody Mary.png": {
+      "sha": "daf89a97951e793344b65fc6cec4592742f75eb7021d5ab89efa77087b46d58a",
+      "v": 2,
+      "color": "/assets/card_art/depth/daf89a97951e793344b6-v2.color.webp",
+      "depth": "/assets/card_art/depth/daf89a97951e793344b6-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4512
     },
     "/assets/card_art/chaos cards/attack/bushido-io.png": {
       "sha": "b22d6cfda7257b09e8e86f51c6264f3be1f07bccff8f3e105771061c903425db",
@@ -415,6 +487,24 @@
       "height": 300,
       "focus": 0.5775
     },
+    "/assets/card_art/chaos cards/attack/Trixy.png": {
+      "sha": "80ccda10298b1f48d0625817a7cfa637d878c6829d9a4231cfc7055f6a932f7c",
+      "v": 2,
+      "color": "/assets/card_art/depth/80ccda10298b1f48d062-v2.color.webp",
+      "depth": "/assets/card_art/depth/80ccda10298b1f48d062-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5033
+    },
+    "/assets/card_art/chaos cards/attack/V.0.D. - NYC.png": {
+      "sha": "2c3cac14b9aebf0dbae960a20a2f56c91c05dafa09ab3df1d5baa21e0ceddf2a",
+      "v": 2,
+      "color": "/assets/card_art/depth/2c3cac14b9aebf0dbae9-v2.color.webp",
+      "depth": "/assets/card_art/depth/2c3cac14b9aebf0dbae9-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5016
+    },
     "/assets/card_art/chaos cards/hackers/3rian-Banish.png": {
       "sha": "de578e2f4247c38f226a047122f16b488f8a9f14ee66b038605e1ff950b6c731",
       "v": 2,
@@ -423,6 +513,24 @@
       "width": 400,
       "height": 300,
       "focus": 0.5278
+    },
+    "/assets/card_art/chaos cards/hackers/Bump Key.png": {
+      "sha": "e4d97eb6699becb4a138e1f22876409d29ba68ffb5c4803fac133407d651e3da",
+      "v": 2,
+      "color": "/assets/card_art/depth/e4d97eb6699becb4a138-v2.color.webp",
+      "depth": "/assets/card_art/depth/e4d97eb6699becb4a138-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.6743
+    },
+    "/assets/card_art/chaos cards/hackers/deepfake.png": {
+      "sha": "6f9705d376ef2fa7c46304f886bf5efd7c681b2fdc6468f4c745e83f6fbec996",
+      "v": 2,
+      "color": "/assets/card_art/depth/6f9705d376ef2fa7c463-v2.color.webp",
+      "depth": "/assets/card_art/depth/6f9705d376ef2fa7c463-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3078
     },
     "/assets/card_art/chaos cards/hackers/kim-dracula.png": {
       "sha": "7684f2f47da8690b66ba1bea947e24ab0016708f9e251da710cb7963a6d0edd3",
@@ -433,6 +541,33 @@
       "height": 1205,
       "focus": 0.6472
     },
+    "/assets/card_art/chaos cards/hackers/Kopy-Kat.png": {
+      "sha": "cebbcff6f5b0ecfa42bf816cb24988503e93234dcb284bdf44ae25bf51b25a4d",
+      "v": 2,
+      "color": "/assets/card_art/depth/cebbcff6f5b0ecfa42bf-v2.color.webp",
+      "depth": "/assets/card_art/depth/cebbcff6f5b0ecfa42bf-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4245
+    },
+    "/assets/card_art/chaos cards/hackers/ms-mosquito.png": {
+      "sha": "0dda3781089cf5dfc10b1b0b55da3bbf5539be8121679ccaa8f230d57d8e68e4",
+      "v": 2,
+      "color": "/assets/card_art/depth/0dda3781089cf5dfc10b-v2.color.webp",
+      "depth": "/assets/card_art/depth/0dda3781089cf5dfc10b-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3001
+    },
+    "/assets/card_art/chaos cards/hackers/not-a-total-loss.png": {
+      "sha": "7f63a7a7a3a185a19769ab160e7b53002eeed806c5c8697037795a00aa6c4f84",
+      "v": 2,
+      "color": "/assets/card_art/depth/7f63a7a7a3a185a19769-v2.color.webp",
+      "depth": "/assets/card_art/depth/7f63a7a7a3a185a19769-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.8967
+    },
     "/assets/card_art/chaos cards/hackers/tulpa-polymer.png": {
       "sha": "cfe5b174a1b7fe0391ae54c6277ab79a18e8832f414f91be1f50d14ae17e4f20",
       "v": 2,
@@ -441,6 +576,24 @@
       "width": 400,
       "height": 300,
       "focus": 0.376
+    },
+    "/assets/card_art/chaos cards/hackers/wax0n-wax0ff.png": {
+      "sha": "00f6868ccc8cae4e8b8167f61890a31aa707218ab30fe66ae90385621f2cbf88",
+      "v": 2,
+      "color": "/assets/card_art/depth/00f6868ccc8cae4e8b81-v2.color.webp",
+      "depth": "/assets/card_art/depth/00f6868ccc8cae4e8b81-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5544
+    },
+    "/assets/card_art/chaos cards/horrors/0ni_exe.png": {
+      "sha": "008e914ee338556e5e87aa3da3fe83682f3d9aafe904ea0c6db5e5876a1cf2c2",
+      "v": 2,
+      "color": "/assets/card_art/depth/008e914ee338556e5e87-v2.color.webp",
+      "depth": "/assets/card_art/depth/008e914ee338556e5e87-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.6376
     },
     "/assets/card_art/chaos cards/horrors/cicada-3301.png": {
       "sha": "64efe1ddd44cb48dc57f21e03fe8a2c782488d2543ebc1fc5f591fb1f1143c10",
@@ -523,6 +676,60 @@
       "height": 300,
       "focus": 0.4533
     },
+    "/assets/card_art/crypto/Crypto-AchAngel.png": {
+      "sha": "4890db160c6ea2f9b52c3de30235398a3f5b2a1f28f1fcdfd17d9d49e25dc89e",
+      "v": 2,
+      "color": "/assets/card_art/depth/4890db160c6ea2f9b52c-v2.color.webp",
+      "depth": "/assets/card_art/depth/4890db160c6ea2f9b52c-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4929
+    },
+    "/assets/card_art/crypto/crypto-alchemist.png": {
+      "sha": "f5d562e02e7c32bd38d04c479d0c5ead0036de63450d08cf786c3fcf388dd61e",
+      "v": 2,
+      "color": "/assets/card_art/depth/f5d562e02e7c32bd38d0-v2.color.webp",
+      "depth": "/assets/card_art/depth/f5d562e02e7c32bd38d0-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4744
+    },
+    "/assets/card_art/crypto/crypto-canary.png": {
+      "sha": "b2c7f7eb5c942b01d59f408e98380cfa30429d56f4092d2d124c7e861cccd92b",
+      "v": 2,
+      "color": "/assets/card_art/depth/b2c7f7eb5c942b01d59f-v2.color.webp",
+      "depth": "/assets/card_art/depth/b2c7f7eb5c942b01d59f-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.522
+    },
+    "/assets/card_art/crypto/Crypto-Drone.png": {
+      "sha": "c7324e4b3e6cc39712005dc38835cecd536f835778ed3ded82a3a0d5f5ba17c4",
+      "v": 2,
+      "color": "/assets/card_art/depth/c7324e4b3e6cc3971200-v2.color.webp",
+      "depth": "/assets/card_art/depth/c7324e4b3e6cc3971200-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5111
+    },
+    "/assets/card_art/crypto/Crypto-theif.png": {
+      "sha": "f69f34b33277e8ba9dadce5b52ddc62232e2968d69a82596bca7d27d2f6f01be",
+      "v": 2,
+      "color": "/assets/card_art/depth/f69f34b33277e8ba9dad-v2.color.webp",
+      "depth": "/assets/card_art/depth/f69f34b33277e8ba9dad-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.481
+    },
+    "/assets/card_art/crypto/Crypto-Wraith.png": {
+      "sha": "e560f668b9aa8cb6408a81b528bebd1d0264700abb7bbbbcbe1688b013692408",
+      "v": 2,
+      "color": "/assets/card_art/depth/e560f668b9aa8cb6408a-v2.color.webp",
+      "depth": "/assets/card_art/depth/e560f668b9aa8cb6408a-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4747
+    },
     "/assets/card_art/crypto/kilo-coin.png": {
       "sha": "a94c01b884a406f5ee8f020cc3ab9bbc322aeb6f2ec4b1fc02aac07184055a86",
       "v": 2,
@@ -603,6 +810,24 @@
       "width": 400,
       "height": 300,
       "focus": 0.4111
+    },
+    "/assets/card_art/solar_monks/Inti.png": {
+      "sha": "21476bacb413da7805d9e1beca4d060994d999b01238300df6b6c3b0120a09d3",
+      "v": 2,
+      "color": "/assets/card_art/depth/21476bacb413da7805d9-v2.color.webp",
+      "depth": "/assets/card_art/depth/21476bacb413da7805d9-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3563
+    },
+    "/assets/card_art/solar_monks/luz-del-501.png": {
+      "sha": "61e7997355f0452b0d9f754a5889cb4baa5e761cccebe02c20176aa519e50772",
+      "v": 2,
+      "color": "/assets/card_art/depth/61e7997355f0452b0d9f-v2.color.webp",
+      "depth": "/assets/card_art/depth/61e7997355f0452b0d9f-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5954
     },
     "/assets/card_art/uploads/0ni-exe.png": {
       "sha": "008e914ee338556e5e87aa3da3fe83682f3d9aafe904ea0c6db5e5876a1cf2c2",
@@ -748,6 +973,15 @@
       "height": 300,
       "focus": 0.4586
     },
+    "/assets/card_art/uploads/banshee-2.png": {
+      "sha": "86d3072c07df9aa64b7ff3bd2b42cc1fff5884e2b746f45d6df597a51a9b7482",
+      "v": 2,
+      "color": "/assets/card_art/depth/86d3072c07df9aa64b7f-v2.color.webp",
+      "depth": "/assets/card_art/depth/86d3072c07df9aa64b7f-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3546
+    },
     "/assets/card_art/uploads/banshee.png": {
       "sha": "a6d5542cf102e3fbe8b1ab585130140cbec46a55d2e35de2862b533925f6355b",
       "v": 2,
@@ -766,6 +1000,24 @@
       "height": 300,
       "focus": 0.5583
     },
+    "/assets/card_art/uploads/barltonio.png": {
+      "sha": "d9c421805a0275467d3ab83aab9bfa3cbf8efe6fe5584b801e101fb11b3211ba",
+      "v": 2,
+      "color": "/assets/card_art/depth/d9c421805a0275467d3a-v2.color.webp",
+      "depth": "/assets/card_art/depth/d9c421805a0275467d3a-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5601
+    },
+    "/assets/card_art/uploads/barltonio2.png": {
+      "sha": "6cb8bbc16cf53d7a1ffeb1722c2ca11492da13cdfc62e50425391f1d97c4e445",
+      "v": 2,
+      "color": "/assets/card_art/depth/6cb8bbc16cf53d7a1ffe-v2.color.webp",
+      "depth": "/assets/card_art/depth/6cb8bbc16cf53d7a1ffe-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.6666
+    },
     "/assets/card_art/uploads/batz.png": {
       "sha": "fdd460919c9cfa0139058392ede090374dbc8f32c6a27adef464adaecb2fe5e2",
       "v": 2,
@@ -783,6 +1035,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.4805
+    },
+    "/assets/card_art/uploads/bindle-byte.png": {
+      "sha": "0788d46e468303d8e7cce634fd6aa8603ddf492f469278f84be55c65522c76a8",
+      "v": 2,
+      "color": "/assets/card_art/depth/0788d46e468303d8e7cc-v2.color.webp",
+      "depth": "/assets/card_art/depth/0788d46e468303d8e7cc-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.0665
     },
     "/assets/card_art/uploads/bitten-brittin.png": {
       "sha": "a55a1ffd515c73212a5267a7b3126096091340e8bff182ed4c2683cce0d97a2b",
@@ -829,6 +1090,15 @@
       "height": 300,
       "focus": 0.5243
     },
+    "/assets/card_art/uploads/cerberus-2-2.png": {
+      "sha": "65dc887df4bd8ba7fc4f01a9248f887b6d7e1c98bb8533c79bdfc7797a86d854",
+      "v": 2,
+      "color": "/assets/card_art/depth/65dc887df4bd8ba7fc4f-v2.color.webp",
+      "depth": "/assets/card_art/depth/65dc887df4bd8ba7fc4f-v2.depth.webp",
+      "width": 1600,
+      "height": 1205,
+      "focus": 0.5337
+    },
     "/assets/card_art/uploads/cerberus-2.png": {
       "sha": "d51d5328fbfa880bbf9cf67f97634e0e145eef8df97d27d11d8c674d182b57c5",
       "v": 2,
@@ -838,6 +1108,15 @@
       "height": 1205,
       "focus": 0.5886
     },
+    "/assets/card_art/uploads/cerberus-3-2.png": {
+      "sha": "1ec805736ab6aeeffc65a404fafebba58109eee914828d3f37718b1796903103",
+      "v": 2,
+      "color": "/assets/card_art/depth/1ec805736ab6aeeffc65-v2.color.webp",
+      "depth": "/assets/card_art/depth/1ec805736ab6aeeffc65-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4975
+    },
     "/assets/card_art/uploads/cerberus-3.png": {
       "sha": "4568ad5765c447fc99d962758fdb8162edb928b61715693b6b4da8b7dac40fb6",
       "v": 2,
@@ -846,6 +1125,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.5085
+    },
+    "/assets/card_art/uploads/cerberus-4.png": {
+      "sha": "da73f318ebac728785a5971e94eb30549482ec179e5dc6d65623bc2e2c97d9f3",
+      "v": 2,
+      "color": "/assets/card_art/depth/da73f318ebac728785a5-v2.color.webp",
+      "depth": "/assets/card_art/depth/da73f318ebac728785a5-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.6876
     },
     "/assets/card_art/uploads/cerberus.png": {
       "sha": "ec585dac6f894a901e6c2ec6e1cf66ddb63910f69edbff92ba78639bd8d683dc",
@@ -964,6 +1252,24 @@
       "height": 300,
       "focus": 0.4747
     },
+    "/assets/card_art/uploads/dama-de-fe-nix.png": {
+      "sha": "2677db3e1a6f1a3a05da4a35147a347939c611adfdac193ea063790b17f37c21",
+      "v": 2,
+      "color": "/assets/card_art/depth/2677db3e1a6f1a3a05da-v2.color.webp",
+      "depth": "/assets/card_art/depth/2677db3e1a6f1a3a05da-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3518
+    },
+    "/assets/card_art/uploads/dama-de-fuego-2.png": {
+      "sha": "4121bfe7df14335e7a373659f4a500b1916c6f90521fede034c04aab14a53827",
+      "v": 2,
+      "color": "/assets/card_art/depth/4121bfe7df14335e7a37-v2.color.webp",
+      "depth": "/assets/card_art/depth/4121bfe7df14335e7a37-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4458
+    },
     "/assets/card_art/uploads/dama-de-fuego.png": {
       "sha": "11717fb5452b11ca3deebfe425000641b7f61dbb6b4e3bfe5068442fc0a6cddd",
       "v": 2,
@@ -972,6 +1278,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.447
+    },
+    "/assets/card_art/uploads/dama-de-i-caro.png": {
+      "sha": "052391b3c420350004807ee6e7a8b8e34c4b89047a8397f600a1751330de24b4",
+      "v": 2,
+      "color": "/assets/card_art/depth/052391b3c42035000480-v2.color.webp",
+      "depth": "/assets/card_art/depth/052391b3c42035000480-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.2873
     },
     "/assets/card_art/uploads/danda.png": {
       "sha": "d958a7b210f75298f73ba2ae79872d9cc64b1cf62c70b9c28a2c960c3f86c574",
@@ -1045,6 +1360,33 @@
       "height": 300,
       "focus": 0.3083
     },
+    "/assets/card_art/uploads/dumpster-fire.png": {
+      "sha": "676e39f8ea12a6daad5aab8b7d1f8afbf4721d92a96a07231c7404fc0b662627",
+      "v": 2,
+      "color": "/assets/card_art/depth/676e39f8ea12a6daad5a-v2.color.webp",
+      "depth": "/assets/card_art/depth/676e39f8ea12a6daad5a-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3365
+    },
+    "/assets/card_art/uploads/empusa-2.png": {
+      "sha": "5aab77d136ac14145f132378a551afb93a413bc1a14a223d3f6067b318165ede",
+      "v": 2,
+      "color": "/assets/card_art/depth/5aab77d136ac14145f13-v2.color.webp",
+      "depth": "/assets/card_art/depth/5aab77d136ac14145f13-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5567
+    },
+    "/assets/card_art/uploads/empusa-3.png": {
+      "sha": "1adac45042268c9e5dcbadaeb05ee41e450b3dd88d7345326a4ed91c938262ed",
+      "v": 2,
+      "color": "/assets/card_art/depth/1adac45042268c9e5dcb-v2.color.webp",
+      "depth": "/assets/card_art/depth/1adac45042268c9e5dcb-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.524
+    },
     "/assets/card_art/uploads/empusa.png": {
       "sha": "3db281387630d606f365039837d2c934d1aebc6d9ef1cc8783e8346638bc668b",
       "v": 2,
@@ -1072,6 +1414,15 @@
       "height": 300,
       "focus": 0.3595
     },
+    "/assets/card_art/uploads/foder-fox.png": {
+      "sha": "d2568e347872e7dd510a80a4e2fef0c5976adb2d905390105547530c0fb9b7d2",
+      "v": 2,
+      "color": "/assets/card_art/depth/d2568e347872e7dd510a-v2.color.webp",
+      "depth": "/assets/card_art/depth/d2568e347872e7dd510a-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4884
+    },
     "/assets/card_art/uploads/ghetto-blaster.png": {
       "sha": "3321652bfa5836a4f3c14b057e4054ad0e2c5d2299e017fcdfbe7105b3f4497c",
       "v": 2,
@@ -1080,6 +1431,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.3719
+    },
+    "/assets/card_art/uploads/gimmie-gimmie.png": {
+      "sha": "e16883d1e9ca4deb65183866804a2389ff2769a1da1902b2d4041fb909d634a3",
+      "v": 2,
+      "color": "/assets/card_art/depth/e16883d1e9ca4deb6518-v2.color.webp",
+      "depth": "/assets/card_art/depth/e16883d1e9ca4deb6518-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.8041
     },
     "/assets/card_art/uploads/gluon.png": {
       "sha": "6fa3253309c14c446b6bba833c9e6a63eacc78302d9d8036fbe2fe552e51edff",
@@ -1189,6 +1549,15 @@
       "height": 300,
       "focus": 0.4245
     },
+    "/assets/card_art/uploads/lamia-2.png": {
+      "sha": "bc2c2db3d6c68ad46ca736f6e5a31ca238c0d2d0e3bfc122482d5b80e6dbe378",
+      "v": 2,
+      "color": "/assets/card_art/depth/bc2c2db3d6c68ad46ca7-v2.color.webp",
+      "depth": "/assets/card_art/depth/bc2c2db3d6c68ad46ca7-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4439
+    },
     "/assets/card_art/uploads/lamia.png": {
       "sha": "3e2bee40015fb7d11d57e4c152abc7f01a894d2b59a60f9a0c76aba09599a3b9",
       "v": 2,
@@ -1216,6 +1585,24 @@
       "height": 300,
       "focus": 0.5553
     },
+    "/assets/card_art/uploads/lilith-2.png": {
+      "sha": "b7e7307f3705cbbc53dd619549c6ca356717296ec1c8c3e15f749cc2e5d08971",
+      "v": 2,
+      "color": "/assets/card_art/depth/b7e7307f3705cbbc53dd-v2.color.webp",
+      "depth": "/assets/card_art/depth/b7e7307f3705cbbc53dd-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3198
+    },
+    "/assets/card_art/uploads/lilith-3.png": {
+      "sha": "e71b8f81cdb8ac933fa2476b3be621b4ee16a8ae4c766e0d73c3e6468df6fc97",
+      "v": 2,
+      "color": "/assets/card_art/depth/e71b8f81cdb8ac933fa2-v2.color.webp",
+      "depth": "/assets/card_art/depth/e71b8f81cdb8ac933fa2-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.2827
+    },
     "/assets/card_art/uploads/lilith.png": {
       "sha": "5aab77d136ac14145f132378a551afb93a413bc1a14a223d3f6067b318165ede",
       "v": 2,
@@ -1242,6 +1629,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.5448
+    },
+    "/assets/card_art/uploads/magik-potion.png": {
+      "sha": "60e47a3fad727ac95e54a26f372b2232309c6de33c39fa0143efe29b21f13bd6",
+      "v": 2,
+      "color": "/assets/card_art/depth/60e47a3fad727ac95e54-v2.color.webp",
+      "depth": "/assets/card_art/depth/60e47a3fad727ac95e54-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.2477
     },
     "/assets/card_art/uploads/marlie-murder.png": {
       "sha": "3cfc442250872ce9ee3df6c338a75ba8c9045a72f6751ccc79a61b50366d3dc6",
@@ -1287,6 +1683,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.3001
+    },
+    "/assets/card_art/uploads/not-a-total-loss-2.png": {
+      "sha": "bb9bc47cad843572cbbc5de82a3ac7eb2c17e50162101a083b853da3bbc23de2",
+      "v": 2,
+      "color": "/assets/card_art/depth/bb9bc47cad843572cbbc-v2.color.webp",
+      "depth": "/assets/card_art/depth/bb9bc47cad843572cbbc-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.8975
     },
     "/assets/card_art/uploads/not-a-total-loss-3.png": {
       "sha": "7f63a7a7a3a185a19769ab160e7b53002eeed806c5c8697037795a00aa6c4f84",
@@ -1360,6 +1765,15 @@
       "height": 300,
       "focus": 0.9067
     },
+    "/assets/card_art/uploads/reclaimedparts.png": {
+      "sha": "151f4432a6d91c0c30ff5069d02c828a607b0e20133428696e8bd6b8635d1ca9",
+      "v": 2,
+      "color": "/assets/card_art/depth/151f4432a6d91c0c30ff-v2.color.webp",
+      "depth": "/assets/card_art/depth/151f4432a6d91c0c30ff-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5407
+    },
     "/assets/card_art/uploads/recover-continuity.png": {
       "sha": "9162bed314a849be1084bb28765b9b0e41b9f784239565be47457401fddcfc91",
       "v": 2,
@@ -1405,6 +1819,15 @@
       "height": 300,
       "focus": 0.4071
     },
+    "/assets/card_art/uploads/scrap-bot.png": {
+      "sha": "02bbd3523e824ae1958b583cf0aad737ce8342548ddaa4f7d4b5b251e1da794b",
+      "v": 2,
+      "color": "/assets/card_art/depth/02bbd3523e824ae1958b-v2.color.webp",
+      "depth": "/assets/card_art/depth/02bbd3523e824ae1958b-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4559
+    },
     "/assets/card_art/uploads/skinwalker-2.png": {
       "sha": "e5f7913c7973d54564f5429436f56029c9de90eb90ded526703e3d3360ce52b3",
       "v": 2,
@@ -1422,6 +1845,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.2959
+    },
+    "/assets/card_art/uploads/skinwalker2.png": {
+      "sha": "7bf2149247b9b2db37a62e52c9af90497943566e16dd0e07cfa4052bf08e5f68",
+      "v": 2,
+      "color": "/assets/card_art/depth/7bf2149247b9b2db37a6-v2.color.webp",
+      "depth": "/assets/card_art/depth/7bf2149247b9b2db37a6-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3503
     },
     "/assets/card_art/uploads/slash-dot2.png": {
       "sha": "4525553ef2901d98aee377ba33e16e09d6b10075a01e1ecbe3812f64e77dd729",
@@ -1486,6 +1918,15 @@
       "height": 300,
       "focus": 0.3306
     },
+    "/assets/card_art/uploads/the-assay-of-anubis.png": {
+      "sha": "29c4057646dda6cfa2c1c713bc3ec2d8085ce2a1c0180e68ddb7373cab70e1ee",
+      "v": 2,
+      "color": "/assets/card_art/depth/29c4057646dda6cfa2c1-v2.color.webp",
+      "depth": "/assets/card_art/depth/29c4057646dda6cfa2c1-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3276
+    },
     "/assets/card_art/uploads/the-hobo-mancer.png": {
       "sha": "e22c11ad4d3386ee045ccd15e174bb4be2609d42df0308325297f84cdb268a5e",
       "v": 2,
@@ -1513,6 +1954,15 @@
       "height": 300,
       "focus": 0.3136
     },
+    "/assets/card_art/uploads/the-tuathal-kill-2.png": {
+      "sha": "93e2c255046f11eff82a8f74a895ff83ef7dbcada323c674a7a376fc5d07566d",
+      "v": 2,
+      "color": "/assets/card_art/depth/93e2c255046f11eff82a-v2.color.webp",
+      "depth": "/assets/card_art/depth/93e2c255046f11eff82a-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.654
+    },
     "/assets/card_art/uploads/the-tuathal-kill.png": {
       "sha": "835405105cf8cb4f7f5f91527661c8f7b27ca3ad560494bf4b0771afe826304a",
       "v": 2,
@@ -1539,6 +1989,24 @@
       "width": 400,
       "height": 300,
       "focus": 0.616
+    },
+    "/assets/card_art/uploads/trashbot.png": {
+      "sha": "a01b5580af980ded4b6015fda21c164f10b57ff50c161955e770d67293fdff19",
+      "v": 2,
+      "color": "/assets/card_art/depth/a01b5580af980ded4b60-v2.color.webp",
+      "depth": "/assets/card_art/depth/a01b5580af980ded4b60-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.6425
+    },
+    "/assets/card_art/uploads/trashware.png": {
+      "sha": "1b30c38b00b61bd28b7540b8cb74560643a7933da0e82766c46982617c88ec5f",
+      "v": 2,
+      "color": "/assets/card_art/depth/1b30c38b00b61bd28b75-v2.color.webp",
+      "depth": "/assets/card_art/depth/1b30c38b00b61bd28b75-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.345
     },
     "/assets/card_art/uploads/trixy.png": {
       "sha": "81bde9ddec1b622822f75600550de3800f09901c693f3729fc10107ba35b83a5",
@@ -1647,6 +2115,24 @@
       "width": 400,
       "height": 300,
       "focus": 0.3194
+    },
+    "/assets/card_art/volume/R.0.1. Matrix.png": {
+      "sha": "a21014674ce9018e7535612c5aaf0a6a1b65e1d05df2a81fdfd03a72188694eb",
+      "v": 2,
+      "color": "/assets/card_art/depth/a21014674ce9018e7535-v2.color.webp",
+      "depth": "/assets/card_art/depth/a21014674ce9018e7535-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.9067
+    },
+    "/assets/card_art/volume/recover-continuity.png": {
+      "sha": "d5a05abf942eeef8f99c3351fe25521c70c359c31b07bd70e6f160271aec4d04",
+      "v": 2,
+      "color": "/assets/card_art/depth/d5a05abf942eeef8f99c-v2.color.webp",
+      "depth": "/assets/card_art/depth/d5a05abf942eeef8f99c-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5549
     },
     "/assets/library/card_art/base cards/action/image_placeHolder.png": {
       "sha": "305fed7d9a220f032a80660378e26e46c451995c479f5c5502ee2fef8cce8365",
@@ -2160,6 +2646,24 @@
       "width": 400,
       "height": 300,
       "focus": 0.1988
+    },
+    "/assets/library/card_art/solar_monks/501-AR.png": {
+      "sha": "26e043aeb8845713c2e56875a9888b9dd3d51afb172cf05aa0afe7705b3ebd9d",
+      "v": 2,
+      "color": "/assets/card_art/depth/26e043aeb8845713c2e5-v2.color.webp",
+      "depth": "/assets/card_art/depth/26e043aeb8845713c2e5-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5137
+    },
+    "/assets/library/card_art/solar_monks/Dama-de-fuego.png": {
+      "sha": "11717fb5452b11ca3deebfe425000641b7f61dbb6b4e3bfe5068442fc0a6cddd",
+      "v": 2,
+      "color": "/assets/card_art/depth/11717fb5452b11ca3dee-v2.color.webp",
+      "depth": "/assets/card_art/depth/11717fb5452b11ca3dee-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.447
     },
     "/assets/library/card_art/volume/2vp.png": {
       "sha": "1f4d8f5335bf5d06a4f79ce6d6edca2e80d70788a30e0901574180d3619133c1",

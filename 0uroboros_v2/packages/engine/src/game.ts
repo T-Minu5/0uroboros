@@ -79,6 +79,14 @@ export const isCharacterCard = (card: Pick<Card, 'type' | 'cardClass'>) => card.
 export const isPlayableCrypto = (card: Pick<Card, 'type'>) => card.type === 'Crypto';
 export const POWER_SOURCES = ['trash', 'destroyed', 'moved', 'movedByOwner'] as const;
 export type PowerSource = typeof POWER_SOURCES[number];
+/** When a revealed board card's Deathrattle package may fire. */
+export const DEATHRATTLE_CAUSES = ['destroy', 'trash', 'either'] as const;
+export type DeathrattleCause = typeof DEATHRATTLE_CAUSES[number];
+/** Effects that resolve when this revealed board card is destroyed and/or trashed. */
+export type CardDeathrattle = {
+  cause: DeathrattleCause;
+  effects: readonly AnyEffect[];
+};
 export type Card = {
   cardClass?: CardClass;
   generated?: boolean;
@@ -101,7 +109,12 @@ export type Card = {
   recurring?: readonly AnyEffect[];
   onReveal?: readonly AnyEffect[];
   onCollapse?: readonly AnyEffect[];
-  /** Card Ongoing: reactive rules while revealed (silenced by Location suppressOngoing). */
+  /**
+   * Deathrattle: when this copy leaves the board while revealed into Destroyed and/or Trash
+   * (`cause`), run `effects` once. Does not fire off-board, unrevealed, Merge absorb, or cleanup.
+   */
+  deathrattle?: CardDeathrattle;
+  /** Card Ongoing: reactive rules while revealed (except whenPlayed/Power-threshold listeners, silenced by Location suppressOngoing). */
   triggers?: readonly CardTrigger[];
   /**
    * Once-per-game Activate ability. The owner may spend it while this copy is revealed on the

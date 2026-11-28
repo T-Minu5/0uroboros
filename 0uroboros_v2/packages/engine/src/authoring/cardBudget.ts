@@ -18,7 +18,7 @@
 import { serverMaximums, type Card } from '../game';
 import { migrateEffects } from '../effects/migrate';
 import type { CardTrigger } from '../effects/triggers';
-import type { ActionId, EffectStep } from '../effects/types';
+import type { ActionId, AnyEffect, EffectStep } from '../effects/types';
 
 export type BudgetBand = 'under' | 'near' | 'over';
 export type BudgetPart = { id: string; label: string; credit: number };
@@ -124,6 +124,12 @@ export const ONGOING_EXPECT = {
 } as const;
 
 /**
+ * Deathrattle fires at most once and only if the revealed board host is destroyed/trashed.
+ * Scored like a rare Ongoing: low expect × then-package, plus a soft flag.
+ */
+export const DEATHRATTLE_EXPECT = 0.35;
+
+/**
  * B(c) = α + β·c + γ·c^1.35.
  * Calibrated so Dash-Dot (3), Chrome Mitchell (7), and ∆-Wave (9) land near E≈1
  * with the post-Actions weight table.
@@ -160,13 +166,15 @@ const SOFT_ACTIONS: Partial<Record<ActionId, string>> = {
 type Curve = { alpha: number; beta: number; gamma: number };
 type Timing = 'instant' | 'duration';
 
-export type BudgetCard = Omit<Card, 'art' | 'effect' | 'powerSource'> & {
+export type BudgetCard = Omit<Card, 'art' | 'effect' | 'powerSource' | 'onReveal' | 'onCollapse' | 'recurring' | 'activate' | 'schedule'> & {
   art?: string;
   effect?: string;
-  onReveal?: EffectStep[];
-  onCollapse?: EffectStep[];
-  recurring?: EffectStep[];
-  schedule?: { effects?: EffectStep[] }[];
+  onReveal?: readonly AnyEffect[];
+  onCollapse?: readonly AnyEffect[];
+  recurring?: readonly AnyEffect[];
+  activate?: readonly AnyEffect[];
+  deathrattle?: Card['deathrattle'];
+  schedule?: readonly { effects?: readonly AnyEffect[] }[];
   cryptoValue?: number;
   vp?: number;
   selfMove?: string;
@@ -225,7 +233,7 @@ function isSelfCostGate(step: EffectStep): boolean {
  */
 export function freeCryptoGain(card: BudgetCard): number {
   let max = 0;
-  const visit = (steps: readonly EffectStep[] | undefined, gated: boolean) => {
+  const visit = (steps: readonly AnyEffect[] | undefined, gated: boolean) => {
     if (!steps?.length) return;
     for (const step of migrateEffects(steps, 'card')) {
       if (step.action === 'gainCrypto' && !gated) max = Math.max(max, step.amount ?? 0);
@@ -235,14 +243,14 @@ export function freeCryptoGain(card: BudgetCard): number {
         for (const option of step.options) {
           // Option costs gate that option’s effects.
           const optionGated = childGated || !!(option.cost?.length);
-          if (option.cost?.length) visit(option.cost as EffectStep[], true);
+          if (option.cost?.length) visit(option.cost, true);
           if (option.effects?.length) visit(option.effects, optionGated);
         }
       }
     }
   };
   if (card.type === 'Crypto') max = Math.max(max, card.cryptoValue ?? 0);
-  else visit(card.onReveal, false);
+  visit(card.onReveal, false);
   visit(card.onCollapse, false);
   visit(card.recurring, false);
   for (const entry of card.schedule ?? []) visit(entry.effects, false);
@@ -262,7 +270,7 @@ export function cryptoFloorForGain(gain: number): number {
  * Duration timing multiplies positive credits only (Astra: discount benefits, not payments).
  */
 function walkSteps(
-  steps: readonly EffectStep[] | undefined,
+  steps: readonly AnyEffect[] | undefined,
   factor: number,
   into: WalkResult,
   serverIntegrity: number,
@@ -487,9 +495,10 @@ export function scoreCard(card: BudgetCard, opts?: { serverIntegrity?: number })
     parts.push({ id: 'power', label: `Power ${power}`, credit: round2(credit) });
     value += credit;
   }
-  // Crypto pile: score printed cryptoValue only (On Reveal gainCrypto on these is the same payout).
-  if (card.type === 'Crypto' && (card.cryptoValue ?? 0)) {
-    const amount = card.cryptoValue ?? 0;
+  // Crypto cards may store their payout as legacy cryptoValue or as a playable On Reveal; score it once.
+  const cryptoPayout = card.type === 'Crypto' ? freeCryptoGain(card) : 0;
+  if (card.type === 'Crypto' && cryptoPayout) {
+    const amount = cryptoPayout;
     const credit = BUDGET_WEIGHTS.crypto * amount;
     parts.push({ id: 'cryptoValue', label: `Crypto value ${amount}`, credit: round2(credit) });
     value += credit;
@@ -516,6 +525,10 @@ export function scoreCard(card: BudgetCard, opts?: { serverIntegrity?: number })
   walkSteps(card.onCollapse, 1, walk, serverIntegrity, power, 'instant');
   walkSteps(card.recurring, 1, walk, serverIntegrity, power, 'duration');
   for (const entry of card.schedule ?? []) walkSteps(entry.effects, 1, walk, serverIntegrity, power, 'duration');
+  if (card.deathrattle?.effects?.length) {
+    pushSoft(walk, 'deathrattle', `Deathrattle (${card.deathrattle.cause}) needs the host destroyed/trashed while revealed — scored at expect×${DEATHRATTLE_EXPECT}.`);
+    walkSteps(card.deathrattle.effects, DEATHRATTLE_EXPECT, walk, serverIntegrity, power, 'duration');
+  }
   scoreTriggers(card.triggers, walk, serverIntegrity, power);
 
   for (const flag of walk.soft) {
@@ -538,7 +551,10 @@ export function scoreCard(card: BudgetCard, opts?: { serverIntegrity?: number })
 
   const baseline = Math.max(0.01, baselineForCost(cost, curveFor(card)));
   const efficiency = value / baseline + floorPenalty;
-  const hasHologram = [...(card.onReveal ?? []), ...(card.onCollapse ?? []), ...(card.recurring ?? [])]
+  const hasHologram = migrateEffects(
+    [...(card.onReveal ?? []), ...(card.onCollapse ?? []), ...(card.recurring ?? [])],
+    'card',
+  )
     .some(step => step.action === 'createHologram');
   const density = card.type === 'Character' ? round2(power / (hasHologram ? 2 : 1)) : null;
 

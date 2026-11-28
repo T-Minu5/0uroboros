@@ -89,6 +89,15 @@ export const TRIGGER_KINDS = [
 ] as const;
 export type TriggerKind = typeof TRIGGER_KINDS[number];
 
+/** Event-listener Ongoings keep listening through Silence and suppressOngoing. */
+export const UNSILENCEABLE_WHEN_KINDS = [
+  'whenPlayed', 'powerDoubled', 'powerTripled', 'powerLost', 'powerReached',
+] as const satisfies readonly TriggerKind[];
+
+export function isUnsilenceableWhenTrigger(trigger: CardTrigger): boolean {
+  return (UNSILENCEABLE_WHEN_KINDS as readonly TriggerKind[]).includes(trigger.kind);
+}
+
 export const WHEN_EVENTS = [
   'anyCardDestroyed', 'enemyDraws', 'enemyDrainsYou', 'enemyDrainsBackup',
   'serverRepaired', 'cardTrashedHere', 'cardTrashedThisCycle',

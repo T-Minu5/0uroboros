@@ -85,7 +85,7 @@ describe("No Circuit rewards", () => {
 
 describe("online tables", () => {
   it("defaults Circuit and trailing rewards off and hands options to the room's session", () => {
-    expect(RoomSettingsSchema.parse({})).toMatchObject({ noLocations: false, noCircuitRewards: true, noTrailingRewards: true, draftSeconds: 0, midCycleDraw: true, draftCrypto: false, middleNodesOnly: false, mostCircuitsBonusVP: 6, nodeWinVP: 1 });
+    expect(RoomSettingsSchema.parse({})).toMatchObject({ noLocations: false, noCircuitRewards: true, noTrailingRewards: true, draftSeconds: 0, midCycleDraw: true, draftCrypto: false, middleNodesOnly: false, mostCircuitsBonusVP: 0, nodeWinVP: 1 });
     const lobby = new Lobby({ content: publishedContent(), contentRevision: PACK_REVISION, scheduler: new ManualScheduler(), store: new MemoryStore() });
     const room = lobby.createRoom("pvp", { seed: 5, noLocations: true, noCircuitRewards: false, noTrailingRewards: false, draftSeconds: 90, draftCrypto: true, middleNodesOnly: true, mostCircuitsBonusVP: 4, nodeWinVP: 2 });
     expect(room.settings).toMatchObject({ noLocations: true, noCircuitRewards: false, noTrailingRewards: false, draftSeconds: 90, midCycleDraw: true, middleNodesOnly: true, mostCircuitsBonusVP: 4, nodeWinVP: 2 });
@@ -95,7 +95,7 @@ describe("online tables", () => {
     expect(room.session!.view().playableNodes).toEqual([1, 2, 3]);
   });
 
-  it("applies Configure end-game awards on a pvp table (including defaults when omitted)", () => {
+  it("keeps retired end-game awards as zero-VP standings stats on pvp tables", () => {
     const lobby = new Lobby({ content: publishedContent(), contentRevision: PACK_REVISION, scheduler: new ManualScheduler(), store: new MemoryStore() });
     const withAwards = lobby.createRoom("pvp", {
       seed: 9,
@@ -108,9 +108,9 @@ describe("online tables", () => {
     withAwards.join("Ada", { send: () => undefined, close: () => undefined } as never);
     withAwards.join("Bo", { send: () => undefined, close: () => undefined } as never);
     const standings = withAwards.session!.view().endGameStandings;
-    expect(standings.find(row => row.id === "mostDestroyed")).toMatchObject({ vp: 8 });
-    expect(standings.find(row => row.id === "mostDeckAttacks")).toMatchObject({ vp: 4 });
-    expect(standings.some(row => row.id === "mostServerRepair")).toBe(false);
+    expect(standings.find(row => row.id === "mostDestroyed")).toMatchObject({ vp: 0 });
+    expect(standings.find(row => row.id === "mostDeckAttacks")).toMatchObject({ vp: 0 });
+    expect(standings.some(row => row.id === "mostServerRepair")).toBe(true);
     expect(standings.some(row => row.id === "mostTrashed")).toBe(true);
 
     const defaults = lobby.createRoom("pvp", { seed: 10 });
@@ -131,7 +131,7 @@ describe("setup and look defaults", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("keeps game options through a save; Draft Crypto shelf is not a Configure field", () => {
-    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 6, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 } });
+    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 0, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 } });
     expect(sanitizeGameSetup({ noLocations: true, noTrailingRewards: true, midCycleDraw: false, draftCrypto: true, middleNodesOnly: true, noActions: true, mostCircuitsBonusVP: 0, nodeWinVP: 0 })).toMatchObject({ noLocations: true, middleNodesOnly: true, circuitRewards: false, trailingRewards: false, mostCircuitsBonusVP: 0, nodeWinVP: 0 });
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noTrailingRewards");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noCircuitRewards");

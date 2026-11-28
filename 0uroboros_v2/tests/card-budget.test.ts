@@ -221,10 +221,10 @@ describe('cardBudget', () => {
     expect(duration.parts.find(part => part.id.startsWith('draw'))!.label).toMatch(/duration/);
   });
 
-  it('keeps Dash-Dot free +2 Crypto at Mel’s cost-3 floor without a floor penalty', () => {
+  it('keeps Dash-Dot free +1 Crypto below Mel’s cost-3 floor without a floor penalty', () => {
     const score = scoreCard(anchor('dash-dot'));
-    expect(freeCryptoGain(anchor('dash-dot'))).toBe(2);
-    expect(score.cryptoFloor).toBe(3);
+    expect(freeCryptoGain(anchor('dash-dot'))).toBe(1);
+    expect(score.cryptoFloor).toBe(0);
     expect(score.soft.some(flag => flag.id === 'cryptoFloor')).toBe(false);
     expect(score.band).toBe('near');
   });

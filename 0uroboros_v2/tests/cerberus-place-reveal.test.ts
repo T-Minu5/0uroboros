@@ -55,8 +55,8 @@ describe('Cerberus placeCard On Reveal', () => {
     expect(placed.some(p => (p.card.definitionId ?? p.card.id) === BITE)).toBe(true);
     // Bark On Reveal: +2 Cards into hand (Cerberus already left hand on deploy).
     expect(game.state.players[0].hand.length).toBe(2);
-    // Bite On Reveal: Drain −150 on opponent.
-    expect(game.state.players[1].servers.primary).toBe(serverBefore - 150);
+    // Cerberus drains 100, then Bite drains another 150 when placed.
+    expect(game.state.players[1].servers.primary).toBe(serverBefore - 250);
   });
 });
 

@@ -148,7 +148,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   },
   silenceOngoing: {
     id: 'silenceOngoing', label: 'Silence Ongoing', family: 'Board',
-    help: 'Silence card Ongoing (mirror, reflect, protect, multiply, Listen, when/whenPlayed) for the rest of this Cycle. Already-active and future Ongoings are stopped. Clears at the next Cycle. Location Ongoing is unaffected.',
+    help: 'Silence card Ongoing (including resource-formula When, mirror, reflect, protect, multiply, and Listen) for the rest of this Cycle. When played and the four Power-threshold listeners keep listening. Clears at the next Cycle. Location Ongoing is unaffected.',
     targets: [{ type: 'card', roles: ['enemy', 'both'], where: ['thisNode', 'board'] }],
     scopes: ['card', 'location', 'locationPlay', 'locationCondition', 'locationEvent'],
   },
@@ -1001,6 +1001,7 @@ type CardSteps = {
   onCollapse?: readonly EffectStep[];
   recurring?: readonly EffectStep[];
   activate?: readonly EffectStep[];
+  deathrattle?: Card['deathrattle'];
   schedule?: readonly { at: number; timing?: 'start' | 'end'; effects: readonly EffectStep[] }[];
   duration?: number;
   durationPeriod?: 'cycle' | 'runtime';
@@ -1011,6 +1012,12 @@ type CardSteps = {
   triggers?: Card['triggers'];
   ifs?: Card['ifs'];
 };
+
+const DEATHRATTLE_CAUSE_TEXT = {
+  destroy: 'destroyed',
+  trash: 'trashed',
+  either: 'destroyed or trashed',
+} as const;
 
 const POWER_SOURCE_TEXT: Record<PowerSource, string> = {
   trash: 'card in the Trash', destroyed: 'destroyed card', moved: 'card moved this game', movedByOwner: 'card you have moved this game',
@@ -1028,7 +1035,8 @@ const scheduleLead = (at: number, timing: 'start' | 'end' = 'start', unit = 'Run
 
 /** A card's printed wording from every hook it carries. On reveal reads unprefixed, as on most card faces. */
 export function describeCard(card: CardSteps, cards: readonly Card[] = [], mods: readonly ModDefinition[] = []): string {
-  const text = (steps: readonly EffectStep[] | undefined) => steps?.length ? describeSteps(steps, 'card', cards, mods) : '';
+  const text = (steps: Card['onReveal'] | readonly EffectStep[] | undefined) =>
+    steps?.length ? describeSteps(steps as readonly EffectStep[], 'card', cards, mods) : '';
   const turns = card.durationPeriod === 'runtime';
   const span = card.duration === undefined ? ''
     : card.duration >= 99 ? (turns ? 'every turn' : 'every Cycle')
@@ -1054,6 +1062,9 @@ export function describeCard(card: CardSteps, cards: readonly Card[] = [], mods:
     return `${lead.replace(/\.$/, '')}; else ${otherwise}`;
   });
   const activate = card.activate?.length ? `Activate (once per game): ${text(card.activate)}` : '';
+  const deathrattle = card.deathrattle?.effects?.length
+    ? `Deathrattle (${DEATHRATTLE_CAUSE_TEXT[card.deathrattle.cause]}): ${text(card.deathrattle.effects)}`
+    : '';
   return [
     card.powerSource ? powerSourceText(card.powerSource) : '',
     text(card.onReveal),
@@ -1063,6 +1074,7 @@ export function describeCard(card: CardSteps, cards: readonly Card[] = [], mods:
     scheduled && !card.recurring?.length && span && card.duration! < 99 ? `Lasts ${span.replace(/^for the next /, '')}.` : '',
     card.foreignBank && card.duration ? 'After Collapse, enters the enemy Effect Bank.' : '',
     activate,
+    deathrattle,
     ...ongoing,
     ...ifs,
     card.aura ? auraText(card.aura) : '',

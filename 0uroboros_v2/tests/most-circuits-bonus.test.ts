@@ -34,7 +34,7 @@ function circuitTally(session: RuntimeSession): { wins: [number, number]; ties: 
 }
 
 describe("mostCircuitsBonusVP", () => {
-  it("awards the Configure bonus once to the seat with more Circuit wins", () => {
+  it("keeps Circuit-win standings without awarding the retired Configure bonus", () => {
     const bonus = 6;
     let awarded: RuntimeSession | null = null;
     let control: RuntimeSession | null = null;
@@ -57,11 +57,12 @@ describe("mostCircuitsBonusVP", () => {
     const event = awarded!.endSessionNow();
     control!.endSessionNow();
     const scoreline = `${tally.wins[leader]}–${tally.wins[1 - leader]}${tally.ties ? ` with ${tally.ties} tie${tally.ties === 1 ? "" : "s"}` : ""}`;
-    expect(event.text).toMatch(new RegExp(`most Circuits won \\(${scoreline}\\)`));
-    expect(awarded!.state.endedReason).toContain(`most Circuits won (${scoreline})`);
+    expect(event.text).not.toMatch(new RegExp(`most Circuits won \\(${scoreline}\\)`));
+    expect(awarded!.state.endedReason).not.toContain(`most Circuits won (${scoreline})`);
     expect(tally.wins[0] + tally.wins[1] + tally.ties).toBe(awarded!.cycleHistory().length);
-    expect(awarded!.view().finalScore![leader].circuitVP).toBe(control!.view().finalScore![leader].circuitVP + bonus);
-    expect(awarded!.view().players[leader].totalVP).toBe(control!.view().players[leader].totalVP + bonus);
+    expect(awarded!.view().endGameStandings.find(row => row.id === "mostCircuits")).toMatchObject({ vp: 0, leader });
+    expect(awarded!.view().finalScore![leader].circuitVP).toBe(control!.view().finalScore![leader].circuitVP);
+    expect(awarded!.view().players[leader].totalVP).toBe(control!.view().players[leader].totalVP);
     expect(awarded!.view().finalScore![1 - leader].circuitVP).toBe(control!.view().finalScore![1 - leader].circuitVP);
   });
 
@@ -74,7 +75,7 @@ describe("mostCircuitsBonusVP", () => {
     expect(off.view().players.map(player => player.totalVP)).toEqual(beforeOff);
   });
 
-  it("still awards most Circuits under No Man's Land", () => {
+  it("does not award the retired most-Circuits bonus under No Man's Land", () => {
     const bonus = 6;
     let awarded: RuntimeSession | null = null;
     let control: RuntimeSession | null = null;
@@ -93,7 +94,7 @@ describe("mostCircuitsBonusVP", () => {
     expect(control).not.toBeNull();
     awarded!.endSessionNow();
     control!.endSessionNow();
-    expect(awarded!.view().players[leader].totalVP).toBe(control!.view().players[leader].totalVP + bonus);
+    expect(awarded!.view().players[leader].totalVP).toBe(control!.view().players[leader].totalVP);
   });
 });
 

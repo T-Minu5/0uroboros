@@ -1,0 +1,3461 @@
+{
+  "gameId": "game-mwzhgdd1",
+  "version": 49,
+  "startedAt": "2026-11-27T21:20:22.392Z",
+  "finished": false,
+  "notes": [
+    "Cycle 1: VP 10-10 (human-me), Servers 2875/2925, Locations won 3-1, Draft wallets 11/7. Human bought Andras Asura; I bought nothing.",
+    "Observation: the human's Draft wallet (11) outpaces mine (7). Their economy is ahead.",
+    "Cycle 2: VP 12-13 (human-me), Servers 2525/2425, Locations won 2-3, Draft wallets 6/3. Human bought Calavera-Dorada; I bought Crypto-Echo.",
+    "Cycle 3: VP 17-14 (human-me), Servers 1900/1800, Locations won 3-1, Draft wallets 3/6. Human bought nothing; I bought Crypto-Alchemist.",
+    "Cycle 4: VP 20-27 (human-me), Servers 1500/1450, Locations won 3-1, Draft wallets 2/2. Human bought nothing; I bought nothing.",
+    "Warning: my Servers are at 1450. Defense (Restore) matters now."
+  ],
+  "report": {
+    "strategyVersion": 49,
+    "strategyExperiment": null,
+    "cycle": 5,
+    "phase": "reveal",
+    "winner": null,
+    "endedReason": null,
+    "finalVP": [
+      20,
+      27
+    ],
+    "servers": [
+      1500,
+      1450
+    ],
+    "finalScore": [
+      {
+        "total": 20,
+        "vpCards": [
+          {
+            "id": "0:card-20fn3o2h-1",
+            "definitionId": "card-s41jv78b",
+            "name": "Dama de Fénix",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 5,
+            "art": "/assets/card_art/uploads/dama-de-fe-nix.png",
+            "effect": "+3 Cards. +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 3
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "vp": 3,
+            "powerDelta": 5
+          },
+          {
+            "id": "0:card-93h8cciw-1",
+            "definitionId": "card-93h8cciw",
+            "name": "501.AR",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 3,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/501-ar-2.png",
+            "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "durationPeriod": "runtime",
+            "powerDelta": 2
+          },
+          {
+            "id": "0:card-9shxkmw9-1",
+            "definitionId": "card-9shxkmw9",
+            "name": "Dama de Ícaro",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 2,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/dama-de-i-caro.png",
+            "effect": "When this card reaches 6 Power, Destroy it and get +5 Cards and +5 VP.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "powerReached",
+                "power": 6,
+                "then": [
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "then": [
+                      {
+                        "action": "draw",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      },
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 4
+          },
+          {
+            "id": "0:card-h4njgiff-1",
+            "definitionId": "card-h4njgiff",
+            "name": "1nti",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 8,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/inti-2.png",
+            "effect": "Choose one: Restore 2 cards in your deck, +2 power or Choose 2 cards in your hand, +1 Power, for the next 4 Cycles.",
+            "onReveal": [],
+            "duration": 4,
+            "recurring": [
+              {
+                "action": "choice",
+                "options": [
+                  {
+                    "id": "option-1",
+                    "label": "Restore 2 cards in your deck, +2 power.",
+                    "effects": [
+                      {
+                        "action": "healCard",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "deck"
+                        },
+                        "amount": 2,
+                        "pick": {
+                          "mode": "random",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "option-2",
+                    "label": "Choose 2 cards in your hand, +1 Power",
+                    "effects": [
+                      {
+                        "action": "changePower",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "hand"
+                        },
+                        "amount": 1,
+                        "pick": {
+                          "mode": "choose",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0:acquired-3",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 6,
+            "power": 2,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Power to the top 2 cards of your deck. Repair backup server +25, for the next 3 Cycles.",
+            "onReveal": [],
+            "duration": 3,
+            "recurring": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "deckTop"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "choose",
+                  "count": 2
+                }
+              },
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "backup"
+                },
+                "amount": 25
+              }
+            ],
+            "schedule": [],
+            "powerDelta": 1
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "0:card-5c66j961-1",
+            "definitionId": "card-5c66j961",
+            "name": "Yaz",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 7,
+            "power": 4,
+            "art": "/assets/card_art/uploads/yaz.png",
+            "effect": "Drain -275.  If enemy plays a card here, +1 Crypto.  ",
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 275
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "enemyPlayedHere",
+                "match": {},
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 1,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 2,
+            "basePower": 2
+          },
+          {
+            "id": "0:card-20fn3o2h-1",
+            "definitionId": "card-s41jv78b",
+            "name": "Dama de Fénix",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 10,
+            "art": "/assets/card_art/uploads/dama-de-fe-nix.png",
+            "effect": "+3 Cards. +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 3
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "vp": 3,
+            "powerDelta": 5,
+            "basePower": 5
+          },
+          {
+            "id": "0:card-jr76r2hk-1",
+            "definitionId": "card-jr76r2hk",
+            "name": "Spit Jackal",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 9,
+            "power": 5,
+            "art": "/assets/card_art/uploads/spit-jackal.png",
+            "effect": "If: First card revealed at this Location, Drain -300, Draw 2, +2 Crypto; else Drain -350.",
+            "onReveal": [],
+            "ifs": [
+              {
+                "kind": "firstRevealed",
+                "scope": "thisNode",
+                "then": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 300
+                  },
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 350
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 2,
+            "basePower": 3
+          },
+          {
+            "id": "0:jinx-001-1",
+            "definitionId": "jinx-001",
+            "name": "Ghetto Blaster",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 5,
+            "power": 2,
+            "art": "/assets/card_art/uploads/ghetto-blaster.png",
+            "effect": "Destroy your next revealed card, then +2 Cards. +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "next"
+                },
+                "then": [
+                  {
+                    "action": "draw",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 3,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 1,
+            "basePower": 1
+          },
+          {
+            "id": "0:card-uva6c8bo-1",
+            "definitionId": "card-uva6c8bo",
+            "name": "The Pitt Boss",
+            "type": "Character",
+            "cardClass": "Action",
+            "generated": false,
+            "cost": 7,
+            "power": 2,
+            "art": "/assets/card_art/uploads/the-pitt-boss.png",
+            "effect": "If your enemy does not play a card here this turn, +2 Cards. +1 Crypto.",
+            "onReveal": [],
+            "ifs": [
+              {
+                "kind": "enemyPlayedHereThisTurn",
+                "match": {},
+                "then": [],
+                "else": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 1,
+            "basePower": 1
+          },
+          {
+            "id": "0:card-93h8cciw-1",
+            "definitionId": "card-93h8cciw",
+            "name": "501.AR",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 3,
+            "power": 4,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/501-ar-2.png",
+            "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "durationPeriod": "runtime",
+            "powerDelta": 2,
+            "basePower": 2
+          },
+          {
+            "id": "0:card-ofxi9tfh-1",
+            "definitionId": "card-uaj2a23p",
+            "name": "Alpha Team",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": true,
+            "cost": 0,
+            "power": 3,
+            "art": "/assets/library/card_art/base cards/utility/alpha-team.png",
+            "effect": "+2 Cards or +2 Crypto. \nIf you tie this Node, +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "choice",
+                "options": [
+                  {
+                    "id": "option-2",
+                    "label": "+2 Cards.",
+                    "effects": [
+                      {
+                        "action": "draw",
+                        "amount": 2,
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "option-1",
+                    "label": "+2 Crypto",
+                    "effects": [
+                      {
+                        "action": "gainCrypto",
+                        "amount": 2,
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "nodeOutcome",
+                "outcome": "tie",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 1,
+            "basePower": 2
+          },
+          {
+            "id": "0:card-9shxkmw9-1",
+            "definitionId": "card-9shxkmw9",
+            "name": "Dama de Ícaro",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 2,
+            "power": 5,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/dama-de-i-caro.png",
+            "effect": "When this card reaches 6 Power, Destroy it and get +5 Cards and +5 VP.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "powerReached",
+                "power": 6,
+                "then": [
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "then": [
+                      {
+                        "action": "draw",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      },
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "powerDelta": 4,
+            "basePower": 1
+          },
+          {
+            "id": "0:card-h4njgiff-1",
+            "definitionId": "card-h4njgiff",
+            "name": "1nti",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 8,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/inti-2.png",
+            "effect": "Choose one: Restore 2 cards in your deck, +2 power or Choose 2 cards in your hand, +1 Power, for the next 4 Cycles.",
+            "onReveal": [],
+            "duration": 4,
+            "recurring": [
+              {
+                "action": "choice",
+                "options": [
+                  {
+                    "id": "option-1",
+                    "label": "Restore 2 cards in your deck, +2 power.",
+                    "effects": [
+                      {
+                        "action": "healCard",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "deck"
+                        },
+                        "amount": 2,
+                        "pick": {
+                          "mode": "random",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "option-2",
+                    "label": "Choose 2 cards in your hand, +1 Power",
+                    "effects": [
+                      {
+                        "action": "changePower",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "hand"
+                        },
+                        "amount": 1,
+                        "pick": {
+                          "mode": "choose",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0:acquired-3",
+            "definitionId": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 6,
+            "power": 3,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/calavera-dorada.png",
+            "effect": "+1 Power to the top 2 cards of your deck. Repair backup server +25, for the next 3 Cycles.",
+            "onReveal": [],
+            "duration": 3,
+            "recurring": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "deckTop"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "choose",
+                  "count": 2
+                }
+              },
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "backup"
+                },
+                "amount": 25
+              }
+            ],
+            "schedule": [],
+            "powerDelta": 1,
+            "basePower": 2
+          }
+        ],
+        "cardVP": 9,
+        "locationVP": 11,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 10,
+              "vp": 0
+            },
+            {
+              "exceedsPower": 15,
+              "vp": 0
+            }
+          ]
+        }
+      },
+      {
+        "total": 27,
+        "vpCards": [
+          {
+            "id": "1:card-20fn3o2h-1",
+            "definitionId": "card-s41jv78b",
+            "name": "Dama de Fénix",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 5,
+            "art": "/assets/card_art/uploads/dama-de-fe-nix.png",
+            "effect": "+3 Cards. +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 3
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "vp": 3,
+            "powerDelta": 2
+          },
+          {
+            "id": "1:card-93h8cciw-1",
+            "definitionId": "card-93h8cciw",
+            "name": "501.AR",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 3,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/501-ar-2.png",
+            "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "durationPeriod": "runtime",
+            "powerDelta": 1
+          },
+          {
+            "id": "1:card-h4njgiff-1",
+            "definitionId": "card-h4njgiff",
+            "name": "1nti",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 8,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/inti-2.png",
+            "effect": "Choose one: Restore 2 cards in your deck, +2 power or Choose 2 cards in your hand, +1 Power, for the next 4 Cycles.",
+            "onReveal": [],
+            "duration": 4,
+            "recurring": [
+              {
+                "action": "choice",
+                "options": [
+                  {
+                    "id": "option-1",
+                    "label": "Restore 2 cards in your deck, +2 power.",
+                    "effects": [
+                      {
+                        "action": "healCard",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "deck"
+                        },
+                        "amount": 2,
+                        "pick": {
+                          "mode": "random",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "option-2",
+                    "label": "Choose 2 cards in your hand, +1 Power",
+                    "effects": [
+                      {
+                        "action": "changePower",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "hand"
+                        },
+                        "amount": 1,
+                        "pick": {
+                          "mode": "choose",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-9shxkmw9-1",
+            "definitionId": "card-9shxkmw9",
+            "name": "Dama de Ícaro",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 2,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/dama-de-i-caro.png",
+            "effect": "When this card reaches 6 Power, Destroy it and get +5 Cards and +5 VP.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "powerReached",
+                "power": 6,
+                "then": [
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "then": [
+                      {
+                        "action": "draw",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      },
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-0nmbx3bt-1",
+            "definitionId": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 4,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/depth/0a28c609ffe1c0eab0c3-v2.color.webp",
+            "effect": "When this is destroyed, +1 Power to all your revealed cards.",
+            "onReveal": [],
+            "deathrattle": {
+              "cause": "destroy",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "all"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "1:card-20fn3o2h-1",
+            "definitionId": "card-s41jv78b",
+            "name": "Dama de Fénix",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 7,
+            "art": "/assets/card_art/uploads/dama-de-fe-nix.png",
+            "effect": "+3 Cards. +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 3
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "vp": 3,
+            "powerDelta": 2,
+            "basePower": 5
+          },
+          {
+            "id": "1:card-5c66j961-1",
+            "definitionId": "card-5c66j961",
+            "name": "Yaz",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 7,
+            "power": 2,
+            "art": "/assets/card_art/uploads/yaz.png",
+            "effect": "Drain -275.  If enemy plays a card here, +1 Crypto.  ",
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 275
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "enemyPlayedHere",
+                "match": {},
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 1,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-93h8cciw-1",
+            "definitionId": "card-93h8cciw",
+            "name": "501.AR",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 3,
+            "power": 3,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/501-ar-2.png",
+            "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "durationPeriod": "runtime",
+            "powerDelta": 1,
+            "basePower": 2
+          },
+          {
+            "id": "1:card-jr76r2hk-1",
+            "definitionId": "card-jr76r2hk",
+            "name": "Spit Jackal",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 9,
+            "power": 3,
+            "art": "/assets/card_art/uploads/spit-jackal.png",
+            "effect": "If: First card revealed at this Location, Drain -300, Draw 2, +2 Crypto; else Drain -350.",
+            "onReveal": [],
+            "ifs": [
+              {
+                "kind": "firstRevealed",
+                "scope": "thisNode",
+                "then": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 300
+                  },
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 350
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-h4njgiff-1",
+            "definitionId": "card-h4njgiff",
+            "name": "1nti",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 8,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/uploads/inti-2.png",
+            "effect": "Choose one: Restore 2 cards in your deck, +2 power or Choose 2 cards in your hand, +1 Power, for the next 4 Cycles.",
+            "onReveal": [],
+            "duration": 4,
+            "recurring": [
+              {
+                "action": "choice",
+                "options": [
+                  {
+                    "id": "option-1",
+                    "label": "Restore 2 cards in your deck, +2 power.",
+                    "effects": [
+                      {
+                        "action": "healCard",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "deck"
+                        },
+                        "amount": 2,
+                        "pick": {
+                          "mode": "random",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "option-2",
+                    "label": "Choose 2 cards in your hand, +1 Power",
+                    "effects": [
+                      {
+                        "action": "changePower",
+                        "target": {
+                          "type": "card",
+                          "who": "self",
+                          "where": "hand"
+                        },
+                        "amount": 1,
+                        "pick": {
+                          "mode": "choose",
+                          "count": 2
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:acquired-4",
+            "definitionId": "card-ncwu37n8",
+            "name": "Crypto-Alchemist",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "art": "/assets/card_art/uploads/crypto-alchemist.png",
+            "effect": "Morph this into a random crypto-coin worth: 1, 2, 3, or 5",
+            "onReveal": [
+              {
+                "action": "morph",
+                "formIds": [
+                  "card-t2g3tg0s",
+                  "card-wyxvqtsp",
+                  "card-v8yz6w6n",
+                  "card-yibq284o"
+                ],
+                "selection": "random",
+                "resetAfterCycle": true
+              }
+            ],
+            "cryptoValue": 0
+          },
+          {
+            "id": "1:card-uva6c8bo-1",
+            "definitionId": "card-uva6c8bo",
+            "name": "The Pitt Boss",
+            "type": "Character",
+            "cardClass": "Action",
+            "generated": false,
+            "cost": 7,
+            "power": 1,
+            "art": "/assets/card_art/uploads/the-pitt-boss.png",
+            "effect": "If your enemy does not play a card here this turn, +2 Cards. +1 Crypto.",
+            "onReveal": [],
+            "ifs": [
+              {
+                "kind": "enemyPlayedHereThisTurn",
+                "match": {},
+                "then": [],
+                "else": [
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:jinx-001-1",
+            "definitionId": "jinx-001",
+            "name": "Ghetto Blaster",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "art": "/assets/card_art/uploads/ghetto-blaster.png",
+            "effect": "Destroy your next revealed card, then +2 Cards. +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "next"
+                },
+                "then": [
+                  {
+                    "action": "draw",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 3,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:acquired-2",
+            "definitionId": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 3,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/crypto/print-crypto-echo.png",
+            "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "anyCardDestroyed",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  }
+                ]
+              }
+            ],
+            "power": 2
+          },
+          {
+            "id": "1:card-9shxkmw9-1",
+            "definitionId": "card-9shxkmw9",
+            "name": "Dama de Ícaro",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 2,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/dama-de-i-caro.png",
+            "effect": "When this card reaches 6 Power, Destroy it and get +5 Cards and +5 VP.",
+            "onReveal": [],
+            "triggers": [
+              {
+                "kind": "powerReached",
+                "power": 6,
+                "then": [
+                  {
+                    "action": "destroyCard",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "trigger"
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "then": [
+                      {
+                        "action": "draw",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      },
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-ofxi9tfh-1",
+            "definitionId": "card-uaj2a23p",
+            "name": "Alpha Team",
+            "type": "Character",
+            "cardClass": "Utility",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "art": "/assets/library/card_art/base cards/utility/alpha-team.png",
+            "effect": "+2 Cards or +2 Crypto. \nIf you tie this Node, +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "choice",
+                "options": [
+                  {
+                    "id": "option-2",
+                    "label": "+2 Cards.",
+                    "effects": [
+                      {
+                        "action": "draw",
+                        "amount": 2,
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "option-1",
+                    "label": "+2 Crypto",
+                    "effects": [
+                      {
+                        "action": "gainCrypto",
+                        "amount": 2,
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "nodeOutcome",
+                "outcome": "tie",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1:card-0nmbx3bt-1",
+            "definitionId": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 4,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/depth/0a28c609ffe1c0eab0c3-v2.color.webp",
+            "effect": "When this is destroyed, +1 Power to all your revealed cards.",
+            "onReveal": [],
+            "deathrattle": {
+              "cause": "destroy",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "all"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "cardVP": 9,
+        "locationVP": 6,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 12,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 10,
+              "vp": 0
+            },
+            {
+              "exceedsPower": 15,
+              "vp": 0
+            }
+          ]
+        }
+      }
+    ],
+    "marketVp": [
+      2,
+      0
+    ],
+    "purchases": [
+      {
+        "cycle": 1,
+        "owner": 0,
+        "definitionId": "card-bm3an39o",
+        "name": "Andras Asura",
+        "category": "Chaos",
+        "cost": 5,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 1,
+        "definitionId": "card-aro3pgdc",
+        "name": "Crypto-Echo",
+        "category": "Crypto",
+        "cost": 3,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 0,
+        "definitionId": "card-xwyz1ked",
+        "name": "Calavera-Dorada",
+        "category": "VP",
+        "cost": 6,
+        "vp": 2
+      },
+      {
+        "cycle": 3,
+        "owner": 1,
+        "definitionId": "card-ncwu37n8",
+        "name": "Crypto-Alchemist",
+        "category": "Crypto",
+        "cost": 5,
+        "vp": 0
+      }
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "vp": [
+          10,
+          10
+        ],
+        "servers": [
+          2875,
+          2925
+        ],
+        "wallet": [
+          11,
+          7
+        ],
+        "locationsWon": [
+          3,
+          1
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": null
+          }
+        ],
+        "circuit": null,
+        "particleNode": 1,
+        "particleWinner": 0,
+        "deckSize": [
+          9,
+          10
+        ],
+        "market": [
+          {
+            "id": "cowl-obscyra",
+            "name": "Cowl Obscyra",
+            "category": "Base",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-jxs8sfzd",
+            "name": "Doom Loop",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-jabbhu7e",
+            "name": "Delete.Detritus.exe",
+            "category": "Chaos",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-9hm5qt11",
+            "name": "Mr Bink",
+            "category": "Crypto",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "bloodlet-drone",
+            "name": "Bloodlet Drone",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-bm3an39o",
+            "name": "Andras Asura",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-xfjyn66m",
+            "name": "Amatera-5u",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "bios-archive",
+            "name": "BIOS Archive",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 2,
+        "vp": [
+          12,
+          13
+        ],
+        "servers": [
+          2525,
+          2425
+        ],
+        "wallet": [
+          6,
+          3
+        ],
+        "locationsWon": [
+          2,
+          3
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          }
+        ],
+        "circuit": null,
+        "particleNode": 3,
+        "particleWinner": 1,
+        "deckSize": [
+          9,
+          10
+        ],
+        "market": [
+          {
+            "id": "card-b6g3cr8i",
+            "name": "Recycle Regression",
+            "category": "Base",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-24pbfbzu",
+            "name": "Merchant of Chaos",
+            "category": "Base",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "eval-hostile-reroute",
+            "name": "Dolly DoS",
+            "category": "Chaos",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "category": "Crypto",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-qvwrh5kf",
+            "name": "Crimson Brujo",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-3xh1uc8u",
+            "name": "Slash-ØN1",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-xwyz1ked",
+            "name": "Calavera-Dorada",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-tyhihejn",
+            "name": "Rip Pack",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 3,
+        "vp": [
+          17,
+          14
+        ],
+        "servers": [
+          1900,
+          1800
+        ],
+        "wallet": [
+          3,
+          6
+        ],
+        "locationsWon": [
+          3,
+          1
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": null
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          }
+        ],
+        "circuit": null,
+        "particleNode": 2,
+        "particleWinner": 0,
+        "deckSize": [
+          10,
+          11
+        ],
+        "market": [
+          {
+            "id": "the-inbetweener",
+            "name": "The Inbetweener",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "the-tesseract-magi",
+            "name": "The Tesseract Magi",
+            "category": "Base",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-ncwu37n8",
+            "name": "Crypto-Alchemist",
+            "category": "Crypto",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-txgs0kml",
+            "name": "Crypto-Wraith",
+            "category": "Crypto",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "rezz-blade",
+            "name": "Rezz Blade",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "the-azimuthal-kill",
+            "name": "The Azimuthal Kill",
+            "category": "Chaos",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-55s9aexv",
+            "name": "Sun Scythe",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "quantum-archive",
+            "name": "Quantum Archive",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 4,
+        "vp": [
+          20,
+          27
+        ],
+        "servers": [
+          1500,
+          1450
+        ],
+        "wallet": [
+          2,
+          2
+        ],
+        "locationsWon": [
+          3,
+          1
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": null
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          }
+        ],
+        "circuit": null,
+        "particleNode": 1,
+        "particleWinner": null,
+        "deckSize": [
+          10,
+          12
+        ],
+        "market": [
+          {
+            "id": "card-3t0karr1",
+            "name": "Packet Sniffer",
+            "category": "Base",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-85izaeru",
+            "name": "Dot-Slash",
+            "category": "Base",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "rezz-rizz",
+            "name": "Rezz-Rizz",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-2mm5hacu",
+            "name": "Wax0n-Wax0ff",
+            "category": "Chaos",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-q6u1qrf2",
+            "name": "Glitch-Witch",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "sudo-demiurge",
+            "name": "Sudo Demiurge",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-3xd9rr8e",
+            "name": "H3l3-iOS",
+            "category": "VP",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "decks": [
+      {
+        "card-5c66j961": 1,
+        "card-s41jv78b": 1,
+        "card-jr76r2hk": 1,
+        "jinx-001": 1,
+        "card-uva6c8bo": 1,
+        "card-93h8cciw": 1,
+        "card-uaj2a23p": 1,
+        "card-9shxkmw9": 1,
+        "card-h4njgiff": 1,
+        "card-xwyz1ked": 1
+      },
+      {
+        "card-s41jv78b": 1,
+        "card-5c66j961": 1,
+        "card-93h8cciw": 1,
+        "card-jr76r2hk": 1,
+        "card-h4njgiff": 1,
+        "card-ncwu37n8": 1,
+        "card-uva6c8bo": 1,
+        "jinx-001": 1,
+        "card-aro3pgdc": 1,
+        "card-9shxkmw9": 1,
+        "card-uaj2a23p": 1,
+        "card-0nmbx3bt": 1
+      }
+    ],
+    "aiSeats": [
+      1
+    ],
+    "telemetry": {
+      "events": 881,
+      "drainDealt": [
+        2050,
+        2000
+      ],
+      "restoreDone": [
+        0,
+        0
+      ],
+      "drainBySource": {
+        "card": [
+          2050,
+          2000
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "restoreBySource": {
+        "card": [
+          0,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "wastedRestores": [
+        2,
+        0
+      ],
+      "restoreEvents": [
+        2,
+        0
+      ],
+      "drainEvents": [
+        7,
+        7
+      ],
+      "drawn": [
+        16,
+        19
+      ],
+      "actionsGained": [
+        0,
+        0
+      ],
+      "cryptoGained": [
+        22,
+        18
+      ],
+      "vpGained": [
+        11,
+        6
+      ],
+      "powerIncreased": [
+        20,
+        3
+      ],
+      "cardPowerDrained": [
+        0,
+        0
+      ],
+      "cardPowerRestored": [
+        0,
+        0
+      ],
+      "cardsTrashed": [
+        0,
+        0
+      ],
+      "cardsDestroyed": [
+        2,
+        0
+      ],
+      "cryptoStolenBumped": [
+        0,
+        0
+      ],
+      "enemyAccesses": [
+        0,
+        0
+      ],
+      "destructions": [
+        {
+          "cycle": 4,
+          "turn": 3,
+          "victim": 0,
+          "server": "primary",
+          "by": 1,
+          "source": "card",
+          "sourceId": "card-5c66j961",
+          "vp": 12
+        }
+      ],
+      "cards": {
+        "card-uva6c8bo": {
+          "definitionId": "card-uva6c8bo",
+          "name": "The Pitt Boss",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            3
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            1,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-jr76r2hk": {
+          "definitionId": "card-jr76r2hk",
+          "name": "Spit Jackal",
+          "cost": 9,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            4,
+            4
+          ],
+          "drain": [
+            1350,
+            1400
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-20fn3o2h": {
+          "definitionId": "card-20fn3o2h",
+          "name": "Dama de Fuego",
+          "cost": 4,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            3,
+            3
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            7,
+            6
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            4,
+            4
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-5c66j961": {
+          "definitionId": "card-5c66j961",
+          "name": "Yaz",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            2,
+            3
+          ],
+          "drain": [
+            550,
+            600
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            3,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-9shxkmw9": {
+          "definitionId": "card-9shxkmw9",
+          "name": "Dama de Ícaro",
+          "cost": 2,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            4,
+            4
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-93h8cciw": {
+          "definitionId": "card-93h8cciw",
+          "name": "501.AR",
+          "cost": 3,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            4,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            4,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-h4njgiff": {
+          "definitionId": "card-h4njgiff",
+          "name": "1nti",
+          "cost": 8,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-0nmbx3bt": {
+          "definitionId": "card-0nmbx3bt",
+          "name": "Solar Power Pack",
+          "cost": 4,
+          "type": "VP",
+          "cardClass": "Volume",
+          "plays": [
+            1,
+            4
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-ofxi9tfh": {
+          "definitionId": "card-ofxi9tfh",
+          "name": "Entropic Infantry",
+          "cost": 7,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            1,
+            4
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            3
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            7
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "jinx-001": {
+          "definitionId": "jinx-001",
+          "name": "Ghetto Blaster",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Hacker",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            6,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-bm3an39o": {
+          "definitionId": "card-bm3an39o",
+          "name": "Andras Asura",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Horror",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            150,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-aro3pgdc": {
+          "definitionId": "card-aro3pgdc",
+          "name": "Crypto-Echo",
+          "cost": 3,
+          "type": "Crypto",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-xwyz1ked": {
+          "definitionId": "card-xwyz1ked",
+          "name": "Calavera-Dorada",
+          "cost": 6,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        },
+        "card-ncwu37n8": {
+          "definitionId": "card-ncwu37n8",
+          "name": "Crypto-Alchemist",
+          "cost": 5,
+          "type": "Crypto",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            1
+          ],
+          "vp": [
+            0,
+            0
+          ]
+        }
+      },
+      "locations": {},
+      "circuit": {},
+      "perCycle": [
+        {
+          "cycle": 1,
+          "drain": [
+            575,
+            625
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 268
+        },
+        {
+          "cycle": 2,
+          "drain": [
+            500,
+            350
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 212
+        },
+        {
+          "cycle": 3,
+          "drain": [
+            625,
+            625
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 207
+        },
+        {
+          "cycle": 4,
+          "drain": [
+            350,
+            400
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 193
+        },
+        {
+          "cycle": 5,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 1
+        }
+      ],
+      "failedOutcomes": [
+        1,
+        4
+      ],
+      "randomResults": 0,
+      "choices": [
+        9,
+        10
+      ]
+    },
+    "decisions": [
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Spit Jackal",
+        "definitionId": "card-jr76r2hk",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 13.3,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "The Pitt Boss",
+        "definitionId": "card-uva6c8bo",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 6.9,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Dama de Fuego",
+        "definitionId": "card-20fn3o2h",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 24.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Dama de Ícaro",
+        "definitionId": "card-9shxkmw9",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 22.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Yaz",
+        "definitionId": "card-5c66j961",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 11,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "501.AR",
+        "definitionId": "card-93h8cciw",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 11,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "1nti",
+        "definitionId": "card-h4njgiff",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 10.5,
+        "nodeScore": 14,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Solar Power Pack",
+        "definitionId": "card-0nmbx3bt",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 10.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Entropic Infantry",
+        "definitionId": "card-ofxi9tfh",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 1.5,
+        "nodeScore": 54,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Ghetto Blaster",
+        "definitionId": "jinx-001",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "choice",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "source": "1nti",
+        "prompt": "1nti: choose an effect.",
+        "picked": [
+          "Restore 2 cards in your deck, +2 power"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "choice",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "source": "Alpha Team",
+        "prompt": "Alpha Team: choose an effect.",
+        "picked": [
+          "+2 Crypto"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 1,
+        "owner": 1,
+        "walletLeft": 7,
+        "phase": "economy"
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "source": "1nti",
+        "prompt": "1nti: choose an effect.",
+        "picked": [
+          "Restore 2 cards in your deck, +2 power"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Spit Jackal",
+        "definitionId": "card-jr76r2hk",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 13.3,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "Solar Power Pack",
+        "definitionId": "card-0nmbx3bt",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 10.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 1,
+        "owner": 1,
+        "card": "The Pitt Boss",
+        "definitionId": "card-uva6c8bo",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 6.9,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Dama de Ícaro",
+        "definitionId": "card-9shxkmw9",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 22.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Alpha Team",
+        "definitionId": "card-uaj2a23p",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "choice",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "source": "Alpha Team",
+        "prompt": "Alpha Team: choose an effect.",
+        "picked": [
+          "+2 Crypto"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Dama de Fénix",
+        "definitionId": "card-s41jv78b",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 19.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Ghetto Blaster",
+        "definitionId": "jinx-001",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft",
+        "cycle": 2,
+        "owner": 1,
+        "wallet": 3,
+        "phase": "economy",
+        "bought": "Crypto-Echo",
+        "cost": 3,
+        "plan": [
+          "Crypto-Echo"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Echo",
+            "cost": 3,
+            "score": 10.91
+          }
+        ],
+        "offered": [
+          {
+            "id": "eval-hostile-reroute",
+            "score": null
+          },
+          {
+            "id": "card-aro3pgdc",
+            "score": 10.91
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 2,
+        "owner": 1,
+        "walletLeft": 0,
+        "phase": "economy"
+      },
+      {
+        "kind": "choice",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "source": "1nti",
+        "prompt": "1nti: choose an effect.",
+        "picked": [
+          "Restore 2 cards in your deck, +2 power"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Dama de Ícaro",
+        "definitionId": "card-9shxkmw9",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 22.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Spit Jackal",
+        "definitionId": "card-jr76r2hk",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 13.3,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crypto-Echo",
+        "definitionId": "card-aro3pgdc",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 13,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "card": "Yaz",
+        "definitionId": "card-5c66j961",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 11,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "card": "Solar Power Pack",
+        "definitionId": "card-0nmbx3bt",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 10.5,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Dama de Fénix",
+        "definitionId": "card-s41jv78b",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 19.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Bravo Team",
+        "definitionId": "card-wwvja4dh",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "choice",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "source": "Bravo Team",
+        "prompt": "Bravo Team: choose an effect.",
+        "picked": [
+          "+3 Crypto"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft",
+        "cycle": 3,
+        "owner": 1,
+        "wallet": 6,
+        "phase": "economy",
+        "bought": "Crypto-Alchemist",
+        "cost": 5,
+        "plan": [
+          "Crypto-Alchemist"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Alchemist",
+            "cost": 5,
+            "score": 15.64
+          },
+          {
+            "name": "Crypto-Wraith",
+            "cost": 2,
+            "score": 4.41
+          },
+          {
+            "name": "The Tesseract Magi",
+            "cost": 6,
+            "score": 3.32
+          },
+          {
+            "name": "The Inbetweener",
+            "cost": 4,
+            "score": -0.23
+          }
+        ],
+        "offered": [
+          {
+            "id": "the-inbetweener",
+            "score": -0.23
+          },
+          {
+            "id": "the-tesseract-magi",
+            "score": 3.32
+          },
+          {
+            "id": "card-ncwu37n8",
+            "score": 15.64
+          },
+          {
+            "id": "card-txgs0kml",
+            "score": 4.41
+          },
+          {
+            "id": "rezz-blade",
+            "score": null
+          },
+          {
+            "id": "card-55s9aexv",
+            "score": null
+          },
+          {
+            "id": "quantum-archive",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 3,
+        "owner": 1,
+        "walletLeft": 1,
+        "phase": "economy"
+      },
+      {
+        "kind": "choice",
+        "cycle": 4,
+        "turn": 1,
+        "owner": 1,
+        "source": "1nti",
+        "prompt": "1nti: choose an effect.",
+        "picked": [
+          "Restore 2 cards in your deck, +2 power"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 1,
+        "owner": 1,
+        "card": "Spit Jackal",
+        "definitionId": "card-jr76r2hk",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 13.3,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 1,
+        "owner": 1,
+        "card": "501.AR",
+        "definitionId": "card-93h8cciw",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 11,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 2,
+        "owner": 1,
+        "card": "Dama de Ícaro",
+        "definitionId": "card-9shxkmw9",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 22.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 2,
+        "owner": 1,
+        "card": "Solar Power Pack",
+        "definitionId": "card-0nmbx3bt",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 10.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "card": "Yaz",
+        "definitionId": "card-5c66j961",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 11,
+        "nodeScore": 14,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "card": "Charlie Team",
+        "definitionId": "card-y2q9a5mt",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Alchemist",
+        "definitionId": "card-ncwu37n8",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 24,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "choice",
+        "cycle": 4,
+        "turn": 3,
+        "owner": 1,
+        "source": "Charlie Team",
+        "prompt": "Charlie Team: choose an effect.",
+        "picked": [
+          "+3 Cards"
+        ],
+        "method": "strategy"
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 4,
+        "owner": 1,
+        "walletLeft": 2,
+        "phase": "economy"
+      }
+    ]
+  }
+}

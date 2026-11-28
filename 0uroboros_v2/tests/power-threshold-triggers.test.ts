@@ -73,6 +73,17 @@ describe('power threshold Ongoing reactions', () => {
     expect(game.state.players[0].wallet).toBe(2);
   });
 
+  it('fires a Power-threshold When through suppressOngoing', () => {
+    const host = pad('quiet-double-host', {
+      power: 3,
+      triggers: [{ kind: 'powerDoubled', then: [{ action: 'gainCrypto', amount: 2, target: { type: 'player', who: 'self' } }] }],
+    });
+    const game = make(host);
+    game.state.nodes[0].location = { id: 'quiet', name: 'Quiet', rule: '', reward: '', passives: { suppressOngoing: true } };
+    placeAndBoost(game, 3);
+    expect(game.state.players[0].wallet).toBe(2);
+  });
+
   it('fires both double and triple when a jump skips across both', () => {
     const host = pad('skip-host', {
       power: 2,
@@ -139,6 +150,27 @@ describe('power threshold Ongoing reactions', () => {
     const game = make(host);
     placeAndBoost(game, 4); // 2 → 6
     expect(game.state.players[0].wallet).toBe(7);
+  });
+
+  it('relation trigger targets the threshold host itself (Dama de Ícaro)', () => {
+    const host = pad('dama-icaro', {
+      power: 1,
+      triggers: [{
+        kind: 'powerReached',
+        power: 6,
+        then: [{
+          action: 'destroyCard',
+          target: { type: 'card', who: 'self', where: 'board', relation: 'trigger' },
+          pick: { mode: 'choose' },
+          then: [{ action: 'gainVP', amount: 5, target: { type: 'player', who: 'self' } }],
+        }],
+      }],
+    });
+    const game = make(host);
+    placeAndBoost(game, 5);
+    expect(game.state.nodes.flatMap(node => node.cards[0]).some(entry => entry.card.id === host.id)).toBe(false);
+    expect(game.state.players[0].destroyed.some(card => card.id === host.id)).toBe(true);
+    expect(game.state.players[0].rewardVP).toBe(5);
   });
 
   it('zero printed Power skips ratio triggers', () => {

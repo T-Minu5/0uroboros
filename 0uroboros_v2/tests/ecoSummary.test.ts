@@ -9,7 +9,7 @@ import type { ContentDocument } from "@0uroboros/engine/authoring/contentModel";
 import { splitTabs } from "../src/miniMarkdown";
 import { cohortMetrics } from "../server/agents/ecoMetrics";
 import { emptyJournal, renderJournal, retractCardVerdicts, topRecommendations, type Journal, type Recommendation } from "../server/agents/ecoJournal";
-import { createEcoStrat, DESIGNER_NOTICES, JOURNAL_RESETS } from "../server/agents/ecoStrat";
+import { createEcoStrat, DESIGNER_NOTICES, JOURNAL_RECALIBRATIONS, JOURNAL_RESETS, retireEndGameVpWork } from "../server/agents/ecoStrat";
 import { sealEvidence, type GameEvidence } from "../server/agents/evidence";
 
 const content = compileForSelfPlay((authored as unknown as { document: ContentDocument }).document);
@@ -143,7 +143,12 @@ describe("Eco-Strat and the starting deck", () => {
       expect(eco.status().lastReport).toMatchObject({ id: entry!.id, games: 4 });
       const reportPrompt = prompts.find(prompt => prompt.system.includes("balance report"))!;
       expect(reportPrompt.system).toContain(`never call a card marked inStartingDeck overpowered`);
+      expect(reportPrompt.system).toContain("End-game VP awards are retired");
+      expect(reportPrompt.system).toContain("recognize by about Cycle 8");
+      expect(reportPrompt.system).toContain("Most League play intentionally keeps Location text off");
       expect(JSON.parse(reportPrompt.payload).metrics.cards.find((card: { name: string }) => card.name === starter)).toMatchObject({ inStartingDeck: true });
+      const markdown = await readFile(join(root, "ai-agents/eco-strat", entry!.markdown), "utf8");
+      expect(markdown).not.toContain("Achievement VP slate");
       const purchases = eco.journal().purchases!;
       expect(purchases).toMatchObject({ reportId: entry!.id, games: 4, minBuyerGames: 3, startingDeck: [starter] });
       expect([...purchases.top, ...purchases.bottom].some(line => line.name === starter)).toBe(false);
@@ -166,7 +171,7 @@ describe("Eco-Strat and the starting deck", () => {
       const eco = ecoFor(root);
       await eco.load();
       expect(eco.journal().recommendations[0].status).toBe("withdrawn");
-      expect(eco.journal().resets).toEqual([...JOURNAL_RESETS.map(reset => reset.id), ...DESIGNER_NOTICES.map(notice => notice.id)]);
+      expect(eco.journal().resets).toEqual([...JOURNAL_RESETS.map(reset => reset.id), ...JOURNAL_RECALIBRATIONS.map(reset => reset.id), ...DESIGNER_NOTICES.map(notice => notice.id)]);
       expect(eco.journal().designerGuidance?.some(item => /trailing Circuit Rewards/i.test(item.text))).toBe(true);
       const saved = JSON.parse(await readFile(join(folder, "journal.json"), "utf8")) as Journal;
       saved.recommendations.push(rec("r2", "rep-2", "Rezz Blade per play is high", "Rezz Blade: -100 to -90 Drain."));
@@ -176,4 +181,26 @@ describe("Eco-Strat and the starting deck", () => {
       expect(reloaded.journal().recommendations.map(item => item.status)).toEqual(["withdrawn", "candidate"]);
     } finally { await rm(root, { recursive: true, force: true }); }
   }, 60_000);
+});
+
+describe("Eco-Strat design recalibration", () => {
+  it("withdraws old end-game VP work while preserving live-scoring recommendations", () => {
+    const journal = journalWith(item => {
+      item.recommendations.push(
+        rec("r1", "rep-1", "Add loser-aligned end-game awards", "Enable most-server-repaired for 6 VP."),
+        rec("r2", "rep-1", "Raise Node rewards", "Set nodeWinVP from 1 to 2."),
+      );
+      item.hypotheses.push(
+        { id: "h-award", topic: "End-game achievement VP", statement: "Most-destroyed can close blowouts.", origin: "report", createdAt: AT, createdBuild: "b1", status: "open", evidence: [] },
+        { id: "h-node", topic: "Nodes", statement: "Node rewards enable a Cycle 8 pivot.", origin: "report", createdAt: AT, createdBuild: "b1", status: "open", evidence: [] },
+      );
+      item.questions.push({ id: "q1", at: AT, buildId: "b1", text: "Should most-Circuits award 6 VP?", status: "open" });
+      item.achievements = { at: AT, reportId: "rep-1", buildId: "b1", games: 1, vp: 6, slate: [] };
+    });
+    expect(retireEndGameVpWork(journal, AT)).toEqual({ recommendations: 1, hypotheses: 1, questions: 1 });
+    expect(journal.recommendations.map(item => item.status)).toEqual(["withdrawn", "candidate"]);
+    expect(journal.hypotheses.map(item => item.status)).toEqual(["retired", "open"]);
+    expect(journal.questions[0].status).toBe("answered");
+    expect(journal.achievements).toBeNull();
+  });
 });

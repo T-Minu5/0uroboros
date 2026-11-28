@@ -513,6 +513,45 @@ describe('merge + absorbPower', () => {
 });
 
 describe('If bus', () => {
+  it('resets firstRevealed-at-this-Location for every noLocations Cycle (Spit Jackal)', () => {
+    const game = createSession({
+      carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true,
+      random: seededRandom(11), aiSeats: [], midCycleDraw: false, noLocations: true, noCircuitRewards: true,
+    });
+    game.state.nodeOrder = [0, 1, 2, 3, 4];
+    game.state.players.forEach((player, seat) => {
+      player.hand = [];
+      player.draw = [pad(`reset-pad-${seat}-a`), pad(`reset-pad-${seat}-b`)];
+      player.discard = [];
+      player.wallet = 0;
+    });
+    game.state.turn = 1;
+    game.state.phase = 'runtime';
+    const internals = game as unknown as {
+      revealCountNodeCycle: number[];
+      setupEvaluationLocations: () => void;
+    };
+    // Simulate the prior Cycle having reveals at every Node, then begin the next noLocations Cycle.
+    internals.revealCountNodeCycle = [3, 2, 4, 1, 5];
+    internals.setupEvaluationLocations();
+    expect(internals.revealCountNodeCycle).toEqual([0, 0, 0, 0, 0]);
+
+    const jackal = pad('spit-jackal', {
+      power: 3,
+      ifs: [{
+        kind: 'firstRevealed', scope: 'thisNode',
+        then: [{ action: 'gainCrypto', amount: 2, target: { type: 'player', who: 'self' } }],
+        else: [{ action: 'gainCrypto', amount: 9, target: { type: 'player', who: 'self' } }],
+      }],
+    });
+    game.state.players[0].hand = [jackal];
+    game.deploy(jackal.id, 0, 0);
+    game.endTurn(0);
+    try { game.endTurn(1); } catch { /* */ }
+    finish(game);
+    expect(game.state.players[0].wallet).toBe(2);
+  });
+
   it('fires firstRevealed this Cycle', () => {
     const game = session();
     game.state.players[0].hand = [pad('firsty', {

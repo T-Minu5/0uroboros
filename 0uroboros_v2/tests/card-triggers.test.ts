@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeCard, describeStep } from '@0uroboros/engine/effects/catalog';
-import { describeTrigger } from '@0uroboros/engine/effects/triggers';
+import type { EffectStep } from '@0uroboros/engine/effects/types';
+import { describeTrigger, isUnsilenceableWhenTrigger, UNSILENCEABLE_WHEN_KINDS, type CardTrigger } from '@0uroboros/engine/effects/triggers';
 import { compileContent, normalizeDocument, validateContent, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
@@ -28,6 +29,18 @@ function play(game: RuntimeSession, source: Card, node = 0, owner: 0 | 1 = 0) {
   finish(game);
 }
 
+function silenceHost(game: RuntimeSession, cardId: string) {
+  const host = game.state.nodes.flatMap(node => node.cards.flat()).find(entry => entry.card.id === cardId)!;
+  const internals = game as unknown as {
+    cardContext: (placement: typeof host) => unknown;
+    resolveStep: (ctx: unknown, step: EffectStep) => unknown;
+  };
+  internals.resolveStep(internals.cardContext(host), {
+    action: 'silenceOngoing',
+    target: { type: 'card', who: 'both', where: 'thisNode' },
+  });
+}
+
 function session(): RuntimeSession {
   const game = createSession({
     carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true,
@@ -46,6 +59,17 @@ function session(): RuntimeSession {
 }
 
 describe('card Ongoing triggers', () => {
+  it('exempts exactly When-played and the four Power listeners from Ongoing silence', () => {
+    expect(UNSILENCEABLE_WHEN_KINDS).toEqual([
+      'whenPlayed', 'powerDoubled', 'powerTripled', 'powerLost', 'powerReached',
+    ]);
+    const trigger = (kind: CardTrigger['kind']) => ({ kind } as CardTrigger);
+    for (const kind of UNSILENCEABLE_WHEN_KINDS) expect(isUnsilenceableWhenTrigger(trigger(kind))).toBe(true);
+    expect(isUnsilenceableWhenTrigger({ kind: 'when', event: 'enemyDraws', then: [] })).toBe(false);
+    expect(isUnsilenceableWhenTrigger({ kind: 'listenAccess', whose: 'enemyAccessesYours', then: [] })).toBe(false);
+    expect(isUnsilenceableWhenTrigger({ kind: 'mirrorCrypto' })).toBe(false);
+  });
+
   it('describes built-in Ongoing rules', () => {
     expect(describeTrigger({ kind: 'mirrorCrypto' })).toMatch(/Mirror/);
     expect(describeTrigger({ kind: 'protectPower' })).toMatch(/cannot lose Power/);
@@ -111,6 +135,39 @@ describe('card Ongoing triggers', () => {
     throw new Error(`giver Crypto never resolved: ${texts.join(' | ')}`);
   });
 
+  it('Silence leaves a When-played listener active', () => {
+    const game = session();
+    play(game, card('when-listener', {
+      power: 1,
+      triggers: [{
+        kind: 'whenPlayed', match: { definitionId: 'draw-and-pay' }, scope: 'thisNode',
+        then: [{ action: 'gainVP', amount: 2, target: { type: 'player', who: 'self' } }],
+      }],
+    }), 0, 1);
+    silenceHost(game, 'when-listener');
+    const beforeVP = game.state.players[1].rewardVP;
+    play(game, card('draw-and-pay', {
+      power: 1,
+      onReveal: [{ action: 'gainCrypto', amount: 3, target: { type: 'player', who: 'self' } }],
+    }));
+    expect(game.state.players[1].rewardVP).toBeGreaterThanOrEqual(beforeVP + 2);
+  });
+
+  it('Silence stops the resource-formula When trigger', () => {
+    const game = session();
+    play(game, card('resource-when', {
+      power: 1,
+      triggers: [{ kind: 'when', event: 'enemyDraws', then: [{ action: 'gainVP', amount: 2, target: { type: 'player', who: 'self' } }] }],
+    }), 0, 1);
+    silenceHost(game, 'resource-when');
+    const beforeVP = game.state.players[1].rewardVP;
+    play(game, card('enemy-draw', {
+      power: 1,
+      onReveal: [{ action: 'draw', amount: 1, target: { type: 'player', who: 'self' } }],
+    }));
+    expect(game.state.players[1].rewardVP).toBe(beforeVP);
+  });
+
   it('mirrors enemy Crypto gains while revealed', () => {
     const game = session();
     play(game, card('mirror', { power: 1, triggers: [{ kind: 'mirrorCrypto' }] }));
@@ -160,6 +217,24 @@ describe('card Ongoing triggers', () => {
       onReveal: [{ action: 'gainCrypto', amount: 3, target: { type: 'player', who: 'opponent' } }],
     }));
     expect(game.state.players[0].wallet).toBe(before);
+  });
+
+  it('suppressOngoing silences the resource-formula When trigger', () => {
+    const game = session();
+    game.state.nodes[0].location = {
+      id: 'quiet', name: 'Quiet', rule: '', reward: '',
+      passives: { suppressOngoing: true },
+    };
+    play(game, card('watcher', {
+      power: 1,
+      triggers: [{ kind: 'when', event: 'enemyDraws', then: [{ action: 'gainVP', amount: 2, target: { type: 'player', who: 'self' } }] }],
+    }));
+    const beforeVP = game.state.players[0].rewardVP;
+    play(game, card('enemy-draw', {
+      power: 1,
+      onReveal: [{ action: 'draw', amount: 1, target: { type: 'player', who: 'self' } }],
+    }), 0, 1);
+    expect(game.state.players[0].rewardVP).toBe(beforeVP);
   });
 
   it('Ms. Mosquito draws when any card is destroyed', () => {
@@ -408,6 +483,7 @@ describe('card Ongoing triggers', () => {
   it('Deepfake copies On Reveal from a random enemy deck card', () => {
     const game = session();
     game.state.players[1].draw = [
+      card('blank-decoy', { name: 'blank-decoy', power: 1, onReveal: [] }),
       card('loot', {
         name: 'loot',
         power: 1,
@@ -437,6 +513,70 @@ describe('card Ongoing triggers', () => {
     }
     expect(game.state.players[0].wallet).toBe(before + 4);
     expect(events.some(text => /deepfake copied 'loot'/i.test(text))).toBe(true);
+  });
+
+  it('Scanner Cloak copies only eligible On Reveal cards within its authored classes', () => {
+    const game = session();
+    game.state.players[0].draw = [
+      card('hacker-reveal', {
+        cardClass: 'Hacker',
+        onReveal: [{ action: 'gainCrypto', amount: 20, target: { type: 'player', who: 'self' } }],
+      }),
+      card('blank-utility', { cardClass: 'Utility', onReveal: [] }),
+      card('utility-reveal', {
+        cardClass: 'Utility',
+        onReveal: [{ action: 'gainCrypto', amount: 3, target: { type: 'player', who: 'self' } }],
+      }),
+    ];
+    play(game, card('scanner-cloak', {
+      cardClass: 'Utility',
+      onReveal: [{
+        action: 'copyText',
+        target: {
+          type: 'card',
+          who: 'self',
+          where: 'deck',
+          filter: { cardClass: ['Action', 'Utility', 'Solar-monk'] },
+        },
+        pick: { mode: 'random' },
+      }],
+    }));
+    expect(game.state.players[0].wallet).toBe(3);
+  });
+
+  it('copyText has no target when the deck has no eligible On Reveal card', () => {
+    const game = session();
+    game.state.players[1].draw = [
+      card('blank-a', { onReveal: [] }),
+      card('copy-only', {
+        onReveal: [{
+          action: 'copyText',
+          target: { type: 'card', who: 'self', where: 'deck' },
+          pick: { mode: 'random' },
+        }],
+      }),
+    ];
+    const events: string[] = [];
+    game.state.players[0].hand.unshift(card('deepfake', {
+      cardClass: 'Hacker',
+      onReveal: [{
+        action: 'copyText',
+        target: { type: 'card', who: 'opponent', where: 'deck' },
+        pick: { mode: 'random' },
+      }],
+    }));
+    game.deploy('deepfake', 0, 0);
+    game.endTurn(0);
+    try { game.endTurn(1); } catch { /* */ }
+    let n = 0;
+    while (game.pendingCount || game.state.choice) {
+      const event = game.state.choice
+        ? game.choose((game.state.choice.options.find(option => !option.disabled) ?? game.state.choice.options[0]!).id, game.state.choice.owner)
+        : game.step()!.event;
+      events.push(event.text);
+      if (++n > 500) throw new Error('stalled');
+    }
+    expect(events.some(text => /deepfake: no target/i.test(text))).toBe(true);
   });
 
   it('copying Glitch-Witch hands the enemy a Generated Glitch and logs the source', () => {
@@ -566,12 +706,16 @@ describe('card Ongoing triggers', () => {
     expect(texts.some(text => /ms-mosquito: draw/i.test(text))).toBe(true);
   });
 
-  it('R.0.1. Matrix has no next-card move On Reveal', () => {
+  it('R.0.1. Matrix has its repair On Reveal and no next-card move', () => {
     const raw = (authored as { document?: unknown }).document ?? authored;
     const document = normalizeDocument(raw as never);
     const matrix = document.cards.find(entry => entry.name === 'R.0.1. Matrix');
     expect(matrix).toBeTruthy();
-    expect(matrix!.onReveal ?? []).toEqual([]);
+    expect(matrix!.onReveal ?? []).toEqual([{
+      action: 'repairServer',
+      target: { type: 'server', who: 'self', server: 'auto' },
+      amount: 25,
+    }]);
     expect(matrix!.triggers?.some(trigger => trigger.kind === 'whenPlayed')).toBe(true);
   });
 

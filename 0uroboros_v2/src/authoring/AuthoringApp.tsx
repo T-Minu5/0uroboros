@@ -1,5 +1,5 @@
 import { useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { CARD_CLASSES, POWER_SOURCES, isSolarMonk, type Card, type CardModifier, type PowerSource } from '@0uroboros/engine/game';
+import { CARD_CLASSES, DEATHRATTLE_CAUSES, POWER_SOURCES, isSolarMonk, type Card, type CardModifier, type DeathrattleCause, type PowerSource } from '@0uroboros/engine/game';
 import { MOD_HOOK_LABELS, createStep, describeCard, describeCircuitReward, describeLocation, describeMod, describeSteps, modBadge } from '@0uroboros/engine/effects/catalog';
 import { BUILTIN_MODIFIERS, type EffectStep, type ModDefinition, type ModifierKind } from '@0uroboros/engine/effects/types';
 import { BUILTIN_MOD_FIELDS, DEFAULT_BUILTIN_MODS, builtinMod, setBuiltinModDetails, type BuiltinModDetails } from '@0uroboros/engine/builtinMods';
@@ -147,6 +147,11 @@ const POWER_SOURCE_LABELS: Record<PowerSource | 'none', string> = {
   moved: '+1 per card moved this game', movedByOwner: '+1 per card its owner moved this game',
 };
 const POWER_SOURCE_OPTIONS = ['none', ...POWER_SOURCES] as const;
+const DEATHRATTLE_CAUSE_LABELS: Record<DeathrattleCause, string> = {
+  destroy: 'Destroyed',
+  trash: 'Trashed',
+  either: 'Destroyed or trashed',
+};
 const SELF_MOVE_LABELS = { none: 'No', turn: 'Once each Runtime turn', cycle: 'Once each Cycle' } as const;
 
 function useInvalid(field?: string) {
@@ -349,6 +354,37 @@ function CardEditor({ item: card, cards, update, applyAdvanced, onPendingChange 
       <div className="au-toggle-row"><Toggle field="foreignBank" label="Enemy Effect Bank" checked={!!card.foreignBank} disabled={!card.duration} onChange={foreignBank => update(syncPrinted({ ...card, foreignBank: foreignBank || undefined }))} hint="After Collapse, enter the opponent's Effect Bank if a slot is free (else your Discard). Ownership never changes." /></div>
       <StepList field="recurring" title="Recurring" description={card.durationPeriod === 'runtime' ? 'Every Runtime turn while active, starting with the reveal turn.' : 'Every Cycle while active, starting with the reveal Cycle.'} steps={card.recurring ?? []} scope="card" cards={asCards(cards)} onChange={recurring => update(syncPrinted({ ...card, recurring }))} />
       <StepList field="activate" title="Activate (once per game)" description="Special power the owner may spend once for this physical copy while it is revealed on the board. Shows an Activate icon on the card." steps={card.activate ?? []} scope="card" cards={asCards(cards)} onChange={activate => update(syncPrinted({ ...card, activate: activate.length ? activate : undefined }))} />
+      <div className="au-duration-fields au-field-grid">
+        <SelectField
+          field="deathrattle.cause"
+          label="Deathrattle cause"
+          value={card.deathrattle?.cause ?? 'either'}
+          options={DEATHRATTLE_CAUSES}
+          labels={DEATHRATTLE_CAUSE_LABELS}
+          hint="Fires only when this revealed board card leaves into Destroyed and/or Trash. Off-board, unrevealed, Merge, and cleanup do not trigger it."
+          onChange={cause => update(syncPrinted({
+            ...card,
+            deathrattle: {
+              cause,
+              effects: card.deathrattle?.effects ?? [],
+            },
+          }))}
+        />
+      </div>
+      <StepList
+        field="deathrattle.effects"
+        title="Deathrattle"
+        description="When this revealed board card is destroyed and/or trashed (per cause). Prefer player/wallet/other-card targets — self is already off the board."
+        steps={card.deathrattle?.effects ?? []}
+        scope="card"
+        cards={asCards(cards)}
+        onChange={effects => update(syncPrinted({
+          ...card,
+          deathrattle: effects.length
+            ? { cause: card.deathrattle?.cause ?? 'either', effects }
+            : undefined,
+        }))}
+      />
       <TriggersEditor card={card} cards={cards} onChange={triggers => update(syncPrinted({ ...card, triggers }))} />
       <IfsEditor card={card} cards={cards} onChange={ifs => update(syncPrinted({ ...card, ifs }))} />
       <div className="au-schedule-heading"><h3>Scheduled steps</h3><button type="button" className="au-button au-button-subtle" onClick={() => patch({ schedule: [...schedule, { at: 2, timing: 'start', effects: [] }], duration: Math.max(card.duration ?? 0, 2) })}>+ Add schedule</button></div>

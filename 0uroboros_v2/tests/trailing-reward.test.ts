@@ -86,13 +86,13 @@ describe("Circuit Rewards awarded to the trailing player", () => {
     expect(session.state.circuitEligible).toEqual([0, 1]);
   });
 
-  it("factors strict end-game award leads into who trails", () => {
-    // Level on board VP/servers; seat 0 leads Cards Destroyed (+4), so seat 1 is the trailer.
+  it("does not factor retired end-game award standings into who trails", () => {
+    // Level on board VP/servers; Cards Destroyed is now a zero-VP stat, so neither seat trails.
     const session = cycleEnd(0, game => {
       (game as unknown as { telemetry: { data: { cardsDestroyed: [number, number] } } }).telemetry.data.cardsDestroyed = [5, 0];
     });
     expect(session.state.circuitReward.definition?.awardTrailing).toBe(true);
-    expect(session.state.circuitEligible).toEqual([1]);
+    expect(session.state.circuitEligible).toEqual([0, 1]);
   });
 
   it("does not offer trailing rewards before Cycle 8", () => {

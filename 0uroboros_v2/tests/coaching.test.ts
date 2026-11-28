@@ -60,7 +60,7 @@ describe("Location valuation", () => {
       "cards", "locations", "circuitRewards", "mods", "serverIntegrity",
     ]));
     expect(facts.configurable.find(item => item.id === "nodeWinVP")).toMatchObject({ default: 1, surface: "configure" });
-    expect(facts.configurable.find(item => item.id === "mostCircuitsBonusVP")).toMatchObject({ default: 6, surface: "configure" });
+    expect(facts.configurable.find(item => item.id === "mostCircuitsBonusVP")).toMatchObject({ default: 0, surface: "legacy" });
     expect(facts.configurable.find(item => item.id === "draftCrypto")).toBeUndefined();
     expect(facts.configurable.find(item => item.id === "serverIntegrity")?.surface).toBe("code-constant");
     expect(facts.market.currency).toMatch(/no persistent Crypto shelf/i);

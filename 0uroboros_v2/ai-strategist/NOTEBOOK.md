@@ -10,7 +10,7 @@ Style envelope (every profile is clamped into it): economyUntilCycle 4-4, chaosF
 
 ## Current agent: v1.49 (model-assisted)
 
-Record against the human (complete games only): 3 wins, 16 losses, 0 ties over 19 games. Ignored 28 sessions that were not complete games.
+Record against the human (complete games only): 4 wins, 18 losses, 0 ties over 22 games. Ignored 28 sessions that were not complete games.
 
 League snapshots (newest first): strat-g@v1.49, strat-g@v1.48, strat-g@v1.47, strat-g@v1.46, strat-g@v1.45
 
@@ -18,7 +18,7 @@ League snapshots (newest first): strat-g@v1.49, strat-g@v1.48, strat-g@v1.47, st
 
 _Documentary only: the numeric profile below governs what is actually played. The plan must not invent settings the profile does not have._
 
-I will maximize Wallet income in Cycles 1-4 by drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and Crypto-Shyte. This strategy aims to strengthen my economy for future phases. In Cycles 5-8, I will implement a balanced approach with a mix of aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. From Cycle 9 onwards, I will intensify my attacks on the opponent's Servers and prioritize acquiring high-value VP cards, guided by my numeric profile. (Schedule: economy through Cycle 4, (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
+I will maximize Wallet income in Cycles 1-4 by drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and Crypto-Shyte. This strategy aims to strengthen my economy for future phases, focusing on dense Crypto cards and effective draw mechanics. In Cycles 5-8, I will implement a balanced approach with a mix of aggressive strategies, engine development, Server Restore, and VP collection while adapting to the dynamics of Locations. From Cycle 9 onwards, I will intensify my attacks on the opponent's Servers and prioritize acquiring high-value VP cards. (Sche (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
 
 ### Profile in play (current best — executable)
 
@@ -80,36 +80,34 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 
 ## Adopted changes
 
-- **x433-drain** (v1.45): drain weight 2.75→3. league 24/48 for the experiment vs 19/48 for the current best against t-5@v1.18, t-5@v1.22, last-2go@v1.14 (margin +4.7/game) → promising. Adopted into the current best.
-- **x444-drain** (v1.47): drain weight 2.58→3. league 21/48 for the experiment vs 17/48 for the current best against t-5@v1.18, t-5@v1.22 (margin +2.6/game) → promising. Adopted into the current best.
 - **x460-power** (v1.48): power weight 1.14→1.44. league 31/48 for the experiment vs 22/48 for the current best against t-5@v1.22, vp-dog@v1.23, last-2go@v1.14 (margin +10.1/game) → promising. Adopted into the current best.
 - **x464-fallback-464-0** (v1.49): power weight 1.44→1.69. league 22/48 for the experiment vs 17.5/48 for the current best against last-2go@v1.16, t-5@v1.22 (margin +4.6/game) → promising. Adopted into the current best.
 
 ## Current experiment
 
-- **x489-disrupt** (lab, proposed by v1.49, heuristic): Valuing disruption higher slows the opponent's plan more than it costs mine.
-- Change: disrupt weight 0.83→1.08
-- Prediction: More wins and a better margin than the current best.
+- **x511-restore** (lab, proposed by v1.49, heuristic): Valuing Restore higher keeps my Servers alive long enough to win on VP.
+- Change: restore weight 1.72→2.12
+- Prediction: Fewer losses by Server destruction than the current best.
 - Theory: none
 - League trial: pending
 
 ## Experiment log
 
-- **x488-thinner** inconclusive (v1.49): Valuing deck thinning higher draws the best cards more often. Change: thin weight 1.83→2.23. league 27/48 for the experiment vs 27/48 for the current best against vp-dog@v1.26, last-2go@v1.17, t-5@v1.20 (margin +0.3/game) → inconclusive. Kept the current best.
-- **x487-crypto** rejected (v1.49): Valuing Crypto income more — Character Crypto lines and shelf Coins when present — and aiming for a richer hand out-buys the opponent mid-game. Change: Crypto target 11.75→12, crypto weight 2.07→2.37. league 31/48 for the experiment vs 32.5/48 for the current best against last-2go@v1.17, vp-dog@v1.25, vp-dog@v1.26 (margin -6.3/game) → rejected. Kept the current best.
-- **x486-power** rejected (v1.49): Valuing Power higher wins more Locations and their rewards. Change: power weight 1.69→1.99. league 29.5/48 for the experiment vs 31.5/48 for the current best against last-2go@v1.16, t-5@v1.22 (margin -4.6/game) → rejected. Kept the current best.
-- **x485-restore** inconclusive (v1.49): Valuing Restore higher keeps my Servers alive long enough to win on VP. Change: restore weight 1.72→2.12. league 25/48 for the experiment vs 25.5/48 for the current best against t-5@v1.21, last-2go@v1.16, strat-g@v1.47 (margin +1.8/game) → inconclusive. Kept the current best.
-- **x484-leaner** inconclusive (v1.49): A stricter purchase bar (fewer, better cards) keeps the deck sharp. Change: min buy score 1.83→2.33, dilution 0.89→1.09. league 15/48 for the experiment vs 11.5/48 for the current best against t-5@v1.22, t-5@v1.21 (margin -6.9/game) → inconclusive. Kept the current best.
-- **x483-fallback-483-5** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: vp weight 2.67→2.92. league 18/34 for the experiment vs 18/34 for the current best against last-2go@v1.17, strat-g@v1.46, t-5@v1.20 (margin -0.6/game) → inconclusive. Kept the current best.
-- **x482-fallback-482-4** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: restore weight 1.72→1.97. league 27/48 for the experiment vs 26/48 for the current best against t-5@v1.22, last-2go@v1.17, last-2go@v1.14 (margin +2/game) → inconclusive. Kept the current best.
-- **x481-draw** inconclusive (v1.49): Valuing draw higher cycles back to the best cards faster than extra Crypto does. Change: draw weight 2.58→2.98. league 19/48 for the experiment vs 18/48 for the current best against last-2go@v1.14, t-5@v1.19, t-5@v1.22 (margin +1.7/game) → inconclusive. Kept the current best.
-- **x480-fallback-480-2** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: crypto weight 2.07→2.32. league 21/48 for the experiment vs 20/48 for the current best against t-5@v1.22, last-2go@v1.17, t-5@v1.19 (margin +1.1/game) → inconclusive. Kept the current best.
-- **x479-fallback-479-1** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: draw weight 2.58→2.83. league 30.5/48 for the experiment vs 34/48 for the current best against t-5@v1.21, last-2go@v1.15, vp-dog@v1.24 (margin +0.7/game) → inconclusive. Kept the current best.
-- **x478-fallback-478-0** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: power weight 1.69→1.94. league 18/48 for the experiment vs 18/48 for the current best against vp-dog@v1.24, last-2go@v1.17, t-5@v1.22 (margin -0.2/game) → inconclusive. Kept the current best.
-- **x477-fallback-477-6** rejected (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: duration weight 0.98→1.23. league 19/48 for the experiment vs 20/48 for the current best against vp-dog@v1.24, last-2go@v1.17 (margin -0.8/game) → rejected. Kept the current best.
-- **x476-disrupt** inconclusive (v1.49): Valuing disruption higher slows the opponent's plan more than it costs mine. Change: disrupt weight 0.83→1.08. league 19.5/48 for the experiment vs 19/48 for the current best against vp-dog@v1.23, t-5@v1.22, strat-g@v1.48 (margin +0/game) → inconclusive. Kept the current best.
-- **x475-thinner** rejected (v1.49): Valuing deck thinning higher draws the best cards more often. Change: thin weight 1.83→2.23. league 22.5/48 for the experiment vs 23.5/48 for the current best against last-2go@v1.17, t-5@v1.20, t-5@v1.22 (margin -1.7/game) → rejected. Kept the current best.
-- **x474-crypto** inconclusive (v1.49): Valuing Crypto income more — Character Crypto lines and shelf Coins when present — and aiming for a richer hand out-buys the opponent mid-game. Change: Crypto target 11.75→12, crypto weight 2.07→2.37. league 21.5/48 for the experiment vs 18.5/48 for the current best against t-5@v1.22, vp-dog@v1.23 (margin -0.2/game) → inconclusive. Kept the current best.
+- **x510-leaner** inconclusive (v1.49): A stricter purchase bar (fewer, better cards) keeps the deck sharp. Change: min buy score 1.83→2.33, dilution 0.89→1.09. league 16.5/48 for the experiment vs 15/48 for the current best against t-5@v1.22 (margin -2.6/game) → inconclusive. Kept the current best.
+- **x509-fallback-509-5** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: vp weight 2.67→2.92. league 27/48 for the experiment vs 26.5/48 for the current best against last-2go@v1.17, strat-g@v1.48 (margin +1.8/game) → inconclusive. Kept the current best.
+- **x508-fallback-508-4** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: restore weight 1.72→1.97. league 26/48 for the experiment vs 26/48 for the current best against last-2go@v1.16, last-2go@v1.13, last-2go@v1.17 (margin +0.6/game) → inconclusive. Kept the current best.
+- **x507-draw** inconclusive (v1.49): Valuing draw higher cycles back to the best cards faster than extra Crypto does. Change: draw weight 2.58→2.98. league 25/48 for the experiment vs 24/48 for the current best against last-2go@v1.17, strat-g@v1.47 (margin +1.3/game) → inconclusive. Kept the current best.
+- **x506-fallback-506-2** rejected (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: crypto weight 2.07→2.32. league 25.5/48 for the experiment vs 27.5/48 for the current best against t-5@v1.22, last-2go@v1.14, strat-g@v1.47 (margin -2.9/game) → rejected. Kept the current best.
+- **x505-fallback-505-1** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: draw weight 2.58→2.83. league 34.5/48 for the experiment vs 31/48 for the current best against vp-dog@v1.28 (margin +3.3/game) → inconclusive. Kept the current best.
+- **x504-fallback-504-0** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: power weight 1.69→1.94. league 21/48 for the experiment vs 20.5/48 for the current best against t-5@v1.20, t-5@v1.18, strat-g@v1.45 (margin +1.2/game) → inconclusive. Kept the current best.
+- **x503-fallback-503-6** inconclusive (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: duration weight 0.98→1.23. league 19.5/48 for the experiment vs 19/48 for the current best against t-5@v1.19, t-5@v1.22, last-2go@v1.17 (margin +0.1/game) → inconclusive. Kept the current best.
+- **x502-disrupt** rejected (v1.49): Valuing disruption higher slows the opponent's plan more than it costs mine. Change: disrupt weight 0.83→1.08. league 23/48 for the experiment vs 25/48 for the current best against vp-dog@v1.28, t-5@v1.22 (margin -2.6/game) → rejected. Kept the current best.
+- **x501-thinner** rejected (v1.49): Valuing deck thinning higher draws the best cards more often. Change: thin weight 1.83→2.23. league 20/48 for the experiment vs 23/48 for the current best against strat-g@v1.45, strat-g@v1.48, last-2go@v1.17 (margin -2.7/game) → rejected. Kept the current best.
+- **x500-crypto** rejected (v1.49): Valuing Crypto income more — Character Crypto lines and shelf Coins when present — and aiming for a richer hand out-buys the opponent mid-game. Change: Crypto target 11.75→12, crypto weight 2.07→2.37. league 24/48 for the experiment vs 32/48 for the current best against last-2go@v1.13, vp-dog@v1.26, last-2go@v1.16 (margin -7.5/game) → rejected. Kept the current best.
+- **x499-power** rejected (v1.49): Valuing Power higher wins more Locations and their rewards. Change: power weight 1.69→1.99. league 18/48 for the experiment vs 20/48 for the current best against last-2go@v1.17, t-5@v1.21 (margin -1.1/game) → rejected. Kept the current best.
+- **x498-restore** inconclusive (v1.49): Valuing Restore higher keeps my Servers alive long enough to win on VP. Change: restore weight 1.72→2.12. league 25/48 for the experiment vs 24/48 for the current best against vp-dog@v1.26, t-5@v1.20, t-5@v1.18 (margin +0.8/game) → inconclusive. Kept the current best.
+- **x497-leaner** inconclusive (v1.49): A stricter purchase bar (fewer, better cards) keeps the deck sharp. Change: min buy score 1.83→2.33, dilution 0.89→1.09. league 17/48 for the experiment vs 17/48 for the current best against t-5@v1.22 (margin +3.4/game) → inconclusive. Kept the current best.
+- **x496-fallback-496-5** rejected (v1.49): A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: vp weight 2.67→2.92. league 28/48 for the experiment vs 29/48 for the current best against last-2go@v1.17, vp-dog@v1.26 (margin -1.6/game) → rejected. Kept the current best.
 
 ## Theories
 
@@ -117,18 +115,14 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - none yet
 
 ### Under test
-- none
+- **new-theory-1** (untested · v1.49): Evaluate new cards like Dumpster Fire and Trashware for their potential to improve early game economy and board presence.
+  - hyp: These cards can enhance early Crypto generation and deck efficiency. · test: Test the impact of drafting Dumpster Fire and Trashware on early game outcomes.
 
 ### Refuted
 - none yet
 
 ## Card and Location notes
 
-- **1nti**: 8 VP finisher; est. hand value 4.2 early / 4.2 late at cost 0. Untested.
-- **R.0.1. Matrix**: 2 VP finisher; est. hand value 2 early / 2 late at cost 7. Untested.
-- **Trixy**: Monitor for its ability to gain VP while restoring Power.
-- **0N1.exe**: utility; est. hand value 3 early / 3 late at cost 11. Untested.
-- **A Mayan Victory**: New Location: "On collapse: Destroy the strongest revealed card on the winning side here, then drain -150 from the losing player's server." Read: contest it: holding it is worth about 2.78 hand points more than losing it. Untested; watch who wins it and how it shifts the economy.
 - **Recover-Continuity**: 3 VP finisher, Server defense; est. hand value 5.8 early / 5.8 late at cost 7. Untested.
 - **Pu1sar**: 2 VP finisher; est. hand value 3.8 early / 3.8 late at cost 9. Untested.
 - **Bitten Brittin**: utility; est. hand value 0 early / 0 late at cost 5. Untested.
@@ -164,28 +158,33 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - **Bindle Byte**: economy; est. hand value 10.2 early / 7.1 late at cost 0. Untested.
 - **Don't Tread on Me**: utility; est. hand value 0.4 early / 0.4 late at cost 0. Untested.
 - **Trim the Fat**: utility; est. hand value 5.6 early / 2.5 late at cost 0. Untested.
+- **Solar Power Pack**: 2 VP finisher; est. hand value 1.7 early / 1.7 late at cost 4. Untested.
+- **Recycle Bot**: utility; est. hand value 1.7 early / 1.7 late at cost 6. Untested.
+- **Dama de Ícaro**: 1 VP finisher; est. hand value 0.4 early / 0.4 late at cost 2. Untested.
+- **Dumpster Fire**: utility; est. hand value 3.4 early / 3.4 late at cost 5. Untested.
+- **Trashware**: utility; est. hand value 4.8 early / 4.8 late at cost 2. Untested.
 
 ## Card results (complete games where a side bought it)
 
 - mega-cache: 6/6 wins (me 0/0, human 6/6)
 - Zenith Wetware: 2/2 wins (me 0/0, human 2/2)
-- Kim Dracula: 3/3 wins (me 0/0, human 3/3)
 - Zenith Worx: 2/2 wins (me 0/0, human 2/2)
-- Node Feratu: 2/2 wins (me 0/0, human 2/2)
 - Invocation of the Sword: 3/3 wins (me 1/1, human 2/2)
-- 501.AR: 2/2 wins (me 0/0, human 2/2)
+- 501.AR: 3/3 wins (me 0/0, human 3/3)
 - The Qubit Kid: 2/2 wins (me 0/0, human 2/2)
 - Jump ship: 2/2 wins (me 0/0, human 2/2)
-- Trash Collector: 2/2 wins (me 0/0, human 2/2)
-- Slash-ØN1: 3/3 wins (me 0/0, human 3/3)
-- Astra Wraith: 3/3 wins (me 0/0, human 3/3)
+- The Trash Man: 2/2 wins (me 0/0, human 2/2)
+- Slash-ØN1: 4/4 wins (me 0/0, human 4/4)
+- Astra Wraith: 4/4 wins (me 0/0, human 4/4)
 - Dolly DoS: 5/5 wins (me 0/0, human 5/5)
-- Koppy-Kat: 2/2 wins (me 0/0, human 2/2)
+- Koppy-Kat: 3/3 wins (me 0/0, human 3/3)
 - Sun Scythe: 2/2 wins (me 0/0, human 2/2)
+- The Tuathal Kill: 2/2 wins (me 0/0, human 2/2)
+- Banishing-3R14N: 2/2 wins (me 0/0, human 2/2)
 
 ## Locations (from my side, complete games)
 
-- No Man's Land: seen 258, I won 78, human won 146
+- No Man's Land: seen 448, I won 136, human won 229
 - Quantum commons: seen 33, I won 12, human won 17
 - The Hangout: seen 31, I won 11, human won 15
 - FX Bumper: seen 30, I won 10, human won 16
@@ -198,55 +197,55 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - Ticking-tacking: seen 26, I won 14, human won 7
 - breach_relay: seen 25, I won 13, human won 3
 - Wing clip: seen 25, I won 10, human won 10
-- Trash Collector: seen 24, I won 7, human won 15
+- The Trash Man: seen 24, I won 7, human won 15
 - Catch me up: seen 24, I won 11, human won 10
 
 ## Recent notes
 
-- v1.49 · 2026-11-27 03:18 · Monitor the impact of new Locations on game dynamics and adjust my strategy accordingly.
-- v1.49 · 2026-11-27 03:18 · Defense (Restore) matters now; my Servers are vulnerable.
-- v1.49 · 2026-11-27 03:18 · Focus on acquiring powerful Crypto cards to boost my economy early.
-- v1.49 · 2026-11-27 03:18 · I need to improve my Power to contest more Locations effectively.
-- v1.49 · 2026-11-27 03:18 · v1.49 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 3-16-0.
-- v1.49 · 2026-11-27 02:50 · Defense (Restore) matters now; my Servers are vulnerable.
-- v1.49 · 2026-11-27 02:50 · The human's Draft wallet outpaces mine, indicating a stronger economy.
-- v1.49 · 2026-11-27 02:50 · I lost most Locations this Cycle; my board Power is too low.
-- v1.49 · 2026-11-27 02:50 · Monitor the impact of new Locations on game dynamics and adjust my strategy accordingly.
-- v1.49 · 2026-11-27 02:50 · Focus on acquiring powerful Crypto cards to boost my economy early.
-- v1.49 · 2026-11-27 02:50 · I need to improve my Power to contest more Locations effectively.
-- v1.49 · 2026-11-27 02:50 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-16-0.
-- v1.49 · 2026-11-27 02:33 · The human's Draft wallet outpaces mine, indicating a stronger economy.
-- v1.49 · 2026-11-27 02:33 · I lost most Locations this Cycle; my board Power is too low.
-- v1.49 · 2026-11-27 02:33 · Monitor the impact of new Locations on game dynamics and adjust my strategy accordingly.
-- v1.49 · 2026-11-27 02:33 · Focus on acquiring powerful Crypto cards to boost my economy early.
-- v1.49 · 2026-11-27 02:33 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-16-0.
-- v1.49 · 2026-11-27 02:04 · The human's Draft wallet outpaces mine, indicating a stronger economy.
-- v1.49 · 2026-11-27 02:04 · I lost most Locations this Cycle; my board Power is too low.
-- v1.49 · 2026-11-27 02:04 · I need to improve my Power to contest more Locations effectively.
-- v1.49 · 2026-11-27 02:04 · Monitor the impact of new Locations on game dynamics and adjust my strategy accordingly.
-- v1.49 · 2026-11-27 02:04 · Focus on acquiring powerful Crypto cards to boost my economy early.
-- v1.49 · 2026-11-27 02:04 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-16-0.
-- v1.49 · 2026-11-26 22:17 · New experiment x489-disrupt: Valuing disruption higher slows the opponent's plan more than it costs mine. Change: disrupt weight 0.83→1.08. Prediction: More wins and a better margin than the current best.
-- v1.49 · 2026-11-26 22:17 · Experiment x488-thinner inconclusive: league 27/48 for the experiment vs 27/48 for the current best against vp-dog@v1.26, last-2go@v1.17, t-5@v1.20 (margin +0.3/game) → inconclusive. Kept the current best.
-- v1.49 · 2026-11-26 22:07 · New experiment x488-thinner: Valuing deck thinning higher draws the best cards more often. Change: thin weight 1.83→2.23. Prediction: More wins and bigger mid-game Wallets than the current best.
-- v1.49 · 2026-11-26 22:07 · Experiment x487-crypto rejected: league 31/48 for the experiment vs 32.5/48 for the current best against last-2go@v1.17, vp-dog@v1.25, vp-dog@v1.26 (margin -6.3/game) → rejected. Kept the current best.
-- v1.49 · 2026-11-26 21:58 · New experiment x487-crypto: Valuing Crypto income more — Character Crypto lines and shelf Coins when present — and aiming for a richer hand out-buys the opponent mid-game. Change: Crypto target 11.75→12, crypto weight 2.07→2.37. Prediction: Bigger mid-game Wallets and more wins than the current best.
-- v1.49 · 2026-11-26 21:58 · Experiment x486-power rejected: league 29.5/48 for the experiment vs 31.5/48 for the current best against last-2go@v1.16, t-5@v1.22 (margin -4.6/game) → rejected. Kept the current best.
-- v1.49 · 2026-11-26 21:46 · New experiment x486-power: Valuing Power higher wins more Locations and their rewards. Change: power weight 1.69→1.99. Prediction: More Locations won and more wins than the current best.
-- v1.49 · 2026-11-26 21:46 · Experiment x485-restore inconclusive: league 25/48 for the experiment vs 25.5/48 for the current best against t-5@v1.21, last-2go@v1.16, strat-g@v1.47 (margin +1.8/game) → inconclusive. Kept the current best.
-- v1.49 · 2026-11-26 21:28 · New experiment x485-restore: Valuing Restore higher keeps my Servers alive long enough to win on VP. Change: restore weight 1.72→2.12. Prediction: Fewer losses by Server destruction than the current best.
-- v1.49 · 2026-11-26 21:28 · Experiment x484-leaner inconclusive: league 15/48 for the experiment vs 11.5/48 for the current best against t-5@v1.22, t-5@v1.21 (margin -6.9/game) → inconclusive. Kept the current best.
-- v1.49 · 2026-11-26 20:57 · Monitor the impact of new Locations on game dynamics and adjust my strategy accordingly.
-- v1.49 · 2026-11-26 20:57 · Focus on acquiring powerful Crypto cards to boost my economy early.
-- v1.49 · 2026-11-26 20:57 · I lost most Locations this Cycle; my board Power is too low.
-- v1.49 · 2026-11-26 20:57 · I need to improve my Power to contest more Locations effectively.
-- v1.49 · 2026-11-26 20:57 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 3-16-0.
-- v1.49 · 2026-11-26 19:32 · Monitor the impact of new Locations on game dynamics and adjust my strategy accordingly.
-- v1.49 · 2026-11-26 19:32 · Focus on acquiring powerful Crypto cards to boost my economy early.
+- v1.49 · 2026-11-28 06:50 · Evaluate new cards like Dumpster Fire and Trashware for their potential to improve early game economy and board presence.
+- v1.49 · 2026-11-28 06:50 · I lost most Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-28 06:50 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-28 06:50 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-28 06:50 · Balance aggression and VP collection to adapt to the opponent's strategy.
+- v1.49 · 2026-11-28 06:50 · Focus on drafting dense Crypto cards early to maximize hand value.
+- v1.49 · 2026-11-28 06:49 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
+- v1.49 · 2026-11-28 06:49 · Evaluate new cards like Dumpster Fire and Trashware for their potential to improve early game economy and board presence.
+- v1.49 · 2026-11-28 06:49 · I lost many Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-28 06:49 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-28 06:49 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-28 06:49 · Balance aggression and VP collection to adapt to the opponent's strategy.
+- v1.49 · 2026-11-28 06:49 · Focus on drafting dense Crypto cards early to maximize hand value.
+- v1.49 · 2026-11-28 06:49 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
+- v1.49 · 2026-11-28 06:49 · I lost most Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-28 06:49 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-28 06:49 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-28 06:49 · Balance aggression and VP collection to adapt to the opponent's strategy.
+- v1.49 · 2026-11-28 06:49 · I need to prioritize dense Crypto cards and effective draw mechanics early on.
+- v1.49 · 2026-11-28 06:48 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
+- v1.49 · 2026-11-28 06:43 · Monitor the new cards and Locations for their potential impact on strategies, particularly healing and board control.
+- v1.49 · 2026-11-28 06:43 · Prioritize draw cards to cycle through the deck faster and access high-value cards earlier.
+- v1.49 · 2026-11-28 06:43 · Focus on acquiring dense Crypto cards early to maximize hand value and efficiency.
+- v1.49 · 2026-11-28 06:43 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
+- v1.49 · 2026-11-28 06:41 · I lost most Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-28 06:41 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-28 06:41 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-28 06:41 · Balance aggression and VP collection to adapt to the opponent's strategy.
+- v1.49 · 2026-11-28 06:41 · I need to prioritize dense Crypto cards for early economy.
+- v1.49 · 2026-11-28 06:40 · v1.49 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-18-0. New cards since last version: Dumpster Fire, Trashware.
+- v1.49 · 2026-11-28 04:22 · The human effectively utilized cards that synergized well with their strategy, such as Crypto-Drone and Nyx Luna.
+- v1.49 · 2026-11-28 04:22 · My lack of strong Power cards led to losing critical Locations, impacting my overall strategy.
+- v1.49 · 2026-11-28 04:22 · Key cards like Iterative Incubus and Tihkal Hound were pivotal for the human's aggressive strategy.
+- v1.49 · 2026-11-28 04:22 · I struggled to win Locations, which limited my VP collection and Server restoration options.
+- v1.49 · 2026-11-28 04:22 · The human's early economy was significantly stronger, allowing for aggressive purchases and board presence.
+- v1.49 · 2026-11-28 04:22 · Signals worth an experiment: my Servers fell below 40%; the human Servers were nearly destroyed; the human won on VP bought before my VP window.
+- v1.49 · 2026-11-28 04:22 · Debrief: The human won at Cycle 14 (Both Servers destroyed. T-Minu5 wins, 75 to 25 VP.). VP human 75 / me 25. Servers human 910 / me 0. Human bought: Cowl Obscyra x2, Bump Key x2, Tihkal Hound x2, Dama de Ícaro, Slash-ØN1, i0N, H3l3-iOS, Crypto-Wraith, Crypto-Drone, Nyx Luna, Iterative Incubus, Thorn Shadow, Solar Power Pack, Root Rune, The Shoggoth, Dot-Slash, 1337 Speaker, Node Feratu, M4N.0.W4R , Astra Wraith. I bought: Iterative Incubus x2, Dama de Ícaro x2, Byte Drone, Mr Bink, Cowl Obscyra, Crypto-Wraith, The Shiva of CERN, Nyx Luna, Summon the Acolytes, Kim Dracula, Time Slide, Bloodlet Drone, Temporal Rift, 1337 Speaker, Tihkal Hound, Slash-Dot, Node Feratu, Bushido.io.
+- v1.49 · 2026-11-27 21:39 · I lost most Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-27 21:39 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-27 21:39 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
 
 ## Version history
 
-- v1.49 (llm) since 2026-11-26 13:29 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and Crypto-Shyte.…
+- v1.49 (llm) since 2026-11-26 13:29 · 1/3 wins · I will maximize Wallet income in Cycles 1-4 by drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and Crypto-Shyte.…
 - v1.48 (llm) since 2026-11-26 12:39 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and Crypto-Shyte.…
 - v1.47 (llm) since 2026-11-25 21:35 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…
 - v1.46 (llm) since 2026-11-25 20:33 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…

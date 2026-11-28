@@ -334,12 +334,14 @@ describe('silenced Ongoing cards in the view', () => {
     const game = session();
     const watcher = card('watcher', { triggers: [{ kind: 'protectDestroy' }] });
     put(game, 1, watcher, 0);
+    put(game, 1, card('when-only', { triggers: [{ kind: 'when', event: 'enemyDraws', then: [] }] }), 0);
+    put(game, 1, card('mixed', { triggers: [{ kind: 'when', event: 'enemyDraws', then: [] }, { kind: 'protectDestroy' }] }), 0);
     put(game, 1, card('plain'), 0);
     put(game, 1, card('elsewhere', { triggers: [{ kind: 'protectDestroy' }] }), 3);
     expect(game.view().silencedCardIds).toEqual([]);
     const silencer = put(game, 0, card('silencer'), 0);
     (game as unknown as { resolveStep: (ctx: unknown, step: EffectStep) => unknown }).resolveStep(internals(game).cardContext(silencer),
       { action: 'silenceOngoing', target: { type: 'card', who: 'opponent', where: 'thisNode' } } as EffectStep);
-    expect(game.view().silencedCardIds).toEqual(['watcher']);
+    expect(game.view().silencedCardIds).toEqual(['watcher', 'when-only', 'mixed']);
   });
 });
