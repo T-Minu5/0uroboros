@@ -54,10 +54,13 @@ describe("mostCircuitsBonusVP", () => {
     expect(control).not.toBeNull();
     expect(awarded!.view().players.map(player => player.totalVP)).toEqual(control!.view().players.map(player => player.totalVP));
 
-    const event = awarded!.endSessionNow();
-    control!.endSessionNow();
+    // Some seeds finish early (Servers destroyed); endSessionNow only when still mid-session.
+    const endText = awarded!.state.phase === "gameover"
+      ? (awarded!.state.endedReason ?? "")
+      : awarded!.endSessionNow().text;
+    if (control!.state.phase !== "gameover") control!.endSessionNow();
     const scoreline = `${tally.wins[leader]}–${tally.wins[1 - leader]}${tally.ties ? ` with ${tally.ties} tie${tally.ties === 1 ? "" : "s"}` : ""}`;
-    expect(event.text).not.toMatch(new RegExp(`most Circuits won \\(${scoreline}\\)`));
+    expect(endText).not.toMatch(new RegExp(`most Circuits won \\(${scoreline}\\)`));
     expect(awarded!.state.endedReason).not.toContain(`most Circuits won (${scoreline})`);
     expect(tally.wins[0] + tally.wins[1] + tally.ties).toBe(awarded!.cycleHistory().length);
     expect(awarded!.view().endGameStandings.find(row => row.id === "mostCircuits")).toMatchObject({ vp: 0, leader });
@@ -71,7 +74,7 @@ describe("mostCircuitsBonusVP", () => {
     const noAwards = Object.fromEntries(Object.keys(DEFAULT_END_GAME_AWARDS).map(id => [id, { enabled: false, vp: 0 }]));
     const off = play({ mostCircuitsBonusVP: 0, endGameAwards: noAwards }, seed, 3);
     const beforeOff = off.view().players.map(player => player.totalVP);
-    off.endSessionNow();
+    if (off.state.phase !== "gameover") off.endSessionNow();
     expect(off.view().players.map(player => player.totalVP)).toEqual(beforeOff);
   });
 
@@ -92,8 +95,8 @@ describe("mostCircuitsBonusVP", () => {
     }
     expect(awarded).not.toBeNull();
     expect(control).not.toBeNull();
-    awarded!.endSessionNow();
-    control!.endSessionNow();
+    if (awarded!.state.phase !== "gameover") awarded!.endSessionNow();
+    if (control!.state.phase !== "gameover") control!.endSessionNow();
     expect(awarded!.view().players[leader].totalVP).toBe(control!.view().players[leader].totalVP);
   });
 });

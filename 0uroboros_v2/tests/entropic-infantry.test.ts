@@ -128,7 +128,7 @@ describe('Entropic Infantry', () => {
     expect(loseGame.state.players[0].rewardVP).toBe(vpMid + 1);
   });
 
-  it('becomes Bravo at cleanup after the first Entropic → Alpha play', () => {
+  it('stays Alpha after the first Entropic → Alpha play, then becomes Bravo after the next play', () => {
     const game = make();
     const source = take(ENTROPIC);
     source.id = `copy-${ENTROPIC}`;
@@ -137,6 +137,24 @@ describe('Entropic Infantry', () => {
     game.endTurn();
     finish(game);
     expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe(ALPHA);
+    playThroughCycle(game);
+    // Generator first transform counts as this Cycle's evolve — cleanup must not advance again.
+    expect(findCopy(game)?.definitionId).toBe(ALPHA);
+
+    const id = `copy-${ENTROPIC}`;
+    const live = findCopy(game)!;
+    for (const player of game.state.players) {
+      player.hand = player.hand.filter(card => card.id !== id);
+      player.discard = player.discard.filter(card => card.id !== id);
+      player.draw = player.draw.filter(card => card.id !== id);
+      player.bank = player.bank.filter(entry => entry.card.id !== id);
+    }
+    for (const node of game.state.nodes) for (const side of [0, 1] as const) {
+      node.cards[side] = node.cards[side].filter(placement => placement.card.id !== id);
+    }
+    game.state.players[0].hand.unshift(live);
+    game.deploy(id, 0);
+    game.endTurn();
     playThroughCycle(game);
     expect(findCopy(game)?.definitionId).toBe(BRAVO);
   });
@@ -149,7 +167,7 @@ describe('Entropic Infantry', () => {
     game.deploy(source.id, 0);
     game.endTurn();
     playThroughCycle(game);
-    expect(findCopy(game)?.definitionId).toBe(BRAVO);
+    expect(findCopy(game)?.definitionId).toBe(ALPHA);
 
     const playForm = () => {
       const id = `copy-${ENTROPIC}`;
@@ -170,10 +188,10 @@ describe('Entropic Infantry', () => {
     };
 
     playForm();
+    expect(findCopy(game)?.definitionId).toBe(BRAVO);
+    playForm();
     expect(findCopy(game)?.definitionId).toBe(CHARLIE);
     playForm();
     expect(findCopy(game)?.definitionId).toBe(ALPHA);
-    playForm();
-    expect(findCopy(game)?.definitionId).toBe(BRAVO);
   });
 });

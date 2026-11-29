@@ -2041,9 +2041,9 @@ export class RuntimeSession {
     const current=deployed?.card??banked!.card;
     // Evolve (sequential): remember the recipe on this physical card and advance at cleanup after a play.
     // Generator first play (current definition is not yet a form): transform immediately and run the form's On Reveal
-    // so Entropic Infantry becomes Alpha on first reveal with Alpha's choice + Collapse Ifs, then still queue a
-    // cleanup advance (Alpha → Bravo). Later plays of a form defer until cleanup. Runtime/scheduled morphs
-    // (nextTurn) and Collapse still advance immediately.
+    // so Entropic Infantry becomes Alpha on first reveal with Alpha's choice. Mark evolvedThisCycle so cleanup
+    // does not advance again the same Cycle. Later plays of a form (or any remorph) defer until cleanup via
+    // morphRecipes + playedThisCycle. Runtime/scheduled morphs (nextTurn) and Collapse still advance immediately.
     if(selection==="sequential"){
       this.morphRecipes.set(id,{formIds:[...formIds],...(effect.cycleForms?{cycleForms:true}:{})});
       if(effect.resetAfterCycle && !this.morphOrigins.has(id))this.morphOrigins.set(id,structuredClone(current));
@@ -2066,11 +2066,10 @@ export class RuntimeSession {
         });
       }
       // First transform from a generator runs form On Reveal; subsequent/scheduled evolves do not.
-      // Still queue a cleanup advance so Entropic → Alpha this Cycle becomes Bravo before Discard.
+      // evolvedThisCycle blocks a second advance at same-Cycle cleanup (stay on the form just entered).
       const runFormReveal=!alreadyForm;
       const event=this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,undefined,nextTurn,runFormReveal);
       this.evolvedThisCycle.add(id);
-      if(runFormReveal)this.pendingEvolve.add(id);
       return event;
     }
     return this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,effect.resetAfterCycle,nextTurn,true);
