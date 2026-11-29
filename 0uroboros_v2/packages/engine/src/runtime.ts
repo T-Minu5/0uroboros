@@ -656,6 +656,12 @@ export class RuntimeSession {
   private recentDraftOffers: string[][] = [];
   /** Physical card ids that have spent their once-per-game Activate this match. */
   private activatedCardIds = new Set<string>();
+  /**
+   * Activate arming: choices are collected during Runtime planning; effect bodies land here and
+   * only run once both seats end the turn (start of the reveal/resolve window).
+   */
+  private collectingActivateChoices = false;
+  private deferredActivateQueue: (() => RuntimeEvent)[] = [];
 
   constructor(config: SessionConfig) {
     if (typeof config.carryover !== "boolean" || !["higher", "lower"].includes(config.priorityPreference)) throw new Error("Explicit Action carryover and priority policy are required.");
@@ -1204,7 +1210,19 @@ export class RuntimeSession {
     this.activatedCardIds.add(placement.card.id);
     const steps = this.steps(placement.card.activate, "card");
     const ctx = this.cardContext(placement);
-    if (steps.length) this.queue.unshift(...steps.map(step => () => this.resolveStep(ctx, step)));
+    // Choices/modals run now; mutations are deferred until both seats end turn and cards resolve.
+    if (steps.length) {
+      this.collectingActivateChoices = true;
+      this.queue.unshift(
+        ...steps.map(step => () => this.resolveStep(ctx, step)),
+        () => {
+          this.collectingActivateChoices = false;
+          return this.event("actions", `${placement.card.name}: Activate locks in. Effect resolves after both players end their turn.`, {
+            owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 0,
+          });
+        },
+      );
+    }
     return this.event("actions", `${placement.card.name}: Activate.`, {
       owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 1,
     });
@@ -1346,6 +1364,15 @@ export class RuntimeSession {
     for (const fire of held) fire();
   }
 
+  /** Queue Activate effect bodies that were armed (with any choices already locked) during planning. */
+  private enqueueDeferredActivates() {
+    const bodies = this.deferredActivateQueue;
+    this.deferredActivateQueue = [];
+    this.collectingActivateChoices = false;
+    if (!bodies.length) return;
+    for (const body of bodies) this.queue.push(() => body());
+  }
+
   private place(owner: PlayerId, cardId: string, node: number): RuntimeEvent {
     const player = this.state.players[owner];
     const card = player.hand.find(item => item.id === cardId);
@@ -1479,6 +1506,7 @@ export class RuntimeSession {
     for (const seat of this.aiSeats) this.aiDeploy(seat);
     this.state.phase = "reveal";
     this.flushDeferredMoves();
+    this.enqueueDeferredActivates();
     this.enqueueRevealWindow();
     this.queue.push(() => this.enqueueEnemyPlayedHereThisTurnIfs());
     this.queue.push(() => this.enqueueRuntimeSchedule("end"));
@@ -1908,14 +1936,24 @@ export class RuntimeSession {
     const select = request.select && !(request.select.min === 1 && request.select.max === 1) ? request.select : undefined;
     if (!options.length) return this.event("choice", `${placement.card.name}: No target.`, { node: placement.node, owner: placement.owner, source: "card", sourceName: placement.card.name, amount: 0 });
     const shape = { options, ...(select ? { select } : {}), ...(groups?.length ? { groups } : {}) };
+    // During Activate arming, lock the pick now and apply the effect body when both seats end turn.
+    const apply = this.collectingActivateChoices
+      ? (ids: string[]) => {
+          this.deferredActivateQueue.push(() => resolve(ids));
+          const labels = ids.map(id => options.find(option => option.id === id)?.label).filter(Boolean);
+          return this.event("choice", `${placement.card.name}: Activate choice locked in${labels.length ? ` (${labels.join(", ")})` : ""}.`, {
+            node: placement.node, owner: placement.owner, source: "card", sourceName: placement.card.name, amount: 0,
+          });
+        }
+      : resolve;
     if (this.aiSeats.includes(placement.owner)) {
       const ids = request.aiPick?.() ?? this.randomSelection(shape);
-      this.queue.unshift(() => resolve(ids));
+      this.queue.unshift(() => apply(ids));
       const labels = ids.map(id => options.find(option => option.id === id)!.label);
       this.recordDecision({ kind: "choice", cycle: this.state.cycle, turn: this.state.turn, owner: placement.owner, source: placement.card.name, prompt, picked: labels, method: request.aiPick ? "strategy" : "random" });
       return this.event("choice", `${this.config.seatNames ? this.subject(placement.owner) : placement.owner === 1 ? "Opponent" : "AI"} chooses: ${labels.join(", ") || "nothing"}.`, { node: placement.node, owner: placement.owner, source: "card", sourceName: placement.card.name });
     }
-    this.choiceResolver = resolve;
+    this.choiceResolver = apply;
     const targetOwner = request.targetOwner ?? request.zoneOwner ?? this.optionsOwner(options);
     const choiceSeconds = this.config.choiceSeconds === undefined ? 50 : this.config.choiceSeconds;
     const timed = request.mode !== "peek" && choiceSeconds !== null && choiceSeconds > 0;
@@ -2003,8 +2041,9 @@ export class RuntimeSession {
     const current=deployed?.card??banked!.card;
     // Evolve (sequential): remember the recipe on this physical card and advance at cleanup after a play.
     // Generator first play (current definition is not yet a form): transform immediately and run the form's On Reveal
-    // so Entropic Infantry becomes Alpha on first reveal with Alpha's choice + Collapse Ifs. Later plays of a form
-    // still defer until cleanup. Runtime/scheduled morphs (nextTurn) and Collapse still advance immediately.
+    // so Entropic Infantry becomes Alpha on first reveal with Alpha's choice + Collapse Ifs, then still queue a
+    // cleanup advance (Alpha → Bravo). Later plays of a form defer until cleanup. Runtime/scheduled morphs
+    // (nextTurn) and Collapse still advance immediately.
     if(selection==="sequential"){
       this.morphRecipes.set(id,{formIds:[...formIds],...(effect.cycleForms?{cycleForms:true}:{})});
       if(effect.resetAfterCycle && !this.morphOrigins.has(id))this.morphOrigins.set(id,structuredClone(current));
@@ -2027,9 +2066,11 @@ export class RuntimeSession {
         });
       }
       // First transform from a generator runs form On Reveal; subsequent/scheduled evolves do not.
+      // Still queue a cleanup advance so Entropic → Alpha this Cycle becomes Bravo before Discard.
       const runFormReveal=!alreadyForm;
       const event=this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,undefined,nextTurn,runFormReveal);
       this.evolvedThisCycle.add(id);
+      if(runFormReveal)this.pendingEvolve.add(id);
       return event;
     }
     return this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,effect.resetAfterCycle,nextTurn,true);
@@ -2323,6 +2364,18 @@ export class RuntimeSession {
   private resolveChained(ctx: EffectContext, then: readonly EffectStep[], head: () => RuntimeEvent): RuntimeEvent {
     const failures = this.failedOutcomes;
     this.queue.unshift(() => {
+      if (this.collectingActivateChoices) {
+        // Head's mutations (and any failure marks) are deferred; run `then` after them in the same order.
+        this.deferredActivateQueue.push(() => {
+          if (this.failedOutcomes !== failures) {
+            return this.event("choice", `${ctx.source.card.name}: chained effects cancelled.`, { owner: ctx.source.owner, cardId: ctx.source.card.id, source: "card", sourceName: ctx.source.card.name, amount: 0 });
+          }
+          return this.runList(ctx, then);
+        });
+        return this.event("actions", `${ctx.source.card.name}: Activate follow-up armed.`, {
+          owner: ctx.source.owner, cardId: ctx.source.card.id, source: "card", sourceName: ctx.source.card.name, amount: 0,
+        });
+      }
       if (this.failedOutcomes !== failures) return this.event("choice", `${ctx.source.card.name}: chained effects cancelled.`, { owner: ctx.source.owner, cardId: ctx.source.card.id, source: "card", sourceName: ctx.source.card.name, amount: 0 });
       return this.runList(ctx, then);
     });
@@ -2336,8 +2389,49 @@ export class RuntimeSession {
     return this.resolveStep(ctx, steps[0]);
   }
 
+  /** Whether Activate arming should enter this step now (to open a modal) instead of deferring the whole body. */
+  private stepMayOpenChoice(step: EffectStep): boolean {
+    if (step.then?.length && step.action !== "discardCards" && step.action !== "trashCards" && !(step.target?.type === "card" && step.target.relation === "next")) {
+      return true;
+    }
+    if (step.optional && !OPTIONAL_INSIDE.has(step.action) && !(step.target?.type === "card" && !DECK_ENDS.includes(step.target.where) && (step.pick?.mode ?? "choose") === "choose")) {
+      return true;
+    }
+    switch (step.action) {
+      case "choice":
+      case "sacrificeCards":
+      case "discardCards":
+      case "trashCards":
+      case "scry":
+      case "peek":
+      case "placeCard":
+      case "copyText":
+      case "reclaimStolen":
+      case "copyPreviousOnReveal":
+        return true;
+      case "moveCard":
+      case "changePower":
+      case "healCard":
+      case "restoreCard":
+      case "destroyCard":
+      case "trashCard":
+      case "attachModifier":
+      case "removeModifier":
+      case "merge":
+        return (step.pick?.mode ?? "choose") === "choose";
+      default:
+        return false;
+    }
+  }
+
   /** Resolves one catalog step. Location and Circuit events carry their source. */
   private resolveStep(ctx: EffectContext, step: EffectStep): RuntimeEvent {
+    if (this.collectingActivateChoices && !this.stepMayOpenChoice(step)) {
+      this.deferredActivateQueue.push(() => this.resolveStep(ctx, step));
+      return this.event("actions", `${ctx.source.card.name}: Activate effect armed.`, {
+        ...this.base(ctx), amount: 0,
+      });
+    }
     return this.labelled(ctx, this.dispatchStep(ctx, step));
   }
 
@@ -2382,7 +2476,8 @@ export class RuntimeSession {
     // Hand and Discard costs run their own `then` once paid; next-reveal targets carry it on the waiting trigger.
     if (step.then?.length && step.action !== "discardCards" && step.action !== "trashCards" && !(step.target?.type === "card" && step.target.relation === "next")) {
       const { then, ...head } = step;
-      return this.resolveChained(ctx, then, () => this.dispatchStep(ctx, head));
+      // resolveStep so Activate arming can defer non-choice heads while still opening choice heads now.
+      return this.resolveChained(ctx, then, () => this.resolveStep(ctx, head));
     }
     if (step.optional && !OPTIONAL_INSIDE.has(step.action) && !(step.target?.type === "card" && !DECK_ENDS.includes(step.target.where) && (step.pick?.mode ?? "choose") === "choose")) {
       const { optional: _optional, ...required } = step;
@@ -2497,8 +2592,18 @@ export class RuntimeSession {
   }
 
   /** Damage or repair; destroying an enemy Server credits the acting player with destruction VP. */
-  private serverStep(ctx: EffectContext, kind: "drain" | "restore", amount: number, slot: ServerSlot, targetOwner: PlayerId): RuntimeEvent {
-    if (slot === "both") return this.runSteps([() => this.serverStep(ctx, kind, amount, "primary", targetOwner), () => this.serverStep(ctx, kind, amount, "backup", targetOwner)]);
+  private serverStep(
+    ctx: EffectContext,
+    kind: "drain" | "restore",
+    amount: number,
+    slot: ServerSlot,
+    targetOwner: PlayerId,
+    options?: { reflected?: boolean },
+  ): RuntimeEvent {
+    if (slot === "both") return this.runSteps([
+      () => this.serverStep(ctx, kind, amount, "primary", targetOwner, options),
+      () => this.serverStep(ctx, kind, amount, "backup", targetOwner, options),
+    ]);
     const { card, owner } = ctx.source;
     const targetPlayer = this.state.players[targetOwner];
     const result = this.applyTargetedServerEffect(targetPlayer.servers, kind, amount, slot === "auto" ? undefined : slot);
@@ -2511,11 +2616,20 @@ export class RuntimeSession {
       this.nodeDrainThisCycle[sourceNode][owner] += result.amount;
       this.queueLocationConditionCheck(sourceNode);
     }
-    const output = this.event(kind, result.target ? `${card.name}: ${kind === "drain" ? "Drain" : "Restore"} ${result.amount} at ${result.target} Server.${destructionVP ? ` +${destructionVP} destruction VP.` : ""}` : `${card.name}: No target.`, { ...this.base(ctx), amount: result.amount, before, after: result.target ? result.servers[result.target] : 0, targetOwner, ...(result.target ? { target: result.target } : {}) });
+    const reflectedNote = kind === "drain" && options?.reflected ? " (reflected)" : "";
+    const output = this.event(kind, result.target ? `${card.name}: ${kind === "drain" ? "Drain" : "Restore"} ${result.amount} at ${result.target} Server${reflectedNote}.${destructionVP ? ` +${destructionVP} destruction VP.` : ""}` : `${card.name}: No target.`, { ...this.base(ctx), amount: result.amount, before, after: result.target ? result.servers[result.target] : 0, targetOwner, ...(result.target ? { target: result.target } : {}) });
     if (kind === "drain" && result.amount > 0 && targetOwner !== owner) {
-      this.emitCardTriggers("enemyDrainsYou", { actor: owner, victim: targetOwner, amount: result.amount, sourcePlacement: this.triggerSource(ctx.source).triggerPlacement });
+      this.emitCardTriggers("enemyDrainsYou", {
+        actor: owner, victim: targetOwner, amount: result.amount,
+        reflected: options?.reflected,
+        sourcePlacement: this.triggerSource(ctx.source).triggerPlacement,
+      });
       if (result.target === "backup") {
-        this.emitCardTriggers("enemyDrainsBackup", { actor: owner, victim: targetOwner, amount: result.amount, sourcePlacement: this.triggerSource(ctx.source).triggerPlacement });
+        this.emitCardTriggers("enemyDrainsBackup", {
+          actor: owner, victim: targetOwner, amount: result.amount,
+          reflected: options?.reflected,
+          sourcePlacement: this.triggerSource(ctx.source).triggerPlacement,
+        });
       }
     }
     if (kind === "restore" && result.amount > 0) {
@@ -3566,6 +3680,8 @@ export class RuntimeSession {
       node?: number;
       card?: Card;
       accessWhose?: ListenWhose;
+      /** Drain that was already bounced by reflectDrain — must not bounce again. */
+      reflected?: boolean;
       /** Card whose effect caused the event, when known. */
       source?: Card;
       /** Board placement whose effect caused the event; reachable by `relation: "trigger"` steps. */
@@ -3600,13 +3716,14 @@ export class RuntimeSession {
             }
             break;
           case "reflectDrain":
-            if (event === "enemyDrainsYou" && detail.victim === host.owner && detail.actor !== host.owner && (detail.amount ?? 0) > 0) {
+            // Reflected Drain is never reflected again — otherwise two reflect hosts ping-pong forever.
+            if (event === "enemyDrainsYou" && !detail.reflected && detail.victim === host.owner && detail.actor !== host.owner && (detail.amount ?? 0) > 0) {
               const pct = trigger.random
                 ? REFLECT_PERCENTS[Math.floor(this.config.random() * REFLECT_PERCENTS.length)]
                 : trigger.percent;
               const reflected = Math.floor((detail.amount! * pct) / 100);
               if (reflected > 0) {
-                callbacks.push(() => this.serverStep(ctx, "drain", reflected, "auto", detail.actor));
+                callbacks.push(() => this.serverStep(ctx, "drain", reflected, "auto", detail.actor, { reflected: true }));
               }
             }
             break;
@@ -4200,6 +4317,12 @@ export class RuntimeSession {
     const name = ctx.source.card.name;
     const skip = () => this.event("choice", `${name}: sacrifice skipped.`, this.base(ctx));
     if (!candidates.length) return skip();
+    const required = step.pick?.count;
+    if (required !== undefined && !step.optional && candidates.length < required) {
+      return this.event("choice", `${name}: Not enough cards to sacrifice.`, this.base(ctx));
+    }
+    const maxPick = required !== undefined ? Math.min(required, candidates.length) : candidates.length;
+    const minPick = required !== undefined ? (step.optional ? 0 : required) : 0;
     const apply = (targets: Deployment[]) => {
       if (!targets.length) return skip();
       const destroyed: string[] = [];
@@ -4230,18 +4353,25 @@ export class RuntimeSession {
       });
     };
     const options = candidates.map(target => ({ id: `card-${target.card.id}`, label: `${target.card.name} · Node ${node + 1}`, card: this.choiceCard(target) }));
+    const cryptoHint = cryptoEach > 0 ? ` (+${cryptoEach} Crypto each)` : "";
     return this.openChoice({ ...ctx.source, owner }, {
-      prompt: `${name}: destroy your cards here? (+${cryptoEach} Crypto each)`,
+      prompt: required !== undefined
+        ? `${name}: destroy ${required} of your cards here${cryptoHint}.`
+        : `${name}: destroy your cards here?${cryptoHint}`,
       options,
-      select: { min: 0, max: candidates.length },
+      select: { min: Math.min(minPick, maxPick), max: maxPick },
       verb: "Sacrifice",
       aiPick: () => {
         const profile = this.strategyOf(owner), context = this.strategyContext(owner);
         const cryptoWorth = optionValue([{ action: "gainCrypto", amount: cryptoEach, target: { type: "player", who: "self" } }], profile, context);
         // Sacrifice low-Power / low keep-value cards when the Crypto is worth more than holding the Node.
         const ranked = [...candidates].sort((a, b) => this.livePower(a.card) - this.livePower(b.card) || keepValue(a.card, profile, context, true) - keepValue(b.card, profile, context, true));
+        if (required !== undefined && !step.optional) {
+          return ranked.slice(0, maxPick).map(target => `card-${target.card.id}`);
+        }
         const picks: string[] = [];
         for (const target of ranked) {
+          if (picks.length >= maxPick) break;
           const power = this.livePower(target.card);
           const keep = keepValue(target.card, profile, context, true);
           if (cryptoWorth > power * 0.35 + Math.max(0, keep) * 0.05) picks.push(`card-${target.card.id}`);
@@ -5239,6 +5369,8 @@ export class RuntimeSession {
     this.relocatedThisTurn.forEach(set => set.clear());
     this.relocatedThisCycle.forEach(set => set.clear());
     this.deferredMoves = [[], []];
+    this.deferredActivateQueue = [];
+    this.collectingActivateChoices = false;
     this.ongoingSilence = [];
     this.state.selectedNode = null;
     this.state.circuitEligible = [];
@@ -5278,6 +5410,8 @@ export class RuntimeSession {
     this.state.phase = "gameover"; this.state.winner = (1 - owner) as PlayerId;
     this.state.endedReason = bonusNote ? `${reason} ${bonusNote}` : reason;
     this.queue = []; this.state.choice = null; this.choiceResolver = null;
+    this.deferredActivateQueue = [];
+    this.collectingActivateChoices = false;
     return this.event("gameover", this.state.endedReason, { owner });
   }
 
@@ -5373,6 +5507,8 @@ export class RuntimeSession {
     this.state.winner = nodeWinner([local, opponent]);
     this.state.endedReason = `${reason} ${local === opponent ? "Tie" : this.say(local > opponent ? 0 : 1, "You win", "wins")}, ${local} to ${opponent} VP.`;
     this.queue = []; this.state.choice = null; this.choiceResolver = null;
+    this.deferredActivateQueue = [];
+    this.collectingActivateChoices = false;
     return this.event("gameover", this.state.endedReason);
   }
 }

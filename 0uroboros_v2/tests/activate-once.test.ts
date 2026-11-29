@@ -27,12 +27,22 @@ function make(card: Card, other?: Card) {
     player.draw = [pad(`pad-${seat}-a`), pad(`pad-${seat}-b`)];
     player.discard = [];
     player.wallet = 0;
+    player.servers = { primary: 2000, backup: 1500 };
   });
   return game;
 }
 
 function reveal(game: RuntimeSession, cardId: string, node = 0) {
   game.deploy(cardId, node);
+  game.endTurn(0);
+  game.endTurn(1);
+  finish(game);
+}
+
+/** Activate arms choices now; effects apply only after both seats end turn and the resolve window runs. */
+function activateAndResolve(game: RuntimeSession, cardId: string, owner: 0 | 1 = 0) {
+  game.activate(cardId, owner);
+  finish(game);
   game.endTurn(0);
   game.endTurn(1);
   finish(game);
@@ -48,9 +58,13 @@ describe('Activate once per game', () => {
     expect(game.view(0).activatableCardIds).toContain(card.id);
     game.activate(card.id, 0);
     finish(game);
-    expect(game.state.players[0].wallet).toBe(3);
+    expect(game.state.players[0].wallet).toBe(0);
     expect(game.view(0).activatedCardIds).toContain(card.id);
     expect(game.view(0).activatableCardIds).not.toContain(card.id);
+    game.endTurn(0);
+    game.endTurn(1);
+    finish(game);
+    expect(game.state.players[0].wallet).toBe(3);
     expect(() => game.activate(card.id, 0)).toThrow(/cannot Activate/i);
   });
 
@@ -74,8 +88,7 @@ describe('Activate once per game', () => {
     });
     const game = make(card);
     reveal(game, card.id);
-    game.activate(card.id, 0);
-    finish(game);
+    activateAndResolve(game, card.id);
     expect(game.state.players[0].wallet).toBe(2);
     // Next runtime turn: relocate then try Activate again.
     game.state.turnReady = [false, false];
@@ -101,6 +114,59 @@ describe('Activate once per game', () => {
     finish(game);
     game.activate(b.id, 0);
     finish(game);
+    expect(game.state.players[0].wallet).toBe(0);
+    game.endTurn(0);
+    game.endTurn(1);
+    finish(game);
     expect(game.state.players[0].wallet).toBe(2);
+  });
+
+  it('collects Activate choices now and applies sacrifice + then only after both end turn', () => {
+    // Node cap is 4: Activate host + 3 allies, sacrifice all four, then drain.
+    const fodder = [pad('fodder-a'), pad('fodder-b'), pad('fodder-c')];
+    const card = pad('orobas', {
+      activate: [{
+        action: 'sacrificeCards',
+        target: { type: 'card', who: 'self', where: 'thisNode' },
+        amount: 0,
+        pick: { mode: 'choose', count: 4 },
+        then: [{ action: 'damageServer', target: { type: 'server', who: 'opponent', server: 'auto' }, amount: 700 }],
+      }],
+    });
+    const game = make(card);
+    game.state.players[0].hand = [card, ...fodder];
+    for (const ally of [card, ...fodder]) {
+      game.deploy(ally.id, 0);
+    }
+    game.endTurn(0);
+    game.endTurn(1);
+    finish(game);
+
+    const beforePrimary = game.state.players[1].servers.primary;
+    game.activate(card.id, 0);
+    let guard = 0;
+    while (!game.state.choice && game.pendingCount) {
+      game.step();
+      if (++guard > 50) throw new Error('Activate choice never opened.');
+    }
+    expect(game.state.choice).toBeTruthy();
+    expect(game.state.choice!.select?.min).toBe(4);
+    expect(game.state.choice!.select?.max).toBe(4);
+    const picks = game.state.choice!.options.map(option => option.id);
+    expect(picks).toHaveLength(4);
+    game.choose(picks, 0);
+    finish(game);
+
+    // Choice locked; board and Servers unchanged until both seats end turn.
+    expect(game.state.nodes[0].cards[0].filter(p => p.revealed).length).toBe(4);
+    expect(game.state.players[1].servers.primary).toBe(beforePrimary);
+
+    game.endTurn(0);
+    game.endTurn(1);
+    finish(game);
+
+    expect(game.state.nodes[0].cards[0].length).toBe(0);
+    expect(game.state.players[1].servers.primary).toBe(beforePrimary - 700);
+    expect(game.view(0).activatedCardIds).toContain(card.id);
   });
 });

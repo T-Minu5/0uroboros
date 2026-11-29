@@ -113,6 +113,7 @@ export default defineConfig({
   async configureServer(server) {
    const { createContentApi } = await load<typeof import('./server/contentApi')>(server, '/server/contentApi.ts');
    const { createArtworkApi } = await load<typeof import('./server/artworkApi')>(server, '/server/artworkApi.ts');
+   const { createCardVideoApi } = await load<typeof import('./server/cardVideoApi')>(server, '/server/cardVideoApi.ts');
    const { createDepthApi } = await load<typeof import('./server/depthApi')>(server, '/server/depthApi.ts');
    const { createGameLogApi } = await load<typeof import('./server/gameLogApi')>(server, '/server/gameLogApi.ts');
    const depth = createDepthApi();
@@ -121,6 +122,7 @@ export default defineConfig({
     onSaved: document => depth.enqueue(document),
    }));
    server.middlewares.use(createArtworkApi());
+   server.middlewares.use(createCardVideoApi());
    server.middlewares.use(createGameLogApi());
    server.middlewares.use(depth.middleware);
   },

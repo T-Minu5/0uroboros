@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { compileContent, normalizeDocument, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
 import authored from '../content/authored-content.json';
 import { destroyPreviewIds } from '../src/destroyPreview';
+
+const liveContent = compileContent(normalizeDocument((authored as { document: ContentDocument }).document));
+const liveCard = (definitionId: string): Card => {
+  const def = liveContent.cards.find(entry => (entry.definitionId ?? entry.id) === definitionId);
+  if (!def) throw new Error(`Missing ${definitionId}`);
+  return { ...structuredClone(def), id: `copy-${definitionId}-${Math.random().toString(36).slice(2, 8)}` };
+};
 
 const card = (id: string, extra: Partial<Card> = {}): Card =>
   ({ ...starterCards[0], id, definitionId: id, name: id, power: 2, onReveal: [], ...extra });
@@ -28,10 +36,11 @@ function play(game: RuntimeSession, source: Card, node = 0, owner: 0 | 1 = 0): s
   return drain(game);
 }
 
-function session(): RuntimeSession {
+function session(content?: typeof liveContent): RuntimeSession {
   const game = createSession({
     carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true,
-    random: seededRandom(11), aiSeats: [], midCycleDraw: false,
+    random: seededRandom(11), aiSeats: [], midCycleDraw: false, noLocations: true,
+    ...(content ? { content } : {}),
   });
   game.state.nodeOrder = [0, 1, 2, 3, 4];
   game.state.players.forEach((player, seat) => {
@@ -43,6 +52,13 @@ function session(): RuntimeSession {
   game.state.turn = 1;
   game.state.phase = 'runtime';
   return game;
+}
+
+function findWidow(game: RuntimeSession) {
+  for (const node of game.state.nodes) for (const side of node.cards) for (const placement of side) {
+    if ((placement.card.definitionId ?? placement.card.id) === 'card-qdv3299k') return placement;
+  }
+  return undefined;
 }
 
 const authoredCard = (name: string) => (authored as { document: { cards: { name: string }[] } }).document.cards.find(entry => entry.name === name) as Record<string, unknown> & { onReveal?: { target?: { where?: string } }[]; triggers?: { actor?: string }[] };
@@ -117,6 +133,29 @@ describe('bug bash: card Ongoing nuances', () => {
     expect(authoredCard('Doom Loop').onReveal?.[0]?.target?.where).toBe('thisNode');
     expect(authoredCard('Not a Total Loss').onReveal?.[0]?.target?.where).toBe('thisNode');
     expect(authoredCard('Crypto-Drone').triggers?.[0]?.actor).toBe('self');
+  });
+
+  it('Bug Basher destroys Widow Maker placed by enemy Arachnid on its side, not by ally Arachnid on the enemy side', () => {
+    const enemyArachnid = session(liveContent);
+    play(enemyArachnid, liveCard('card-k9xwj1ac'), 0, 0);
+    play(enemyArachnid, liveCard('card-tnat5oln'), 0, 1);
+    expect(findWidow(enemyArachnid)).toBeUndefined();
+    expect(enemyArachnid.state.players[0].destroyed.some(card =>
+      (card.definitionId ?? card.id) === 'card-qdv3299k')).toBe(true);
+    expect(enemyArachnid.state.players[0].wallet).toBe(1 + 2);
+    expect(enemyArachnid.state.nodes[0].cards[0].find(entry =>
+      (entry.card.definitionId ?? entry.card.id) === 'card-k9xwj1ac')?.card.powerDelta ?? 0).toBe(2);
+
+    const allyArachnid = session(liveContent);
+    play(allyArachnid, liveCard('card-k9xwj1ac'), 0, 0);
+    play(allyArachnid, liveCard('card-tnat5oln'), 0, 0);
+    const widow = findWidow(allyArachnid);
+    expect(widow).toBeTruthy();
+    expect(widow!.owner).toBe(1);
+    expect(allyArachnid.state.players[0].destroyed.some(card =>
+      (card.definitionId ?? card.id) === 'card-qdv3299k')).toBe(false);
+    expect(allyArachnid.state.players[1].destroyed.some(card =>
+      (card.definitionId ?? card.id) === 'card-qdv3299k')).toBe(false);
   });
 });
 

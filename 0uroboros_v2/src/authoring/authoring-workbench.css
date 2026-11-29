@@ -132,6 +132,12 @@
 .au-depth-status[data-state="busy"] > span { color: #ffcc12; }
 .au-depth-status[data-state="failed"] > span { color: #ff5c8a; }
 .au-depth-status > .au-button { margin-left: auto; padding: 3px 8px; font-size: 11px; }
+.au-card-video { display: grid; gap: 6px; }
+.au-card-video-kinds { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--au-line); border-radius: 7px; background: var(--au-surface); }
+.au-card-video-kinds button { flex: 1; padding: 5px 8px; border: 0; border-radius: 5px; color: var(--au-muted); background: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+.au-card-video-kinds button[aria-pressed="true"] { color: var(--au-text); background: var(--au-raised); }
+.au-card-video-path { margin-left: auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--au-dim); }
+.au-card-video-hint { color: var(--au-dim); font-size: 11px; line-height: 1.4; }
 .authoring-app.au-workbench .au-preview-meta { display: grid; gap: 6px; margin: 0; padding: 12px; border: 1px solid var(--au-line); border-radius: 8px; background: var(--au-surface); }
 .au-preview-meta > b { display: flex; align-items: center; gap: 7px; color: var(--au-text); font-size: 12px; }
 .au-preview-meta > b::before { content: ''; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tone); }

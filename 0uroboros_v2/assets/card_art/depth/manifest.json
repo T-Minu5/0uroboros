@@ -1684,6 +1684,24 @@
       "height": 300,
       "focus": 0.3001
     },
+    "/assets/card_art/uploads/night-terror.png": {
+      "sha": "8200fc090c1ac3ee40ce6370e158b7bc15c8374f7dfbe2803cd1dbfa26277006",
+      "v": 2,
+      "color": "/assets/card_art/depth/8200fc090c1ac3ee40ce-v2.color.webp",
+      "depth": "/assets/card_art/depth/8200fc090c1ac3ee40ce-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.2802
+    },
+    "/assets/card_art/uploads/nightmare.png": {
+      "sha": "486bf517d9552822baabf64478e9406d96df6cb3953cda5ce7d7b5cd833977c5",
+      "v": 2,
+      "color": "/assets/card_art/depth/486bf517d9552822baab-v2.color.webp",
+      "depth": "/assets/card_art/depth/486bf517d9552822baab-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5104
+    },
     "/assets/card_art/uploads/not-a-total-loss-2.png": {
       "sha": "bb9bc47cad843572cbbc5de82a3ac7eb2c17e50162101a083b853da3bbc23de2",
       "v": 2,
@@ -1710,6 +1728,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.3553
+    },
+    "/assets/card_art/uploads/orobas-fulminate.png": {
+      "sha": "2c09403de4c48206cbbdb7eaa46419f4df18c78eea26fc87e35fe70c8c233ad8",
+      "v": 2,
+      "color": "/assets/card_art/depth/2c09403de4c48206cbbd-v2.color.webp",
+      "depth": "/assets/card_art/depth/2c09403de4c48206cbbd-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.2828
     },
     "/assets/card_art/uploads/owl-king.png": {
       "sha": "93185836e3e1ff8585991edb02ea75bcfe5addd78530d1ceb5d450e00e6c3165",
@@ -1810,6 +1837,15 @@
       "height": 300,
       "focus": 0.6798
     },
+    "/assets/card_art/uploads/saleos.png": {
+      "sha": "008ea5e53336d739c392b11267af59924639a1aaf1ee3e8f30ec6ef37a7f813a",
+      "v": 2,
+      "color": "/assets/card_art/depth/008ea5e53336d739c392-v2.color.webp",
+      "depth": "/assets/card_art/depth/008ea5e53336d739c392-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.6002
+    },
     "/assets/card_art/uploads/scanner-cloak.png": {
       "sha": "b0d0da409d185c2470b01135d2f93907c512ab5dc8f57edb1df4681d927d864e",
       "v": 2,
@@ -1873,6 +1909,15 @@
       "height": 300,
       "focus": 0.5028
     },
+    "/assets/card_art/uploads/sleep-paralysis-demon.png": {
+      "sha": "507da2fdfed15807c128420efa95ef492bbbf527380676db5c7ba861453f6058",
+      "v": 2,
+      "color": "/assets/card_art/depth/507da2fdfed15807c128-v2.color.webp",
+      "depth": "/assets/card_art/depth/507da2fdfed15807c128-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.3857
+    },
     "/assets/card_art/uploads/spit-jackal.png": {
       "sha": "07db77c215fa820d3730a261ab5af5300e4bd97aaa6f94574a28e937f118fe88",
       "v": 2,
@@ -1935,6 +1980,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.3112
+    },
+    "/assets/card_art/uploads/the-pitt-boss-2.png": {
+      "sha": "2ddb6ea86cd8b531b2849c975b829ba72213c7fef5411f8c54075402f2abc4c0",
+      "v": 2,
+      "color": "/assets/card_art/depth/2ddb6ea86cd8b531b284-v2.color.webp",
+      "depth": "/assets/card_art/depth/2ddb6ea86cd8b531b284-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.7
     },
     "/assets/card_art/uploads/the-pitt-boss.png": {
       "sha": "d9dde966aa4e54c6f9ad82348f5cf06361339e893c3efd1fa02ec5eebb4c626e",

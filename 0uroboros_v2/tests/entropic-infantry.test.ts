@@ -128,6 +128,19 @@ describe('Entropic Infantry', () => {
     expect(loseGame.state.players[0].rewardVP).toBe(vpMid + 1);
   });
 
+  it('becomes Bravo at cleanup after the first Entropic → Alpha play', () => {
+    const game = make();
+    const source = take(ENTROPIC);
+    source.id = `copy-${ENTROPIC}`;
+    game.state.players[0].hand.unshift(source);
+    game.deploy(source.id, 0);
+    game.endTurn();
+    finish(game);
+    expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe(ALPHA);
+    playThroughCycle(game);
+    expect(findCopy(game)?.definitionId).toBe(BRAVO);
+  });
+
   it('cycles Alpha → Bravo → Charlie → Alpha across plays', () => {
     const game = make();
     const source = take(ENTROPIC);
@@ -136,7 +149,7 @@ describe('Entropic Infantry', () => {
     game.deploy(source.id, 0);
     game.endTurn();
     playThroughCycle(game);
-    expect(findCopy(game)?.definitionId).toBe(ALPHA);
+    expect(findCopy(game)?.definitionId).toBe(BRAVO);
 
     const playForm = () => {
       const id = `copy-${ENTROPIC}`;
@@ -157,10 +170,10 @@ describe('Entropic Infantry', () => {
     };
 
     playForm();
-    expect(findCopy(game)?.definitionId).toBe(BRAVO);
-    playForm();
     expect(findCopy(game)?.definitionId).toBe(CHARLIE);
     playForm();
     expect(findCopy(game)?.definitionId).toBe(ALPHA);
+    playForm();
+    expect(findCopy(game)?.definitionId).toBe(BRAVO);
   });
 });

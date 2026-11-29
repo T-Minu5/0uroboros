@@ -256,12 +256,91 @@ function DepthStatus({ art }: { art: string }) {
   </div>;
 }
 
+type CardVideoStatus = { inspect: { path: string } | null; effect: { path: string } | null };
+
+/** Upload / status for this card's inspect and onFX clips under assets/videos. */
+function CardVideoField({ card }: { card: AuthoredCard }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [kind, setKind] = useState<'inspect' | 'effect'>('inspect');
+  const [status, setStatus] = useState<CardVideoStatus | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+  const lookupKey = `${card.name}\0${card.definitionId ?? ''}`;
+
+  async function refresh() {
+    if (!card.name.trim()) { setStatus(null); return; }
+    try {
+      const params = new URLSearchParams({ name: card.name });
+      if (card.definitionId) params.set('definitionId', card.definitionId);
+      const response = await fetch(`/api/card-video?${params}`, { headers: { Accept: 'application/json' } });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : 'Could not look up video.');
+      setStatus({ inspect: body.inspect ?? null, effect: body.effect ?? null });
+      setError('');
+    } catch (cause) {
+      setStatus(null);
+      setError(cause instanceof Error ? cause.message : 'Could not look up video.');
+    }
+  }
+
+  useEffect(() => { void refresh(); }, [lookupKey]);
+
+  async function uploadFile(file: File | undefined) {
+    if (!file || !card.name.trim()) return;
+    setUploading(true); setError('');
+    try {
+      const response = await fetch('/api/card-video', {
+        method: 'POST',
+        headers: {
+          'Content-Type': file.type || 'video/mp4',
+          'X-Card-Name': encodeURIComponent(card.name),
+          'X-Video-Kind': kind,
+        },
+        body: file,
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : 'Upload failed.');
+      await refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Upload failed.');
+    } finally {
+      setUploading(false);
+      if (input.current) input.current.value = '';
+    }
+  }
+
+  const ready = kind === 'inspect' ? status?.inspect : status?.effect;
+  const state = !card.name.trim() ? 'missing' : uploading ? 'busy' : ready ? 'ready' : 'missing';
+  const text = !card.name.trim() ? 'Name the card before uploading a video.'
+    : uploading ? 'Uploading video…'
+    : ready ? `${kind === 'effect' ? 'Effect' : 'Inspect'} video ready`
+    : `No ${kind === 'effect' ? 'effect' : 'inspect'} video yet.`;
+
+  return <div className="au-card-video" data-state={state}>
+    <div className="au-card-video-kinds" role="group" aria-label="Video kind">
+      <button type="button" aria-pressed={kind === 'inspect'} onClick={() => setKind('inspect')}>Inspect</button>
+      <button type="button" aria-pressed={kind === 'effect'} onClick={() => setKind('effect')}>Effect (onFX)</button>
+    </div>
+    <button type="button" className="au-button au-button-subtle au-preview-art-button" disabled={uploading || !card.name.trim()} onClick={() => input.current?.click()}>
+      {uploading ? 'Uploading…' : ready ? 'Replace video…' : 'Upload video…'}
+    </button>
+    <input ref={input} className="au-hidden" type="file" accept="video/mp4,.mp4" onChange={event => void uploadFile(event.target.files?.[0])} />
+    <div className="au-depth-status" data-state={state} role="status">
+      <span>{text}</span>
+      {ready && <small className="au-card-video-path" title={ready.path}>{ready.path.replace(/^\/assets\/videos\//, '')}</small>}
+    </div>
+    <small className="au-card-video-hint">MP4 saved to assets/videos/uploads, named after this card. Rebuild the art manifest to ship it.</small>
+    {error && <small className="au-field-error" role="alert">{error}</small>}
+  </div>;
+}
+
 function CardPreview({ card, onBrowseArt }: { card: AuthoredCard; onBrowseArt: () => void }) {
   return <aside className="au-preview-column" aria-label="Card preview">
     <span className="au-eyebrow">Live preview</span>
     <div className="au-card-face-wrap"><CardFace card={card} context="runtime"/></div>
     <button type="button" className="au-button au-button-subtle au-preview-art-button" onClick={onBrowseArt}>Change artwork…</button>
     <DepthStatus art={cardArtworkPath(card)} />
+    <CardVideoField card={card} />
     <div className="au-preview-meta" data-tone={cardTone(card)} style={{ '--tone': CARD_STYLE_COLORS[subtypeStyle(card)] } as CSSProperties}><b>{cardCategoryLabel(card)}</b><p className="au-preview-effect">{card.effect || 'Add effects below to generate printed text.'}</p><div className="au-card-metrics">{card.power !== undefined && <span>Power <b>{card.power}</b></span>}{card.vp !== undefined && <span>VP <b>{card.vp}</b></span>}{card.cryptoValue !== undefined && <span>Crypto <b>{card.cryptoValue}</b></span>}</div><p>{isGeneratedCard(card) ? 'Created by card effects. Kept out of Draft.' : card.enabled ? 'Enabled for playtesting.' : 'Disabled in new games.'}</p></div>
   </aside>;
 }

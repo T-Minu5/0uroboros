@@ -1,6 +1,6 @@
 {
-  "appliedAt": "2026-11-28T08:21:01.974Z",
-  "epochId": 27,
+  "appliedAt": "2026-11-29T03:44:38.739Z",
+  "epochId": 28,
   "rules": {
     "serverVP": {
       "primary": 12,
@@ -49,11 +49,11 @@
     "draftToDrawTop": true,
     "nodePowerVPTiers": [
       {
-        "exceedsPower": 10,
+        "exceedsPower": 9,
         "vp": 1
       },
       {
-        "exceedsPower": 15,
+        "exceedsPower": 14,
         "vp": 2
       }
     ],
