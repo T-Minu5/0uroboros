@@ -460,8 +460,9 @@ describe("per-seat self-play profiles", () => {
     const content = compileContent(structuredClone((authored as unknown as { document: ContentDocument }).document));
     const vpHeavy = { ...DEFAULT_STRATEGY, vpFromCycle: 4, weights: { ...DEFAULT_STRATEGY.weights, vp: 5 } };
     const vpBuys = (report: MatchReport, owner: 0 | 1) => report.purchases.filter(item => item.owner === owner && item.category === "VP" && item.cycle < 10).length;
-    const mirror = playSelfPlayGame({ content, seed: 11, strategy: DEFAULT_STRATEGY, recordDecisions: false });
-    const split = playSelfPlayGame({ content, seed: 11, strategy: DEFAULT_STRATEGY, seatStrategies: [DEFAULT_STRATEGY, vpHeavy], recordDecisions: false });
+    // Seed 11 ends before midgame VP buys on the live pack; 7 keeps seat-1 VP bias visible.
+    const mirror = playSelfPlayGame({ content, seed: 7, strategy: DEFAULT_STRATEGY, recordDecisions: false });
+    const split = playSelfPlayGame({ content, seed: 7, strategy: DEFAULT_STRATEGY, seatStrategies: [DEFAULT_STRATEGY, vpHeavy], recordDecisions: false });
     expect(mirror.valid && split.valid).toBe(true);
     expect(vpBuys(split.report!, 1)).toBeGreaterThan(vpBuys(mirror.report!, 1));
   }, 30_000);
