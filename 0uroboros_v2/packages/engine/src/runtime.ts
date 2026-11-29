@@ -3770,7 +3770,10 @@ export class RuntimeSession {
               if (trigger.scope === "thisNode" && detail.node !== host.node) break;
               if (trigger.actor && trigger.actor !== "any" && (trigger.actor === "self") !== (detail.actor === host.owner)) break;
               const node = detail.node ?? host.node;
-              const triggerPlacement = (node >= 0 ? this.state.nodes[node]?.cards[detail.actor] ?? [] : [])
+              // Look up the played card in either lane — placeCard may seat it on the opposite side of `actor`.
+              const triggerPlacement = (node >= 0
+                ? ([0, 1] as PlayerId[]).flatMap(side => this.state.nodes[node]?.cards[side] ?? [])
+                : [])
                 .find(placement => placement.card.id === detail.card!.id);
               fire(trigger.then, triggerPlacement ? { ...ctx, triggerPlacement } : ctx);
             }

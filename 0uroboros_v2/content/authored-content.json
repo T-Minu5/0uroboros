@@ -1142,7 +1142,7 @@
       {
         "id": "chronos-cache",
         "definitionId": "chronos-cache",
-        "name": "Crypto-Caché",
+        "name": "Crypto-Cach\u00e9",
         "type": "Crypto",
         "cost": 9,
         "art": "/assets/card_art/uploads/chronos-cache.png",
@@ -1669,7 +1669,7 @@
       {
         "id": "delta-wave",
         "definitionId": "delta-wave",
-        "name": "∆-Wave",
+        "name": "\u2206-Wave",
         "type": "Character",
         "cost": 11,
         "art": "/assets/card_art/chaos cards/attack/delta-wave.png",
@@ -2857,7 +2857,7 @@
         "power": 1,
         "vp": 1,
         "art": "/assets/card_art/uploads/dama-de-fuego-2.png",
-        "effect": "+1 Power. +1 Card. +1 Crypto. When this card's power doubles, morph into the Dama de Fénix",
+        "effect": "+1 Power. +1 Card. +1 Crypto. When this card's power doubles, morph into the Dama de F\u00e9nix",
         "onReveal": [
           {
             "action": "changePower",
@@ -3819,7 +3819,7 @@
         "cost": 4,
         "power": 2,
         "art": "/assets/library/card_art/base cards/utility/the-heisenberg-hag.png",
-        "effect": "Gain a Schrödinger Box. +1 Crypto.",
+        "effect": "Gain a Schr\u00f6dinger Box. +1 Crypto.",
         "onReveal": [
           {
             "action": "gainCard",
@@ -4054,7 +4054,7 @@
       {
         "id": "card-4ozi9vtu",
         "definitionId": "card-4ozi9vtu",
-        "name": "Schrödinger Box",
+        "name": "Schr\u00f6dinger Box",
         "pool": "Base",
         "type": "Character",
         "cardClass": "Runtime",
@@ -4203,7 +4203,7 @@
         "cost": 0,
         "power": -2,
         "art": "/assets/library/card_art/chaos cards/horrors/spider-form.png",
-        "effect": "If a card is played on this side, that card absorbs this and gains its Power (−2).",
+        "effect": "If a card is played on this side, that card absorbs this and gains its Power (\u22122).",
         "onReveal": [],
         "ifs": [
           {
@@ -4351,7 +4351,7 @@
         "cost": 7,
         "power": 3,
         "art": "/assets/library/card_art/base cards/utility/entropic-infantry.png",
-        "effect": "After each play, cycle Alpha → Bravo → Charlie → Alpha.",
+        "effect": "After each play, cycle Alpha \u2192 Bravo \u2192 Charlie \u2192 Alpha.",
         "onReveal": [
           {
             "action": "morph",
@@ -4731,7 +4731,7 @@
       {
         "id": "card-3xh1uc8u",
         "definitionId": "card-3xh1uc8u",
-        "name": "Slash-ØN1",
+        "name": "Slash-\u00d8N1",
         "pool": "Chaos",
         "type": "Character",
         "cardClass": "Horror",
@@ -4778,7 +4778,7 @@
       {
         "id": "card-bsg56g48",
         "definitionId": "card-bsg56g48",
-        "name": "Hack-ØN1",
+        "name": "Hack-\u00d8N1",
         "pool": "Chaos",
         "type": "Character",
         "cardClass": "Horror",
@@ -4931,7 +4931,7 @@
         "power": 1,
         "cost": 4,
         "art": "/assets/card_art/uploads/expo-net2.png",
-        "effect": "Ongoing: Increase the Power here randomly between 10–100%.",
+        "effect": "Ongoing: Increase the Power here randomly between 10\u2013100%.",
         "pool": "Base",
         "enabled": true,
         "onReveal": [],
@@ -6203,59 +6203,13 @@
               ]
             },
             "scope": "thisNode",
+            "actor": "self",
             "then": [
               {
                 "action": "destroyCard",
                 "target": {
                   "type": "card",
                   "who": "self",
-                  "where": "board",
-                  "relation": "trigger"
-                },
-                "pick": {
-                  "mode": "choose"
-                },
-                "then": [
-                  {
-                    "action": "changePower",
-                    "target": {
-                      "type": "card",
-                      "who": "self",
-                      "where": "board",
-                      "relation": "self"
-                    },
-                    "amount": 2,
-                    "pick": {
-                      "mode": "choose"
-                    },
-                    "then": [
-                      {
-                        "action": "gainCrypto",
-                        "target": {
-                          "type": "player",
-                          "who": "self"
-                        },
-                        "amount": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "ifs": [
-          {
-            "kind": "enemyPlayedHere",
-            "match": {
-              "definitionId": "card-qdv3299k"
-            },
-            "then": [
-              {
-                "action": "destroyCard",
-                "target": {
-                  "type": "card",
-                  "who": "opponent",
                   "where": "board",
                   "relation": "trigger"
                 },
@@ -7395,7 +7349,7 @@
       {
         "id": "card-s41jv78b",
         "definitionId": "card-s41jv78b",
-        "name": "Dama de Fénix",
+        "name": "Dama de Fe\u0301nix",
         "pool": "VP",
         "type": "VP",
         "cardClass": "Solar-monk",
@@ -7428,7 +7382,7 @@
       {
         "id": "card-9shxkmw9",
         "definitionId": "card-9shxkmw9",
-        "name": "Dama de Ícaro",
+        "name": "Dama de \u00cdcaro",
         "pool": "VP",
         "type": "VP",
         "cardClass": "Solar-monk",
@@ -8248,8 +8202,8 @@
       {
         "id": "location-f83zsdwl",
         "name": "No Man's Land",
-        "rule": "+1 VP for the winner\n+1 VP if power ≥ 10\n+1 VP if power ≥ 15 ",
-        "reward": "+1 VP for the winner\n+1 VP if power ≥ 10\n+1 VP if power ≥ 15 ",
+        "rule": "+1 VP for the winner\n+1 VP if power \u2265 10\n+1 VP if power \u2265 15 ",
+        "reward": "+1 VP for the winner\n+1 VP if power \u2265 10\n+1 VP if power \u2265 15 ",
         "enabled": true,
         "effects": []
       },
@@ -8365,8 +8319,8 @@
       {
         "id": "location-m78m3xz4",
         "name": "Wreck my shit ",
-        "rule": "On collapse: Remove “Movable” Mod from a card anywhere in the winning player's deck.",
-        "reward": "On collapse: Remove “Movable” Mod from a card anywhere in the winning player's deck.",
+        "rule": "On collapse: Remove \u201cMovable\u201d Mod from a card anywhere in the winning player's deck.",
+        "reward": "On collapse: Remove \u201cMovable\u201d Mod from a card anywhere in the winning player's deck.",
         "effects": [
           {
             "action": "removeModifier",
@@ -9275,7 +9229,7 @@
       {
         "id": "recursive-curse",
         "name": "Recursive Curse",
-        "text": "Attach the “Recursive Curse” mod to an Action or Utility Character in your deck.\n(This card's printed effects happen twice.)",
+        "text": "Attach the \u201cRecursive Curse\u201d mod to an Action or Utility Character in your deck.\n(This card's printed effects happen twice.)",
         "cost": 0,
         "effects": [
           {
@@ -9303,7 +9257,7 @@
       {
         "id": "the-rizz",
         "name": "The Rizz",
-        "text": "Attach the “The Rizz” mod to a Character in your deck.\n(+1 Power to your other revealed cards at its Location.)",
+        "text": "Attach the \u201cThe Rizz\u201d mod to a Character in your deck.\n(+1 Power to your other revealed cards at its Location.)",
         "cost": 0,
         "effects": [
           {
@@ -9328,7 +9282,7 @@
       {
         "id": "telemetry",
         "name": "Telemetry",
-        "text": "Attach the “Telemetry” mod to a Character in your deck.\n(Once each Runtime turn you may move it to another open Location.)",
+        "text": "Attach the \u201cTelemetry\u201d mod to a Character in your deck.\n(Once each Runtime turn you may move it to another open Location.)",
         "cost": 0,
         "effects": [
           {
@@ -9556,7 +9510,7 @@
       {
         "id": "reward-xr6csfdv",
         "name": "The Giver",
-        "text": "Attach the “The Giver” mod to a Character in your deck.\n(When revealed: +1 Power to a random card of yours on the board.)",
+        "text": "Attach the \u201cThe Giver\u201d mod to a Character in your deck.\n(When revealed: +1 Power to a random card of yours on the board.)",
         "cost": 0,
         "effects": [
           {
@@ -9581,7 +9535,7 @@
       {
         "id": "reward-fa5nxeut",
         "name": "Lil Prick",
-        "text": "Attach the “Lil Prick” mod to a Character in your deck.\n(Each later Runtime turn: 25 damage to the enemy Server.)",
+        "text": "Attach the \u201cLil Prick\u201d mod to a Character in your deck.\n(Each later Runtime turn: 25 damage to the enemy Server.)",
         "cost": 0,
         "effects": [
           {
@@ -9605,7 +9559,7 @@
       {
         "id": "reward-g2lyyg6u",
         "name": "On Deck",
-        "text": "Attach the “On Deck” mod to a Character in your deck.\n(When revealed: +1 Card.)",
+        "text": "Attach the \u201cOn Deck\u201d mod to a Character in your deck.\n(When revealed: +1 Card.)",
         "cost": 0,
         "effects": [
           {
@@ -9630,7 +9584,7 @@
       {
         "id": "reward-iag9ld3w",
         "name": "Repel Spell",
-        "text": "Attach the “Repel Spell” mod to a Character in your deck.\n(When revealed: move a random enemy card from this Location.)",
+        "text": "Attach the \u201cRepel Spell\u201d mod to a Character in your deck.\n(When revealed: move a random enemy card from this Location.)",
         "cost": 0,
         "effects": [
           {
@@ -9654,7 +9608,7 @@
       {
         "id": "reward-jfdvg12d",
         "name": "The Healer",
-        "text": "Attach the “The Healer” mod to a Character in your deck.\n(When revealed: heal +1 Power on a damaged card you choose here.)",
+        "text": "Attach the \u201cThe Healer\u201d mod to a Character in your deck.\n(When revealed: heal +1 Power on a damaged card you choose here.)",
         "cost": 0,
         "effects": [
           {
@@ -9678,7 +9632,7 @@
       {
         "id": "reward-rdih7pg5",
         "name": "Loose Change",
-        "text": "Attach the “Loose Change” mod to a Character in your deck.\n(When its Location collapses: +1 Crypto.)",
+        "text": "Attach the \u201cLoose Change\u201d mod to a Character in your deck.\n(When its Location collapses: +1 Crypto.)",
         "cost": 0,
         "effects": [
           {
@@ -9702,7 +9656,7 @@
       {
         "id": "reward-xz0nqngp",
         "name": "Enhance",
-        "text": "Attach the “Enhance” mod to a Character in your deck.\n(When its Location collapses: +1 Power to this card.)",
+        "text": "Attach the \u201cEnhance\u201d mod to a Character in your deck.\n(When its Location collapses: +1 Power to this card.)",
         "cost": 0,
         "effects": [
           {
@@ -9726,7 +9680,7 @@
       {
         "id": "reward-yz5dnv4k",
         "name": "Repairman",
-        "text": "Attach the “Repairman” mod to a Character in your deck.\n(Each later Runtime turn: repair your Server +50.)",
+        "text": "Attach the \u201cRepairman\u201d mod to a Character in your deck.\n(Each later Runtime turn: repair your Server +50.)",
         "cost": 0,
         "effects": [
           {
@@ -9750,7 +9704,7 @@
       {
         "id": "reward-aura-farming",
         "name": "Aura Farming",
-        "text": "Attach the “Aura Farming” mod to a Character in your deck.\n(When revealed: reset the Power of a card you choose on your board.)",
+        "text": "Attach the \u201cAura Farming\u201d mod to a Character in your deck.\n(When revealed: reset the Power of a card you choose on your board.)",
         "cost": 0,
         "effects": [
           {
@@ -9775,7 +9729,7 @@
       {
         "id": "reward-lefty",
         "name": "Lefty",
-        "text": "Attach the “Lefty” mod to a Character in your deck.\n(When revealed: push 1 Power left.)",
+        "text": "Attach the \u201cLefty\u201d mod to a Character in your deck.\n(When revealed: push 1 Power left.)",
         "cost": 0,
         "effects": [
           {
@@ -9800,7 +9754,7 @@
       {
         "id": "reward-superpositioning-mod",
         "name": "Superpositioning",
-        "text": "Attach the “Superpositioning” mod to a Character in your deck.\n(When revealed: create a hologram at the mirrored Node.)",
+        "text": "Attach the \u201cSuperpositioning\u201d mod to a Character in your deck.\n(When revealed: create a hologram at the mirrored Node.)",
         "cost": 0,
         "effects": [
           {
@@ -9825,7 +9779,7 @@
       {
         "id": "reward-i5ty0sta",
         "name": "Double Vision",
-        "text": "Attach the “Double Vision” mod to a Character in your deck.\n(When revealed: create a hologram at the mirrored Node.)",
+        "text": "Attach the \u201cDouble Vision\u201d mod to a Character in your deck.\n(When revealed: create a hologram at the mirrored Node.)",
         "cost": 0,
         "effects": [
           {
@@ -9850,7 +9804,7 @@
       {
         "id": "reward-lst6sa50",
         "name": "Mill-E",
-        "text": "Attach the “Mill-E” mod to a Character in your deck.\n(When its Location collapses: mill 1 from the enemy deck to Discard.)",
+        "text": "Attach the \u201cMill-E\u201d mod to a Character in your deck.\n(When its Location collapses: mill 1 from the enemy deck to Discard.)",
         "cost": 0,
         "effects": [
           {
@@ -9874,7 +9828,7 @@
       {
         "id": "reward-o2qj2dqb",
         "name": "2-Slit Split",
-        "text": "Attach the “2-Slit Split” mod to a Character in your deck.\n(When revealed: push 1 Power left and 1 right.)",
+        "text": "Attach the \u201c2-Slit Split\u201d mod to a Character in your deck.\n(When revealed: push 1 Power left and 1 right.)",
         "cost": 0,
         "effects": [
           {
@@ -9898,7 +9852,7 @@
       {
         "id": "reward-qpd0nht2",
         "name": "Righty",
-        "text": "Attach the “Righty” mod to a Character in your deck.\n(When revealed: push 1 Power right.)",
+        "text": "Attach the \u201cRighty\u201d mod to a Character in your deck.\n(When revealed: push 1 Power right.)",
         "cost": 0,
         "effects": [
           {
@@ -9922,7 +9876,7 @@
       {
         "id": "reward-rnfe76yo",
         "name": "Node Gravity",
-        "text": "Attach the “Node Gravity” mod to a Character in your deck.\n(When revealed: pull 1 Power from the left and 1 from the right.)",
+        "text": "Attach the \u201cNode Gravity\u201d mod to a Character in your deck.\n(When revealed: pull 1 Power from the left and 1 from the right.)",
         "cost": 0,
         "effects": [
           {
@@ -9946,7 +9900,7 @@
       {
         "id": "reward-tdfxhls2",
         "name": "Action Jackson",
-        "text": "Attach the “Action Jackson” mod to a Character in your deck.\n(When revealed: +1 Card.)",
+        "text": "Attach the \u201cAction Jackson\u201d mod to a Character in your deck.\n(When revealed: +1 Card.)",
         "cost": 0,
         "effects": [
           {
@@ -10015,7 +9969,7 @@
       {
         "id": "reward-4gm54dtz",
         "name": "Vamping",
-        "text": "Attach the “Vamping” mod to a Character in your deck.\n(When revealed: steal 1 Power from the first enemy card at this Location.)",
+        "text": "Attach the \u201cVamping\u201d mod to a Character in your deck.\n(When revealed: steal 1 Power from the first enemy card at this Location.)",
         "cost": 0,
         "effects": [
           {
@@ -10040,7 +9994,7 @@
       {
         "id": "reward-xvnb1ubk",
         "name": "Expo-Net",
-        "text": "Attach the “Expo-Net” mod to a Character in your deck.\n(Your Power at its Location ×1.5.)",
+        "text": "Attach the \u201cExpo-Net\u201d mod to a Character in your deck.\n(Your Power at its Location \u00d71.5.)",
         "cost": 0,
         "effects": [
           {
@@ -10622,7 +10576,7 @@
         "style": "Balanced",
         "profile": {
           "version": 12,
-          "plan": "v1.12 plays the designer's baseline plus 4 adopted changes (power weight 1.01→1.26; Crypto target 11.67→12, crypto weight 2.04→2.34; disrupt weight 0.8→1.05; restore weight 1.3→1.69). Through Cycle 4: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~12 Crypto per hand. Cycles 5-8: a balanced midgame of attacks, engine, Server Restore and VP. From Cycle 9: Chaos and Drain for the endgame push; VP cards from Cycle 9, and the last Draft buys only VP. Testing x120-draw: Valuing draw higher cycles back to the best cards faster than extra Crypto does. (Schedule: econ",
+          "plan": "v1.12 plays the designer's baseline plus 4 adopted changes (power weight 1.01\u21921.26; Crypto target 11.67\u219212, crypto weight 2.04\u21922.34; disrupt weight 0.8\u21921.05; restore weight 1.3\u21921.69). Through Cycle 4: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~12 Crypto per hand. Cycles 5-8: a balanced midgame of attacks, engine, Server Restore and VP. From Cycle 9: Chaos and Drain for the endgame push; VP cards from Cycle 9, and the last Draft buys only VP. Testing x120-draw: Valuing draw higher cycles back to the best cards faster than extra Crypto does. (Schedule: econ",
           "economyUntilCycle": 4,
           "chaosFromCycle": 9,
           "vpFromCycle": 9,
@@ -10739,7 +10693,7 @@
         "style": "Reactive majority",
         "profile": {
           "version": 0,
-          "plan": "Most VP wins; destroying Servers awards VP and can end the game early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free from hand; there is no Draft Crypto shelf (Hacker/Crypto slots only). Shared early economy through Cycle 4, then mirror the opponent's Draft buys with a mild Drain/Chaos/disrupt bias. Never play Runtime turn 1 — hold the hand, then contest Nodes on turns 2 and 3 for at least one more Location win than the enemy — ties are fine tools for that majority.",
+          "plan": "Most VP wins; destroying Servers awards VP and can end the game early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free from hand; there is no Draft Crypto shelf (Hacker/Crypto slots only). Shared early economy through Cycle 4, then mirror the opponent's Draft buys with a mild Drain/Chaos/disrupt bias. Never play Runtime turn 1 \u2014 hold the hand, then contest Nodes on turns 2 and 3 for at least one more Location win than the enemy \u2014 ties are fine tools for that majority.",
           "economyUntilCycle": 4,
           "chaosFromCycle": 6,
           "vpFromCycle": 10,
