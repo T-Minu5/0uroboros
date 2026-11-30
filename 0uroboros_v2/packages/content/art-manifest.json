@@ -1,5 +1,5 @@
 {
-  "packRevision": 1833,
+  "packRevision": 1848,
   "files": [
     "assets/HUDs/Elipse_test.svg",
     "assets/HUDs/circles.svg",
@@ -92,6 +92,8 @@
     "assets/card_art/crypto/print-crypto-echo.png",
     "assets/card_art/depth/008e914ee338556e5e87-v2.color.webp",
     "assets/card_art/depth/008e914ee338556e5e87-v2.depth.webp",
+    "assets/card_art/depth/008ea5e53336d739c392-v2.color.webp",
+    "assets/card_art/depth/008ea5e53336d739c392-v2.depth.webp",
     "assets/card_art/depth/00953b8ea63a471eeccd-v2.color.webp",
     "assets/card_art/depth/00953b8ea63a471eeccd-v2.depth.webp",
     "assets/card_art/depth/00f6868ccc8cae4e8b81-v2.color.webp",
@@ -589,6 +591,7 @@
     "assets/card_art/uploads/rezz-rizz.png",
     "assets/card_art/uploads/rippack.png",
     "assets/card_art/uploads/salem-surge.png",
+    "assets/card_art/uploads/saleos.png",
     "assets/card_art/uploads/scanner-cloak.png",
     "assets/card_art/uploads/scrap-bot.png",
     "assets/card_art/uploads/skinwalker2.png",
@@ -661,8 +664,16 @@
     "assets/videos/Chaos/rezz_blade_onFX.mp4",
     "assets/videos/Chaos/rezz_blade_onFX2.mp4",
     "assets/videos/Chaos/tihkal-hound.mp4",
+    "assets/videos/uploads/cicada-3301.mp4",
     "assets/videos/uploads/danda.mp4",
     "assets/videos/uploads/killa-b.mp4",
-    "assets/videos/uploads/killa-t.mp4"
+    "assets/videos/uploads/killa-t.mp4",
+    "assets/videos/uploads/night-terror.mp4",
+    "assets/videos/uploads/nightmare.mp4",
+    "assets/videos/uploads/orobas-fulminate.mp4",
+    "assets/videos/uploads/paralysis-demon.mp4",
+    "assets/videos/uploads/skin-walker.mp4",
+    "assets/videos/uploads/the-assay-of-anubis.mp4",
+    "assets/videos/uploads/veil-of-cthulhu.mp4"
   ]
 }

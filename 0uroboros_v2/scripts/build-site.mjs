@@ -17,7 +17,19 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(resolve('dist/client'), out, { recursive: true });
 cpSync(resolve('site'), out, { recursive: true });
-writeFileSync(resolve(out, 'version.json'), `${JSON.stringify({ version: process.env.VITE_APP_VERSION ?? gitVersion(), builtAt: new Date().toISOString(), server: process.env.VITE_GAME_SERVER_URL ?? null })}\n`);
+const version = process.env.VITE_APP_VERSION ?? gitVersion();
+const builtAt = process.env.OUROBOROS_RELEASE_BUILT_AT ?? new Date().toISOString();
+const packRevision = process.env.OUROBOROS_PACK_REVISION === undefined ? null : Number(process.env.OUROBOROS_PACK_REVISION);
+const packHash = process.env.OUROBOROS_PACK_HASH ?? null;
+writeFileSync(resolve(out, 'version.json'), `${JSON.stringify({
+  version,
+  releaseId: process.env.OUROBOROS_RELEASE ?? version,
+  commit: process.env.OUROBOROS_RELEASE_COMMIT ?? null,
+  dirty: process.env.OUROBOROS_RELEASE_DIRTY === 'true',
+  builtAt,
+  server: process.env.VITE_GAME_SERVER_URL ?? null,
+  pack: { revision: packRevision, hash: packHash },
+})}\n`);
 if (!existsSync(resolve(out, 'index.html')) || !existsSync(resolve(out, 'download/index.html'))) { console.error('Site build is incomplete.'); process.exit(1); }
 console.log(`Site built in ${out} (${readFileSync(resolve(out, 'version.json'), 'utf8').trim()})`);
 

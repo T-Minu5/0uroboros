@@ -95,13 +95,24 @@ describe("Strategic evaluation Draft", () => {
   });
 
   it("follows the Cycle cost guidance for every slot", () => {
-    expect(draftCostBand(1)).toMatchObject({ min: 1, max: 7 });
-    expect(draftCostBand(4)).toMatchObject({ min: 1, max: 8 });
+    expect(draftCostBand(1)).toEqual({ from: 1, to: 1, max: 5 });
+    expect(draftCostBand(2)).toEqual({ from: 2, to: 2, max: 6 });
+    expect(draftCostBand(3)).toEqual({ from: 3, to: 3, max: 7 });
+    expect(draftCostBand(4)).toEqual({ from: 4, to: 4, max: 8 });
     expect(draftCostBand(5)).toEqual({ from: 5, to: 6 });
     expect(draftCostBand(6)).toEqual({ from: 5, to: 6 });
-    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 0 } as Card, 2)).toBe(false);
-    expect(fitsDraftCost({ type: "Crypto", cost: 12 } as Card, 1)).toBe(true);
-    expect(fitsDraftCost({ type: "Crypto", cost: 0 } as Card, 3)).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 0 } as Card, 1)).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 5 } as Card, 1)).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 6 } as Card, 1)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 5 } as Card, 1)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 6 } as Card, 1)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 6 } as Card, 2)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 7 } as Card, 2)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 7 } as Card, 3)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 8 } as Card, 3)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 8 } as Card, 4)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 9 } as Card, 4)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 12 } as Card, 5)).toBe(true);
     expect(draftCostBand(7)).toEqual({ from: 7, to: 8 });
     expect(draftCostBand(10)).toEqual({ from: 9, to: 12, attackHorrorMin: 4 });
     expect(draftCostBand(16)).toEqual({ from: 13, to: 16, attackHorrorMin: 7 });

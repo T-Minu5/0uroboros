@@ -333,6 +333,15 @@ export function App(){
   next.onLobby(state=>{setLobby(state);void platform().store.setPresence(presenceText(state,next.view()?.cycle));if(state.pack&&state.pack.hash!==serverPack.current){serverPack.current=state.pack.hash;resolvePack(state.pack,next.url).then(pack=>{if(pack&&online.current===next){setContent(pack.compiled);record({id:-Date.now(),kind:'cycle',text:`Content pack ${pack.hash.slice(0,8)} (${pack.source}) loaded to match the server.`});}}).catch(error=>setNotice(error instanceof Error?error.message:'The server\'s content pack could not be loaded.'));}});
   next.subscribe(change=>{
    if(change.kind==='pending'){kick();return;}
+   if(change.kind==='timers'){
+    const urgent=next.takeUrgentChoice();
+    if(urgent){
+     timers.current.forEach(clearTimeout);timers.current=[];
+     resolvingRef.current=false;isDragging.current=false;setBusy(false);setActive(null);setView(urgent);
+     setDealing(false);setArrivals([]);setCashFlight(null);setBankArrivals([]);setBoardScan(false);setRuntimeHack(null);
+    }else if(next.view())setView(next.view());
+    return;
+   }
    if(change.kind==='gameOver'){const {result,seat,mode}=next.lobby;if(result&&seat!==null)awardAchievements(platform(),result,seat,mode);return;}
    if(change.kind==='snapshot'){
     const snapshot=next.view()!;const opening=!client.current&&snapshot.cycle===1&&snapshot.turn===1&&snapshot.phase==='runtime';

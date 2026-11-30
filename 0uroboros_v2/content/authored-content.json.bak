@@ -1,5 +1,5 @@
 {
-  "revision": 1799,
+  "revision": 1847,
   "document": {
     "version": 3,
     "cards": [
@@ -718,7 +718,7 @@
         "cost": 2,
         "art": "/assets/card_art/base cards/utility/night-scythe.png",
         "effect": "+1 Crypto. You may trash 1 card from your hand. ",
-        "power": 3,
+        "power": 2,
         "onReveal": [
           {
             "action": "trashCards",
@@ -1629,12 +1629,12 @@
         "type": "Character",
         "cost": 9,
         "art": "/assets/card_art/chaos cards/attack/chrome-mitchell.png",
-        "effect": "-200 Both enemy servers. You may pay 3 Crypto. If you do +6 Crypto.",
+        "effect": "-175 Both enemy servers. You may pay 3 Crypto. If you do +6 Crypto.",
         "power": 3,
         "onReveal": [
           {
             "action": "damageServer",
-            "amount": 200,
+            "amount": 175,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -2589,7 +2589,7 @@
         "definitionId": "trash-collector",
         "name": "The Trash Man",
         "power": 0,
-        "cost": 6,
+        "cost": 7,
         "effect": "+2 Crypto. Ongoing: When a card is trashed, +1 Card, +1 Power to this card.",
         "pool": "Base",
         "cardClass": "Utility",
@@ -5683,7 +5683,7 @@
         "generated": false,
         "enabled": true,
         "cost": 11,
-        "power": 4,
+        "power": 3,
         "art": "/assets/card_art/uploads/0ni-exe.png",
         "effect": "Ongoing: Reflect 35% of enemy Drain back",
         "onReveal": [],
@@ -6067,7 +6067,7 @@
         "generated": false,
         "enabled": true,
         "cost": 7,
-        "power": 2,
+        "power": 3,
         "art": "/assets/card_art/uploads/the-tuathal-kill.png",
         "effect": "If you win this Node = Drain -150.\nTie = +3 Crypto.\nLoose = Drain -300",
         "onReveal": [],
@@ -6198,7 +6198,8 @@
                 "card-583tezoi",
                 "card-5tkahnma",
                 "card-83befkos",
-                "card-42dxj25j"
+                "card-42dxj25j",
+                "card-qdv3299k"
               ]
             },
             "scope": "thisNode",
@@ -6208,6 +6209,53 @@
                 "target": {
                   "type": "card",
                   "who": "self",
+                  "where": "board",
+                  "relation": "trigger"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "then": [
+                  {
+                    "action": "changePower",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "board",
+                      "relation": "self"
+                    },
+                    "amount": 2,
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "then": [
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ifs": [
+          {
+            "kind": "enemyPlayedHere",
+            "match": {
+              "definitionId": "card-qdv3299k"
+            },
+            "then": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "opponent",
                   "where": "board",
                   "relation": "trigger"
                 },
@@ -6655,7 +6703,7 @@
         "cardClass": "Attack",
         "generated": false,
         "enabled": true,
-        "cost": 9,
+        "cost": 8,
         "power": 3,
         "art": "/assets/card_art/uploads/spit-jackal.png",
         "effect": "If: First card revealed at this Location, Drain -300, Draw 2, +2 Crypto; else Drain -350.",
@@ -6714,9 +6762,9 @@
         "cardClass": "Action",
         "generated": false,
         "enabled": true,
-        "cost": 7,
+        "cost": 6,
         "power": 1,
-        "art": "/assets/card_art/uploads/the-pitt-boss.png",
+        "art": "/assets/card_art/uploads/the-pitt-boss-2.png",
         "effect": "If your enemy does not play a card here this turn, +2 Cards. +1 Crypto.",
         "onReveal": [],
         "ifs": [
@@ -6795,7 +6843,7 @@
         "cardClass": "Attack",
         "generated": false,
         "enabled": true,
-        "cost": 8,
+        "cost": 9,
         "power": 1,
         "art": "/assets/card_art/uploads/m4n-0-w4r.png",
         "effect": "Aura +1.\nOngoing: When enemy draws a card, Drain -125 and +1 Crypto. \n",
@@ -7270,7 +7318,7 @@
         "cost": 3,
         "power": 1,
         "art": "/assets/card_art/uploads/trashbot.png",
-        "effect": "When Trashed: +1 Power to this card and +2 Crypto. Put Reclaimed Parts in your discard pile.",
+        "effect": "+1 Crypto. When Trashed: +1 Power to this and +2 Crypto. Put Reclaimed Parts in your discard pile.",
         "onReveal": [],
         "deathrattle": {
           "cause": "trash",
@@ -7449,7 +7497,7 @@
         "cardClass": "Utility",
         "generated": false,
         "enabled": true,
-        "cost": 5,
+        "cost": 6,
         "power": 0,
         "art": "/assets/card_art/uploads/dumpster-fire.png",
         "effect": "+1 Power for each card in the Trash.",
@@ -7524,6 +7572,233 @@
             }
           ]
         }
+      },
+      {
+        "id": "card-l13tqu63",
+        "definitionId": "card-l13tqu63",
+        "name": "Orobas Fulminate",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Horror",
+        "generated": false,
+        "enabled": true,
+        "cost": 10,
+        "power": 1,
+        "art": "/assets/card_art/uploads/orobas-fulminate.png",
+        "effect": "+1 Card. +1 Crypto. Activate: You must Destroy 4 cards here, to drain -700.",
+        "onReveal": [
+          {
+            "action": "draw",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          },
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          }
+        ],
+        "activate": [
+          {
+            "action": "sacrificeCards",
+            "target": {
+              "type": "card",
+              "who": "self",
+              "where": "thisNode"
+            },
+            "amount": 0,
+            "pick": {
+              "mode": "choose",
+              "count": 4
+            },
+            "then": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 700
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-93nlm9tl",
+        "definitionId": "card-93nlm9tl",
+        "name": " Saleos",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Horror",
+        "generated": false,
+        "enabled": true,
+        "cost": 3,
+        "power": 0,
+        "art": "/assets/card_art/uploads/saleos.png",
+        "effect": "Drain -50. Steal 1 Power from an enemy card. When this card reaches 7 Power, Drain -300 once.",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 50
+          },
+          {
+            "action": "changePower",
+            "target": {
+              "type": "card",
+              "who": "opponent",
+              "where": "board"
+            },
+            "amount": -1,
+            "pick": {
+              "mode": "random"
+            },
+            "transfer": true
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "powerReached",
+            "power": 7,
+            "then": [
+              {
+                "action": "damageServer",
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                },
+                "amount": 300
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-6sa9o5zj",
+        "definitionId": "card-6sa9o5zj",
+        "name": "Nightmare",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Horror",
+        "generated": false,
+        "enabled": true,
+        "cost": 9,
+        "power": 3,
+        "art": "/assets/card_art/uploads/nightmare.png",
+        "effect": "Drain -250. When destroyed, gain a Night Terror in your Discard.",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 250
+          }
+        ],
+        "deathrattle": {
+          "cause": "destroy",
+          "effects": [
+            {
+              "action": "gainCard",
+              "target": {
+                "type": "zone",
+                "who": "self",
+                "zone": "discard"
+              },
+              "amount": 1,
+              "cardIds": [
+                "card-a430zhrz"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "card-a430zhrz",
+        "definitionId": "card-a430zhrz",
+        "name": "Night Terror",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Horror",
+        "generated": true,
+        "enabled": true,
+        "cost": 0,
+        "power": 3,
+        "art": "/assets/card_art/uploads/night-terror.png",
+        "effect": "Drain -450. \nWhen destroyed, gain a Paralysis Demon in your Discard.",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 450
+          }
+        ],
+        "deathrattle": {
+          "cause": "destroy",
+          "effects": [
+            {
+              "action": "gainCard",
+              "target": {
+                "type": "zone",
+                "who": "self",
+                "zone": "discard"
+              },
+              "amount": 1,
+              "cardIds": [
+                "card-b7tslfo7"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "card-b7tslfo7",
+        "definitionId": "card-b7tslfo7",
+        "name": "Paralysis Demon",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Horror",
+        "generated": true,
+        "enabled": true,
+        "cost": 0,
+        "power": 1,
+        "art": "/assets/card_art/uploads/sleep-paralysis-demon.png",
+        "effect": "Drain -550. Ongoing: No more cards can be played here but can still move here.",
+        "onReveal": [
+          {
+            "action": "damageServer",
+            "target": {
+              "type": "server",
+              "who": "opponent",
+              "server": "auto"
+            },
+            "amount": 550
+          }
+        ],
+        "triggers": [
+          {
+            "kind": "blockPlays"
+          }
+        ]
       }
     ],
     "locations": [
@@ -9901,27 +10176,19 @@
         "name": "NewCardz",
         "cards": [
           {
-            "cardId": "trash-collector",
+            "cardId": "card-ofxi9tfh",
             "count": 1
           },
           {
-            "cardId": "card-xfn2yxwc",
+            "cardId": "card-5dex4abw",
+            "count": 3
+          },
+          {
+            "cardId": "delta-wave",
             "count": 1
           },
           {
-            "cardId": "card-0i0yppbk",
-            "count": 1
-          },
-          {
-            "cardId": "night-scythe",
-            "count": 1
-          },
-          {
-            "cardId": "card-3r8a0mjs",
-            "count": 1
-          },
-          {
-            "cardId": "opulent-void",
+            "cardId": "card-l13tqu63",
             "count": 1
           },
           {
@@ -9929,9 +10196,31 @@
             "count": 4
           }
         ]
+      },
+      {
+        "id": "deck-4k8j7kc4",
+        "name": "lower-eco",
+        "cards": [
+          {
+            "cardId": "crypto-shyte",
+            "count": 4
+          },
+          {
+            "cardId": "rezz-razor",
+            "count": 1
+          },
+          {
+            "cardId": "night-scythe",
+            "count": 1
+          },
+          {
+            "cardId": "basic-encryption",
+            "count": 1
+          }
+        ]
       }
     ],
-    "activeStartingDeckId": "deck-nz9sfb0h",
+    "activeStartingDeckId": "deck-4k8j7kc4",
     "mods": [
       {
         "id": "mod-r3emmf8z",

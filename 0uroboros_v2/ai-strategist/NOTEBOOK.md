@@ -123,9 +123,6 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 
 ## Card and Location notes
 
-- **Recover-Continuity**: 3 VP finisher, Server defense; est. hand value 5.8 early / 5.8 late at cost 7. Untested.
-- **Pu1sar**: 2 VP finisher; est. hand value 3.8 early / 3.8 late at cost 9. Untested.
-- **Bitten Brittin**: utility; est. hand value 0 early / 0 late at cost 5. Untested.
 - **Marlie Murder**: utility; est. hand value 5.7 early / 5.7 late at cost 7. Untested.
 - **Mel Anoma**: utility; est. hand value -3 early / -3 late at cost 6. Untested.
 - **Crypto-Vault**: low-value Crypto (skip), economy; est. hand value 0 early / 0 late at cost 4. Untested.
@@ -163,6 +160,9 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - **Dama de Ícaro**: 1 VP finisher; est. hand value 0.4 early / 0.4 late at cost 2. Untested.
 - **Dumpster Fire**: utility; est. hand value 3.4 early / 3.4 late at cost 5. Untested.
 - **Trashware**: utility; est. hand value 4.8 early / 4.8 late at cost 2. Untested.
+- **Orobas Fulminate**: utility; est. hand value 6.9 early / 5.3 late at cost 10. Untested.
+- **Nightmare**: endgame Drain finisher; est. hand value 8.4 early / 15.2 late at cost 9. Untested.
+- ** Saleos**: light Drain; est. hand value 5.7 early / 15.2 late at cost 3. Untested.
 
 ## Card results (complete games where a side bought it)
 
@@ -202,6 +202,28 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 
 ## Recent notes
 
+- v1.49 · 2026-11-29 06:58 · I lost many Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-29 06:58 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-29 06:58 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-29 06:58 · Evaluate new cards like Dumpster Fire and Trashware for their potential to improve early game economy and board presence.
+- v1.49 · 2026-11-29 06:58 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0. New cards since last version:  Saleos.
+- v1.49 · 2026-11-29 03:49 · Evaluate new cards like Dumpster Fire and Trashware for their potential to improve early game economy and board presence.
+- v1.49 · 2026-11-29 03:49 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-29 03:49 · I lost most Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-29 03:49 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-29 03:49 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0. New cards since last version: Orobas Fulminate, Nightmare.
+- v1.49 · 2026-11-28 23:47 · Balance aggression and VP collection to adapt to the opponent's strategy.
+- v1.49 · 2026-11-28 23:47 · Focus on acquiring dense Crypto cards early to maximize hand value and efficiency.
+- v1.49 · 2026-11-28 23:47 · I lost most Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-28 23:47 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-28 23:47 · Warning: My Servers frequently at risk; prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-28 23:47 · Monitor the new cards like Dumpster Fire and Trashware; they may improve early game economy.
+- v1.49 · 2026-11-28 23:46 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
+- v1.49 · 2026-11-28 21:40 · Evaluate new cards like Dumpster Fire and Trashware for their potential to improve early game economy and board presence.
+- v1.49 · 2026-11-28 21:40 · I lost most Locations this Cycle; my board Power is too low.
+- v1.49 · 2026-11-28 21:40 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
+- v1.49 · 2026-11-28 21:40 · Warning: my Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
+- v1.49 · 2026-11-28 21:39 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
 - v1.49 · 2026-11-28 06:50 · Evaluate new cards like Dumpster Fire and Trashware for their potential to improve early game economy and board presence.
 - v1.49 · 2026-11-28 06:50 · I lost most Locations this Cycle; my board Power is too low.
 - v1.49 · 2026-11-28 06:50 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
@@ -220,28 +242,6 @@ Repeated buys: zenith-worx×4, 1337_speaker×3, chrome-mitchell×3, bios-archive
 - v1.49 · 2026-11-28 06:49 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
 - v1.49 · 2026-11-28 06:49 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
 - v1.49 · 2026-11-28 06:49 · Balance aggression and VP collection to adapt to the opponent's strategy.
-- v1.49 · 2026-11-28 06:49 · I need to prioritize dense Crypto cards and effective draw mechanics early on.
-- v1.49 · 2026-11-28 06:48 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
-- v1.49 · 2026-11-28 06:43 · Monitor the new cards and Locations for their potential impact on strategies, particularly healing and board control.
-- v1.49 · 2026-11-28 06:43 · Prioritize draw cards to cycle through the deck faster and access high-value cards earlier.
-- v1.49 · 2026-11-28 06:43 · Focus on acquiring dense Crypto cards early to maximize hand value and efficiency.
-- v1.49 · 2026-11-28 06:43 · v1.49 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0.
-- v1.49 · 2026-11-28 06:41 · I lost most Locations this Cycle; my board Power is too low.
-- v1.49 · 2026-11-28 06:41 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
-- v1.49 · 2026-11-28 06:41 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
-- v1.49 · 2026-11-28 06:41 · Balance aggression and VP collection to adapt to the opponent's strategy.
-- v1.49 · 2026-11-28 06:41 · I need to prioritize dense Crypto cards for early economy.
-- v1.49 · 2026-11-28 06:40 · v1.49 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-18-0. New cards since last version: Dumpster Fire, Trashware.
-- v1.49 · 2026-11-28 04:22 · The human effectively utilized cards that synergized well with their strategy, such as Crypto-Drone and Nyx Luna.
-- v1.49 · 2026-11-28 04:22 · My lack of strong Power cards led to losing critical Locations, impacting my overall strategy.
-- v1.49 · 2026-11-28 04:22 · Key cards like Iterative Incubus and Tihkal Hound were pivotal for the human's aggressive strategy.
-- v1.49 · 2026-11-28 04:22 · I struggled to win Locations, which limited my VP collection and Server restoration options.
-- v1.49 · 2026-11-28 04:22 · The human's early economy was significantly stronger, allowing for aggressive purchases and board presence.
-- v1.49 · 2026-11-28 04:22 · Signals worth an experiment: my Servers fell below 40%; the human Servers were nearly destroyed; the human won on VP bought before my VP window.
-- v1.49 · 2026-11-28 04:22 · Debrief: The human won at Cycle 14 (Both Servers destroyed. T-Minu5 wins, 75 to 25 VP.). VP human 75 / me 25. Servers human 910 / me 0. Human bought: Cowl Obscyra x2, Bump Key x2, Tihkal Hound x2, Dama de Ícaro, Slash-ØN1, i0N, H3l3-iOS, Crypto-Wraith, Crypto-Drone, Nyx Luna, Iterative Incubus, Thorn Shadow, Solar Power Pack, Root Rune, The Shoggoth, Dot-Slash, 1337 Speaker, Node Feratu, M4N.0.W4R , Astra Wraith. I bought: Iterative Incubus x2, Dama de Ícaro x2, Byte Drone, Mr Bink, Cowl Obscyra, Crypto-Wraith, The Shiva of CERN, Nyx Luna, Summon the Acolytes, Kim Dracula, Time Slide, Bloodlet Drone, Temporal Rift, 1337 Speaker, Tihkal Hound, Slash-Dot, Node Feratu, Bushido.io.
-- v1.49 · 2026-11-27 21:39 · I lost most Locations this Cycle; my board Power is too low.
-- v1.49 · 2026-11-27 21:39 · The human's Draft wallet consistently outpaces mine, indicating a need for stronger early game economy.
-- v1.49 · 2026-11-27 21:39 · Warning: My Servers are frequently at risk; I must prioritize defense (Restore) in upcoming games.
 
 ## Version history
 

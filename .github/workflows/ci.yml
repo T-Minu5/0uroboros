@@ -2,6 +2,7 @@ name: CI
 on:
   push:
     branches: [main, client_server_arch]
+    tags: ['v*']
   pull_request:
 jobs:
   verify:
@@ -21,13 +22,15 @@ jobs:
       - run: npx tsc --noEmit
       - run: node scripts/check-boundaries.mjs
       - run: npm run assets:check
-      - run: npx vitest run --reporter=dot
+      - run: npm test -- --reporter=dot
         env:
           OUROBOROS_AGENTS: off
-      - run: npm run server:build
-      - run: npm run build:client
-      - uses: actions/upload-artifact@v4
+      - name: Build immutable release
+        run: OUROBOROS_RELEASE_SKIP_CHECKS=1 npm run release:build
+        env:
+          VITE_GAME_SERVER_URL: wss://api.0uroboros.net
+      - uses: actions/upload-artifact@v5
         with:
-          name: client
-          path: 0uroboros_v2/dist/client
+          name: release
+          path: 0uroboros_v2/dist/releases
           retention-days: 7

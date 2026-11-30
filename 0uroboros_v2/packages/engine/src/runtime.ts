@@ -1984,10 +1984,13 @@ export class RuntimeSession {
   }
 
   private randomSelection(choice: Pick<RuntimeChoice, "options" | "select" | "groups" | "mode">): string[] {
-    const pick = <T>(items: T[]) => items[Math.floor(this.config.random() * items.length)];
+    const pick = <T>(items: T[]) => {
+      if (!items.length) throw new Error("Choice has no legal option.");
+      return items[Math.floor(this.config.random() * items.length)];
+    };
     const open = choice.options.filter(option => !option.disabled);
     if (choice.mode === "peek") return [pick(open).id];
-    if (choice.groups) return choice.groups.map(group => pick(choice.options.filter(option => option.group === group.id)).id);
+    if (choice.groups) return choice.groups.map(group => pick(open.filter(option => option.group === group.id)).id);
     if (!choice.select) return [pick(open).id];
     const pool = [...open];
     const { min, max } = choice.select;

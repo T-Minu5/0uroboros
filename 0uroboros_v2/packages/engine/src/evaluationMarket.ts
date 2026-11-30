@@ -48,14 +48,16 @@ export const DRAFT_COPIES_PER_PLAYER=2;
 /** Prefer identities not seen in this many prior Draft rounds, when the pool allows. */
 export const DRAFT_AVOID_ROUNDS=3;
 /**
- * Draft cost guidance by Cycle. `min`/`max` bound every offered card; `attackHorrorMin` is the lowest
- * cost for Attack/Horror Chaos cards. Crypto cards are exempt. A slot only breaks its band when no
- * matching card fits.
+ * Draft cost guidance by Cycle. `min`/`max` bound every offered card (including Crypto);
+ * `attackHorrorMin` is the lowest cost for Attack/Horror Chaos cards. A slot only breaks its
+ * band when no matching card fits.
  */
 export type DraftCostBand={from:number;to:number;min?:number;max?:number;attackHorrorMin?:number};
 export const DRAFT_COST_BANDS:readonly DraftCostBand[]=[
- {from:1,to:2,min:1,max:7},
- {from:3,to:4,min:1,max:8},
+ {from:1,to:1,max:5},
+ {from:2,to:2,max:6},
+ {from:3,to:3,max:7},
+ {from:4,to:4,max:8},
  {from:5,to:6},
  {from:7,to:8},
  {from:9,to:12,attackHorrorMin:4},
@@ -66,7 +68,7 @@ export function draftCostBand(cycle:number):DraftCostBand{
 }
 /** True when the card fits the Cycle's cost band; always true without a Cycle. */
 export function fitsDraftCost(card:Card,cycle?:number,category?:MarketCategory):boolean{
- if(cycle===undefined||card.type==='Crypto')return true;
+ if(cycle===undefined)return true;
  const band=draftCostBand(cycle), cost=Math.max(0,card.cost);
  if(band.min!==undefined&&cost<band.min)return false;
  if(band.max!==undefined&&cost>band.max)return false;
@@ -81,7 +83,7 @@ const describeBand=(band:DraftCostBand)=>{
  ].filter(Boolean);
  return `Cycles ${band.from}–${band.to}: ${rules.length?rules.join(', '):'any cost'}`;
 };
-export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Crypto cards have no cost limits`;
+export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Includes Crypto`;
 /** @deprecated Soft crypto floor removed; kept for older imports that still check Crypto income. */
 export const DRAFT_CRYPTO_GAIN_MIN=2;
 

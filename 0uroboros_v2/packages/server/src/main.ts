@@ -21,16 +21,53 @@
  *   OUROBOROS_TRUST_PROXY "off" to read client addresses from the socket instead of Fly/Cloudflare headers (default on)
  */
 import { PACK_HASH, PACK_REVISION, publishedContent, publishedRawDocument } from "@0uroboros/content/document";
+import { readFileSync } from "node:fs";
 import { AppleVerifier, Auth, ConsoleMailer, ResendMailer, SteamVerifier } from "./auth";
 import { createReporter, watchProcess } from "./errorReporting";
 import { GameServer } from "./gameServer";
+import { runReleaseSmoke } from "./releaseSmoke";
 import { realScheduler } from "./scheduler";
 import { MemoryStore, openSqliteStore } from "./store";
 
 const log = (entry: Record<string, unknown>) => process.stdout.write(`${JSON.stringify({ time: new Date().toISOString(), ...entry })}\n`);
+type ReleaseInfo = {
+  releaseId: string;
+  commit: string | null;
+  dirty: boolean;
+  builtAt: string | null;
+  protocol: number;
+  pack: { hash: string; revision: number | null };
+  serverUrl: string | null;
+};
+
+function releaseInfo(env: NodeJS.ProcessEnv): ReleaseInfo {
+  try {
+    const parsed = JSON.parse(readFileSync(new URL("./release.json", import.meta.url), "utf8")) as ReleaseInfo;
+    if (parsed.pack.hash !== PACK_HASH || parsed.pack.revision !== PACK_REVISION) {
+      throw new Error(`release.json pack ${parsed.pack.revision}/${parsed.pack.hash} does not match bundled pack ${PACK_REVISION}/${PACK_HASH}`);
+    }
+    return parsed;
+  } catch (error) {
+    if (env.OUROBOROS_REQUIRE_RELEASE === "1") throw error;
+    return {
+      releaseId: env.OUROBOROS_RELEASE?.trim() || "dev",
+      commit: env.OUROBOROS_RELEASE_COMMIT?.trim() || null,
+      dirty: env.OUROBOROS_RELEASE_DIRTY === "true",
+      builtAt: env.OUROBOROS_RELEASE_BUILT_AT?.trim() || null,
+      protocol: 1,
+      pack: { hash: PACK_HASH, revision: PACK_REVISION },
+      serverUrl: env.OUROBOROS_PUBLIC_URL?.trim() || null,
+    };
+  }
+}
 
 async function main() {
   const env = process.env;
+  const release = releaseInfo(env);
+  if (env.OUROBOROS_RELEASE_SMOKE === "1") {
+    log({ event: "release-smoke", release: release.releaseId, packHash: PACK_HASH, ...runReleaseSmoke(publishedContent()) });
+    return;
+  }
   const port = Number(env.PORT ?? 8787);
   const host = env.HOST ?? "0.0.0.0";
   const seasonId = env.OUROBOROS_SEASON?.trim() || "season-1";
@@ -58,9 +95,10 @@ async function main() {
     packUrl: env.OUROBOROS_PACK_URL,
     reporter,
     trustProxy: env.OUROBOROS_TRUST_PROXY !== "off",
+    release,
   });
   const bound = await server.listen(port, host);
-  log({ event: "listening", host, port: bound, contentRevision: PACK_REVISION, packHash: PACK_HASH, errors: env.SENTRY_DSN ? "sentry" : "log", store: env.OUROBOROS_DB ? "sqlite" : "memory", auth: authOn, mail: env.RESEND_API_KEY ? "resend" : "console", devLogin: allowDevLogin, evidence: !!env.OUROBOROS_ADMIN_TOKEN, steam: !!(env.STEAM_WEB_API_KEY && env.STEAM_APP_ID), apple: !!env.APPLE_AUDIENCES });
+  log({ event: "listening", host, port: bound, release: release.releaseId, commit: release.commit, contentRevision: PACK_REVISION, packHash: PACK_HASH, errors: env.SENTRY_DSN ? "sentry" : "log", store: env.OUROBOROS_DB ? "sqlite" : "memory", auth: authOn, mail: env.RESEND_API_KEY ? "resend" : "console", devLogin: allowDevLogin, evidence: !!env.OUROBOROS_ADMIN_TOKEN, steam: !!(env.STEAM_WEB_API_KEY && env.STEAM_APP_ID), apple: !!env.APPLE_AUDIENCES });
   const shutdown = async (signal: string) => {
     log({ event: "shutdown", signal });
     await server.close();

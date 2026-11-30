@@ -175,32 +175,38 @@ export class OnlineClient implements GameClient {
         return;
       }
       case 'snapshot':
-        this.current = message.view; this.queue = []; this.log = [...message.log]; this.cycles = message.cycles; this.serverTimers = message.timers;
+        this.current = this.localView(message.view, message.timers); this.queue = []; this.log = [...message.log]; this.cycles = message.cycles; this.serverTimers = this.localTimers(message.timers);
         // The listener gets its own copy: this.log keeps growing as events arrive.
         this.emit({ kind: 'snapshot', log: [...message.log] });
         return;
       case 'event':
-        this.queue.push({ event: message.event, view: message.view });
+        this.queue.push({ event: message.event, view: this.localView(message.view, message.timers) });
         this.log.push(message.event);
         if (message.cycles) this.cycles = message.cycles;
-        this.serverTimers = message.timers;
+        this.serverTimers = this.localTimers(message.timers);
         this.emit({ kind: 'pending' });
         return;
       case 'ack': {
         const request = this.pending.get(message.requestId);
         this.pending.delete(message.requestId);
         if (!message.ok) { request?.reject(new Error(message.message)); return; }
-        this.serverTimers = message.timers;
+        this.serverTimers = this.localTimers(message.timers);
         if (message.event) this.log.push(message.event);
         // The ack's view is the newest; events still queued ahead of it are older and now show against it, so the
         // table never steps backwards once the command's continuation has run.
-        for (const item of this.queue) item.view = message.view;
-        this.current = message.view;
+        const localView = this.localView(message.view, message.timers);
+        for (const item of this.queue) item.view = localView;
+        this.current = localView;
         request?.resolve(message.event);
         if (this.queue.length) this.emit({ kind: 'pending' });
         return;
       }
-      case 'timers': this.serverTimers = message.timers; this.emit({ kind: 'timers', timers: message.timers }); return;
+      case 'timers':
+        this.serverTimers = this.localTimers(message.timers);
+        if (this.current) this.current = this.localView(this.current, message.timers);
+        this.queue = this.queue.map(item => ({ ...item, view: this.localView(item.view, message.timers) }));
+        this.emit({ kind: 'timers', timers: this.serverTimers });
+        return;
       case 'presence': {
         const seat = this.lobby.seat ?? 0;
         const relative = (message.seat === seat ? 0 : 1) as 0 | 1;
@@ -270,6 +276,43 @@ export class OnlineClient implements GameClient {
   cycleHistory() { return this.cycles; }
   matchReport() { return null; }
   timers() { return this.serverTimers; }
+  /** Skips queued cosmetic presentations once the server arms a mandatory choice owned by this client. */
+  takeUrgentChoice(): SessionView | null {
+    let target = -1;
+    for (let index = this.queue.length - 1; index >= 0; index--) {
+      if (this.queue[index].view.choice?.owner === 0) { target = index; break; }
+    }
+    if (target < 0) return this.current?.choice?.owner === 0 ? this.current : null;
+    const entry = this.queue[target];
+    this.queue.splice(0, target + 1);
+    this.current = entry.view;
+    return this.current;
+  }
+
+  private localTimers(timers: Timers): Timers {
+    const deadline = (value: number | null) => value === null ? null : value - this.clockOffset;
+    return {
+      ...timers,
+      serverTime: timers.serverTime - this.clockOffset,
+      turnEndsAt: deadline(timers.turnEndsAt),
+      choiceEndsAt: deadline(timers.choiceEndsAt),
+      draftEndsAt: deadline(timers.draftEndsAt),
+      pausedUntil: deadline(timers.pausedUntil),
+    };
+  }
+
+  private localView(view: SessionView, timers: Timers): SessionView {
+    const choice = view.choice ? { ...view.choice } : null;
+    if (choice) {
+      if (timers.choiceEndsAt === null) delete choice.endsAt;
+      else choice.endsAt = timers.choiceEndsAt - this.clockOffset;
+    }
+    return {
+      ...view,
+      choice,
+      draftEndsAt: timers.draftEndsAt === null ? null : timers.draftEndsAt - this.clockOffset,
+    };
+  }
   logSoFar() { return this.log; }
   close() {
     this.closed = true;

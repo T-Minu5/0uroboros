@@ -89,9 +89,11 @@ export class Room {
   private cancelDispose: (() => void) | null = null;
   private turnEndsAt: number | null = null;
   private choiceEndsAt: number | null = null;
+  /** Identity of the choice owning `choiceEndsAt`; every new choice receives a full fresh deadline. */
+  private armedChoice = "";
   private pausedUntil: number | null = null;
   /** Timer remainders parked while the table is paused. */
-  private parked: { turn: number | null; choice: number | null; draftAt: number } | null = null;
+  private parked: { turn: number | null; choice: number | null; choiceId: string; draftAt: number } | null = null;
   private armedTurn = "";
   private seq = 0;
 
@@ -199,6 +201,7 @@ export class Room {
       midCycleDraw: true, middleNodesOnly: this.settings.middleNodesOnly,
       tenCardDraft: this.settings.tenCardDraft,
       draftSeconds: this.settings.draftSeconds > 0 ? this.settings.draftSeconds : null,
+      choiceSeconds: this.settings.choiceSeconds,
       mostCircuitsBonusVP: 0,
       nodeWinVP: this.settings.nodeWinVP,
       nodePowerVPTiers: this.settings.nodePowerVPTiers ?? [],
@@ -329,15 +332,25 @@ export class Room {
     // Mandatory choice: a random legal option when the owner does not answer.
     const humanChoice = state.choice && !this.aiSeats().includes(state.choice.owner) ? state.choice : null;
     if (humanChoice) {
-      if (this.choiceEndsAt === null) {
+      const choiceId = String(humanChoice.id);
+      if (this.choiceEndsAt === null || this.armedChoice !== choiceId) {
+        this.cancelChoice?.();
+        this.cancelChoice = null;
+        this.armedChoice = choiceId;
         this.choiceEndsAt = now + this.settings.choiceSeconds * 1000;
+        humanChoice.endsAt = this.choiceEndsAt;
         this.cancelChoice = this.config.scheduler.after(this.choiceEndsAt - now, () => {
           this.cancelChoice = null; this.choiceEndsAt = null;
+          if (String(session.state.choice?.id ?? "") !== choiceId) { this.armTimers(); return; }
+          this.armedChoice = "";
           this.system("choiceTimeout", () => session.resolveChoiceTimeout(), humanChoice.owner);
         });
         this.broadcast({ type: "timers", timers: this.timers() });
       }
-    } else if (this.choiceEndsAt !== null) { this.cancelChoice?.(); this.cancelChoice = null; this.choiceEndsAt = null; }
+    } else if (this.choiceEndsAt !== null || this.armedChoice) {
+      this.cancelChoice?.(); this.cancelChoice = null; this.choiceEndsAt = null; this.armedChoice = "";
+      this.broadcast({ type: "timers", timers: this.timers() });
+    }
 
     // Runtime turn timer, one deadline for the table; it counts 1.25x faster after a no-input turn.
     const turnKey = state.phase === "runtime" ? `${state.cycle}:${state.turn}` : "";
@@ -404,6 +417,7 @@ export class Room {
     this.parked = {
       turn: this.turnEndsAt !== null ? this.turnEndsAt - now : null,
       choice: this.choiceEndsAt !== null ? this.choiceEndsAt - now : null,
+      choiceId: this.armedChoice,
       draftAt: now,
     };
     this.cancelTurn?.(); this.cancelTurn = null;
@@ -424,10 +438,17 @@ export class Room {
       this.turnEndsAt = now + parked.turn;
       this.cancelTurn = this.config.scheduler.after(parked.turn, () => this.turnExpired());
     }
-    if (parked.choice !== null) {
+    if (parked.choice !== null && parked.choiceId && String(session.state.choice?.id ?? "") === parked.choiceId) {
       const owner = session.state.choice?.owner;
+      this.armedChoice = parked.choiceId;
       this.choiceEndsAt = now + parked.choice;
-      this.cancelChoice = this.config.scheduler.after(parked.choice, () => { this.cancelChoice = null; this.choiceEndsAt = null; this.system("choiceTimeout", () => session.resolveChoiceTimeout(), owner); });
+      if (session.state.choice) session.state.choice.endsAt = this.choiceEndsAt;
+      this.cancelChoice = this.config.scheduler.after(parked.choice, () => {
+        this.cancelChoice = null; this.choiceEndsAt = null;
+        if (String(session.state.choice?.id ?? "") !== parked.choiceId) { this.armTimers(); return; }
+        this.armedChoice = "";
+        this.system("choiceTimeout", () => session.resolveChoiceTimeout(), owner);
+      });
     }
     this.armTimers();
     this.broadcast({ type: "timers", timers: this.timers() });

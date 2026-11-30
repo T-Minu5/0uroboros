@@ -57,6 +57,16 @@ export type GameServerConfig = LobbyConfig & {
   reporter?: ErrorReporter;
   /** Read the client address from Fly/Cloudflare headers. */
   trustProxy?: boolean;
+  /** Identity shared by the built server and client artifacts in one immutable release. */
+  release?: {
+    releaseId: string;
+    commit: string | null;
+    dirty: boolean;
+    builtAt: string | null;
+    protocol: number;
+    pack: { hash: string; revision: number | null };
+    serverUrl: string | null;
+  };
   limits?: Partial<Limits>;
 };
 
@@ -158,7 +168,16 @@ export class GameServer {
     this.cors(request, response);
     if (request.method === "OPTIONS") { response.writeHead(204); response.end(); return; }
 
-    if (url.pathname === "/healthz") return json(response, 200, { ok: true, protocol: PROTOCOL_VERSION, rooms: this.lobby.rooms.size, clients: this.clients.size, queued: this.queue.size, auth: !!this.config.auth, pack: this.packInfo() });
+    if (url.pathname === "/healthz") return json(response, 200, {
+      ok: true,
+      protocol: PROTOCOL_VERSION,
+      rooms: this.lobby.rooms.size,
+      clients: this.clients.size,
+      queued: this.queue.size,
+      auth: !!this.config.auth,
+      pack: this.packInfo(),
+      release: this.config.release ?? null,
+    });
 
     if (url.pathname.startsWith("/pack/")) {
       const hash = url.pathname.slice("/pack/".length);
