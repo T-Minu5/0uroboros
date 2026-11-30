@@ -86,7 +86,22 @@ test "$SERVER_URL" = "wss://api.0uroboros.net" || { echo "Release has unsafe ser
 test -f "$RELEASE_DIR/server/main.mjs" -a -f "$RELEASE_DIR/site/index.html" || { echo "Release $RELEASE_ID is incomplete." >&2; exit 1; }
 
 echo "==> Uploading immutable release $RELEASE_ID"
-ssh "$VPS" "mkdir -p '/opt/0uroboros/releases/$RELEASE_ID/server' '/var/www/0uroboros/releases/$RELEASE_ID/site'"
+ssh "$VPS" bash -s -- "$RELEASE_ID" <<'REMOTE'
+set -euo pipefail
+release_id="$1"
+server_target="/opt/0uroboros/releases/$release_id/server"
+site_target="/var/www/0uroboros/releases/$release_id/site"
+if [ ! -d "$server_target" ]; then
+  previous="$(ls -dt /opt/0uroboros/releases/*/server 2>/dev/null | head -n1 || true)"
+  mkdir -p "$server_target"
+  [ -z "$previous" ] || cp -al "$previous/." "$server_target/"
+fi
+if [ ! -d "$site_target" ]; then
+  previous="$(ls -dt /var/www/0uroboros/releases/*/site 2>/dev/null | head -n1 || true)"
+  mkdir -p "$site_target"
+  [ -z "$previous" ] || cp -al "$previous/." "$site_target/"
+fi
+REMOTE
 rsync -av --delete "$RELEASE_DIR/server/" "$VPS:/opt/0uroboros/releases/$RELEASE_ID/server/"
 rsync -av --delete "$RELEASE_DIR/site/" "$VPS:/var/www/0uroboros/releases/$RELEASE_ID/site/"
 
@@ -106,8 +121,8 @@ chown -R ouroboros:ouroboros "/opt/0uroboros/releases/$release_id"
 ln -sfn /opt/0uroboros/server/node_modules "/opt/0uroboros/releases/$release_id/node_modules"
 node --check "$server_release/main.mjs"
 
-PORT=18787 HOST=127.0.0.1 OUROBOROS_DB= OUROBOROS_AUTH=off OUROBOROS_REQUIRE_RELEASE=1 \
-  sudo -u ouroboros node "$server_release/main.mjs" >/tmp/0uroboros-release-preflight.log 2>&1 &
+sudo -u ouroboros env PORT=18787 HOST=127.0.0.1 OUROBOROS_DB= OUROBOROS_AUTH=off OUROBOROS_REQUIRE_RELEASE=1 \
+  node "$server_release/main.mjs" >/tmp/0uroboros-release-preflight.log 2>&1 &
 probe_pid=$!
 trap 'kill "$probe_pid" 2>/dev/null || true' EXIT
 for _ in $(seq 1 30); do
