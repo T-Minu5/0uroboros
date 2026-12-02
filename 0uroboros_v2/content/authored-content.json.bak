@@ -1,5 +1,5 @@
 {
-  "revision": 1858,
+  "revision": 1859,
   "document": {
     "version": 3,
     "cards": [
@@ -41,7 +41,10 @@
         "pool": "Base",
         "enabled": true,
         "cardClass": "Utility",
-        "draftRoles": ["development", "immediate"]
+        "draftRoles": [
+          "development",
+          "immediate"
+        ]
       },
       {
         "id": "eval-burn-ledger",
@@ -163,7 +166,10 @@
         "pool": "Base",
         "enabled": true,
         "cardClass": "Action",
-        "draftRoles": ["development", "long-horizon"],
+        "draftRoles": [
+          "development",
+          "long-horizon"
+        ],
         "recurring": [
           {
             "action": "draw",
@@ -1278,7 +1284,11 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "draftRoles": ["aggressive-conversion", "immediate", "long-horizon"],
+        "draftRoles": [
+          "aggressive-conversion",
+          "immediate",
+          "long-horizon"
+        ],
         "foreignBank": true
       },
       {
@@ -1759,7 +1769,10 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Horror",
-        "draftRoles": ["aggressive-conversion", "immediate"],
+        "draftRoles": [
+          "aggressive-conversion",
+          "immediate"
+        ],
         "storyText": "Force a critical system failure in the opponent's infrastructure."
       },
       {
@@ -2799,7 +2812,10 @@
         "name": "Apollo Ascii",
         "type": "VP",
         "cardClass": "Solar-monk",
-        "draftRoles": ["balanced-conversion", "immediate"],
+        "draftRoles": [
+          "balanced-conversion",
+          "immediate"
+        ],
         "cost": 9,
         "power": 4,
         "vp": 3,
@@ -5610,7 +5626,10 @@
         "cardClass": "Volume",
         "generated": false,
         "enabled": true,
-        "draftRoles": ["balanced-conversion", "immediate"],
+        "draftRoles": [
+          "balanced-conversion",
+          "immediate"
+        ],
         "cost": 7,
         "power": 1,
         "vp": 2,
@@ -10176,7 +10195,7 @@
         ]
       }
     ],
-    "activeStartingDeckId": "deck-nz9sfb0h",
+    "activeStartingDeckId": "deck-nvah411g",
     "mods": [
       {
         "id": "mod-r3emmf8z",
