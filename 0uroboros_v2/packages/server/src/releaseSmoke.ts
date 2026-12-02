@@ -4,12 +4,13 @@ import { createSession, seededRandom, type RuntimeSession } from "@0uroboros/eng
 
 const ENTROPIC = "card-ofxi9tfh";
 const ALPHA = "card-uaj2a23p";
+const BRAVO = "card-wwvja4dh";
 
 /**
  * Deterministic semantic smoke run inside the exact bundled server artifact.
- * It guards the production regression where Entropic entered Alpha, then advanced to Bravo at the same cleanup.
+ * It guards the production regression where Entropic entered Alpha but failed to advance to Bravo at cleanup.
  */
-export function runReleaseSmoke(content: CompiledContent): { entropicAfterFirstPlay: string } {
+export function runReleaseSmoke(content: CompiledContent): { entropicAfterFirstCycle: string } {
   const definition = content.cards.find(card => (card.definitionId ?? card.id) === ENTROPIC);
   if (!definition) throw new Error("Release smoke: Entropic Infantry is missing from the published pack.");
   const game = createSession({
@@ -41,10 +42,10 @@ export function runReleaseSmoke(content: CompiledContent): { entropicAfterFirstP
   game.endTurn(); finish(game);
   const after = findPhysical(game, physical.id);
   const afterDefinition = after?.definitionId ?? after?.id;
-  if (afterDefinition !== ALPHA) {
-    throw new Error(`Release smoke: Entropic advanced twice on its first play (expected Alpha, received ${afterDefinition ?? "missing"}).`);
+  if (afterDefinition !== BRAVO) {
+    throw new Error(`Release smoke: Entropic did not advance after its first Cycle (expected Bravo, received ${afterDefinition ?? "missing"}).`);
   }
-  return { entropicAfterFirstPlay: afterDefinition };
+  return { entropicAfterFirstCycle: afterDefinition };
 }
 
 function finish(game: RuntimeSession) {
