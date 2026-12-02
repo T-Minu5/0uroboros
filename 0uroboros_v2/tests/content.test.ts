@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EVALUATION_LOCATIONS, EVALUATION_CIRCUIT_REWARDS } from "@0uroboros/engine/content";
 import { createSession, DEFAULT_END_GAME_AWARDS, firstLegalSelection, seededRandom, type RuntimeSession, type SessionConfig } from "@0uroboros/engine/runtime";
-import { defaultServerVP, starterCards } from "@0uroboros/engine/game";
+import { defaultServerVP, serverMaximums, starterCards } from "@0uroboros/engine/game";
 
 const make = (seed = 17, extra: Partial<SessionConfig> = {}) => createSession({ evaluationContent: true, carryover: true, priorityPreference: "higher", random: seededRandom(seed), ...extra });
 const NO_AWARDS: Partial<SessionConfig> = { endGameAwards: Object.fromEntries(Object.keys(DEFAULT_END_GAME_AWARDS).map(id => [id, { enabled: false, vp: 0 }])) };
@@ -64,8 +64,8 @@ describe("Evaluation Location content", () => {
     const draft = result.find(step => step.event.kind === "draft")!;
     expect(draft.view.players[1].wallet).toBe(3);
     expect(draft.view.players[1].rewardVP).toBe(3);
-    expect(session.state.players[0].servers.primary).toBe(2000);
-    expect(session.state.players[1].servers.primary).toBe(2000);
+    expect(session.state.players[0].servers.primary).toBe(serverMaximums.primary);
+    expect(session.state.players[1].servers.primary).toBe(serverMaximums.primary);
     for (let node = 0; node < 5; node++) {
       const power = result.findIndex(step => step.event.kind === "power" && step.event.node === node);
       const gains = result.map((step, i) => ({ ...step.event, i })).filter(event => event.source === "location" && event.node === node && ["crypto", "vp", "draw", "drain"].includes(event.kind));
@@ -93,7 +93,7 @@ describe("Evaluation Location content", () => {
     session.endTurn(); const result = drain(session);
     const hit = result.find(step => step.event.kind === "drain" && step.event.source === "location")!;
     expect(hit.event).toMatchObject({ node: 2, owner: 0, targetOwner: 1, target: "primary", amount: 100, before: 100, after: 0 });
-    expect(session.state.players[1].servers.backup).toBe(1500);
+    expect(session.state.players[1].servers.backup).toBe(serverMaximums.backup);
     expect(session.state.players[0].destructionVP).toBe(defaultServerVP.primary);
   });
 
@@ -148,9 +148,9 @@ describe("Evaluation Circuit claims", () => {
 
   it("heals Primary only, clamps at maximum, and cannot revive or redirect", () => {
     const session = draftFixture("integrity_patch");
-    session.state.players[0].servers = { primary: 1850, backup: 900 };
+    session.state.players[0].servers = { primary: serverMaximums.primary - 150, backup: 900 };
     session.state.players[1].servers = { primary: 0, backup: 900 };
-    expect(session.claimCircuitReward(0)).toMatchObject({ kind: "restore", amount: 150, before: 1850, after: 2000, target: "primary" });
+    expect(session.claimCircuitReward(0)).toMatchObject({ kind: "restore", amount: 150, before: serverMaximums.primary - 150, after: serverMaximums.primary, target: "primary" });
     expect(session.claimCircuitReward(1)).toMatchObject({ amount: 0, before: 0, after: 0, target: "primary" });
     expect(session.state.players[1].servers).toEqual({ primary: 0, backup: 900 });
     expect(session.state.players[0].servers.backup).toBe(900);

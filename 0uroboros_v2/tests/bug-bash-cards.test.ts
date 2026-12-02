@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compileContent, normalizeDocument, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
-import { starterCards, type Card } from '@0uroboros/engine/game';
+import { serverMaximums, starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
 import authored from '../content/authored-content.json';
 import { destroyPreviewIds } from '../src/destroyPreview';
@@ -68,7 +68,7 @@ describe('bug bash: card Ongoing nuances', () => {
     const game = session();
     const ripPack = liveCard('card-tyhihejn');
     game.state.players[0].wallet = 5;
-    game.state.players[0].servers.primary = 1500;
+    game.state.players[0].servers.primary = serverMaximums.primary - 500;
     const integrityBefore = game.state.players[0].servers.primary + game.state.players[0].servers.backup;
     game.state.players[0].hand.unshift(ripPack);
     game.deploy(ripPack.id, 0);

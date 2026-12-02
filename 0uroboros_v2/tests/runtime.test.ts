@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSession, DEFAULT_END_GAME_AWARDS, firstLegalSelection, seededRandom, type EndGameAwards, type RuntimeSession } from "@0uroboros/engine/runtime";
-import { defaultServerVP, starterCards } from "@0uroboros/engine/game";
+import { defaultServerVP, serverMaximums, starterCards } from "@0uroboros/engine/game";
 
 const make = (seed = 7) => createSession({ carryover: false, priorityPreference: "higher", random: seededRandom(seed), practiceMarket: [starterCards[0], starterCards[1]] });
 /** Card and destruction VP only: no end-game awards, Node-win VP or Most Circuits bonus. */
@@ -315,12 +315,12 @@ describe("Resolution presentation data", () => {
     const session = make();
     session.state.players[0].hand = [{ ...starterCards[3], id: "clamped-razor" }];
     session.state.players[1].hand = [];
-    session.state.players[1].servers = { primary: 30, backup: 1500 };
+    session.state.players[1].servers = { primary: 30, backup: serverMaximums.backup };
     session.deploy("clamped-razor", 0);
     session.endTurn();
     const effect = drain(session).find(event => event.kind === "drain")!;
     expect(effect).toMatchObject({ amount: 30, before: 30, after: 0, target: "primary", targetOwner: 1, owner: 0 });
-    expect(session.state.players[1].servers.backup).toBe(1500);
+    expect(session.state.players[1].servers.backup).toBe(serverMaximums.backup);
   });
 });
 
@@ -336,9 +336,9 @@ describe("State and visibility invariants", () => {
           expect(cards.length).toBeGreaterThanOrEqual(10);
           expect(new Set(cards.map(card => card.id)).size).toBe(cards.length);
           expect(player.servers.primary).toBeGreaterThanOrEqual(0);
-          expect(player.servers.primary).toBeLessThanOrEqual(2000);
+          expect(player.servers.primary).toBeLessThanOrEqual(serverMaximums.primary);
           expect(player.servers.backup).toBeGreaterThanOrEqual(0);
-          expect(player.servers.backup).toBeLessThanOrEqual(1500);
+          expect(player.servers.backup).toBeLessThanOrEqual(serverMaximums.backup);
           expect(session.state.nodes.every(node => node.cards[owner].length <= 4)).toBe(true);
         }
         const view = session.view();
@@ -373,7 +373,7 @@ describe("State and visibility invariants", () => {
     const originalWeight = session.state.weights[0];
     view.weights[0] = 100;
     expect(session.state.players[0].hand[0].name).toBe(originalName);
-    expect(session.state.players[0].servers.primary).toBe(2000);
+    expect(session.state.players[0].servers.primary).toBe(serverMaximums.primary);
     expect(session.state.weights[0]).toBe(originalWeight);
   });
 });

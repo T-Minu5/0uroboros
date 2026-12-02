@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compileContent, createDefaultContent, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
-import { starterCards, type Card } from '@0uroboros/engine/game';
+import { serverMaximums, starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, firstLegalSelection, seededRandom, type RuntimeEvent, type RuntimeSession } from '@0uroboros/engine/runtime';
 import { migrateEffects } from '@0uroboros/engine/effects/migrate';
 
@@ -70,7 +70,7 @@ describe('authored content in RuntimeSession', () => {
     const vaultInstance = local.find(card => card.id === '0:vault-encryption-1')!;
     empty(session);
     session.state.players[0].hand = [slashInstance, byteInstance, vaultInstance];
-    session.state.players[0].servers.primary = 1800;
+    session.state.players[0].servers.primary = serverMaximums.primary - 200;
     session.deploy(slashInstance.id, 0); session.deploy(vaultInstance.id, 0);
     session.endTurn();
     const first = finish(session);
@@ -78,7 +78,7 @@ describe('authored content in RuntimeSession', () => {
       expect.objectContaining({ kind: 'crypto', cardId: slashInstance.id, amount: 4 }),
       expect.objectContaining({ kind: 'restore', cardId: vaultInstance.id, amount: 100 }),
     ]));
-    expect(session.state.players[0].servers.primary).toBe(1900);
+    expect(session.state.players[0].servers.primary).toBe(serverMaximums.primary - 100);
     expect(session.state.players[0].wallet).toBe(4);
     expect(session.view().players[0].totalVP).toBe(7);
     session.endTurn(); finish(session);

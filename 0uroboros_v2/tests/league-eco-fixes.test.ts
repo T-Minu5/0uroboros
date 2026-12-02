@@ -38,7 +38,7 @@ describe('stall diagnosis', () => {
     expect(diagnosis).toBe('drain-short');
     expect(note).toMatch(/integrity|Drain/i);
     expect(SERVER_INTEGRITY).toBe(FALLBACK_SERVER_INTEGRITY);
-    expect(SERVER_INTEGRITY).toBe(3500);
+    expect(SERVER_INTEGRITY).toBe(2500);
   });
 
   it('uses per-Cycle rates for repair-and-vp when Drain is not short', () => {

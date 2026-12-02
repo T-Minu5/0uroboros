@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compileContent, createDefaultContent, upgradeDocument, validateContent, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { migrateEffects } from '@0uroboros/engine/effects/migrate';
 import { HISTORIC_SOURCE_METADATA } from '@0uroboros/engine/historicCatalog';
-import { starterCards, type Card } from '@0uroboros/engine/game';
+import { serverMaximums, starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
 
 function drain(game: RuntimeSession) {
@@ -81,7 +81,7 @@ describe('multi-step Circuit reward recipes', () => {
     game.state.draftEndsAt=Date.now()+90_000;
     game.state.circuitEligible=[0,1];
     game.state.circuitReward.definition=content.circuitRewards[0];
-    game.state.players.forEach(player=>{player.hand=[];player.draw=[];player.discard=[];player.servers.primary=1900;});
+    game.state.players.forEach(player=>{player.hand=[];player.draw=[];player.discard=[];player.servers.primary=serverMaximums.primary-100;});
     return {game,content};
   }
 
@@ -98,7 +98,7 @@ describe('multi-step Circuit reward recipes', () => {
     expect(other).toMatchObject({kind:'crypto',owner:1,targetOwner:1,amount:2});
     const opponent=drain(game);
     expect(opponent.map(event=>[event.kind,event.owner,event.targetOwner,event.amount])).toEqual([['vp',1,1,3],['restore',1,1,50]]);
-    expect(game.state.players.map(player=>[player.wallet,player.rewardVP,player.servers.primary])).toEqual([[2,3,1950],[2,3,1950]]);
+    expect(game.state.players.map(player=>[player.wallet,player.rewardVP,player.servers.primary])).toEqual([[2,3,serverMaximums.primary-50],[2,3,serverMaximums.primary-50]]);
     expect(game.state.circuitReward.claimed).toEqual([0,1]);
     expect(()=>game.claimCircuitReward(0)).toThrow(/already claimed/);
     expect(new Set([first,...local,other,...opponent].map(event=>event.id)).size).toBe(6);

@@ -6,7 +6,7 @@ import { cryptoPayout, cryptoPerDraw, cryptoPerHand, cryptoPlays, DEFAULT_STRATE
 import { createSession, firstLegalSelection, seededRandom, type MatchReport, type RuntimeSession } from "@0uroboros/engine/runtime";
 import { canDeploy, legalNodes, type Card } from "@0uroboros/engine/game";
 import { createStrategist } from "../server/aiStrategist";
-import { playSelfPlayGame } from "@0uroboros/engine/ai/selfPlay";
+import { DEFAULT_SELF_PLAY_RULES, playSelfPlayGame } from "@0uroboros/engine/ai/selfPlay";
 import { emptyTelemetry } from "@0uroboros/engine/ai/telemetry";
 import { HISTORIC_CARDS } from "@0uroboros/engine/historicCatalog";
 import { compileContent, type ContentDocument } from "@0uroboros/engine/authoring/contentModel";
@@ -467,10 +467,11 @@ describe("per-seat self-play profiles", () => {
   it("lets each AI seat play its own strategy profile", () => {
     const content = compileContent(structuredClone((authored as unknown as { document: ContentDocument }).document));
     const vpHeavy = { ...DEFAULT_STRATEGY, vpFromCycle: 4, weights: { ...DEFAULT_STRATEGY.weights, vp: 5 } };
+    const fixtureRules = { ...DEFAULT_SELF_PLAY_RULES, serverPower: { primary: 2000, backup: 1500 } };
     const vpBuys = (report: MatchReport, owner: 0 | 1) => report.purchases.filter(item => item.owner === owner && item.category === "VP" && item.cycle < 10).length;
-    // Seed 11 ends before midgame VP buys on the live pack; 7 keeps seat-1 VP bias visible.
-    const mirror = playSelfPlayGame({ content, seed: 7, strategy: DEFAULT_STRATEGY, recordDecisions: false });
-    const split = playSelfPlayGame({ content, seed: 7, strategy: DEFAULT_STRATEGY, seatStrategies: [DEFAULT_STRATEGY, vpHeavy], recordDecisions: false });
+    // Seed 3 keeps seat-1 VP bias visible under this explicit, isolated fixture ruleset.
+    const mirror = playSelfPlayGame({ content, seed: 3, strategy: DEFAULT_STRATEGY, recordDecisions: false, rules: fixtureRules });
+    const split = playSelfPlayGame({ content, seed: 3, strategy: DEFAULT_STRATEGY, seatStrategies: [DEFAULT_STRATEGY, vpHeavy], recordDecisions: false, rules: fixtureRules });
     expect(mirror.valid && split.valid).toBe(true);
     expect(vpBuys(split.report!, 1)).toBeGreaterThan(vpBuys(mirror.report!, 1));
   }, 30_000);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSession, seededRandom, type RuntimeEvent, type RuntimeSession } from '@0uroboros/engine/runtime';
-import { starterCards, type Card, type EvaluationEffect, type PlayerId } from '@0uroboros/engine/game';
+import { serverMaximums, starterCards, type Card, type EvaluationEffect, type PlayerId } from '@0uroboros/engine/game';
 import { migrateEffects } from '@0uroboros/engine/effects/migrate';
 
 const card = (id: string, effects: EvaluationEffect[] = [], extra: Partial<Card> = {}): Card =>
@@ -147,14 +147,14 @@ describe('effect recipe quantities and recipients', () => {
 
   it('retains existing Server targets even when opponent is specified on drain and restore', () => {
     const game = session();
-    game.state.players[0].servers.primary = 1800;
-    game.state.players[1].servers.primary = 1900;
+    game.state.players[0].servers.primary = serverMaximums.primary - 200;
+    game.state.players[1].servers.primary = serverMaximums.primary - 100;
     const events = play(game, card('source', [
       { kind: 'drain', amount: 5, opponent: false },
       { kind: 'restore', amount: 5, opponent: true },
     ]));
-    expect(game.state.players[0].servers.primary).toBe(1805);
-    expect(game.state.players[1].servers.primary).toBe(1895);
+    expect(game.state.players[0].servers.primary).toBe(serverMaximums.primary - 195);
+    expect(game.state.players[1].servers.primary).toBe(serverMaximums.primary - 105);
     expect(events.filter(event => ['drain', 'restore'].includes(event.kind))).toEqual(expect.arrayContaining([
       expect.objectContaining({ kind: 'drain', owner: 0, targetOwner: 1, target: 'primary' }),
       expect.objectContaining({ kind: 'restore', owner: 0, targetOwner: 0, target: 'primary' }),
