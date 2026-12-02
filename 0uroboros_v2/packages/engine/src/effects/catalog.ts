@@ -110,7 +110,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   changePower: { id: 'changePower', label: 'Add, steal or remove power', family: 'Board', help: 'A lasting change for the rest of the game, wherever the card goes. Stealing Power from an enemy card moves it onto this card; Remove Power deletes it without transferring.', targets: [{ type: 'card', roles: SIDES, where: [...POWERED, 'deck'], relations: ['self', 'previous', 'next'] }], amount: { label: 'Power', min: -100, max: 100, default: 1 }, picks: RANKED, pickCount: true, chooser: true, optional: true },
   healCard: { id: 'healCard', label: 'Restore power', family: 'Board', help: 'Restore a weakened card toward its printed Power, never above it. Boosts are left alone.', targets: [{ type: 'card', roles: SIDES, where: [...POWERED, 'deck', 'discard'], relations: ['self', 'previous', 'next'] }], amount: { label: 'Power', min: 1, max: 100, default: 1 }, picks: ['choose', 'random', 'all', 'weakest', 'strongest'], pickCount: true, chooser: true, optional: true },
   restoreCard: { id: 'restoreCard', label: 'Reset power', family: 'Board', help: 'Reset a card to exactly its printed Power, removing boosts too.', targets: [{ type: 'card', roles: SIDES, where: [...POWERED, 'deck', 'discard'], relations: ['self', 'previous', 'next'] }], picks: ['choose', 'random', 'all', 'weakest', 'strongest'], pickCount: true, chooser: true, optional: true },
-  destroyCard: { id: 'destroyCard', label: 'Destroy a card', family: 'Board', help: 'A destroyed card goes to its owner’s destroyed pile, from the board or any of their zones.', targets: [{ type: 'card', roles: SIDES, where: [...ANYWHERE, 'deck'], relations: ['previous', 'next', 'trigger'] }], picks: RANKED, pickCount: true, chooser: true, optional: true },
+  destroyCard: { id: 'destroyCard', label: 'Destroy a card', family: 'Board', help: 'A destroyed card goes to its owner’s destroyed pile, from the board or any of their zones.', targets: [{ type: 'card', roles: SIDES, where: [...ANYWHERE, 'deck'], relations: ['self', 'previous', 'next', 'trigger'] }], picks: RANKED, pickCount: true, chooser: true, optional: true },
   trashCard: { id: 'trashCard', label: 'Trash a card', family: 'Board', help: 'A trashed card goes to the shared Trash, from the board or any of its owner’s zones.', targets: [{ type: 'card', roles: SIDES, where: [...ANYWHERE, 'deck'], relations: ['self', 'previous', 'next', 'trigger'] }], picks: RANKED, pickCount: true, chooser: true, optional: true },
   sacrificeCards: {
     id: 'sacrificeCards', label: 'Sacrifice cards', family: 'Board',
@@ -241,7 +241,7 @@ export const EDITOR_ENTRIES: readonly EditorEntry[] = [
   { key: 'healCard', label: 'Restore power', group: 'Cards', action: 'healCard', targets: CARD_TARGETS },
   { key: 'restoreCard', label: 'Reset power', group: 'Cards', action: 'restoreCard', targets: CARD_TARGETS },
   { key: 'trashCard', label: 'Trash a card', group: 'Cards', action: 'trashCard', targets: CARD_TARGETS },
-  { key: 'destroyCard', label: 'Destroy a card', group: 'Cards', action: 'destroyCard', targets: CARD_TARGETS.filter(choice => choice.relation !== 'self') },
+  { key: 'destroyCard', label: 'Destroy a card', group: 'Cards', action: 'destroyCard', targets: CARD_TARGETS },
   {
     key: 'sacrificeCards', label: 'Sacrifice cards', group: 'Cards', action: 'sacrificeCards', fixedTarget: true,
     preset: scope => ({

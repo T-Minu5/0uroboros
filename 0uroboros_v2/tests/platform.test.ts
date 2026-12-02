@@ -13,6 +13,7 @@ describe("achievements", () => {
   });
   it("recognises the ending and a shutout, and ignores AI tables and abandoned games", () => {
     expect(achievementsFor(result({ endedReason: "Both Servers destroyed", finalVP: [10, 0] }), 0, "pvp")).toEqual([ACHIEVEMENTS.FIRST_ONLINE_GAME, ACHIEVEMENTS.FIRST_ONLINE_WIN, ACHIEVEMENTS.SERVERS_DESTROYED, ACHIEVEMENTS.SHUTOUT]);
+    expect(achievementsFor(result({ endedReason: "Cycle 12 final Draft complete. Winner by VP." }), 0, "pvp")).toContain(ACHIEVEMENTS.FULL_SIXTEEN);
     expect(achievementsFor(result({ outcome: "concession", endedReason: "Bo concedes.", finalVP: [3, 0] }), 0, "pvp")).toEqual([ACHIEVEMENTS.FIRST_ONLINE_GAME, ACHIEVEMENTS.FIRST_ONLINE_WIN]);
     expect(achievementsFor(result(), 0, "ai")).toEqual([]);
     expect(achievementsFor(result({ outcome: "abandoned", winner: null }), 0, "pvp")).toEqual([]);

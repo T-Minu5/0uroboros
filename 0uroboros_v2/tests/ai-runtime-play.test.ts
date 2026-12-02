@@ -37,6 +37,16 @@ function fresh() {
 const deployedBy = (session: RuntimeSession, owner: 0 | 1) => session.state.nodes.flatMap(node => node.cards[owner].map(placement => placement.card.id));
 
 describe("AI Runtime hand play", () => {
+  it("records local human lane choices for Astra studies", () => {
+    const session = fresh();
+    const node = session.view().openNodes[0];
+    session.state.players[0].hand = [unit("human-card")];
+    session.deploy("human-card", node);
+    expect(session.matchReport().decisions).toContainEqual(expect.objectContaining({
+      kind: "human-deploy", owner: 0, card: "human-card", node, legalNodes: expect.arrayContaining([node]),
+    }));
+  });
+
   it("plays draw cards and Ongoing hosts early, holds plain lane cards, and empties the hand on turn 3", () => {
     const session = fresh();
     session.state.players[1].hand = [unit("brick-a"), unit("brick-b"), drawer("drawer"), host("host")];
@@ -59,6 +69,19 @@ describe("AI Runtime hand play", () => {
     session.state.players[1].hand = [unit("brick")];
     session.endTurn();
     expect(session.state.nodes[node].cards[1].map(placement => placement.card.id)).toEqual(["brick"]);
+  });
+
+  it("commits a Power-boost card when its full effects bus flips the lane", () => {
+    const session = fresh();
+    const node = session.view().openNodes[0];
+    session.state.players[0].hand = [unit("enemy", { power: 3 })];
+    session.deploy("enemy", node);
+    session.state.players[1].hand = [unit("booster", {
+      power: 1,
+      onReveal: [{ action: "changePower", amount: 3, target: { type: "card", who: "self", where: "thisNode" } }],
+    })];
+    session.endTurn();
+    expect(session.state.nodes[node].cards[1].map(placement => placement.card.id)).toEqual(["booster"]);
   });
 
   it("deploys Ongoing hosts before the rest of the hand", () => {

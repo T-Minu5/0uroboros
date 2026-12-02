@@ -64,6 +64,45 @@ function findWidow(game: RuntimeSession) {
 const authoredCard = (name: string) => (authored as { document: { cards: { name: string }[] } }).document.cards.find(entry => entry.name === name) as Record<string, unknown> & { onReveal?: { target?: { where?: string } }[]; triggers?: { actor?: string }[] };
 
 describe('bug bash: card Ongoing nuances', () => {
+  it('Rip Pack repairs once, gains VP, then destroys itself out of the reusable deck', () => {
+    const game = session();
+    const ripPack = liveCard('card-tyhihejn');
+    game.state.players[0].wallet = 5;
+    game.state.players[0].servers.primary = 1500;
+    const integrityBefore = game.state.players[0].servers.primary + game.state.players[0].servers.backup;
+    game.state.players[0].hand.unshift(ripPack);
+    game.deploy(ripPack.id, 0);
+    game.endTurn(0);
+    game.endTurn(1);
+    while (!game.state.choice && game.pendingCount) game.step();
+    expect(game.state.choice?.options.map(option => option.id)).toEqual(['resolve', 'skip']);
+    game.choose('resolve');
+    drain(game);
+
+    expect(game.state.players[0].wallet).toBe(0);
+    expect(game.state.players[0].servers.primary + game.state.players[0].servers.backup).toBe(integrityBefore + 500);
+    expect(game.state.players[0].rewardVP).toBe(1);
+    expect(game.state.players[0].destroyed.map(card => card.id)).toContain(ripPack.id);
+    expect([
+      ...game.state.players[0].hand,
+      ...game.state.players[0].draw,
+      ...game.state.players[0].discard,
+      ...game.state.players[0].bank.map(entry => entry.card),
+      ...game.state.nodes.flatMap(node => node.cards[0].map(entry => entry.card)),
+    ].map(card => card.id)).not.toContain(ripPack.id);
+  });
+
+  it('Dama de Fuego morphs into Dama de Fénix when her Power reaches 3', () => {
+    const game = session(liveContent);
+    const dama = liveCard('card-20fn3o2h');
+    dama.powerDelta = 2;
+    play(game, dama);
+    const transformed = game.state.nodes.flatMap(node => node.cards[0])
+      .find(entry => entry.card.id === dama.id)?.card;
+    expect(transformed?.definitionId).toBe('card-s41jv78b');
+    expect(transformed?.name.normalize('NFC')).toBe('Dama de Fénix');
+  });
+
   it('Packet Sniffer stays silent once its Node has closed in Collapse', () => {
     const game = session();
     play(game, card('sniffer', {

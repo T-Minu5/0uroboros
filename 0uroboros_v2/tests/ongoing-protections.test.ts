@@ -12,6 +12,7 @@ type Internals = {
   isCardTargetLegal: (step: EffectStep, target: Deployment) => boolean;
   scaledPowerChange: (node: number, amount: number, target?: Deployment) => number;
   resolvePlaceCard: (ctx: unknown, step: EffectStep) => unknown;
+  resolveStep: (ctx: unknown, step: EffectStep) => unknown;
   cardContext: (placement: Deployment) => unknown;
 };
 const internals = (game: RuntimeSession) => game as unknown as Internals;
@@ -221,7 +222,7 @@ describe('Ongoing reaction to an enemy Crypto attack', () => {
 });
 
 describe('Ongoing reaction to an enemy move (T-Minu5)', () => {
-  const tMinus = () => card('t-minus', { triggers: [{ kind: 'when', event: 'cardMoved', actor: 'opponent', then: [{ action: 'gainCrypto', amount: 3, target: { type: 'player', who: 'self' }, then: [{ action: 'destroyCard', target: { type: 'card', who: 'opponent', where: 'board', relation: 'trigger' }, pick: { mode: 'choose' } }] }] }] });
+  const tMinus = () => card('t-minus', { triggers: [{ kind: 'when', event: 'cardMoved', then: [{ action: 'destroyCard', target: { type: 'card', who: 'opponent', where: 'board', relation: 'trigger' }, pick: { mode: 'choose' }, then: [{ action: 'gainCrypto', amount: 3, target: { type: 'player', who: 'self' } }] }] }] });
   const move = (game: RuntimeSession, source: Deployment, destination: number, target: Deployment) => {
     (game as unknown as { movePlacement: (s: Deployment, d: number, t: Deployment) => unknown }).movePlacement(source, destination, target);
     for (let n = 0; n < 50 && (game.pendingCount || game.state.choice); n++) game.state.choice ? game.choose(game.state.choice.options[0]!.id, game.state.choice.owner) : game.step();
@@ -245,6 +246,42 @@ describe('Ongoing reaction to an enemy move (T-Minu5)', () => {
     move(game, mover, 2, yours);
     expect(game.state.nodes[2].cards[0]).toContain(yours);
     expect(game.state.players[1].destroyed.map(entry => entry.id)).toContain('shover');
+  });
+
+  it('destroys Dolly DoS when Dolly causes one of your cards to move', () => {
+    const game = session();
+    const definitions = (authored as { document: { cards: Card[] } }).document.cards;
+    const killaDefinition = definitions.find(entry => entry.id === 'card-6qgklfyk')!;
+    const dollyDefinition = definitions.find(entry => entry.id === 'eval-hostile-reroute')!;
+    put(game, 0, card('killa', killaDefinition), 0);
+    const yours = put(game, 0, card('pawn'), 1);
+    const dolly = put(game, 1, card('dolly', dollyDefinition), 1);
+
+    internals(game).resolveStep(internals(game).cardContext(dolly), dolly.card.onReveal![0]! as EffectStep);
+    for (let n = 0; n < 50 && (game.pendingCount || game.state.choice); n++) {
+      game.state.choice ? game.choose(game.state.choice.options[0]!.id, game.state.choice.owner) : game.step();
+    }
+
+    expect(game.state.nodes[1].cards[0]).not.toContain(yours);
+    expect(game.state.players[1].destroyed.map(entry => entry.id)).toContain('eval-hostile-reroute');
+  });
+
+  it('destroys an enemy card that your Dolly DoS causes to move', () => {
+    const game = session();
+    const definitions = (authored as { document: { cards: Card[] } }).document.cards;
+    const killaDefinition = definitions.find(entry => entry.id === 'card-6qgklfyk')!;
+    const dollyDefinition = definitions.find(entry => entry.id === 'eval-hostile-reroute')!;
+    put(game, 0, card('killa', killaDefinition), 0);
+    const enemy = put(game, 1, card('enemy'), 1);
+    const dolly = put(game, 0, card('dolly', dollyDefinition), 1);
+
+    internals(game).resolveStep(internals(game).cardContext(dolly), dolly.card.onReveal![0]! as EffectStep);
+    for (let n = 0; n < 50 && (game.pendingCount || game.state.choice); n++) {
+      game.state.choice ? game.choose(game.state.choice.options[0]!.id, game.state.choice.owner) : game.step();
+    }
+
+    expect(game.state.players[1].destroyed.map(entry => entry.id)).toContain('enemy');
+    expect(game.state.players[0].wallet).toBe(2);
   });
 
   it('ignores your own moves', () => {

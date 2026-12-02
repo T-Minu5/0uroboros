@@ -21,7 +21,7 @@ One of the two sides. Effects name players relative to whoever controls the effe
 | --- | --- |
 | [[Wallet]] | Crypto amount for this Cycle's [[Draft]] |
 | [[Victory Points]] | Destruction VP + reward VP + VP cards held |
-| Server integrity | Primary 2000, Backup 1500 at start |
+| Server integrity | Primary 1500, Backup 1000 at start |
 
 ## Relations
 - Takes [[Reveal priority]] when controlling more [[Location|Locations]]

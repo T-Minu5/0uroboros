@@ -1,5 +1,5 @@
 {
-  "revision": 1847,
+  "revision": 1858,
   "document": {
     "version": 3,
     "cards": [
@@ -40,7 +40,8 @@
         ],
         "pool": "Base",
         "enabled": true,
-        "cardClass": "Utility"
+        "cardClass": "Utility",
+        "draftRoles": ["development", "immediate"]
       },
       {
         "id": "eval-burn-ledger",
@@ -162,6 +163,7 @@
         "pool": "Base",
         "enabled": true,
         "cardClass": "Action",
+        "draftRoles": ["development", "long-horizon"],
         "recurring": [
           {
             "action": "draw",
@@ -699,7 +701,7 @@
           },
           {
             "action": "gainCrypto",
-            "amount": 2,
+            "amount": 4,
             "target": {
               "type": "player",
               "who": "self"
@@ -1231,7 +1233,7 @@
           },
           {
             "action": "draw",
-            "amount": 2,
+            "amount": 1,
             "target": {
               "type": "player",
               "who": "self"
@@ -1239,7 +1241,7 @@
           },
           {
             "action": "gainCrypto",
-            "amount": 6,
+            "amount": 4,
             "target": {
               "type": "player",
               "who": "self"
@@ -1276,6 +1278,7 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
+        "draftRoles": ["aggressive-conversion", "immediate", "long-horizon"],
         "foreignBank": true
       },
       {
@@ -1756,6 +1759,7 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Horror",
+        "draftRoles": ["aggressive-conversion", "immediate"],
         "storyText": "Force a critical system failure in the opponent's infrastructure."
       },
       {
@@ -2228,7 +2232,7 @@
         "type": "VP",
         "cost": 4,
         "art": "/assets/card_art/volume/2vp-b.png",
-        "effect": "Repair +100.",
+        "effect": "Repair +75.",
         "power": 1,
         "vp": 2,
         "onReveal": [
@@ -2795,6 +2799,7 @@
         "name": "Apollo Ascii",
         "type": "VP",
         "cardClass": "Solar-monk",
+        "draftRoles": ["balanced-conversion", "immediate"],
         "cost": 9,
         "power": 4,
         "vp": 3,
@@ -2854,10 +2859,10 @@
         "generated": false,
         "enabled": true,
         "cost": 4,
-        "power": 1,
+        "power": 0,
         "vp": 1,
         "art": "/assets/card_art/uploads/dama-de-fuego-2.png",
-        "effect": "+1 Power. +1 Card. +1 Crypto. When this card's power doubles, morph into the Dama de Fénix",
+        "effect": "+1 Power. +1 Card. +1 Crypto. When this card's power reaches 3, morph into the Dama de Fénix",
         "onReveal": [
           {
             "action": "changePower",
@@ -2891,7 +2896,8 @@
         ],
         "triggers": [
           {
-            "kind": "powerTripled",
+            "kind": "powerReached",
+            "power": 3,
             "then": [
               {
                 "action": "morph",
@@ -3001,8 +3007,8 @@
         "power": 3,
         "vp": 1,
         "art": "/assets/card_art/uploads/i0n.png",
-        "effect": "+1 Crypto. \n\nFor the next 3 turns + 1 Card and +1 Power to one of your revealed cards",
-        "duration": 3,
+        "effect": "+1 Crypto. \n\nFor the next 5 turns + 1 Card and +1 Power to one of your revealed cards",
+        "duration": 5,
         "recurring": [
           {
             "action": "draw",
@@ -4749,7 +4755,7 @@
               "who": "opponent",
               "server": "auto"
             },
-            "amount": 100
+            "amount": 75
           },
           {
             "action": "destroyCard",
@@ -5062,7 +5068,7 @@
         "cost": 7,
         "vp": 2,
         "art": "/assets/card_art/uploads/luz-del-501.png",
-        "effect": "Ongoing: +1 Power to your 2 weakest revealed cards, when the enemy Drains your Server.",
+        "effect": "Ongoing: +1 Power to your weakest revealed card, when the enemy Drains your Server.",
         "pool": "VP",
         "enabled": true,
         "onReveal": [],
@@ -5080,8 +5086,7 @@
                 },
                 "amount": 1,
                 "pick": {
-                  "mode": "weakest",
-                  "count": 2
+                  "mode": "weakest"
                 }
               }
             ]
@@ -5605,6 +5610,7 @@
         "cardClass": "Volume",
         "generated": false,
         "enabled": true,
+        "draftRoles": ["balanced-conversion", "immediate"],
         "cost": 7,
         "power": 1,
         "vp": 2,
@@ -6203,59 +6209,13 @@
               ]
             },
             "scope": "thisNode",
+            "actor": "self",
             "then": [
               {
                 "action": "destroyCard",
                 "target": {
                   "type": "card",
                   "who": "self",
-                  "where": "board",
-                  "relation": "trigger"
-                },
-                "pick": {
-                  "mode": "choose"
-                },
-                "then": [
-                  {
-                    "action": "changePower",
-                    "target": {
-                      "type": "card",
-                      "who": "self",
-                      "where": "board",
-                      "relation": "self"
-                    },
-                    "amount": 2,
-                    "pick": {
-                      "mode": "choose"
-                    },
-                    "then": [
-                      {
-                        "action": "gainCrypto",
-                        "target": {
-                          "type": "player",
-                          "who": "self"
-                        },
-                        "amount": 2
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        "ifs": [
-          {
-            "kind": "enemyPlayedHere",
-            "match": {
-              "definitionId": "card-qdv3299k"
-            },
-            "then": [
-              {
-                "action": "destroyCard",
-                "target": {
-                  "type": "card",
-                  "who": "opponent",
                   "where": "board",
                   "relation": "trigger"
                 },
@@ -6370,10 +6330,10 @@
         "cardClass": "Hacker",
         "generated": false,
         "enabled": true,
-        "cost": 7,
+        "cost": 6,
         "power": 1,
         "art": "/assets/card_art/uploads/t-minu5.png",
-        "effect": "+1 Card. Ongoing: When an enemy moves a card, destroy it, then +2 Crypto.",
+        "effect": "+1 Card. Ongoing: When an enemy card moves, or an enemy causes a card to move, destroy that enemy card, then +2 Crypto.",
         "onReveal": [
           {
             "action": "draw",
@@ -6390,29 +6350,28 @@
             "event": "cardMoved",
             "then": [
               {
-                "action": "gainCrypto",
+                "action": "destroyCard",
                 "target": {
-                  "type": "player",
-                  "who": "self"
+                  "type": "card",
+                  "who": "opponent",
+                  "where": "board",
+                  "relation": "trigger"
                 },
-                "amount": 2,
+                "pick": {
+                  "mode": "choose"
+                },
                 "then": [
                   {
-                    "action": "destroyCard",
+                    "action": "gainCrypto",
                     "target": {
-                      "type": "card",
-                      "who": "opponent",
-                      "where": "board",
-                      "relation": "trigger"
+                      "type": "player",
+                      "who": "self"
                     },
-                    "pick": {
-                      "mode": "choose"
-                    }
+                    "amount": 2
                   }
                 ]
               }
-            ],
-            "actor": "opponent"
+            ]
           }
         ]
       },
@@ -6622,10 +6581,7 @@
                   "type": "card",
                   "who": "self",
                   "where": "board",
-                  "relation": "trigger"
-                },
-                "pick": {
-                  "mode": "choose"
+                  "relation": "self"
                 }
               }
             ],
@@ -10220,7 +10176,7 @@
         ]
       }
     ],
-    "activeStartingDeckId": "deck-4k8j7kc4",
+    "activeStartingDeckId": "deck-nz9sfb0h",
     "mods": [
       {
         "id": "mod-r3emmf8z",

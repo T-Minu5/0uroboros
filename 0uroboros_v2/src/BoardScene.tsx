@@ -48,7 +48,7 @@ export type BoardCard = {id:string; card?:Card; revealed:boolean;planned?:boolea
 export type BoardNode = {cards:[BoardCard[],BoardCard[]]; powers:[number,number]; holograms?:[BoardCard[],BoardCard[]]; weight:number; title:string; text:string; reward?:string};
 export type BoardEffect = {id:number;kind:string;text:string;node?:number;player?:number;source?:string;sourceCardId?:string;targetCardId?:string;target?:string;targetOwner?:number;before?:number;after?:number};
 export type BoardProps = {
- closedNodes:number[]; collapseNode:number|null; awardNode:number|null; selectionNode:number|null; openNodes:number[];servers:[ServerValues,ServerValues];nodes:BoardNode[];turn:number;phase:string;priority:number;dragged:Card|null;hoveredNode:number|null;
+ closedNodes:number[]; collapseNode:number|null; awardNode:number|null; selectionNode:number|null; openNodes:number[];servers:[ServerValues,ServerValues];serverPower?:ServerValues;nodes:BoardNode[];turn:number;phase:string;priority:number;dragged:Card|null;hoveredNode:number|null;
  /** Enemy card ids the dragged card would destroy on reveal at the hovered Node. */
  destroyPreview?:Set<string>;
  cycle?:number;
@@ -980,7 +980,7 @@ export function BoardScene(props:BoardProps){
   {/* No canvas antialiasing: every frame is drawn into the composer's own multisampled target. */}
   <Canvas orthographic shadows={{type:THREE.PCFShadowMap}} camera={{position:[0,18,13.8],zoom:55,near:.1,far:100}} dpr={quality.dpr} gl={{antialias:false,alpha:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:BOARD_EXPOSURE}}>
    {props.onAutoQuality&&<AutoQuality level={qualityLevel} onChange={props.onAutoQuality}/>}
-   <GraphicsQualityProvider value={quality}><BoardStyleProvider value={props.boardStyle??'classic'}><NeonRigContext.Provider value={rig}><HudPortal.Provider value={portal}><SingularityContext.Provider value={singularity}><PlayerColorsProvider value={props.playerColors}><BoardLightingProvider servers={props.servers} effect={props.effect} awardNode={props.awardNode}>
+   <GraphicsQualityProvider value={quality}><BoardStyleProvider value={props.boardStyle??'classic'}><NeonRigContext.Provider value={rig}><HudPortal.Provider value={portal}><SingularityContext.Provider value={singularity}><PlayerColorsProvider value={props.playerColors}><BoardLightingProvider servers={props.servers} serverPower={props.serverPower} effect={props.effect} awardNode={props.awardNode}>
     <CameraFit/><color attach="background" args={['#111722']}/><fog attach="fog" args={['#111722',32,68]}/><ambientLight intensity={.08*(rig?.ambient??1)} color='#a9b8d6'/><hemisphereLight args={['#b4c3de','#0c0818']} intensity={.35*(rig?.ambient??1)}/><SceneEnvironmentIntensity value={rig?.reflections??1}/>
     <directionalLight position={[-3,12,8]} intensity={3.3*(rig?.moonlight??1)} color='#dce3f0' castShadow={quality.shadows&&(!rig||rig.moonlight>.1)} shadow-mapSize={[2048,2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={10} shadow-camera-bottom={-10} shadow-bias={-.0005} shadow-normalBias={.02} shadow-radius={3}/>
     <BoardLightRig studio={rig?0:1}/>

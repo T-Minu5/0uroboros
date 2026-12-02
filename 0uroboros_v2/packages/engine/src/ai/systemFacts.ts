@@ -26,11 +26,27 @@ export type SystemFacts = {
   configurable: ConfigurableFact[];
   market: Record<string, string | number>;
   startingDeck: { name: string; count: number }[];
-  cards: { id: string; name: string; pool: string; type: string; cardClass?: string; cost: number; power: number; vp?: number; cryptoValue?: number; duration?: number; text: string }[];
+  cards: { id: string; name: string; pool: string; type: string; cardClass?: string; cost: number; power: number; vp?: number; cryptoValue?: number; duration?: number; text: string; effects: CardEffectsFact }[];
   locations: { id: string; name: string; rule: string; read: string }[];
   circuitRewards: { id: string; name: string; text: string; awardTrailing?: boolean }[];
   mods: { id: string; name: string; badge?: string; text: string; kind: "authored" | "builtin" }[];
 };
+
+export type CardEffectsFact = Partial<Pick<Card, "onReveal" | "onCollapse" | "recurring" | "schedule" | "triggers" | "ifs" | "aura" | "powerSource">>;
+
+/** The authored effects buses an agent must read in addition to printed card text. */
+export function cardEffectsFact(card: Card): CardEffectsFact {
+  return {
+    ...(card.onReveal?.length ? { onReveal: card.onReveal } : {}),
+    ...(card.onCollapse?.length ? { onCollapse: card.onCollapse } : {}),
+    ...(card.recurring?.length ? { recurring: card.recurring } : {}),
+    ...(card.schedule?.length ? { schedule: card.schedule } : {}),
+    ...(card.triggers?.length ? { triggers: card.triggers } : {}),
+    ...(card.ifs?.length ? { ifs: card.ifs } : {}),
+    ...(card.aura !== undefined ? { aura: card.aura } : {}),
+    ...(card.powerSource ? { powerSource: card.powerSource } : {}),
+  };
+}
 
 /** Per-game Configure options, authored content Mel edits in Studio, and fixed session policies. */
 export function configurableFacts(): ConfigurableFact[] {
@@ -136,9 +152,14 @@ export function configurableFacts(): ConfigurableFact[] {
       notes: "Named decks Mel authors; the one marked “Load in game” is the starting deck for every game.",
     },
     {
-      id: "serverIntegrity", surface: "code-constant", label: "Server integrity (Primary / Backup HP)",
+      id: "serverPower", surface: "configure", label: "Server Power (Primary / Backup integrity)",
       default: `${serverMaximums.primary} / ${serverMaximums.backup}`, cohortDefault: `${serverMaximums.primary} / ${serverMaximums.backup}`,
-      notes: "Full HP of both Servers. Not in Configure UI today — change in engine constants. Aggression damage targets this total plus opponent Restores.",
+      notes: "Epoch-owned starting and maximum integrity for both Servers. Apply Epoch also sets it for client and online games.",
+    },
+    {
+      id: "lastCycle", surface: "configure", label: "Last Cycle",
+      default: 16, cohortDefault: 16,
+      notes: "The final Draft completes before game-over scoring. Epoch-owned; Apply Epoch sets it for client and online games. Current design direction is to accelerate the full game to Last Cycle 12.",
     },
     {
       id: "nodeWeights", surface: "code-constant", label: "Initial Circuit probability weights",
@@ -175,7 +196,8 @@ export function systemFacts(document: ContentDocument): SystemFacts {
   }));
   return {
     rules: {
-      format: "Two-player competitive deck-builder. Runtime Mode: three deployment turns per Cycle, then Wave Collapse, then Draft. Up to 16 Cycles.",
+      format: "Two-player competitive deck-builder. Runtime Mode: three deployment turns per Cycle, then Wave Collapse, then Draft. Last Cycle is Epoch-configurable; the current design direction is to accelerate complete games to 12 Cycles.",
+      designIntent: "Tune play, card valuation and pacing for a full scheduled game of 12 Cycles. Treat Server attacks as one route to VP, not the only plan: Power growth, Power auras/multipliers and targeted Power boosts should flip Nodes, win Locations, earn nodeWinVP and secure Circuit eligibility.",
       cycleLoop: "Runtime (turns 1–3) → Wave Collapse (Nodes 1–5, then Effect Bank) → probabilistic Circuit selection → End of Cycle cleanup → Draft → End Draft → New Cycle (Wallet 0, new Locations, start-of-Cycle effects, draw 5).",
       cycles: 16, runtimeTurnsPerCycle: 3, handSize: 5, nodes: 5, maxCardsPerSidePerNode: 4,
       opening: "Extended runtime (default): a shuffled reveal order opens three Nodes on turn 1, four on turn 2, five on turn 3 (turns 2–3 also grant a draw at start). Short Circuit (middleNodesOnly): only Nodes 2–4 are in play; one opens each Runtime turn; Nodes 1 and 5 stay closed. Open Nodes stay playable until Collapse.",
@@ -192,7 +214,7 @@ export function systemFacts(document: ContentDocument): SystemFacts {
       nodeWeights: initialWeights.join(", ") + " assigned by open order",
       collapse: "Resolve Nodes 1→5. At each Node: card onCollapse → recalculate Power → winner/tie → optional nodeWinVP to the controller (ties get 0) → Location Reward. Then Effect Bank onCollapse (oldest first). Then a weight lottery picks a particle Node for the ControlledWeight UI; Circuit eligibility stays Location-lead based.",
       locations: "Each Cycle deals one Location onto each of the 5 Nodes (unless noLocations). Whoever has more Power at a Node when it collapses wins that Location and its collapse effects fire once with the winner as the actor. When nodeWinVP > 0, that controller also earns that many VP (tied Nodes earn none). Location 'Ongoing' effects fire at the start of turns 2 and 3 for whoever leads the Node then; 'when a card is played here' effects fire for that card's owner. Card Ongoing (card.triggers) is separate: reactive rules while a revealed host stays on the board, silenced by Location suppressOngoing or Banishing-style Cycle silence. Text says who benefits: you (the winner), your opponent (the loser), both players, the player with the least VP. A Location that rewards the loser, or hands out Glitch/Crypto-Shyte junk, is worth conceding; one that draws, Drains or pays VP is worth contesting. Locations won also count toward the Circuit Reward. 'read' is the default AI's valuation at Cycle 8.",
-      cardOngoing: "Card Ongoing (triggers) stays live while the host is revealed. Most kinds are stopped when the Location has suppressOngoing or a Cycle silence covers the host: resource-formula when, mirrorCrypto (copy enemy Crypto gains), reflectDrain (percent of enemy Drain returned; reflected Drain does not bounce again), protectPower / protectDestroy (scope: the host only, your cards at its Location, or all your cards), blockPlays (Blockaid: nobody can play cards at the host's Location; moves and placing effects still arrive), multiplyNode (× Power at the host Node), and listenAccess (card-sourced deck/hand access — Crypto-Canary; location sources do not fire). Five listening kinds ignore Silence and suppressOngoing: whenPlayed, powerDoubled, powerTripled, powerLost and powerReached. Self-destroy payoffs (Ghetto Blaster) intentionally enable Ms. Mosquito / Crypto-Echo / Blaster+cat lines.",
+      cardOngoing: "Card Ongoing (triggers) stays live while the host is revealed. Most kinds are stopped when the Location has suppressOngoing or a Cycle silence covers the host: resource-formula when, mirrorCrypto (copy enemy Crypto gains), reflectDrain (percent of enemy Drain returned; reflected Drain does not bounce again), protectPower / protectDestroy (scope: the host only, your cards at its Location, or all your cards), blockPlays (Blockaid: nobody can play cards at the host's Location; moves and placing effects still arrive), multiplyNode (× Power at the host Node), and listenAccess (card-sourced deck/hand access — Crypto-Canary; location sources do not fire). Five listening kinds ignore Silence and suppressOngoing: whenPlayed, powerDoubled, powerTripled, powerLost and powerReached. Self-destroy payoffs (Ghetto Blaster) intentionally enable Ms. Mosquito / Crypto-Echo / Blaster+cat lines. Every card fact includes its structured effects object; that object, not printed prose alone, is the authoritative effects bus.",
       cardIfs: "Card If bus (card.ifs) is parallel to Ongoing. On the card's reveal (or Node Collapse for nodeOutcome), the runtime checks the condition: firstRevealed (turn / Cycle / this Location), lastRevealed this Cycle, twoAtLocation (second matching copy here), enemyPlayedHere, cardPlayedHere (any next reveal here, either side), selfPlayedHere (same-side / this controller’s next play here — e.g. Widow Maker), enemyPlayedHereThisTurn (after this turn’s reveal window: Then if an enemy played here this turn, Else if not — e.g. The Pitt Boss), nodeOutcome (win/lose/tie). Then steps run when it matches; optional Else steps run when it does not (Else is never required — older cards are Then-only). If/Else packages are real effects (Drain, Draw, Crypto, Merge, …): AI valuation must read ifs.then/else, not only onReveal. firstRevealed at a Location wants an empty Node and early deploy; twoAtLocation wants the second copy on the same Node; enemyPlayedHere / cardPlayedHere / selfPlayedHere fire on hosts already revealed when another card lands there; enemyPlayedHereThisTurn resolves once per host per turn after reveals.",
       effectSynergies: "Packages beat solo cards when sequenced: whenPlayed host before matching payoff on the same Node; multiplyNode/aura before stacking Power there; firstRevealed If before other reveals at that Location; Merge If with a second copy on the same Node; Hag → Blaster → Schrödinger Box destroy-when chain; reflect/protect Ongoing before enemy Drain. Draft toward completing packages already in the deck.",
       circuit: "When Configure Circuit rewards is on: whoever won more Locations in the Cycle is eligible for one random Circuit Reward; a Locations-won tie makes both eligible for a normal (non-trailing) Circuit Reward — awardTrailing catch-up rewards are excluded from that draw. When Location counts differ, a reward with awardTrailing goes instead to the trailing player: lower projected score = current VP + unfinished enemy Server damage (share of destruction VP matching health lost); both eligible when level. Catch-up stays in the pool only when Trailing rewards is on and only from Cycle 8 onward; noTrailingRewards strips them always. Configure defaults both Circuit rewards and Trailing rewards off (noCircuitRewards / noTrailingRewards). End-game achievement and Most Circuits VP bonuses are retired.",
@@ -201,7 +223,7 @@ export function systemFacts(document: ContentDocument): SystemFacts {
       zones: "Draw, Hand, Discard, Nodes (board), Effect Bank (duration cards), Trash (shared, recoverable when text allows), Destroyed (permanent — usually no recover). Trash thins without permanent loss; destroy fills Destroyed for non-Runtime cards, trips destroy-when Ongoing (Ms. Mosquito, Crypto-Echo), and end-game Cards Destroyed. Runtime-class cards that are destroyed/trashed leave play without entering those piles, but a destroy still fires anyCardDestroyed — Schrödinger Box cats are Runtime, so Hag→Blaster pays Blaster's then and wakes Mosquito/Echo. End-of-Cycle: remaining hand to Discard; new Cycle draws 5.",
       mods: "Mods attach to host cards (Circuit/collection awards often choose between two hosts, prefer unmodded). Built-ins include double printed effects, Power aura to allies at the Location, and movable-each-turn. Authored mods (Aura Farming, Lefty, etc.) add hooks such as onReveal / recurring. Holograms: a card can create a hologram at the mirrored Node (1↔5, 2↔4; center does nothing); holograms occupy a slot, add Power, cannot be targeted, and clear after that Node's Collapse.",
       vpSources: "Final VP = destruction VP (Server kills) + printed VP on owned cards in active zones (Draw/Hand/Discard/Nodes; Destroyed excluded) + Location/Circuit/effect VP tracked as reward VP. When nodeWinVP > 0, controlling a Node on Collapse (strict Power lead) adds that many location VP; ties award nothing. End-game achievement and Most Circuits bonuses are retired; their counters remain zero-VP standings and season statistics. Market VP is the printed VP on bought VP-category cards.",
-      victory: "Most VP after the Cycle 16 Draft, or when a player loses both Servers (finish current Collapse Node, skip remaining Nodes/Draft). Equal VP is a tie.",
+      victory: "Most VP after the configured Last Cycle Draft (default 16), or when a player loses both Servers (finish current Collapse Node, skip remaining Nodes/Draft). Equal VP is a tie.",
       setup: "Configurable per game — see facts.configurable. Server VP, Node win VP, Most Circuits VP, end-game awards, Circuit/Trailing reward switches, and draftToDrawTop in the game client come from the League epoch last applied with Apply Epoch (content/client-rules.json); players pick Circuit mode and timers (the epoch's Circuit mode only governs League games), plus End-game VP when the epoch allows it. Read those flags before assuming mid-cycle draws or Locations are in play. Crypto is drafted from Hacker/Crypto slots (no shelf). Trailing Circuit Rewards are always in the pool. Cohorts use Configure defaults unless noted in configurable.cohortDefault.",
     },
     configurable: configurableFacts(),
@@ -214,11 +236,11 @@ export function systemFacts(document: ContentDocument): SystemFacts {
       cycleCostGuidance: DRAFT_COST_SUMMARY,
     },
     startingDeck: [...deck].map(([name, count]) => ({ name, count })),
-    // Generated cards are omitted unless a player starts with them (Shyte-Coin is generated content).
-    cards: content.cards.filter(card => !card.generated || content.startingDeck.some(start => (start.definitionId ?? start.id) === (card.definitionId ?? card.id))).map(card => ({
+    // Include generated cards too: agents need to understand cards created by the effects bus even when they are not Draft offers.
+    cards: content.cards.map(card => ({
       id: card.definitionId ?? card.id, name: card.name, pool: pool(card), type: card.type, ...(card.cardClass ? { cardClass: card.cardClass } : {}),
       cost: card.cost, power: card.power ?? 0, ...(card.vp ? { vp: card.vp } : {}), ...(card.cryptoValue !== undefined ? { cryptoValue: card.cryptoValue } : {}),
-      ...(card.duration ? { duration: card.duration } : {}), text: card.effect,
+      ...(card.duration ? { duration: card.duration } : {}), text: card.effect, effects: cardEffectsFact(card),
     })),
     locations: content.locations.map(location => ({ id: location.id, name: location.name, rule: location.rule, read: locationRead(location) })),
     circuitRewards: content.circuitRewards.map(reward => ({ id: reward.id, name: reward.name, text: reward.text ?? reward.name, ...(reward.awardTrailing ? { awardTrailing: true } : {}) })),

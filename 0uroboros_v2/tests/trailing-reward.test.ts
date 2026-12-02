@@ -35,16 +35,16 @@ function cycleEnd(locationWinner: PlayerId, setup: (session: RuntimeSession) => 
 
 describe("projected VP", () => {
   it("credits the share of each standing enemy Server's destruction VP matching the health it has lost", () => {
-    expect(projectedVP(3, { primary: 500, backup: 1500 }, { primary: 8, backup: 16 })).toBe(9);
-    expect(projectedVP(0, { primary: 2000, backup: 1500 })).toBe(0);
-    expect(projectedVP(10, { primary: 0, backup: 750 }, { primary: 8, backup: 16 })).toBe(18);
+    expect(projectedVP(3, { primary: 375, backup: 1000 }, { primary: 8, backup: 16 })).toBe(9);
+    expect(projectedVP(0, { primary: 1500, backup: 1000 })).toBe(0);
+    expect(projectedVP(10, { primary: 0, backup: 500 }, { primary: 8, backup: 16 })).toBe(18);
   });
 
   it("names the player behind, or nobody when level", () => {
-    const full = { primary: 2000, backup: 1500 };
+    const full = { primary: 1500, backup: 1000 };
     expect(trailingPlayer([{ vp: 5, servers: full }, { vp: 4, servers: full }], { primary: 8, backup: 16 })).toBe(1);
-    expect(trailingPlayer([{ vp: 0, servers: full }, { vp: 5, servers: { primary: 500, backup: 1500 } }], { primary: 8, backup: 16 })).toBe(1);
-    expect(trailingPlayer([{ vp: 6, servers: { primary: 500, backup: 1500 } }, { vp: 0, servers: full }], { primary: 8, backup: 16 })).toBeNull();
+    expect(trailingPlayer([{ vp: 0, servers: full }, { vp: 5, servers: { primary: 375, backup: 1000 } }], { primary: 8, backup: 16 })).toBe(1);
+    expect(trailingPlayer([{ vp: 6, servers: { primary: 375, backup: 1000 } }, { vp: 0, servers: full }], { primary: 8, backup: 16 })).toBeNull();
   });
 
   it("sums strict end-game award leads into projected VP per seat", () => {
@@ -71,13 +71,13 @@ describe("Server VP change announcement", () => {
 
 describe("Circuit Rewards awarded to the trailing player", () => {
   it("goes to the trailing player even when the other player won every Location", () => {
-    const session = cycleEnd(0, game => { game.state.players[1].servers = { primary: 500, backup: 1500 }; game.state.players[1].rewardVP = 5; });
+    const session = cycleEnd(0, game => { game.state.players[1].servers = { primary: 375, backup: 1000 }; game.state.players[1].rewardVP = 5; });
     expect(session.state.circuitReward.definition?.awardTrailing).toBe(true);
     expect(session.state.circuitEligible).toEqual([1]);
   });
 
   it("counts Server damage taken against the player who took it", () => {
-    const session = cycleEnd(1, game => { game.state.players[0].rewardVP = 3; game.state.players[0].servers = { primary: 1000, backup: 1500 }; });
+    const session = cycleEnd(1, game => { game.state.players[0].rewardVP = 3; game.state.players[0].servers = { primary: 750, backup: 1000 }; });
     expect(session.state.circuitEligible).toEqual([0]);
   });
 

@@ -14,7 +14,7 @@ const LEARNERS = {
   'dv-8': { key: 'dv8', about: 'A long, thin, draw-heavy economy, Restore for defense, then late heavy VP. Plays you as the Novice opponent and mentors the others; it is not Elo-rated.' },
 } as const;
 type LearnerId = keyof typeof LEARNERS;
-const ORDER: AgentId[] = ['eco-strat', 'strat-g', 't-5', 'vp-dog', 'last-2go', 'dv-8'];
+const ORDER: AgentId[] = ['astra', 'eco-strat', 'strat-g', 't-5', 'vp-dog', 'last-2go', 'dv-8'];
 
 const learnerState = (on: boolean, agent: LearnerStatus) => !on ? 'Off' : agent.state === 'online' ? `${versionLabel(agent.version)}, ${agent.mode === 'llm' ? 'model' : 'heuristic'}` : agent.state;
 const leagueLine = (status: AgentsStatus, agent: string) => {
@@ -65,6 +65,7 @@ function AgentCard({ agent, state, on, master, onToggle, children, extra, about 
 export function LeagueSettingsPanel({ agents }: { agents: AgentsApi }) {
   const { status, error, docs, update } = agents;
   const [reading, setReading] = useState<string | null>(null);
+  const [astraQuestion, setAstraQuestion] = useState('');
   if (!status) return <p className='lc-meta lc-loading'>{error || 'Loading agents'}</p>;
   const { settings, ecoStrat } = status;
   const master = settings.agentsEnabled;
@@ -72,15 +73,44 @@ export function LeagueSettingsPanel({ agents }: { agents: AgentsApi }) {
   const reader = (agent: AgentId) => {
     const own = docs.filter(doc => doc.agent === agent);
     const latest = own.find(doc => doc.id.startsWith('eco-strat-report-'));
+    const astraLatest = own.find(doc => doc.id.startsWith('astra-report-'));
     const main = own.find(doc => !doc.id.startsWith('eco-strat-report-'));
     return <div className='lc-actions' role='group' aria-label={`${AGENT_NAMES[agent]} outputs`}>
       <button type='button' className='lc-button' disabled={!main} onClick={() => main && setReading(main.id)}>{agent === 'eco-strat' ? 'Read journal' : 'Read notebook'}</button>
       {agent === 'eco-strat' && <button type='button' className='lc-button' disabled={!latest} onClick={() => latest && setReading(latest.id)}>Read latest report</button>}
+      {agent === 'astra' && <button type='button' className='lc-button' disabled={!astraLatest} onClick={() => astraLatest && setReading(astraLatest.id)}>Read latest report</button>}
       {agent !== 'eco-strat' && <PublishControl agent={agent}/>}
     </div>;
   };
 
   const card = (agent: AgentId) => {
+    if (agent === 'astra') return <AgentCard key={agent} agent={agent} master={master} on={settings.astra.enabled}
+      state={!status.effective.astra ? 'Off' : `${status.astra.state}, ${status.astra.model}`}
+      onToggle={enabled => void update({ astra: { enabled } })}
+      about='Inspects authoritative rules, complete card effect buses, Draft bands, Epoch metrics and anonymized human matchups. Study rollouts pass through a validated, versioned Epoch gate.'
+      extra={<>
+        <div className='lc-actions'>
+          <button type='button' className='lc-button' disabled={!status.effective.astra || status.astra.running || !status.astra.modelConfigured} onClick={() => void agents.assessAstra()}>Run holistic assessment</button>
+          {!status.astraStudy || ['complete','cancelled','failed'].includes(status.astraStudy.status)
+            ? <button type='button' className='lc-button' disabled={!status.effective.astra || status.astra.running} onClick={() => void agents.startAstraStudy()}>Start human play study</button>
+            : <button type='button' className='lc-button' disabled={status.astraStudy.status === 'analyzing' || status.astraStudy.status === 'applying'} onClick={() => void agents.cancelAstraStudy()}>Cancel study</button>}
+          {status.astraStudy?.status==='failed'&&status.astraStudy.reportId&&<button type='button' className='lc-button' onClick={() => void agents.retryAstraRollout()}>Retry guarded rollout</button>}
+          {reader(agent)}
+        </div>
+        {status.astraStudy&&<div className='lc-meta' role='status'>
+          <strong>Human study: {status.astraStudy.status}</strong>
+          <p>Aggressive {status.astraStudy.progress.aggressive}/{status.astraStudy.target.aggressive} · Balanced {status.astraStudy.progress.balanced}/{status.astraStudy.target.balanced}</p>
+          {status.astraStudy.next&&<p>Next: Game {status.astraStudy.next.slot}/{status.astraStudy.target.total}, {status.astraStudy.next.arm} seed {status.astraStudy.next.seedLabel} versus Strat-G. Start a normal AI game; the opponent and paired hidden seed will be assigned automatically.</p>}
+          {status.astraStudy.rollout?.epochId&&<p>Ready: Epoch {status.astraStudy.rollout.epochId} with calibrated agents and the Astra three-act Draft policy.</p>}
+          {status.astraStudy.error&&<p className='lc-error'>{status.astraStudy.error}</p>}
+        </div>}
+        <label className='agent-astra-followup'>
+          <span>Follow-up question</span>
+          <textarea rows={3} maxLength={4000} value={astraQuestion} disabled={status.astra.running} placeholder='Ask Astra to examine a formula, card family, or measured outcome' onChange={event => setAstraQuestion(event.target.value)}/>
+        </label>
+        <button type='button' className='lc-button' disabled={!status.effective.astra || status.astra.running || !astraQuestion.trim()} onClick={() => { void agents.askAstra(astraQuestion); setAstraQuestion(''); }}>Ask Astra</button>
+        {status.astra.lastError && <p className='lc-error'>{status.astra.lastError}</p>}
+      </>}/>;
     if (agent === 'eco-strat') return <AgentCard key={agent} agent={agent} master={master} on={settings.ecoStrat.enabled}
       state={status.effective.ecoStrat ? `${ecoStrat.state}, ${ecoStrat.gamesObserved.currentBuild} games on this build` : 'Off'}
       onToggle={enabled => void update({ ecoStrat: { enabled } })}

@@ -235,7 +235,7 @@ describe("Eco-Strat isolation", () => {
       expect(markdown.indexOf("<!-- tab: Findings -->")).toBeLessThan(markdown.indexOf("<!-- tab: Point of view -->"));
       expect(markdown).toMatch(/\| Damage vs healing \|/);
       expect(markdown).toMatch(/### Your design goals[\s\S]*\*\*Close \(<12 VP\), mid \(12–21\), blowout \(>21\)\.\*\*/);
-      expect(markdown).toMatch(/\*\*Pure aggression destroys both Servers by Cycles 10–13 in about 83% of games\.\*\* No league games with the pure aggression deck/);
+      expect(markdown).toMatch(/\*\*Pure aggression destroys both Servers by Cycles 9–12 in about 83% of games\.\*\* No league games with the pure aggression deck/);
       expect(markdown).toMatch(/\| Close vs blowout \|/);
       expect(markdown).toMatch(/No model was available/);
       expect(markdown).toMatch(/### Neglected cards: the card, or the game\?/);
@@ -281,7 +281,7 @@ describe("Eco-Strat isolation", () => {
       await eco.observe(sealEvidence(evidence(52, { id: "league-b", source: "league", seats: ["strat-g", "t-5"] })));
       const report = await eco.report("manual");
       const markdown = await readFile(join(root, "ai-agents/eco-strat", report!.markdown), "utf8");
-      expect(markdown).toMatch(/\*\*Pure aggression destroys both Servers by Cycles 10–13 in about 83% of games\.\*\* The pure aggression deck destroyed both Servers in \d of 2 games.* reached 3,000 \(both Servers' full integrity on this build\) in \d games/);
+      expect(markdown).toMatch(/\*\*Pure aggression destroys both Servers by Cycles 9–12 in about 83% of games\.\*\* The pure aggression deck destroyed both Servers in \d of 2 games.* reached 3,000 \(both Servers' full integrity on this build\) in \d games/);
       expect(markdown).toMatch(/\*\*Pure economy may stall or variably outscore aggression\.\*\* Pure economy averaged [\d.]+ market VP/);
       expect(markdown).toMatch(/The balanced deck went \d–\d(–\d)? against pure aggression and no games against pure economy/);
       expect(markdown).toMatch(/End-game and achievement VP awards are retired/);
@@ -470,7 +470,7 @@ describe("agent settings", () => {
   });
 
   it("keeps test-game settings in range and guards the test-game routes", async () => {
-    expect(sanitizeSettings({ league: { rounds: 50, seedsPerBlock: 0, ecoObserves: "no" } }).league).toEqual({ rounds: 5, seedsPerBlock: 2, ecoObserves: true, learning: true });
+    expect(sanitizeSettings({ league: { rounds: 50, seedsPerBlock: 0, ecoObserves: "no" } }).league).toEqual({ rounds: 20, seedsPerBlock: 2, ecoObserves: true, learning: true });
     expect(sanitizeSettings({})).toMatchObject({ t5: { enabled: true }, dv8: { enabled: true }, vpDog: { enabled: true }, last2go: { enabled: true }, league: { rounds: 3, seedsPerBlock: 4, ecoObserves: true } });
     const root = await project();
     try {

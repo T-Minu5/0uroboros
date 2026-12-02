@@ -131,12 +131,28 @@ describe("setup and look defaults", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("keeps game options through a save; Draft Crypto shelf is not a Configure field", () => {
-    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 0, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 } });
+    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 0, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 }, serverPower: { primary: 1500, backup: 1000 }, lastCycle: 16 });
     expect(sanitizeGameSetup({ noLocations: true, noTrailingRewards: true, midCycleDraw: false, draftCrypto: true, middleNodesOnly: true, noActions: true, mostCircuitsBonusVP: 0, nodeWinVP: 0 })).toMatchObject({ noLocations: true, middleNodesOnly: true, circuitRewards: false, trailingRewards: false, mostCircuitsBonusVP: 0, nodeWinVP: 0 });
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noTrailingRewards");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noCircuitRewards");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("draftCrypto");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("tenCardDraft");
+  });
+
+  it("applies Epoch Server Power and Last Cycle without saving them as player preferences", () => {
+    const setup = withClientRules(sanitizeGameSetup(null), {
+      appliedAt: "2026-01-01T00:00:00.000Z",
+      epochId: 99,
+      rules: {
+        ...(clientRules as ClientRulesFile).rules!,
+        serverPower: { primary: 2500, backup: 750 },
+        lastCycle: 12,
+      },
+    });
+    expect(setup).toMatchObject({ serverPower: { primary: 2500, backup: 750 }, lastCycle: 12 });
+    saveGameSetup(setup);
+    expect(JSON.parse(store.get("ouroboros.gameSetup")!)).not.toHaveProperty("serverPower");
+    expect(JSON.parse(store.get("ouroboros.gameSetup")!)).not.toHaveProperty("lastCycle");
   });
 
   it("saves only the player's Circuit mode and timers; VP comes from the applied epoch", () => {

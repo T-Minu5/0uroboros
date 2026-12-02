@@ -1,4 +1,4 @@
-import { DRAFT_AVOID_ROUNDS, EVALUATION_ALL_CARDS, createStrategicMarket, draftOffer, DRAFT_SLOTS_TEN, type MarketPile } from "./evaluationMarket";
+import { DEFAULT_DRAFT_POLICY_ID, DRAFT_AVOID_ROUNDS, EVALUATION_ALL_CARDS, createStrategicMarket, draftOffer, draftSlots, type DraftPolicyId, type MarketPile } from "./evaluationMarket";
 import {
   describeConditionPredicate, meetsLocationCondition, revealedHere, type LocationCondition,
 } from "./locationConditions";
@@ -27,7 +27,7 @@ import { DECK_ENDS, filterClasses, isBuiltinModifier, isStep, type ActionId, typ
 import { isUnsilenceableWhenTrigger, MULTIPLY_MAX, MULTIPLY_MIN, REFLECT_PERCENTS, type CardTrigger, type ListenWhose, type TriggerEvent } from "./effects/triggers";
 import type { CardIf } from "./effects/cardIfs";
 import { formatAmount, transferFlow, transferText } from "./transferText";
-import { comboValue, cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, handValue, JUNK_KEEP_VALUE, keepValue, locationStakes, optionValue, planDraft, playsEarly, strategyPhase, thinningPicks, type StrategyContext, type StrategyProfile } from "./ai/strategy";
+import { comboValue, cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, handValue, HARDEST_SKILL, JUNK_KEEP_VALUE, keepValue, lanePowerSwing, locationStakes, optionValue, planDraft, playsEarly, sanitizeSkillPolicy, skillChoiceIndex, strategyPhase, thinningPicks, type SkillPolicy, type StrategyContext, type StrategyProfile } from "./ai/strategy";
 import { TelemetryCollector, type GameTelemetry } from "./ai/telemetry";
 
 export type SessionPhase = "runtime" | "reveal" | "collapse" | "draft" | "gameover";
@@ -68,6 +68,10 @@ export type SessionConfig = {
   random: RandomSource;
   /** VP for destroying an enemy Primary / Backup Server. Defaults to `defaultServerVP`. */
   serverVP?: Servers;
+  /** Starting and maximum integrity for each Server. Defaults to `serverMaximums`. */
+  serverPower?: Servers;
+  /** Final Cycle; its Draft completes before the game ends. Defaults to 16. */
+  lastCycle?: number;
   // An explicit development fixture, never described as the canonical full market.
   practiceMarket?: Card[];
   locations?: LocationDefinition[];
@@ -75,6 +79,15 @@ export type SessionConfig = {
   strategy?: StrategyProfile;
   /** Per-seat overrides for self-play experiments; seats without one play `strategy`. */
   seatStrategies?: Partial<Record<PlayerId, StrategyProfile>>;
+  /** Decision precision is orthogonal to strategy identity. */
+  skill?: SkillPolicy;
+  seatSkills?: Partial<Record<PlayerId, SkillPolicy>>;
+  /** Separate RNG stream: skill variation must never perturb cards, board, Draft or effects. */
+  skillRandom?: RandomSource;
+  /** Separate Draft-offer RNG stream so policy comparisons preserve all non-Draft randomness. */
+  draftRandom?: RandomSource;
+  /** Immutable Draft offer policy. Legacy callers use classic-v1. */
+  draftPolicy?: DraftPolicyId;
   /** The Strat-G experiment `strategy` belongs to, echoed in the match report; null for its current best profile. */
   strategyExperiment?: string | null;
   /** Seats played by the AI; every other seat is human. Defaults to [1]; `[]` seats two humans. */
@@ -210,7 +223,7 @@ export type EndGameStanding = {
   leader: PlayerId | null;
 };
 export type PurchaseRecord = {
-  cycle: number; owner: PlayerId; definitionId: string; name: string; category: MarketPile["category"]; cost: number;
+  cycle: number; owner: PlayerId; instanceId?: string; definitionId: string; name: string; category: MarketPile["category"]; cost: number;
   /** Printed Victory Points on the bought card (0 for non-VP cards). */
   vp?: number;
 };
@@ -238,10 +251,18 @@ export type DecisionRecord =
       offered?: { id: string; score: number | null }[] }
   | { kind: "draft-end"; cycle: number; owner: PlayerId; walletLeft: number; phase: string }
   | { kind: "circuit"; cycle: number; owner: PlayerId; rewardId: string; name: string }
-  | { kind: "choice"; cycle: number; turn: number; owner: PlayerId; source: string; prompt: string; picked: string[]; method: "strategy" | "random" };
+  | { kind: "choice"; cycle: number; turn: number; owner: PlayerId; source: string; prompt: string; picked: string[]; method: "strategy" | "random" }
+  | { kind: "human-deploy"; cycle: number; turn: number; owner: PlayerId; card: string; definitionId: string; node: number; legalNodes: number[] }
+  | { kind: "human-draft"; cycle: number; owner: PlayerId; wallet: number; bought: string; definitionId: string; cost: number; offers: { id: string; name: string; cost: number; stock: number; affordable: boolean }[]; affordable: { id: string; name: string; cost: number }[] }
+  | { kind: "human-draft-end"; cycle: number; owner: PlayerId; walletLeft: number; reason: "pass" | "timeout"; offers: { id: string; name: string; cost: number; stock: number; affordable: boolean }[] }
+  | { kind: "human-choice"; cycle: number; turn: number; owner: PlayerId; prompt: string; picked: string[]; options: string[] }
+  | { kind: "human-undo"; cycle: number; turn: number; owner: PlayerId; scope: "last" | "all" | "turn" | "draft" };
 /** Everything the strategist needs to learn from a session; the local deck is only revealed after the fact. */
 export type MatchReport = {
   strategyVersion: number; strategyExperiment?: string | null; cycle: number; phase: SessionPhase; winner: PlayerId | null; endedReason: string | null;
+  draftPolicy?: DraftPolicyId;
+  /** Rules that define full Server integrity and a complete scheduled game. Absent on older reports. */
+  serverPower?: Servers; lastCycle?: number;
   finalVP: [number, number]; servers: [number, number];
   /** End-of-game VP by source per seat (destruction vs card/market vs location/circuit/effect). Absent on older reports. */
   finalScore?: [ScoreBreakdown, ScoreBreakdown];
@@ -393,6 +414,10 @@ export type SessionView = Omit<SessionState, "players" | "nodes" | "nodeOrder"> 
   deck: Card[];
   /** VP for destroying each Server in this game. */
   serverVP: Servers;
+  /** Starting and maximum integrity for each Server in this game. */
+  serverPower: Servers;
+  /** Final scheduled Cycle. */
+  lastCycle: number;
   /** Nodes where a revealed Blockaid stops both seats playing cards; moves still arrive. */
   playBlockedNodes: number[];
   /** Revealed board cards that have an Ongoing which is currently silenced (Silence effect or a suppressing Location). */
@@ -638,6 +663,7 @@ export class RuntimeSession {
   private bankResolvedCycle = 0;
   private decisions: DecisionRecord[] = [];
   private telemetry: TelemetryCollector;
+  private skillState = 0x9e3779b9;
   /** Location condition awards this Cycle: `node:conditionId:owner`. */
   private awardedLocationConditions = new Set<string>();
   /** Location event awards: `node:eventId:owner:cycle|turn`. */
@@ -666,10 +692,14 @@ export class RuntimeSession {
   constructor(config: SessionConfig) {
     if (typeof config.carryover !== "boolean" || !["higher", "lower"].includes(config.priorityPreference)) throw new Error("Explicit Action carryover and priority policy are required.");
     if (config.practiceMarket?.some(card => !starterEffects[card.name])) throw new Error("Practice market only supports the canonical starter cards.");
-    this.config = { ...config, content: config.content ? structuredClone(config.content) : undefined };
+    const serverPower = { ...(config.serverPower ?? serverMaximums) };
+    const lastCycle = config.lastCycle ?? 16;
+    if (Object.values(serverPower).some(value => !Number.isInteger(value) || value <= 0)) throw new Error("Server Power must use positive integers.");
+    if (!Number.isInteger(lastCycle) || lastCycle <= 0) throw new Error("Last Cycle must be a positive integer.");
+    this.config = { ...config, serverPower, lastCycle, content: config.content ? structuredClone(config.content) : undefined };
     const deck = this.config.content?.startingDeck ?? expandDeck(DEFAULT_STARTING_DECK, EVALUATION_ALL_CARDS);
     const opening = mirroredOpening(config.random, deck);
-    const player = (owner: PlayerId): PlayerState => ({ ...opening[owner], destroyed: [], bank: [], wallet: 0, servers: { ...serverMaximums }, destructionVP: 0, rewardVP: 0, totalVP: 0, moved: 0 });
+    const player = (owner: PlayerId): PlayerState => ({ ...opening[owner], destroyed: [], bank: [], wallet: 0, servers: { ...serverPower }, destructionVP: 0, rewardVP: 0, totalVP: 0, moved: 0 });
     this.state = {
       phase: "runtime", turn: 1, cycle: 1, priority: config.random() < 0.5 ? 0 : 1,
       players: [player(0), player(1)],
@@ -695,6 +725,14 @@ export class RuntimeSession {
   private get humanSeats(): PlayerId[] { return ([0, 1] as PlayerId[]).filter(seat => !this.aiSeats.includes(seat)); }
   private now(): number { return this.config.now?.() ?? Date.now(); }
   private assertHuman(owner: PlayerId) { if (this.aiSeats.includes(owner)) throw new Error("That seat is played by the AI."); }
+  private skillOf(owner: PlayerId): SkillPolicy {
+    return sanitizeSkillPolicy(this.config.seatSkills?.[owner] ?? this.config.skill ?? HARDEST_SKILL);
+  }
+  private skillRandom(): number {
+    if (this.config.skillRandom) return this.config.skillRandom();
+    this.skillState = (Math.imul(this.skillState, 1664525) + 1013904223) >>> 0;
+    return this.skillState / 0x100000000;
+  }
 
   // Log narration. Unnamed, texts speak to seat 0 as the solo client always has; named, they use the names.
   /** The seat as a sentence subject: "You", "Opponent" or its name. */
@@ -724,6 +762,27 @@ export class RuntimeSession {
   private recordDecision(decision: DecisionRecord) {
     if (this.config.recordDecisions === false || this.decisions.length >= 3000) return;
     this.decisions.push(decision);
+  }
+
+  /** Draw through one instrumented path so acquired-card latency is instance-accurate. */
+  private drawFor(owner: PlayerId, count: number): number {
+    const player = this.state.players[owner];
+    const before = new Set(player.hand.map(card => card.id));
+    const reshuffles = player.draw.length < count && player.discard.length > 0;
+    Object.assign(player, drawCards(player, count, this.config.random));
+    if (reshuffles) this.telemetry.noteReshuffle(owner);
+    const drawn = player.hand.filter(card => !before.has(card.id));
+    for (const card of drawn) this.telemetry.noteDraw(card.id);
+    return drawn.length;
+  }
+
+  private draftOffersFor(owner: PlayerId) {
+    const wallet = this.state.players[owner].wallet;
+    return this.state.market.map(item => {
+      const stock = item.remaining ? item.remaining[owner] : item.supply;
+      const cost = Math.max(0, item.card.cost);
+      return { id: item.card.definitionId ?? item.card.id, name: item.card.name, cost, stock, affordable: stock > 0 && cost <= wallet };
+    });
   }
 
   private openingSchedule(): OpeningSchedule {
@@ -829,6 +888,8 @@ export class RuntimeSession {
       ? this.state.nodes.flatMap(node => node.cards[me]).filter(placement => this.canActivate(placement, me)).map(placement => placement.card.id)
       : [];
     const view = {...snapshot, seat: 0 as PlayerId, finalScore: this.state.phase === "gameover" ? [this.scoreBreakdown(0), this.scoreBreakdown(1)] : null, openNodes: this.openNodes(), playableNodes: [...this.playableNodeList()], canUndoPlanning: this.state.phase === "runtime" && !this.queue.length && !this.state.turnReady[me] && !!planning, planningCardIds: planning ? this.state.nodes.flatMap(node => node.cards[me]).filter(card => card.order > planning.order).map(card => card.card.id) : [], movableCardIds, moveDestinations, serverVP: { ...(this.config.serverVP ?? defaultServerVP) }, playBlockedNodes: [0, 1, 2, 3, 4].filter(node => this.playsBlocked(node)), silencedCardIds: this.silencedCardIds(), activatedCardIds: [...this.activatedCardIds], activatableCardIds, deck: structuredClone(this.activeCards(me).map(card => this.shownCard(card))).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)), endGameStandings: this.endGameStandings()} as unknown as SessionView;
+    view.serverPower = { ...(this.config.serverPower ?? serverMaximums) };
+    view.lastCycle = this.config.lastCycle ?? 16;
     if (!this.state.circuitEligible.includes(me)) view.circuitReward.definition = null;
     view.players.forEach((player,owner)=>player.bank.forEach((entry,index)=>{const timer=this.runtimeTimers.get(entry.card.id);if(timer&&Number.isFinite(this.timerUntil(timer)))entry.remainingTurns=Math.max(0,this.timerUntil(timer)-timer.age);entry.effectsLeft=this.bankEffectsLeft(this.state.players[owner].bank[index]);}));
     const hidden = (_card: Card, index: number) => ({ id: `hidden-${index}`, hidden: true as const });
@@ -1192,6 +1253,11 @@ export class RuntimeSession {
     if (this.state.phase !== "runtime" || this.queue.length) throw new Error("Deployment is only available during Runtime.");
     this.assertHuman(owner);
     if (this.state.turnReady[owner]) throw new Error("This seat has committed its turn.");
+    const card = this.state.players[owner].hand.find(item => item.id === cardId);
+    if (card) {
+      const legalNodes = this.openNodes().filter(candidate => !canDeploy(card, this.state.turn, candidate, this.occupancy(candidate, owner), this.playableNodeList()) && !this.playsBlocked(candidate));
+      this.recordDecision({ kind: "human-deploy", cycle: this.state.cycle, turn: this.state.turn, owner, card: card.name, definitionId: card.definitionId ?? card.id, node, legalNodes });
+    }
     const step = this.takePlanningSnapshot(owner);
     const snapshot = this.planningSnapshot[owner] ?? step;
     const event = this.place(owner, cardId, node);
@@ -1296,6 +1362,7 @@ export class RuntimeSession {
     this.planningSnapshot[owner] = null;
     this.planningSteps[owner] = [];
     this.recalculate();
+    this.recordDecision({ kind: "human-undo", cycle: this.state.cycle, turn: this.state.turn, owner, scope: "all" });
     return this.event("turn", "All planning actions undone. Moved cards return, and hand order is restored.", {owner});
   }
 
@@ -1307,6 +1374,7 @@ export class RuntimeSession {
     this.restorePlanning(owner, step);
     if (!this.planningSteps[owner].length) this.planningSnapshot[owner] = null;
     this.recalculate();
+    this.recordDecision({ kind: "human-undo", cycle: this.state.cycle, turn: this.state.turn, owner, scope: "last" });
     return this.event("turn", "Last planning action undone.", {owner});
   }
 
@@ -1401,13 +1469,14 @@ export class RuntimeSession {
   /** Only the owner's own cards and the public scoreboard; the local hand and draw order stay hidden. */
   private strategyContext(owner: PlayerId = 1): StrategyContext {
     const own = this.state.players[owner], enemy = this.state.players[1 - owner];
-    const max = serverMaximums.primary + serverMaximums.backup;
+    const configuredPower = this.config.serverPower ?? serverMaximums;
+    const max = configuredPower.primary + configuredPower.backup;
     const enemySeat = (1 - owner) as PlayerId;
     const opponentBoughtIds = this.purchases
       .filter(purchase => purchase.cycle === this.state.cycle && purchase.owner === enemySeat)
       .map(purchase => purchase.definitionId);
     return {
-      cycle: this.state.cycle, finalCycle: 16,
+      cycle: this.state.cycle, finalCycle: this.config.lastCycle ?? 16,
       owned: [...own.draw, ...own.hand, ...own.discard, ...this.ownedBankCards(owner)],
       ownServers: own.servers.primary + own.servers.backup, ownServersMax: max,
       enemyServers: enemy.servers.primary + enemy.servers.backup, enemyServersMax: max,
@@ -1451,7 +1520,7 @@ export class RuntimeSession {
         // Only the seat's own identities and the other seat's publicly revealed Power are used.
         const own = state.cards[owner].reduce((sum, placement) => sum + this.cardPower(placement, false), 0);
         const visibleEnemy = majorityBias ? this.visibleEnemyPower(node, enemy) : state.powers[enemy];
-        const after = own + this.printedPower(card);
+        const after = own + lanePowerSwing(card, state.cards[owner].map(placement => placement.card), own);
         const flips = own <= visibleEnemy && after > visibleEnemy, ties = own <= visibleEnemy && after === visibleEnemy;
         const outcome = flips ? 3 : ties ? 1.5 : own < visibleEnemy ? .7 : .25;
         // How much this card moves the chance of holding the Node when its Location fires.
@@ -1481,7 +1550,10 @@ export class RuntimeSession {
       const candidates = selective && !playsEarly(card) ? open.filter(node => reads.get(node)!.takesLane) : open;
       candidates.sort((a, b) => this.config.strategicMarket ? reads.get(b)!.score - reads.get(a)!.score || a - b : this.state.nodes[a].cards[owner].length - this.state.nodes[b].cards[owner].length || a - b);
       if (!candidates.length) continue;
-      const node = candidates[0];
+      const choice = this.config.strategicMarket
+        ? skillChoiceIndex(candidates.map(candidate => reads.get(candidate)!.score), this.skillOf(owner), () => this.skillRandom())
+        : 0;
+      const node = candidates[choice] ?? candidates[0];
       this.recordDecision({ kind: "deploy", cycle: this.state.cycle, turn: this.state.turn, owner, card: card.name, definitionId: card.definitionId ?? card.id, node, location: this.state.nodes[node].location?.name ?? null, priority: Math.round(priority.get(card.id)! * 100) / 100, nodeScore: Math.round(reads.get(node)!.score * 100) / 100, locationStake: stakes.get(node)?.stake ?? null, options: candidates.length });
       this.place(owner, card.id, node);
     }
@@ -1533,8 +1605,7 @@ export class RuntimeSession {
             this.queue.push(() => {
               const player = this.state.players[owner];
               const before = player.hand.length;
-              Object.assign(player, drawCards(player, 1, this.config.random));
-              const drawn = player.hand.length - before;
+              const drawn = this.drawFor(owner, 1);
               return this.event("draw", `${this.say(owner, "You draw", "draws")} ${drawn} for Runtime turn ${turn}.`, {
                 owner, targetOwner: owner, target: "hand", amount: drawn, before, after: player.hand.length,
               });
@@ -1571,6 +1642,7 @@ export class RuntimeSession {
   undoEndTurn(owner: PlayerId = 0): RuntimeEvent {
     if (this.state.phase !== "runtime" || this.queue.length || !this.state.turnReady[owner]) throw new Error("This seat has not committed a turn to take back.");
     this.state.turnReady[owner] = false;
+    this.recordDecision({ kind: "human-undo", cycle: this.state.cycle, turn: this.state.turn, owner, scope: "turn" });
     return this.event("turn", `${this.say(owner, "You resume", "resumes")} planning.`, { owner });
   }
 
@@ -1585,6 +1657,7 @@ export class RuntimeSession {
       const isLastInWindow = index === ordered.length - 1;
       this.queue.push(() => {
         placement.revealed = true;
+        this.telemetry.notePlay(placement.card.id);
         placement.revealSequence = ++this.revealCounter;
         this.revealCountCycle++;
         this.revealCountTurn++;
@@ -1614,6 +1687,7 @@ export class RuntimeSession {
       if(runtimeOpening)this.queue.push(()=>{
         const timer=this.runtimeTimers.get(placement.card.id);
         const effects=timer?this.scheduledEffects(timer,"start"):[];
+        if (timer && effects.length) this.telemetry.noteTrigger(`${placement.card.definitionId ?? placement.card.id}:duration:start`, true);
         if(timer)timer.firedSlot=timer.age*2;
         if(!effects.length)return this.event("bank",`${placement.card.name}: no opening Runtime effects.`);
         this.queue.unshift(...effects.slice(1).map(effect=>()=>effect.action==="morph"?this.resolveMorph(placement,effect,true):this.resolveStep(ctx,effect)));
@@ -1634,19 +1708,21 @@ export class RuntimeSession {
     const fire = (ctxLocal: typeof ctx, steps: readonly EffectStep[] | undefined) => {
       for (const step of steps ?? []) callbacks.push(() => this.resolveStep(ctxLocal, step));
     };
-    const branch = (ctxLocal: typeof ctx, matched: boolean, rule: { then: readonly EffectStep[]; else?: readonly EffectStep[] }) => {
+    const branch = (ctxLocal: typeof ctx, matched: boolean, rule: { then: readonly EffectStep[]; else?: readonly EffectStep[] }, key: string) => {
+      this.telemetry.noteTrigger(key, matched);
       fire(ctxLocal, matched ? rule.then : rule.else);
     };
-    for (const rule of rules) {
+    for (const [ruleIndex, rule] of rules.entries()) {
+      const key = `${placement.card.definitionId ?? placement.card.id}:if:${rule.kind}:${ruleIndex}`;
       if (rule.kind === "firstRevealed") {
         const count = rule.scope === "turn" ? this.revealCountTurn
           : rule.scope === "cycle" ? this.revealCountCycle
           : this.revealCountNodeCycle[placement.node] ?? 0;
-        branch(ctx, count === 1, rule);
+        branch(ctx, count === 1, rule, key);
       } else if (rule.kind === "lastRevealed") {
-        branch(ctx, !!(lastInWindow && this.state.turn >= 3), rule);
+        branch(ctx, !!(lastInWindow && this.state.turn >= 3), rule, key);
       } else if (rule.kind === "twoAtLocation") {
-        branch(ctx, this.matchingRevealedAtNode(placement, rule) === 2, rule);
+        branch(ctx, this.matchingRevealedAtNode(placement, rule) === 2, rule, key);
       }
     }
     // Hosts already on the board: enemyPlayedHere / cardPlayedHere / selfPlayedHere.
@@ -1654,14 +1730,14 @@ export class RuntimeSession {
     // or both would Merge each other and vanish.
     for (const host of this.state.nodes[placement.node]?.cards.flat() ?? []) {
       if (host.card.id === placement.card.id || !host.revealed) continue;
-      for (const rule of host.card.ifs ?? []) {
+      for (const [ruleIndex, rule] of (host.card.ifs ?? []).entries()) {
         if (rule.kind !== "enemyPlayedHere" && rule.kind !== "cardPlayedHere" && rule.kind !== "selfPlayedHere") continue;
         const hostCtx = { ...this.cardContext(host), triggerPlacement: placement };
         const sideOk = rule.kind === "cardPlayedHere" ? true
           : rule.kind === "selfPlayedHere" ? placement.owner === host.owner
             : placement.owner !== host.owner;
         const matched = sideOk && this.matchesIfIdentity(placement.card, rule.match);
-        branch(hostCtx, matched, rule);
+        branch(hostCtx, matched, rule, `${host.card.definitionId ?? host.card.id}:if:${rule.kind}:${ruleIndex}`);
       }
     }
     if (callbacks.length) this.queue.unshift(...callbacks);
@@ -1880,6 +1956,7 @@ export class RuntimeSession {
       if(timer.cycleBound&&(timing==="start"?!advance||this.state.turn!==1:this.state.turn!==3))continue;
       if(advance)timer.age++;
       const effects=this.scheduledEffects(timer,timing);
+      if (effects.length) this.telemetry.noteTrigger(`${placement.card.definitionId ?? placement.card.id}:duration:${timing}`, true);
       timer.firedSlot=timer.age*2+(timing==="end"?1:0);
       callbacks.push(...effects.map(effect=>()=>this.resolveScheduledEffect(placement,effect,timing)));
     }
@@ -2012,6 +2089,10 @@ export class RuntimeSession {
     } else if (choice.select) {
       if (ids.length < choice.select.min || ids.length > choice.select.max) throw new Error(`Choose ${choice.select.min === choice.select.max ? choice.select.min : `${choice.select.min}–${choice.select.max}`} options.`);
     } else if (ids.length !== 1) throw new Error("Choose one option.");
+    if (!this.aiSeats.includes(owner)) this.recordDecision({
+      kind: "human-choice", cycle: this.state.cycle, turn: this.state.turn, owner, prompt: choice.prompt,
+      picked: chosen.map(option => option!.label), options: choice.options.filter(option => !option.disabled).map(option => option.label),
+    });
     const resolve = this.choiceResolver;
     this.state.choice = null; this.choiceResolver = null;
     const event = resolve(ids);
@@ -2044,8 +2125,9 @@ export class RuntimeSession {
     const current=deployed?.card??banked!.card;
     // Evolve (sequential): remember the recipe on this physical card and advance at cleanup after a play.
     // Generator first play (current definition is not yet a form): transform immediately and run the form's On Reveal
-    // so Entropic Infantry becomes Alpha on first reveal with Alpha's choice. Mark evolvedThisCycle so cleanup
-    // does not advance again the same Cycle. Later plays of a form (or any remorph) defer until cleanup via
+    // so Entropic Infantry becomes Alpha on first reveal with Alpha's choice. Cycling recipes then advance
+    // Alpha → Bravo at cleanup because that first Alpha use counts as a play. Non-cycling generators hold
+    // their newly entered form until a later play. Later plays of a form defer until cleanup via
     // morphRecipes + playedThisCycle. Runtime/scheduled morphs (nextTurn) and Collapse still advance immediately.
     if(selection==="sequential"){
       this.morphRecipes.set(id,{formIds:[...formIds],...(effect.cycleForms?{cycleForms:true}:{})});
@@ -2069,10 +2151,11 @@ export class RuntimeSession {
         });
       }
       // First transform from a generator runs form On Reveal; subsequent/scheduled evolves do not.
-      // evolvedThisCycle blocks a second advance at same-Cycle cleanup (stay on the form just entered).
+      // Non-cycling generators hold the form just entered. cycleForms recipes advance after every use,
+      // including Entropic Infantry's first Alpha use.
       const runFormReveal=!alreadyForm;
       const event=this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,undefined,nextTurn,runFormReveal);
-      this.evolvedThisCycle.add(id);
+      if(!effect.cycleForms)this.evolvedThisCycle.add(id);
       return event;
     }
     return this.applyMorphTransform(placement,deployed,banked,formIds,selection,effect.cycleForms,effect.resetAfterCycle,nextTurn,true);
@@ -2551,8 +2634,7 @@ export class RuntimeSession {
     switch (step.action) {
       case "draw": {
         const before = credited.hand.length;
-        Object.assign(credited, drawCards(credited, amount, this.config.random));
-        const drawn = credited.hand.length - before;
+        const drawn = this.drawFor(recipient, amount);
         if (drawn > 0) this.emitCardTriggers("enemyDraws", { actor: recipient, amount: drawn, ...(ctx.scope === "card" ? { source: card } : {}), sourcePlacement: this.triggerSource(ctx.source).triggerPlacement });
         return this.event("draw", `${card.name}: draw ${drawn}.`, { ...base, amount: drawn, before, after: credited.hand.length, target: "hand" });
       }
@@ -2582,9 +2664,10 @@ export class RuntimeSession {
 
   private applyTargetedServerEffect(servers: Servers, kind: "drain" | "restore", amount: number, target?: "primary" | "backup") {
     const serverVP = this.config.serverVP ?? defaultServerVP;
-    if (!target) return applyServerEffect(servers, kind, amount, serverVP);
+    const serverPower = this.config.serverPower ?? serverMaximums;
+    if (!target) return applyServerEffect(servers, kind, amount, serverVP, serverPower);
     const before = servers[target];
-    const after = before === 0 ? 0 : kind === "drain" ? Math.max(0, before - amount) : Math.min(serverMaximums[target], before + amount);
+    const after = before === 0 ? 0 : kind === "drain" ? Math.max(0, before - amount) : Math.min(serverPower[target], before + amount);
     return {
       servers: { ...servers, [target]: after },
       target,
@@ -2609,6 +2692,7 @@ export class RuntimeSession {
     const { card, owner } = ctx.source;
     const targetPlayer = this.state.players[targetOwner];
     const result = this.applyTargetedServerEffect(targetPlayer.servers, kind, amount, slot === "auto" ? undefined : slot);
+    this.telemetry.noteServerEffect(kind, owner, amount, result.amount);
     const before = result.target ? targetPlayer.servers[result.target] : 0;
     targetPlayer.servers = result.servers;
     const destructionVP = targetOwner === owner ? 0 : result.destructionVP;
@@ -3701,8 +3785,16 @@ export class RuntimeSession {
         ...(detail.sourcePlacement ? { triggerPlacement: detail.sourcePlacement } : {}),
         ...(detail.fallbackPlacement ? { triggerFallback: detail.fallbackPlacement } : {}),
       };
-      for (const trigger of this.activeCardTriggers(host)) {
+      for (const [triggerIndex, trigger] of this.activeCardTriggers(host).entries()) {
+        const eligible = trigger.kind === "mirrorCrypto" ? event === "enemyGainsCrypto"
+          : trigger.kind === "reflectDrain" ? event === "enemyDrainsYou"
+          : trigger.kind === "when" ? trigger.event === event
+          : trigger.kind === "whenPlayed" ? event === "cardPlayed"
+          : trigger.kind === "listenAccess" ? event === "deckAccess"
+          : false;
+        let fired = false;
         const fire = (then: readonly EffectStep[], triggerCtx: EffectContext = ctx) => {
+          fired = true;
           for (const step of then) callbacks.push(() => this.resolveStep(triggerCtx, step));
         };
         switch (trigger.kind) {
@@ -3715,6 +3807,7 @@ export class RuntimeSession {
                 this.refreshScores();
                 return this.event("crypto", `${host.card.name}: mirror +${amount} Crypto.`, { ...this.base(ctx), target: "wallet", targetOwner: host.owner, amount, before, after: this.state.players[host.owner].wallet });
               });
+              fired = true;
             }
             break;
           case "reflectDrain":
@@ -3726,6 +3819,7 @@ export class RuntimeSession {
               const reflected = Math.floor((detail.amount! * pct) / 100);
               if (reflected > 0) {
                 callbacks.push(() => this.serverStep(ctx, "drain", reflected, "auto", detail.actor, { reflected: true }));
+                fired = true;
               }
             }
             break;
@@ -3786,6 +3880,7 @@ export class RuntimeSession {
           default:
             break;
         }
+        if (eligible) this.telemetry.noteTrigger(`${host.card.definitionId ?? host.card.id}:${trigger.kind}:${triggerIndex}`, fired);
       }
     }
     if (callbacks.length) this.queue.unshift(...callbacks);
@@ -3806,8 +3901,11 @@ export class RuntimeSession {
       else if (accessor === host.owner) relative = "youAccessEnemy";
       if (!relative) continue;
       const ctx: EffectContext = { ...this.cardContext(host), ...(source ? this.triggerSource(source.source) : {}) };
-      for (const trigger of this.activeCardTriggers(host)) {
-        if (trigger.kind !== "listenAccess" || trigger.whose !== relative) continue;
+      for (const [triggerIndex, trigger] of this.activeCardTriggers(host).entries()) {
+        if (trigger.kind !== "listenAccess") continue;
+        const fired = trigger.whose === relative;
+        this.telemetry.noteTrigger(`${host.card.definitionId ?? host.card.id}:listenAccess:${triggerIndex}`, fired);
+        if (!fired) continue;
         this.queue.unshift(...trigger.then.map(step => () => this.resolveStep(ctx, step)));
       }
     }
@@ -5107,10 +5205,14 @@ export class RuntimeSession {
               { vp: them.totalVP + endGameBonus[1], servers: them.servers },
             ],
             this.config.serverVP ?? defaultServerVP,
+            this.config.serverPower ?? serverMaximums,
           )
           : nodeWinner(wins);
       this.state.circuitEligible = winner === null ? [0, 1] : [winner];
       this.state.circuitReward = { definition, claimed: [] };
+      for (const node of this.state.nodes) if (node.winner !== null) {
+        for (const placement of node.cards[node.winner]) if (placement.revealed) this.telemetry.noteNodeWin(placement.card.id, node.winner);
+      }
       if (this.telemetry) { this.telemetry.circuitId = definition?.id ?? null; this.telemetry.circuitName = definition?.name ?? null; }
       const visibleName = this.circuitNamePublic() ? definition?.name : undefined;
       const basis = locationsTied
@@ -5209,12 +5311,13 @@ export class RuntimeSession {
       const persistent = this.state.market.filter(pile => !pile.rotating);
       const avoid = new Set(this.recentDraftOffers.flat());
       const rotating = draftOffer(
-        this.config.random,
+        this.config.draftRandom ?? this.config.random,
         this.config.content,
         new Set(persistent.map(identity)),
         avoid,
         this.state.cycle,
-        this.config.tenCardDraft ? DRAFT_SLOTS_TEN : undefined,
+        this.config.tenCardDraft ? draftSlots(this.config.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID, this.state.cycle, true) : undefined,
+        this.config.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID,
       );
       this.recentDraftOffers = [...this.recentDraftOffers, rotating.map(identity)].slice(-DRAFT_AVOID_ROUNDS);
       this.state.market = [...rotating, ...persistent];
@@ -5268,6 +5371,12 @@ export class RuntimeSession {
     const player = this.state.players[owner];
     const cost = Math.max(0, pile.card.cost);
     if (player.wallet < cost) throw new Error("Insufficient Wallet.");
+    if (!this.aiSeats.includes(owner)) this.recordDecision({
+      kind: "human-draft", cycle: this.state.cycle, owner, wallet: player.wallet, bought: pile.card.name,
+      definitionId: pile.card.definitionId ?? pile.card.id, cost, offers: this.draftOffersFor(owner),
+      affordable: this.state.market.filter(item => (item.remaining ? item.remaining[owner] : item.supply) > 0 && Math.max(0, item.card.cost) <= player.wallet)
+        .map(item => ({ id: item.card.definitionId ?? item.card.id, name: item.card.name, cost: Math.max(0, item.card.cost) })),
+    });
     player.wallet -= cost;
     pile.supply--;
     if (pile.remaining) pile.remaining[owner]--;
@@ -5275,8 +5384,13 @@ export class RuntimeSession {
     const toDrawTop = !!this.config.draftToDrawTop;
     if (toDrawTop) player.draw.unshift(card);
     else player.discard.push(card);
+    this.telemetry.noteCard(card.id, { definitionId: card.definitionId ?? card.id, name: card.name, cost, type: card.type, ...(card.cardClass ? { cardClass: card.cardClass } : {}) });
+    this.telemetry.notePurchase({
+      instanceId: card.id, definitionId: card.definitionId ?? card.id, name: card.name, cost, type: card.type,
+      ...(card.cardClass ? { cardClass: card.cardClass } : {}), owner, destination: toDrawTop ? "drawTop" : "discard",
+    });
     this.purchases.push({
-      cycle: this.state.cycle, owner, definitionId: pile.card.definitionId ?? pile.card.id, name: pile.card.name, category: pile.category, cost,
+      cycle: this.state.cycle, owner, instanceId: card.id, definitionId: pile.card.definitionId ?? pile.card.id, name: pile.card.name, category: pile.category, cost,
       vp: cardVP(pile.card),
     });
     this.refreshScores();
@@ -5286,6 +5400,10 @@ export class RuntimeSession {
 
   endDraft(owner: PlayerId = 0): RuntimeEvent {
     if (this.state.phase !== "draft" || this.queue.length) throw new Error("Draft is not active.");
+    if (!this.aiSeats.includes(owner)) this.recordDecision({
+      kind: "human-draft-end", cycle: this.state.cycle, owner, walletLeft: this.state.players[owner].wallet,
+      reason: "pass", offers: this.draftOffersFor(owner),
+    });
     this.state.draftReady[owner] = true;
     // Without a strategic market the AI seats have nothing to draft and are ready at once.
     if (!this.config.strategicMarket) for (const seat of this.aiSeats) this.state.draftReady[seat] = true;
@@ -5296,6 +5414,7 @@ export class RuntimeSession {
   undoEndDraft(owner: PlayerId = 0, now = this.now()): RuntimeEvent {
     if (this.state.phase !== "draft" || !this.state.draftReady[owner] || this.state.draftReady[1 - owner] || this.state.draftEndsAt === null || now >= this.state.draftEndsAt) throw new Error("Draft readiness can no longer be undone.");
     this.state.draftReady[owner] = false; this.state.draftEnded = false;
+    this.recordDecision({ kind: "human-undo", cycle: this.state.cycle, turn: this.state.turn, owner, scope: "draft" });
     return this.event("draft", `${this.say(owner, "You resume", "resumes")} Draft.`, { owner });
   }
 
@@ -5307,6 +5426,10 @@ export class RuntimeSession {
 
   expireDraft(now = this.now()): RuntimeEvent | null {
     if (this.state.phase !== "draft" || this.state.draftEnded || this.queue.length || this.state.draftEndsAt === null || now < this.state.draftEndsAt || this.state.choice) return null;
+    for (const owner of [0, 1] as PlayerId[]) if (!this.aiSeats.includes(owner) && !this.state.draftReady[owner]) this.recordDecision({
+      kind: "human-draft-end", cycle: this.state.cycle, owner, walletLeft: this.state.players[owner].wallet,
+      reason: "timeout", offers: this.draftOffersFor(owner),
+    });
     this.state.draftReady = [true, true]; this.state.draftEnded = true;
     return this.event("draft", "Draft time expired. Both players are ready for the next Cycle.");
   }
@@ -5325,7 +5448,13 @@ export class RuntimeSession {
       this.recordDecision({ kind: "draft-end", cycle: this.state.cycle, owner, walletLeft: player.wallet, phase });
       return this.endDraft(owner);
     }
-    const ready = plan[0];
+    const plannedPiles = plan.map(id => this.state.market.find(pile => pile.id === id)).filter((pile): pile is MarketPile => !!pile);
+    const draftChoice = skillChoiceIndex(
+      plannedPiles.map(pile => draftScore(pile.card, strategy, context)),
+      this.skillOf(owner),
+      () => this.skillRandom(),
+    );
+    const ready = plan[draftChoice] ?? plan[0];
     const pileName = (id: string) => this.state.market.find(pile => pile.id === id)?.card.name ?? id;
     const bought = this.state.market.find(pile => pile.id === ready)!;
     const scored = affordable.map(pile => ({ pile, score: draftScore(pile.card, strategy, context) }));
@@ -5351,7 +5480,9 @@ export class RuntimeSession {
     const marketVp = (owner: PlayerId) => this.purchases.filter(item => item.owner === owner).reduce((total, item) => total + (item.vp ?? 0), 0);
     return {
       strategyVersion: this.strategy.version, strategyExperiment: this.config.strategyExperiment ?? null, cycle: this.state.cycle, phase: this.state.phase,
+      draftPolicy: this.config.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID,
       winner: this.state.winner, endedReason: this.state.endedReason,
+      serverPower: { ...(this.config.serverPower ?? serverMaximums) }, lastCycle: this.config.lastCycle ?? 16,
       finalVP: [local.totalVP, opponent.totalVP],
       servers: [local.servers.primary + local.servers.backup, opponent.servers.primary + opponent.servers.backup],
       finalScore: [this.scoreBreakdown(0), this.scoreBreakdown(1)],
@@ -5366,7 +5497,8 @@ export class RuntimeSession {
 
   nextCycle(): RuntimeEvent {
     if (this.state.phase !== "draft" || !this.state.draftEnded || this.queue.length || this.state.choice) throw new Error("End Draft and finish resolution before advancing.");
-    if (this.state.cycle >= 16) return this.gameOver("Cycle 16 final Draft complete.");
+    const lastCycle = this.config.lastCycle ?? 16;
+    if (this.state.cycle >= lastCycle) return this.gameOver(`Cycle ${lastCycle} final Draft complete.`);
     this.expireRuntimeTimers();
     this.state.cycle++;
     this.state.turn = 1;
@@ -5388,9 +5520,9 @@ export class RuntimeSession {
     this.state.draftReady = [false, false];
     this.state.turnReady = [false, false];
     this.planningSnapshot = [null, null]; this.planningSteps = [[], []];
-    this.state.players.forEach(player => {
+    this.state.players.forEach((player, owner) => {
       player.wallet = 0;
-      Object.assign(player, drawCards(player, 5, this.config.random));
+      this.drawFor(owner as PlayerId, 5);
     });
     this.state.nodes.forEach(node => { node.cards = [[], []]; node.holograms = []; node.powerModifiers = [0, 0]; node.powers = [0, 0]; node.winner = null; });
     this.collapseStartedNodes.clear(); this.collapseResolvedNodes.clear(); this.collapseEffectCards.clear();

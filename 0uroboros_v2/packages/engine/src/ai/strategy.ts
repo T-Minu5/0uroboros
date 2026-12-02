@@ -7,6 +7,39 @@ import type { AnyEffect, ChoiceOption, EffectStep, Who } from '../effects/types'
 export const STRATEGY_RELEASE = 1;
 export const versionLabel = (revision: number) => revision < 0 ? `before v${STRATEGY_RELEASE}.0` : `v${STRATEGY_RELEASE}.${Math.round(revision)}`;
 
+export type SkillTier = 'hardest' | 'hard';
+export type SkillPolicy = {
+  version: 1;
+  tier: SkillTier;
+  /** Number of ranked legal candidates that may be considered. */
+  candidateWindow: number;
+  /** Fraction below the best score that remains a credible candidate. */
+  scoreTolerance: number;
+  /** Chance to take a credible non-best candidate. */
+  suboptimalChoiceRate: number;
+};
+export const HARDEST_SKILL: SkillPolicy = { version: 1, tier: 'hardest', candidateWindow: 1, scoreTolerance: 0, suboptimalChoiceRate: 0 };
+export const HARD_SKILL: SkillPolicy = { version: 1, tier: 'hard', candidateWindow: 2, scoreTolerance: 0.12, suboptimalChoiceRate: 0.1 };
+
+export function sanitizeSkillPolicy(value: unknown, fallback: SkillPolicy = HARDEST_SKILL): SkillPolicy {
+  const source = value && typeof value === 'object' ? value as Partial<SkillPolicy> : {};
+  const tier: SkillTier = source.tier === 'hard' || source.tier === 'hardest' ? source.tier : fallback.tier;
+  const candidateWindow = Math.max(1, Math.min(4, Math.round(finite(source.candidateWindow, fallback.candidateWindow))));
+  const scoreTolerance = Math.max(0, Math.min(0.5, finite(source.scoreTolerance, fallback.scoreTolerance)));
+  const suboptimalChoiceRate = Math.max(0, Math.min(0.5, finite(source.suboptimalChoiceRate, fallback.suboptimalChoiceRate)));
+  return { version: 1, tier, candidateWindow, scoreTolerance, suboptimalChoiceRate };
+}
+
+/** Pick a ranked candidate without changing the RNG used for cards, boards or effects. */
+export function skillChoiceIndex(scores: readonly number[], policy: SkillPolicy, random: () => number): number {
+  if (scores.length < 2 || policy.suboptimalChoiceRate <= 0 || random() >= policy.suboptimalChoiceRate) return 0;
+  const best = scores[0];
+  const tolerance = Math.max(0.001, Math.abs(best) * policy.scoreTolerance);
+  const credible = scores.slice(0, policy.candidateWindow).map((score, index) => ({ score, index }))
+    .filter(item => item.index > 0 && best - item.score <= tolerance);
+  return credible.length ? credible[Math.floor(random() * credible.length)].index : 0;
+}
+
 /** Every AI player follows the shared money-and-thinning opener through this Cycle, then returns to its own objective. */
 export const EARLY_ECONOMY_THROUGH = 4;
 const EARLY_JUNK_VP = new Set(['basic-encryption']);
@@ -568,6 +601,28 @@ export function matchesWhenPlayed(trigger: WhenPlayed, card: Card): boolean {
 }
 
 const nodeFactor = (trigger: Extract<CardTrigger, { kind: 'multiplyNode' }>) => trigger.random ? (trigger.rolled ?? (trigger.min + trigger.max) / 2) : trigger.min;
+
+/** Approximate immediate Node-control swing when this card reveals beside these allies. */
+export function lanePowerSwing(card: Card, allies: readonly Card[] = [], allyPower = 0): number {
+  const effectsSwing = (effects: readonly AnyEffect[] | undefined) =>
+    effectTotal(effects, 'changePower') - effectTotal(effects, 'changePower', true);
+  const conditionalSwing = (card.ifs ?? []).reduce((sum, rule) => {
+    const rate = ifMatchRate(rule);
+    return sum + rate * effectsSwing(rule.then) + (1 - rate) * effectsSwing(rule.else);
+  }, 0);
+  const printed = Math.max(0, printedPower(card));
+  const baseSwing = printed + effectsSwing(card.onReveal) + conditionalSwing;
+  let swing = baseSwing;
+  for (const ally of allies) {
+    for (const trigger of ally.triggers ?? []) {
+      if (trigger.kind === 'whenPlayed' && trigger.scope === 'thisNode' && trigger.actor !== 'opponent' && matchesWhenPlayed(trigger, card)) swing += effectsSwing(trigger.then);
+      if (trigger.kind === 'multiplyNode') swing += Math.max(0, baseSwing) * (nodeFactor(trigger) - 1);
+    }
+    swing += ally.aura ?? 0;
+  }
+  for (const trigger of card.triggers ?? []) if (trigger.kind === 'multiplyNode') swing += Math.max(0, allyPower) * (nodeFactor(trigger) - 1);
+  return swing + (card.aura ?? 0) * allies.length;
+}
 
 /**
  * Hand points for deploying `card` beside the seat's own `allies` at one Node (`allyPower` is their Power there): a

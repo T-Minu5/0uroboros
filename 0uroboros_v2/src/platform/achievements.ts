@@ -24,7 +24,8 @@ export function achievementsFor(result: GameResult, seat: 0 | 1, mode: LobbyStat
   earned.push(ACHIEVEMENTS.FIRST_ONLINE_WIN);
   const reason = result.endedReason ?? '';
   if (/Both Servers destroyed/i.test(reason)) earned.push(ACHIEVEMENTS.SERVERS_DESTROYED);
-  if (/Cycle 16 final Draft complete/i.test(reason)) earned.push(ACHIEVEMENTS.FULL_SIXTEEN);
+  // Stable platform id, now awarded for completing the full scheduled game under any Epoch Last Cycle.
+  if (/^Cycle \d+ final Draft complete\./i.test(reason)) earned.push(ACHIEVEMENTS.FULL_SIXTEEN);
   if (result.outcome === 'complete' && result.finalVP[seat === 0 ? 1 : 0] === 0) earned.push(ACHIEVEMENTS.SHUTOUT);
   return earned;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_CRYPTO_CARDS, EVALUATION_VP_CARDS, CURRENCY_CARD_IDS, DRAFT_AVOID_ROUNDS, DRAFT_COPIES_PER_PLAYER, DRAFT_SLOTS, DRAFT_SLOTS_TEN, chaosClassOf, createStrategicMarket, draftCostBand, draftOffer, fitsDraftCost, isSolarMonk } from "@0uroboros/engine/evaluationMarket";
+import { ASTRA_CLOSING_DRAFT_SLOTS, ASTRA_LATE_DRAFT_SLOTS, ASTRA_MIDDLE_DRAFT_SLOTS, ASTRA_MIDDLE_DRAFT_SLOTS_V2, EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_CRYPTO_CARDS, EVALUATION_VP_CARDS, CURRENCY_CARD_IDS, DEFAULT_DRAFT_POLICY_ID, DRAFT_AVOID_ROUNDS, DRAFT_COPIES_PER_PLAYER, DRAFT_POLICIES, DRAFT_SLOTS, DRAFT_SLOTS_TEN, acceptsDraftSlot, chaosClassOf, createStrategicMarket, draftCostBand, draftOffer, draftPolicyPhase, draftSlots, fitsDraftCost, isSolarMonk } from "@0uroboros/engine/evaluationMarket";
 import { createSession, DEFAULT_END_GAME_AWARDS, firstLegalSelection, seededRandom, type RuntimeSession, type RuntimeEvent, type SessionConfig } from "@0uroboros/engine/runtime";
 import { legalNodes, canDeploy, defaultServerVP, type Card } from "@0uroboros/engine/game";
 import { bundledContent } from "../src/contentPack/contentStore";
@@ -36,6 +36,47 @@ function cycle(session: RuntimeSession, play = false) {
 function draft(session: RuntimeSession) { cycle(session); return Date.now(); }
 
 describe("Strategic evaluation Draft", () => {
+  it("keeps classic-v1 stable and resolves Astra's immutable three-act phases", () => {
+    expect(DEFAULT_DRAFT_POLICY_ID).toBe("classic-v1");
+    expect(DRAFT_POLICIES["classic-v1"].phases[0].slots).toBe(DRAFT_SLOTS);
+    expect(draftPolicyPhase("astra-three-act-v1", 1).id).toBe("development");
+    expect(draftPolicyPhase("astra-three-act-v1", 5).id).toBe("commitment");
+    expect(draftPolicyPhase("astra-three-act-v1", 8).id).toBe("closing");
+    expect(draftPolicyPhase("astra-three-act-v1", 11).id).toBe("immediate");
+    expect(draftSlots("astra-three-act-v1", 5)).toBe(ASTRA_MIDDLE_DRAFT_SLOTS);
+    expect(draftSlots("astra-three-act-v1", 8)).toBe(ASTRA_CLOSING_DRAFT_SLOTS);
+    expect(draftSlots("astra-three-act-v1", 11)).toBe(ASTRA_LATE_DRAFT_SLOTS);
+    expect(draftSlots("astra-three-act-v1", 8, true)).toHaveLength(10);
+    expect(draftSlots("astra-three-act-v2", 5)).toBe(ASTRA_MIDDLE_DRAFT_SLOTS_V2);
+    expect(ASTRA_MIDDLE_DRAFT_SLOTS_V2.filter(slot => slot.id === "attack")).toHaveLength(2);
+    const v2Offer = draftOffer(seededRandom(17), bundledContent, new Set(), new Set(), 5, undefined, "astra-three-act-v2");
+    expect([v2Offer[2], v2Offer[5]].every(pile => chaosClassOf(pile.card) === "Attack")).toBe(true);
+  });
+
+  it("randomizes within Astra roles, guarantees both closing lanes, and uses explicit fallbacks", () => {
+    const seenAggressive = new Set<string>();
+    const seenBalanced = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const offer = draftOffer(seededRandom(seed), bundledContent, new Set(), new Set(), 8, undefined, "astra-three-act-v1");
+      expect(offer).toHaveLength(8);
+      expect(offer[3].card.draftRoles).toContain("aggressive-conversion");
+      expect(offer[4].card.draftRoles).toContain("balanced-conversion");
+      seenAggressive.add(offer[3].card.definitionId ?? offer[3].card.id);
+      seenBalanced.add(offer[4].card.definitionId ?? offer[4].card.id);
+    }
+    expect(seenAggressive.size).toBeGreaterThan(1);
+    expect(seenBalanced.size).toBeGreaterThan(1);
+
+    const untagged = structuredClone(bundledContent);
+    for (const card of untagged.cards) delete (card as { draftRoles?: unknown }).draftRoles;
+    for (const pool of [untagged.baseCards, untagged.chaosCards, untagged.vpCards, untagged.cryptoCards]) {
+      for (const card of pool) delete (card as { draftRoles?: unknown }).draftRoles;
+    }
+    const fallback = draftOffer(seededRandom(4), untagged, new Set(), new Set(), 8, undefined, "astra-three-act-v1");
+    expect(fallback).toHaveLength(8);
+    expect(fallback.every((pile, index) => acceptsDraftSlot(ASTRA_CLOSING_DRAFT_SLOTS[index], { card: pile.card, category: pile.category }))).toBe(true);
+  });
+
   it("has no fixed piles and deals an 8-slot rotating Draft with 2 copies per player", () => {
     expect(EVALUATION_BASE_CARDS.length).toBeGreaterThan(12); expect(EVALUATION_VP_CARDS.length).toBeGreaterThanOrEqual(3); expect(EVALUATION_CRYPTO_CARDS.length).toBeGreaterThanOrEqual(3); expect(EVALUATION_CHAOS_CARDS.length).toBeGreaterThanOrEqual(5);
     expect(createStrategicMarket(seededRandom(41))).toEqual([]);
@@ -95,31 +136,35 @@ describe("Strategic evaluation Draft", () => {
   });
 
   it("follows the Cycle cost guidance for every slot", () => {
-    expect(draftCostBand(1)).toEqual({ from: 1, to: 1, max: 5 });
-    expect(draftCostBand(2)).toEqual({ from: 2, to: 2, max: 6 });
-    expect(draftCostBand(3)).toEqual({ from: 3, to: 3, max: 7 });
-    expect(draftCostBand(4)).toEqual({ from: 4, to: 4, max: 8 });
-    expect(draftCostBand(5)).toEqual({ from: 5, to: 6 });
-    expect(draftCostBand(6)).toEqual({ from: 5, to: 6 });
+    expect(draftCostBand(1)).toEqual({ from: 1, to: 1, max: 6 });
+    expect(draftCostBand(2)).toEqual({ from: 2, to: 2, max: 8 });
+    expect(draftCostBand(3)).toEqual({ from: 3, to: 3, max: 9 });
+    expect(draftCostBand(4)).toEqual({ from: 4, to: 4, max: 10 });
+    expect(draftCostBand(5)).toEqual({ from: 5, to: 8 });
+    expect(draftCostBand(6)).toEqual({ from: 5, to: 8 });
     expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 0 } as Card, 1)).toBe(true);
-    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 5 } as Card, 1)).toBe(true);
-    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 6 } as Card, 1)).toBe(false);
-    expect(fitsDraftCost({ type: "Crypto", cost: 5 } as Card, 1)).toBe(true);
-    expect(fitsDraftCost({ type: "Crypto", cost: 6 } as Card, 1)).toBe(false);
-    expect(fitsDraftCost({ type: "Crypto", cost: 6 } as Card, 2)).toBe(true);
-    expect(fitsDraftCost({ type: "Crypto", cost: 7 } as Card, 2)).toBe(false);
-    expect(fitsDraftCost({ type: "Crypto", cost: 7 } as Card, 3)).toBe(true);
-    expect(fitsDraftCost({ type: "Crypto", cost: 8 } as Card, 3)).toBe(false);
-    expect(fitsDraftCost({ type: "Crypto", cost: 8 } as Card, 4)).toBe(true);
-    expect(fitsDraftCost({ type: "Crypto", cost: 9 } as Card, 4)).toBe(false);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 6 } as Card, 1)).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Action", cost: 7 } as Card, 1)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 8 } as Card, 2)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 9 } as Card, 2)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 9 } as Card, 3)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 10 } as Card, 3)).toBe(false);
+    expect(fitsDraftCost({ type: "Crypto", cost: 10 } as Card, 4)).toBe(true);
+    expect(fitsDraftCost({ type: "Crypto", cost: 11 } as Card, 4)).toBe(false);
     expect(fitsDraftCost({ type: "Crypto", cost: 12 } as Card, 5)).toBe(true);
-    expect(draftCostBand(7)).toEqual({ from: 7, to: 8 });
-    expect(draftCostBand(10)).toEqual({ from: 9, to: 12, attackHorrorMin: 4 });
-    expect(draftCostBand(16)).toEqual({ from: 13, to: 16, attackHorrorMin: 7 });
-    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 3 } as Card, 10, "Chaos")).toBe(false);
-    expect(fitsDraftCost({ type: "Character", cardClass: "Horror", cost: 4 } as Card, 10, "Chaos")).toBe(true);
-    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 6 } as Card, 14, "Chaos")).toBe(false);
-    expect(fitsDraftCost({ type: "Character", cardClass: "Horror", cost: 7 } as Card, 14, "Chaos")).toBe(true);
+    expect(draftCostBand(7)).toEqual({ from: 5, to: 8 });
+    expect(draftCostBand(9)).toEqual({ from: 9, to: 9, attackHorrorMin: 6 });
+    expect(draftCostBand(10)).toEqual({ from: 10, to: 10, attackHorrorMin: 7 });
+    expect(draftCostBand(11)).toEqual({ from: 11, to: 11, attackHorrorMin: 9 });
+    expect(draftCostBand(12)).toEqual({ from: 12, to: Number.POSITIVE_INFINITY });
+    expect(draftCostBand(16)).toEqual({ from: 12, to: Number.POSITIVE_INFINITY });
+    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 5 } as Card, 9, "Chaos")).toBe(false);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Horror", cost: 6 } as Card, 9, "Chaos")).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 6 } as Card, 10, "Chaos")).toBe(false);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Horror", cost: 7 } as Card, 10, "Chaos")).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 8 } as Card, 11, "Chaos")).toBe(false);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Horror", cost: 9 } as Card, 11, "Chaos")).toBe(true);
+    expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 1 } as Card, 12, "Chaos")).toBe(true);
     for (const cycle of [1, 2, 3, 4, 5, 6, 7, 9, 12, 13, 16]) {
       for (let seed = 1; seed <= 40; seed++) {
         for (const pile of draftOffer(seededRandom(seed * 97 + cycle), bundledContent, new Set(), new Set(), cycle, DRAFT_SLOTS_TEN)) {
@@ -285,12 +330,12 @@ describe("Strategic card systems", () => {
 
   it("uses imported VP cards for restore and scoring", () => {
     const session = make(); empty(session); const node = session.view().openNodes[0];
-    session.state.players[0].servers.primary = 1800;
+    session.state.players[0].servers.primary = 1300;
     session.state.players[0].hand = [vpCard("Basic Encryption", "basic"), vpCard("Quantum Archive", "archive")];
     session.deploy("basic", node); session.deploy("archive", node); session.endTurn();
     const events = drain(session).filter(event => event.kind === "restore");
     expect(events.some(event => (event.amount ?? 0) >= 50)).toBe(true);
-    expect(session.state.players[0].servers.primary).toBeGreaterThan(1800);
+    expect(session.state.players[0].servers.primary).toBeGreaterThan(1300);
     expect(session.state.players[0].totalVP).toBeGreaterThanOrEqual(4);
   });
 
@@ -311,8 +356,8 @@ describe("Strategic card systems", () => {
     // Mid-cycle draws would reshuffle the milled Discard back into Draw after reveal.
     const session = createSession({ evaluationContent: true, strategicMarket: true, carryover: true, priorityPreference: "higher", random: seededRandom(41), content: bundledContent, midCycleDraw: false });
     empty(session); const node = session.view().openNodes[0];
-    session.state.players[0].servers = { primary: 1500, backup: 1500 };
-    session.state.players[1].servers = { primary: 2000, backup: 1500 };
+    session.state.players[0].servers = { primary: 1000, backup: 1000 };
+    session.state.players[1].servers = { primary: 1500, backup: 1000 };
     session.state.players[1].draw = [card("Dash Relay", "mill-1"), card("Slash-Dot", "mill-2"), card("Cache Crawler", "mill-3")];
     session.state.players[1].discard = [card("Cycle Cache", "mill-stock")];
     session.state.players[0].hand = [chaosCard("Sudo Demiurge", "sudo"), chaosCard("Cicada 3301", "cicada")];
@@ -320,8 +365,8 @@ describe("Strategic card systems", () => {
     const events = drain(session);
     expect(events.some(event => event.cardId === "sudo")).toBe(true);
     expect(events.some(event => event.cardId === "cicada")).toBe(true);
-    expect(session.state.players[1].servers.primary).toBeLessThan(2000);
-    expect(session.state.players[0].servers.primary).toBeGreaterThan(1500);
+    expect(session.state.players[1].servers.primary).toBeLessThan(1500);
+    expect(session.state.players[0].servers.primary).toBeGreaterThan(1000);
     expect(events.some(event => event.cardId === "sudo" && event.kind === "actions")).toBe(false);
   });
 
@@ -360,6 +405,7 @@ describe("Unmodified-economy strategic match runs", () => {
     // Seed 3 now leaves the AI with a single Draft buy on the live pack; use seeds that still buy 2+.
     for (const seed of [11, 42, 5]) {
       const session = make(seed);
+      session.state.players.forEach(player => { player.servers = { primary: 2000, backup: 1500 }; });
       const acquired = [new Set<string>(), new Set<string>()];
       const revealedPurchases = [new Set<string>(), new Set<string>()];
       let bought = 0;
@@ -367,7 +413,10 @@ describe("Unmodified-economy strategic match runs", () => {
         const events = cycle(session, true);
         for (const event of events) if (event.kind === "reveal" && event.owner !== undefined && event.cardId && acquired[event.owner].has(event.cardId)) revealedPurchases[event.owner].add(event.cardId);
         expect(session.state.phase).toBe("draft");
-        if (session.state.circuitEligible.includes(0)) session.claimCircuitReward(0);
+        if (session.state.circuitEligible.includes(0)) {
+          session.claimCircuitReward(0);
+          drain(session);
+        }
         const now = Date.now();
         for (let beat = 0; beat < 80 && !session.state.draftEnded; beat++) {
           const time = now + beat * 2200;
@@ -393,7 +442,9 @@ describe("Unmodified-economy strategic match runs", () => {
           try {
             const bot = session.opponentDraftStep(time);
             if (bot?.kind === "purchase") { acquired[1].add(bot.cardId!); bought++; }
-          } catch { /* draft closed mid-loop */ }
+          } catch (error) {
+            if (!/active Draft|deadline|choice|Wallet|Purchases require/i.test(String(error))) throw error;
+          }
         }
         if (!session.state.draftEnded && session.state.phase === "draft") {
           try { if (!session.state.draftReady[0]) session.endDraft(0); } catch { /* closed */ }

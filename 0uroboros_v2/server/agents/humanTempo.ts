@@ -8,7 +8,7 @@ import { diffProfiles, emptyChange, type BaselineTips } from './mentoring';
 import { clampToEnvelope, STRAT_G, type StyleEnvelope } from './roster';
 
 /**
- * Human tempo: Strat-G watches complete local games where the human (seat 0) plays VP-Dog, reads Draft
+ * Human tempo: Strat-G watches selected complete local games played by the human in seat 0, reads Draft
  * buys in Cycle bands 1–4 / 5–8 / 9–12 / 13–16, formulates that into a ProfileChange, and soft-applies it
  * like coaching (share toward the inferred target). Not an experiment — tips fold into mentorTips.
  */
@@ -238,12 +238,12 @@ export function formulateTempoChange(
   const change = diffProfiles(base, shaped);
   const bandLines = describeBands(summary);
   const planBlurb = summary.games < HUMAN_TEMPO_MIN_GAMES
-    ? `Watching Draft tempo vs VP-Dog (${summary.games}/${HUMAN_TEMPO_MIN_GAMES} games before soft coaching). Inferred schedule economy→${schedule.economyUntilCycle}, Chaos→${schedule.chaosFromCycle}, VP→${schedule.vpFromCycle}.`
-    : `Soft coaching from human Draft tempo vs VP-Dog (${summary.games} games, ${Math.round(share * 100)}% share): economy through Cycle ${shaped.economyUntilCycle}, Chaos from ${shaped.chaosFromCycle}, VP from ${shaped.vpFromCycle}. Not an experiment.`;
+    ? `Watching human Draft tempo (${summary.games}/${HUMAN_TEMPO_MIN_GAMES} games before soft coaching). Inferred schedule economy→${schedule.economyUntilCycle}, Chaos→${schedule.chaosFromCycle}, VP→${schedule.vpFromCycle}.`
+    : `Soft coaching from human Draft tempo (${summary.games} games, ${Math.round(share * 100)}% share): economy through Cycle ${shaped.economyUntilCycle}, Chaos from ${shaped.chaosFromCycle}, VP from ${shaped.vpFromCycle}. Not an experiment.`;
   const lines = summary.games < HUMAN_TEMPO_MIN_GAMES
-    ? [`Human tempo (vs VP-Dog): watching — ${summary.games}/${HUMAN_TEMPO_MIN_GAMES} complete games before soft-applying. ${bandLines.join(' · ')}`]
+    ? [`Human tempo: watching — ${summary.games}/${HUMAN_TEMPO_MIN_GAMES} complete games before soft-applying. ${bandLines.join(' · ')}`]
     : [
-      `Human tempo (vs VP-Dog): soft coaching ${Math.round(share * 100)}% toward your Draft tempo across ${summary.games} games — ${planBlurb}`,
+      `Human tempo: soft coaching ${Math.round(share * 100)}% toward the observed Draft tempo across ${summary.games} games — ${planBlurb}`,
       ...bandLines.map(line => `Human tempo band: ${line}`),
     ];
   return { change: summary.games < HUMAN_TEMPO_MIN_GAMES ? {} : change, lines, planBlurb, target: shaped };
@@ -288,15 +288,15 @@ export function humanTempoStatus(store: HumanTempoStore | null) {
 export function humanTempoNotebookSection(store: HumanTempoStore | null): string[] {
   if (!store || !store.summary.games) {
     return [
-      `## Human tempo (vs VP-Dog)`,
+      `## Human tempo`,
       ``,
-      `Watching complete local games where you play seat 0 against VP-Dog. Draft buys are tallied in Cycles 1–4 / 5–8 / 9–12 / 13–16. After ${HUMAN_TEMPO_MIN_GAMES} games, Strat-G soft-applies a ${Math.round(HUMAN_TEMPO_SHARE * 100)}% coaching nudge toward that tempo (not an experiment).`,
+      `Watching selected complete local games where the human plays seat 0. Draft buys are tallied in Cycles 1–4 / 5–8 / 9–12 / 13–16. After ${HUMAN_TEMPO_MIN_GAMES} games, Strat-G soft-applies a ${Math.round(HUMAN_TEMPO_SHARE * 100)}% coaching nudge toward that tempo (not an experiment).`,
       ``,
     ];
   }
   const status = humanTempoStatus(store);
   return [
-    `## Human tempo (vs VP-Dog)`,
+    `## Human tempo`,
     ``,
     store.planBlurb,
     ``,

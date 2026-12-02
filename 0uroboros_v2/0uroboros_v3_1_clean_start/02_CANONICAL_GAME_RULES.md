@@ -96,7 +96,7 @@ Draw, Hand, Discard, Nodes, Effect Bank, Trash, Destroyed.
 Trash is shared and recoverable by effects when text allows. Destroyed is permanent removal.
 
 ## Victory / endgame
-Servers: Primary 2000, Backup 1500.
+Servers: Primary 1500, Backup 1000.
 
 Destruction awards: Primary +8 VP, Backup +12 VP.
 

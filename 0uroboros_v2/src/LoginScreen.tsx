@@ -128,7 +128,7 @@ export function LoginScreen() {
       <ul>
         <li>Control more Locations to earn the Circuit Reward and upgrade your deck.</li>
         <li>Trash weak cards and buy stronger ones to attack the enemy&apos;s Servers.</li>
-        <li>The game ends when both Servers are destroyed or after 16 Cycles.</li>
+        <li>The game ends when both Servers are destroyed or after the configured Last Cycle (16 by default).</li>
         <li>Win by scoring the most Victory Points (VP) from select cards and destroying your enemy&apos;s servers.</li>
       </ul>
     </aside>

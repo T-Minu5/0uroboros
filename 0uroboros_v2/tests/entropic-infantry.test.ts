@@ -128,7 +128,7 @@ describe('Entropic Infantry', () => {
     expect(loseGame.state.players[0].rewardVP).toBe(vpMid + 1);
   });
 
-  it('stays Alpha after the first Entropic → Alpha play, then becomes Bravo after the next play', () => {
+  it('uses Alpha on the first play, then becomes Bravo after that play', () => {
     const game = make();
     const source = take(ENTROPIC);
     source.id = `copy-${ENTROPIC}`;
@@ -138,8 +138,7 @@ describe('Entropic Infantry', () => {
     finish(game);
     expect(game.state.nodes[0].cards[0][0].card.definitionId).toBe(ALPHA);
     playThroughCycle(game);
-    // Generator first transform counts as this Cycle's evolve — cleanup must not advance again.
-    expect(findCopy(game)?.definitionId).toBe(ALPHA);
+    expect(findCopy(game)?.definitionId).toBe(BRAVO);
 
     const id = `copy-${ENTROPIC}`;
     const live = findCopy(game)!;
@@ -156,7 +155,7 @@ describe('Entropic Infantry', () => {
     game.deploy(id, 0);
     game.endTurn();
     playThroughCycle(game);
-    expect(findCopy(game)?.definitionId).toBe(BRAVO);
+    expect(findCopy(game)?.definitionId).toBe(CHARLIE);
   });
 
   it('cycles Alpha → Bravo → Charlie → Alpha across plays', () => {
@@ -167,7 +166,7 @@ describe('Entropic Infantry', () => {
     game.deploy(source.id, 0);
     game.endTurn();
     playThroughCycle(game);
-    expect(findCopy(game)?.definitionId).toBe(ALPHA);
+    expect(findCopy(game)?.definitionId).toBe(BRAVO);
 
     const playForm = () => {
       const id = `copy-${ENTROPIC}`;
@@ -188,10 +187,10 @@ describe('Entropic Infantry', () => {
     };
 
     playForm();
-    expect(findCopy(game)?.definitionId).toBe(BRAVO);
-    playForm();
     expect(findCopy(game)?.definitionId).toBe(CHARLIE);
     playForm();
     expect(findCopy(game)?.definitionId).toBe(ALPHA);
+    playForm();
+    expect(findCopy(game)?.definitionId).toBe(BRAVO);
   });
 });

@@ -1,4 +1,4 @@
-import { isSolarMonk, type Card, type RandomSource } from './game';
+import { isSolarMonk, type Card, type DraftRole, type RandomSource } from './game';
 export { isSolarMonk };
 import { migrateCard, migrateEffects } from './effects/migrate';
 import type { AnyEffect } from './effects/types';
@@ -54,14 +54,15 @@ export const DRAFT_AVOID_ROUNDS=3;
  */
 export type DraftCostBand={from:number;to:number;min?:number;max?:number;attackHorrorMin?:number};
 export const DRAFT_COST_BANDS:readonly DraftCostBand[]=[
- {from:1,to:1,max:5},
- {from:2,to:2,max:6},
- {from:3,to:3,max:7},
- {from:4,to:4,max:8},
- {from:5,to:6},
- {from:7,to:8},
- {from:9,to:12,attackHorrorMin:4},
- {from:13,to:16,attackHorrorMin:7},
+ {from:1,to:1,max:6},
+ {from:2,to:2,max:8},
+ {from:3,to:3,max:9},
+ {from:4,to:4,max:10},
+ {from:5,to:8},
+ {from:9,to:9,attackHorrorMin:6},
+ {from:10,to:10,attackHorrorMin:7},
+ {from:11,to:11,attackHorrorMin:9},
+ {from:12,to:Number.POSITIVE_INFINITY},
 ];
 export function draftCostBand(cycle:number):DraftCostBand{
  return DRAFT_COST_BANDS.find(band=>cycle>=band.from&&cycle<=band.to)??DRAFT_COST_BANDS[DRAFT_COST_BANDS.length-1];
@@ -81,7 +82,8 @@ const describeBand=(band:DraftCostBand)=>{
   band.min!==undefined&&band.max!==undefined?`cost ${band.min}–${band.max}`:band.max!==undefined?`max cost ${band.max}`:'',
   band.attackHorrorMin!==undefined?`Attack/Horror cost ${band.attackHorrorMin}+`:'',
  ].filter(Boolean);
- return `Cycles ${band.from}–${band.to}: ${rules.length?rules.join(', '):'any cost'}`;
+ const cycles=Number.isFinite(band.to)?`Cycles ${band.from}–${band.to}`:`Cycles ${band.from}+`;
+ return `${cycles}: ${rules.length?rules.join(', '):'any cost'}`;
 };
 export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Includes Crypto`;
 /** @deprecated Soft crypto floor removed; kept for older imports that still check Crypto income. */
@@ -162,7 +164,20 @@ export type DraftSlot={
  label:string;
  category:(entry:PoolEntry)=>MarketCategory;
  matches:(entry:PoolEntry)=>boolean;
+ /** Ordered, explicit relaxations used only when the primary matcher cannot fill this slot. */
+ fallbacks?:readonly {label:string;matches:(entry:PoolEntry)=>boolean}[];
+ /** Semantic role guaranteed by the primary matcher, when this is a role slot. */
+ role?:DraftRole;
 };
+
+const roleMatch=(role:DraftRole)=>(entry:PoolEntry)=>entry.card.draftRoles?.includes(role)===true;
+const roleSlot=(
+ id:string,
+ label:string,
+ role:DraftRole,
+ fallbacks:readonly {label:string;matches:(entry:PoolEntry)=>boolean}[],
+ matches:(entry:PoolEntry)=>boolean=roleMatch(role),
+):DraftSlot=>({id,label,role,category:entry=>entry.category,matches,fallbacks});
 
 /** Default 8-card Draft: Action/Utility ×2, Hacker/Crypto ×2, Attack, Horror, Solar Monk, VP. */
 export const DRAFT_SLOTS:readonly DraftSlot[]=[
@@ -187,6 +202,105 @@ export const DRAFT_SLOTS_TEN:readonly DraftSlot[]=[
 /** @deprecated Alias of DRAFT_SLOTS; 8-card Draft is the default for every table. */
 export const DRAFT_SLOTS_MIDDLE:readonly DraftSlot[]=DRAFT_SLOTS;
 
+const CLASSIC_CHAOS_FALLBACK={label:'any Chaos',matches:({category}:PoolEntry)=>category==='Chaos'};
+const CLASSIC_BASE_FALLBACK={label:'Action or Utility',matches:({card}:PoolEntry)=>card.cardClass==='Action'||card.cardClass==='Utility'};
+const CLASSIC_AGGRESSIVE_FALLBACK={label:'Attack or Horror',matches:({card,category}:PoolEntry)=>category==='Chaos'&&(chaosClassOf(card)==='Attack'||chaosClassOf(card)==='Horror')};
+const CLASSIC_BALANCED_FALLBACK={label:'VP or Solar Monk',matches:({card}:PoolEntry)=>card.type==='VP'};
+const CLASSIC_IMMEDIATE_FALLBACK={label:'Attack, Horror, or VP',matches:({card,category}:PoolEntry)=>card.type==='VP'||category==='Chaos'&&(chaosClassOf(card)==='Attack'||chaosClassOf(card)==='Horror')};
+
+/** Astra act 1: develop economy, draw, and thinning while retaining the classic conversion lanes. */
+export const ASTRA_EARLY_DRAFT_SLOTS:readonly DraftSlot[]=[
+ roleSlot('development-1','Development','development',[CLASSIC_BASE_FALLBACK]),
+ roleSlot('development-2','Development','development',[CLASSIC_BASE_FALLBACK]),
+ ...DRAFT_SLOTS.slice(2),
+];
+/** Astra act 2: keep development available while exposing both commitment routes. */
+export const ASTRA_MIDDLE_DRAFT_SLOTS:readonly DraftSlot[]=[
+ roleSlot('development-1','Development','development',[CLASSIC_BASE_FALLBACK]),
+ DRAFT_SLOTS[2],
+ DRAFT_SLOTS[3],
+ roleSlot('aggressive-conversion','Aggressive conversion','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
+ roleSlot('balanced-conversion','VP/Power conversion','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
+ DRAFT_SLOTS[4],
+ DRAFT_SLOTS[6],
+ DRAFT_SLOTS[7],
+];
+/** Astra v2 act 2: trade one Hacker/Crypto lane for a second guaranteed Attack lane. */
+export const ASTRA_MIDDLE_DRAFT_SLOTS_V2:readonly DraftSlot[]=[
+ roleSlot('development-1','Development','development',[CLASSIC_BASE_FALLBACK]),
+ DRAFT_SLOTS[2],
+ DRAFT_SLOTS[4],
+ roleSlot('aggressive-conversion','Aggressive conversion','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
+ roleSlot('balanced-conversion','VP/Power conversion','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
+ DRAFT_SLOTS[4],
+ DRAFT_SLOTS[6],
+ DRAFT_SLOTS[7],
+];
+/** Astra act 3: guaranteed randomized access to both closing routes. */
+export const ASTRA_CLOSING_DRAFT_SLOTS:readonly DraftSlot[]=[
+ roleSlot('immediate','Immediate impact','immediate',[CLASSIC_IMMEDIATE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
+ DRAFT_SLOTS[2],
+ DRAFT_SLOTS[3],
+ roleSlot('aggressive-conversion','Aggressive closer','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
+ roleSlot('balanced-conversion','VP/Power closer','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
+ DRAFT_SLOTS[5],
+ DRAFT_SLOTS[6],
+ DRAFT_SLOTS[7],
+];
+/** Astra epilogue: bias immediate impact but retain one bounded development lane. */
+export const ASTRA_LATE_DRAFT_SLOTS:readonly DraftSlot[]=[
+ roleSlot('immediate-1','Immediate impact','immediate',[CLASSIC_IMMEDIATE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
+ roleSlot('immediate-2','Immediate impact','immediate',[CLASSIC_IMMEDIATE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
+ roleSlot('development','Development (bounded)','development',[CLASSIC_BASE_FALLBACK],entry=>roleMatch('development')(entry)&&!entry.card.draftRoles?.includes('long-horizon')),
+ roleSlot('aggressive-conversion','Aggressive closer','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
+ roleSlot('balanced-conversion','VP/Power closer','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
+ DRAFT_SLOTS[5],
+ DRAFT_SLOTS[6],
+ DRAFT_SLOTS[7],
+];
+
+export const DRAFT_POLICY_IDS=['classic-v1','astra-three-act-v1','astra-three-act-v2'] as const;
+export type DraftPolicyId=typeof DRAFT_POLICY_IDS[number];
+export const DEFAULT_DRAFT_POLICY_ID:DraftPolicyId='classic-v1';
+export type DraftPolicyPhase={id:string;from:number;to:number;summary:string;slots:readonly DraftSlot[]};
+export type DraftPolicy={id:DraftPolicyId;label:string;phases:readonly DraftPolicyPhase[]};
+/** Code-owned presets are append-only: existing IDs must never change meaning. */
+export const DRAFT_POLICIES:Readonly<Record<DraftPolicyId,DraftPolicy>>={
+ 'classic-v1':{
+  id:'classic-v1',label:'Classic v1',
+  phases:[{id:'classic',from:1,to:Number.POSITIVE_INFINITY,summary:'Eight fixed subtype slots.',slots:DRAFT_SLOTS}],
+ },
+ 'astra-three-act-v1':{
+  id:'astra-three-act-v1',label:'Astra three-act v1',
+  phases:[
+   {id:'development',from:1,to:4,summary:'Broad economy, draw, and thinning development.',slots:ASTRA_EARLY_DRAFT_SLOTS},
+   {id:'commitment',from:5,to:7,summary:'Mixed construction and strategy commitment.',slots:ASTRA_MIDDLE_DRAFT_SLOTS},
+   {id:'closing',from:8,to:10,summary:'Guaranteed aggressive and VP/Power closing access.',slots:ASTRA_CLOSING_DRAFT_SLOTS},
+   {id:'immediate',from:11,to:Number.POSITIVE_INFINITY,summary:'Immediate impact with bounded late development.',slots:ASTRA_LATE_DRAFT_SLOTS},
+  ],
+ },
+ 'astra-three-act-v2':{
+  id:'astra-three-act-v2',label:'Astra three-act v2',
+  phases:[
+   {id:'development',from:1,to:4,summary:'Broad economy, draw, and thinning development.',slots:ASTRA_EARLY_DRAFT_SLOTS},
+   {id:'commitment',from:5,to:7,summary:'Strategy commitment with an additional guaranteed Attack.',slots:ASTRA_MIDDLE_DRAFT_SLOTS_V2},
+   {id:'closing',from:8,to:10,summary:'Guaranteed aggressive and VP/Power closing access.',slots:ASTRA_CLOSING_DRAFT_SLOTS},
+   {id:'immediate',from:11,to:Number.POSITIVE_INFINITY,summary:'Immediate impact with bounded late development.',slots:ASTRA_LATE_DRAFT_SLOTS},
+  ],
+ },
+};
+export const isDraftPolicyId=(value:unknown):value is DraftPolicyId=>typeof value==='string'&&(DRAFT_POLICY_IDS as readonly string[]).includes(value);
+export const draftPolicyPhase=(policy:DraftPolicyId,cycle:number):DraftPolicyPhase=>{
+ const phases=DRAFT_POLICIES[policy].phases;
+ return phases.find(phase=>cycle>=phase.from&&cycle<=phase.to)??phases[phases.length-1];
+};
+export function draftSlots(policy:DraftPolicyId=DEFAULT_DRAFT_POLICY_ID,cycle=1,tenCardDraft=false):readonly DraftSlot[]{
+ const slots=draftPolicyPhase(policy,cycle).slots;
+ return tenCardDraft?[...slots.slice(0,4),DRAFT_SLOTS_TEN[4],DRAFT_SLOTS_TEN[5],...slots.slice(4)]:slots;
+}
+/** True when an entry satisfies a slot's primary role or one of its documented fallbacks. */
+export const acceptsDraftSlot=(slot:DraftSlot,entry:PoolEntry)=>slot.matches(entry)||(slot.fallbacks?.some(fallback=>fallback.matches(entry))??false);
+
 export const DRAFT_SLOT_SUMMARY=DRAFT_SLOTS.map(slot=>slot.label).join(' → ');
 export const DRAFT_SLOT_SUMMARY_TEN=DRAFT_SLOTS_TEN.map(slot=>slot.label).join(' → ');
 /** @deprecated Prefer DRAFT_COST_BANDS; kept for leftover imports. */
@@ -194,6 +308,10 @@ export type DraftPhase={from:number;to:number;favours:string;share:number;matche
 export const DRAFT_PHASES:readonly DraftPhase[]=[];
 export const draftPhase=(_cycle:number):DraftPhase=>({from:1,to:16,favours:'slot rules',share:1,matches:()=>true});
 export const DRAFT_PHASE_SUMMARY=`Default ${DRAFT_OFFER_COUNT} slots: ${DRAFT_SLOT_SUMMARY}. Optional ${DRAFT_OFFER_COUNT_TEN}: ${DRAFT_SLOT_SUMMARY_TEN}. Prefer identities not offered in the last ${DRAFT_AVOID_ROUNDS} Drafts. Cost guidance — ${DRAFT_COST_SUMMARY}.`;
+/** Stable, serializable digest input for Epoch/content provenance. */
+export const DRAFT_POLICY_SUMMARY=Object.values(DRAFT_POLICIES).map(policy=>
+ `${policy.id}:${policy.phases.map(phase=>`${phase.id}[${phase.from}-${phase.to}]=${phase.slots.map(slot=>`${slot.id}:${slot.role??slot.label}:${(slot.fallbacks??[]).map(item=>item.label).join('|')}`).join(',')}`).join(';')}`
+).join(' / ');
 
 /** True when the card prints at least one Crypto-gain amount ≥ DRAFT_CRYPTO_GAIN_MIN (Crypto cards also count via cryptoValue). */
 export function cardGainsCryptoAtLeast(card:Card,min=DRAFT_CRYPTO_GAIN_MIN):boolean{
@@ -217,13 +335,16 @@ function pickForSlot(
  random:RandomSource,
  cycle?:number,
 ):PoolEntry|undefined{
- const unused=pool.filter(entry=>slot.matches(entry)&&!taken.has(cardId(entry.card)));
- if(!unused.length)return undefined;
- const withCost=unused.filter(({card,category})=>fitsDraftCost(card,cycle,category));
- const prefer=withCost.length?withCost:unused;
- const fresh=prefer.filter(({card})=>!previousIds.has(cardId(card)));
- const from=fresh.length?fresh:prefer;
- return pick(from,1,random)[0];
+ const matchers=[slot.matches,...(slot.fallbacks??[]).map(fallback=>fallback.matches)];
+ for(const matches of matchers){
+  const unused=pool.filter(entry=>matches(entry)&&!taken.has(cardId(entry.card)));
+  if(!unused.length)continue;
+  const withCost=unused.filter(({card,category})=>fitsDraftCost(card,cycle,category));
+  const prefer=withCost.length?withCost:unused;
+  const fresh=prefer.filter(({card})=>!previousIds.has(cardId(card)));
+  return pick(fresh.length?fresh:prefer,1,random)[0];
+ }
+ return undefined;
 }
 
 /**
@@ -237,12 +358,14 @@ export function draftOffer(
  _gameIds:ReadonlySet<string>=new Set(),
  previousIds:ReadonlySet<string>=new Set(),
  cycle?:number,
- slots:readonly DraftSlot[]=DRAFT_SLOTS,
+ slots?:readonly DraftSlot[],
+ policy:DraftPolicyId=DEFAULT_DRAFT_POLICY_ID,
 ):MarketPile[]{
+ const selectedSlots=slots??draftSlots(policy,cycle??1);
  const pool=allPool(content);
  const taken=new Set<string>();
  const offered:{card:Card;category:MarketCategory}[]=[];
- for(const slot of slots){
+ for(const slot of selectedSlots){
   const entry=pickForSlot(slot,pool,taken,previousIds,random,cycle);
   if(!entry)continue;
   taken.add(cardId(entry.card));

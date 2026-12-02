@@ -55,14 +55,17 @@ describe("Location valuation", () => {
     expect(facts.rules.drainRestore).toMatch(/Drain/);
     expect(facts.rules.mods).toMatch(/Hologram/i);
     expect(facts.rules.vpSources).toMatch(/destruction/);
+    expect(facts.rules.designIntent).toMatch(/12 Cycles.*Power boosts/i);
+    expect(facts.cards.some(card => Object.keys(card.effects).length > 0)).toBe(true);
     expect(facts.configurable.map(item => item.id)).toEqual(expect.arrayContaining([
       "serverVP.primary", "noLocations", "nodeWinVP", "mostCircuitsBonusVP",
-      "cards", "locations", "circuitRewards", "mods", "serverIntegrity",
+      "cards", "locations", "circuitRewards", "mods", "serverPower", "lastCycle",
     ]));
     expect(facts.configurable.find(item => item.id === "nodeWinVP")).toMatchObject({ default: 1, surface: "configure" });
     expect(facts.configurable.find(item => item.id === "mostCircuitsBonusVP")).toMatchObject({ default: 0, surface: "legacy" });
     expect(facts.configurable.find(item => item.id === "draftCrypto")).toBeUndefined();
-    expect(facts.configurable.find(item => item.id === "serverIntegrity")?.surface).toBe("code-constant");
+    expect(facts.configurable.find(item => item.id === "serverPower")).toMatchObject({ default: "1500 / 1000", surface: "configure" });
+    expect(facts.configurable.find(item => item.id === "lastCycle")).toMatchObject({ default: 16, surface: "configure" });
     expect(facts.market.currency).toMatch(/no persistent Crypto shelf/i);
     expect(facts.mods.some(mod => mod.kind === "builtin")).toBe(true);
   });

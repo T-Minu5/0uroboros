@@ -106,9 +106,9 @@ describe("the journal's tabs and summary", () => {
     expect(summary).toMatch(/### Best purchases[\s\S]*\| Kilo-Coin \| 5 \| 9 \| 6 \| 83% \|/);
     expect(summary).toMatch(/### Worst purchases[\s\S]*\| Dud \| 2 \| 4 \| 4 \| 25% \|/);
     expect(summary).toMatch(/Starting-deck cards are left out \(Rezz Blade\)/);
-    expect(summary).toMatch(/3 of 5 games on this build \(60%\) ended by Server destruction and 2 \(40%\) went the full 16 Cycles/);
+    expect(summary).toMatch(/3 of 5 games on this build \(60%\) ended by Server destruction and 2 \(40%\) reached the scheduled Cycle limit/);
     expect(summary).toMatch(/\| Server destruction \| 3 \(60%\) \| 2 \| 1 \| 0 \|/);
-    expect(summary).toMatch(/\| Full 16 Cycles \| 2 \(40%\) \| 1 \| 0 \| 1 \|/);
+    expect(summary).toMatch(/\| Scheduled Cycle limit \| 2 \(40%\) \| 1 \| 0 \| 1 \|/);
     expect(summary).toMatch(/\| \*\*All games\*\* \| 5 \(100%\) \| 3 \| 1 \| 1 \|/);
     expect(tabs[1].text).toMatch(/### Withdrawn \(1\)[\s\S]*_Starts in every deck\._[\s\S]*- Withdrawn idea/);
     expect(tabs[0].text).toMatch(/## My point of view/);

@@ -1,4 +1,4 @@
-import { expandDeck, starterEffects, CARD_CLASSES, DEATHRATTLE_CAUSES, POWER_SOURCES, DEFAULT_STARTING_DECK, MIN_STARTING_DECK_SIZE, VP_CLASSES, type Card, type CardClass, type DeckEntry, type LegacyEffect } from '../game';
+import { expandDeck, starterEffects, CARD_CLASSES, DEATHRATTLE_CAUSES, DRAFT_ROLES, POWER_SOURCES, DEFAULT_STARTING_DECK, MIN_STARTING_DECK_SIZE, VP_CLASSES, type Card, type CardClass, type DeckEntry, type DraftRole, type LegacyEffect } from '../game';
 import { EVALUATION_ALL_CARDS, EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_VP_CARDS, EVALUATION_CRYPTO_CARDS, DRAFT_OFFER_COUNT, cardGainsCrypto } from '../evaluationMarket';
 import { EVALUATION_LOCATIONS, EVALUATION_CIRCUIT_REWARDS, type EvaluationLocation, type CircuitRewardDefinition } from '../content';
 import { CARD_ART_PLACEHOLDER } from '../cardArtwork';
@@ -11,7 +11,7 @@ import { validateLocationEvent, validateLocationPassives, type LocationEvent, ty
 import { validateLocationWhile, type LocationWhile } from '../locationWhiles';
 import { RUNTIME_HACK_WINDOWS, type AuthoredRuntimeHack, type RuntimeHackDefinition } from '../runtimeHacks';
 import { BUILTIN_MOD_FIELDS, BUILTIN_MOD_LIMITS, type BuiltinModOverrides } from '../builtinMods';
-import { defaultOpponents, isCanonicalProfile, type AuthoredOpponent } from '../ai/opponents';
+import { defaultOpponents, isCanonicalProfile, isCanonicalSkillPolicy, type AuthoredOpponent } from '../ai/opponents';
 export type { AuthoredOpponent } from '../ai/opponents';
 export type { AuthoredRuntimeHack, RuntimeHackDefinition, RuntimeHackWindow } from '../runtimeHacks';
 
@@ -105,6 +105,16 @@ function seededCardClass(card:Pick<Card,'type'|'id'|'definitionId'>,pool:CardPoo
   if(types.includes('attack'))return 'Attack';
   return pool==='Chaos'?'Attack':'Utility';
 }
+/** Semantic defaults for the bundled catalog. Saved authored content persists these and may refine them. */
+function seededDraftRoles(card:Pick<Card,'type'|'cardClass'|'duration'|'schedule'|'recurring'|'onReveal'>):DraftRole[] {
+  const roles = new Set<DraftRole>();
+  if (card.type === 'Crypto' || card.cardClass === 'Action' || card.cardClass === 'Utility' || card.cardClass === 'Hacker') roles.add('development');
+  if (card.cardClass === 'Attack' || card.cardClass === 'Horror') roles.add('aggressive-conversion');
+  if (card.type === 'VP') roles.add('balanced-conversion');
+  if (card.type === 'VP' || card.cardClass === 'Attack' || card.cardClass === 'Horror' || Array.isArray(card.onReveal) && card.onReveal.length > 0) roles.add('immediate');
+  if (card.duration !== undefined || card.schedule?.length || card.recurring?.length) roles.add('long-horizon');
+  return [...roles];
+}
 type LegacyCard = Omit<Card, 'onReveal'> & { onReveal: LegacyEffect[]; pool: CardPool };
 const EXTRA_CARDS: LegacyCard[] = [
   { id: 'eval-relocation-relay', definitionId: 'eval-relocation-relay', name: 'Relocation Relay', type: 'Character', power: 2, cost: 3, art: CARD_ART_PLACEHOLDER, effect: 'Move one of your revealed cards to another open Node.', onReveal: [{ kind: 'moveCard' }], pool: 'Base' },
@@ -125,7 +135,8 @@ export function createDefaultContent(): ContentDocument {
   });
   const cards: AuthoredCard[] = [...builtIn, ...EXTRA_CARDS.map(card => migrateCard(card as unknown as Card) as AuthoredCard)].map(card => {
     const cardClass = card.cardClass ?? seededCardClass(card, card.pool);
-    return { ...card, enabled: true, ...(cardClass ? { cardClass } : {}) } as AuthoredCard;
+    const shaped = { ...card, ...(cardClass ? { cardClass } : {}) };
+    return { ...shaped, enabled: true, draftRoles: seededDraftRoles(shaped) } as AuthoredCard;
   });
   return {
     version: CONTENT_VERSION,
@@ -219,12 +230,13 @@ function validateOpponents(value: unknown, cardIds: ReadonlySet<unknown>, errors
   value.forEach((item, index) => {
     const p = `opponents[${index}]`;
     if (!record(item)) { errors.push(`${p}: expected an opponent object`); return; }
-    extraFields(item, ['id', 'name', 'style', 'profile'], p, errors);
+    extraFields(item, ['id', 'name', 'style', 'profile', 'skill'], p, errors);
     requiredId(item.id, `${p}.id`, errors);
     requiredText(item.name, `${p}.name`, errors, 40);
     requiredText(item.style, `${p}.style`, errors, 120);
     if (!record(item.profile)) { errors.push(`${p}.profile: expected a strategy profile`); return; }
     if (!isCanonicalProfile(item.profile)) errors.push(`${p}.profile: values outside the strategy bounds or malformed; publish a sanitized profile`);
+    if (item.skill !== undefined && !isCanonicalSkillPolicy(item.skill)) errors.push(`${p}.skill: values outside the skill bounds or malformed; publish a sanitized skill policy`);
     for (const cardId of Object.keys(record(item.profile.cardBias) ? item.profile.cardBias : {})) if (!cardIds.has(cardId)) errors.push(`${p}.profile.cardBias.${cardId}: unknown or disabled card`);
   });
 }
@@ -276,7 +288,7 @@ export function validateContent(value: unknown): string[] {
   cards.forEach((item, index) => {
     const p = `cards[${index}]`;
     if (!record(item)) { errors.push(`${p}: expected a card object`); return; }
-    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'activate', 'deathrattle', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
+    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'activate', 'deathrattle', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'draftRoles', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
     requiredId(item.id, `${p}.id`, errors);
     if (item.definitionId !== undefined) requiredId(item.definitionId, `${p}.definitionId`, errors);
     requiredText(item.name, `${p}.name`, errors, 200);
@@ -297,6 +309,17 @@ export function validateContent(value: unknown): string[] {
     if(item.selfMove!==undefined&&((item.type!=='Character'&&item.type!=='Crypto')||!['turn','cycle'].includes(String(item.selfMove))))errors.push(`${p}.selfMove: expected turn or cycle on a Character or Crypto`);
     if((item.cardClass==='Hacker'||item.cardClass==='Attack'||item.cardClass==='Horror')&&(item.type!=='Character'||item.pool!=='Chaos'))errors.push(`${p}.cardClass: ${item.cardClass} cards must be Chaos Characters`);
     if((item.cardClass==='Action'||item.cardClass==='Utility'||item.cardClass==='Runtime')&&item.type==='Character'&&item.pool==='Chaos')errors.push(`${p}.cardClass: ${item.cardClass} cards must be Base Characters`);
+    if(item.draftRoles!==undefined){
+      if(!Array.isArray(item.draftRoles)||item.draftRoles.length> DRAFT_ROLES.length)errors.push(`${p}.draftRoles: expected up to ${DRAFT_ROLES.length} Draft roles`);
+      else {
+        const seen=new Set<unknown>();
+        item.draftRoles.forEach((role,at)=>{
+          if(!(DRAFT_ROLES as readonly unknown[]).includes(role))errors.push(`${p}.draftRoles[${at}]: expected ${DRAFT_ROLES.join(', ')}`);
+          if(seen.has(role))errors.push(`${p}.draftRoles[${at}]: duplicate role ${String(role)}`);
+          seen.add(role);
+        });
+      }
+    }
     if (!integer(item.cost, 0, 1000)) errors.push(`${p}.cost: expected integer from 0 to 1000`);
     if (item.power !== undefined && !integer(item.power, -1000, 1000)) errors.push(`${p}.power: expected integer from -1000 to 1000`);
     if (item.vp !== undefined && !integer(item.vp, -1000, 1000)) errors.push(`${p}.vp: expected integer from -1000 to 1000`);
@@ -462,6 +485,14 @@ export function validateContent(value: unknown): string[] {
     if (Array.isArray(item.effects) && !item.effects.length) errors.push(`${p}.effects: add at least one effect`);
   });
   const draftable = cards.filter(record).filter(card => card.enabled === true && card.generated !== true);
+  const authoredRoles = draftable.flatMap(card => Array.isArray(card.draftRoles) ? card.draftRoles : []);
+  // Legacy version-3 documents without roles remain valid and use policy fallbacks. Once roles are authored,
+  // require coverage for every guaranteed Astra lane.
+  if (authoredRoles.length) {
+    for (const role of ['development', 'aggressive-conversion', 'balanced-conversion', 'immediate'] as const) {
+      if (!authoredRoles.includes(role)) errors.push(`cards: at least 1 enabled non-Generated card with Draft role ${role} required`);
+    }
+  }
   const count = (pool: CardPool) => draftable.filter(card => card.pool === pool).length;
   if (count('Base') + count('Chaos') < DRAFT_OFFER_COUNT) errors.push(`cards: at least ${DRAFT_OFFER_COUNT} enabled non-Generated Base or Chaos cards required for Draft offers`);
   if (draftable.filter(card => card.cardClass === 'Action' || card.cardClass === 'Utility').length < 2) errors.push('cards: at least 2 enabled non-Generated Action or Utility cards required for Draft');
@@ -594,6 +625,9 @@ export function compileContent(doc: ContentDocument): CompiledContent {
   for (const authored of normalized.cards) {
     if (!authored.enabled) continue;
     const { pool, enabled: _enabled, ...card } = structuredClone(authored);
+    // Version-3 saves predate semantic Draft roles. Infer stable catalog defaults only when the
+    // author has not supplied the field; an explicit empty list intentionally opts out.
+    if (card.draftRoles === undefined) card.draftRoles = seededDraftRoles(card);
     cards.push(card);
     if (!card.generated) cardsByPool[pool].push(card);
   }

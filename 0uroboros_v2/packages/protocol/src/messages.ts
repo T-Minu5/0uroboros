@@ -87,8 +87,14 @@ export const RoomSettingsSchema = z.object({
   }).nullable().default(null),
   /** When true, Draft purchases go on top of the draw pile instead of Discard. Default false. */
   draftToDrawTop: z.boolean().default(false),
+  /** Immutable Draft offer policy; legacy rooms remain classic. */
+  draftPolicy: z.enum(["classic-v1", "astra-three-act-v1", "astra-three-act-v2"]).default("classic-v1"),
   /** VP for destroying each Server; absent → engine defaults. */
   serverVP: z.object({ primary: z.number().int().min(0).max(50), backup: z.number().int().min(0).max(50) }).optional(),
+  /** Starting and maximum integrity for each Server; absent → 1500 / 1000. */
+  serverPower: z.object({ primary: z.number().int().min(1).max(100_000), backup: z.number().int().min(1).max(100_000) }).optional(),
+  /** Final scheduled Cycle. */
+  lastCycle: z.number().int().min(1).max(100).default(16),
   /**
    * Legacy End-game achievement slate. No longer grants VP; kept for older clients/replays.
    */

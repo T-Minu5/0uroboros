@@ -3,7 +3,7 @@ import WebSocket from "ws";
 import type { PlayerId } from "@0uroboros/engine/game";
 import { firstLegalSelection, type RuntimeEvent, type SessionView } from "@0uroboros/engine/runtime";
 import { publishedContent, PACK_REVISION } from "@0uroboros/content/document";
-import { PROTOCOL_VERSION, type ClientMessage, type Command, type ServerMessage } from "@0uroboros/protocol/messages";
+import { PROTOCOL_VERSION, type ClientMessage, type Command, type RoomSettings, type ServerMessage } from "@0uroboros/protocol/messages";
 import { Lobby } from "@0uroboros/server/lobby";
 import { Room, type Connection } from "@0uroboros/server/room";
 import { GameServer } from "@0uroboros/server/gameServer";
@@ -27,11 +27,19 @@ class FakeConnection implements Connection {
   clear() { this.messages = []; }
 }
 
-function table(options: { mode?: "pvp" | "ai"; turnSeconds?: number; draftSeconds?: number; choiceSeconds?: number; seed?: number; store?: MemoryStore; scheduler?: ManualScheduler } = {}) {
+function table(options: Partial<RoomSettings> & { mode?: "pvp" | "ai"; store?: MemoryStore; scheduler?: ManualScheduler } = {}) {
   const scheduler = options.scheduler ?? new ManualScheduler();
   const store = options.store ?? new MemoryStore();
   const lobby = new Lobby({ content, contentRevision: PACK_REVISION, scheduler, store });
-  const room = lobby.createRoom(options.mode ?? "pvp", { turnSeconds: options.turnSeconds ?? 0, draftSeconds: options.draftSeconds ?? 0, choiceSeconds: options.choiceSeconds ?? 50, seed: options.seed ?? 7 });
+  const room = lobby.createRoom(options.mode ?? "pvp", {
+    turnSeconds: options.turnSeconds ?? 0,
+    draftSeconds: options.draftSeconds ?? 0,
+    choiceSeconds: options.choiceSeconds ?? 50,
+    seed: options.seed ?? 7,
+    serverPower: options.serverPower,
+    lastCycle: options.lastCycle,
+    serverVP: options.serverVP,
+  });
   const a = new FakeConnection(), b = new FakeConnection();
   const seatA = room.join("Ada", a)!;
   const seatB = room.mode === "pvp" ? room.join("Bo", b)! : null;
@@ -86,7 +94,29 @@ function playCycle(room: Room, conns: [FakeConnection, FakeConnection], schedule
 }
 
 describe("game server rooms", () => {
-  it("keeps Entropic Infantry on Alpha after its first online play and reconnect snapshot", () => {
+  it("applies and replays Epoch Server Power, Last Cycle, and Server VP", () => {
+    const { room } = table({
+      serverPower: { primary: 2600, backup: 800 },
+      lastCycle: 11,
+      serverVP: { primary: 9, backup: 17 },
+    });
+    expect(room.session!.state.players.map(player => player.servers)).toMatchObject([
+      { primary: 2600, backup: 800 }, { primary: 2600, backup: 800 },
+    ]);
+    expect(room.session!.view()).toMatchObject({
+      serverPower: { primary: 2600, backup: 800 },
+      lastCycle: 11,
+      serverVP: { primary: 9, backup: 17 },
+    });
+    const rebuilt = replayGame(room.replay(), content).session;
+    expect(rebuilt.view()).toMatchObject({
+      serverPower: { primary: 2600, backup: 800 },
+      lastCycle: 11,
+      serverVP: { primary: 9, backup: 17 },
+    });
+  });
+
+  it("shows Alpha during Entropic Infantry's first online play, then persists Bravo after cleanup and reconnect", () => {
     const { room, a, b, tokens } = table();
     const definition = content.cards.find(card => (card.definitionId ?? card.id) === "card-ofxi9tfh");
     expect(definition?.name).toBe("Entropic Infantry");
@@ -106,7 +136,7 @@ describe("game server rooms", () => {
       answerChoices(room, [a, b]);
     }
     const authoritative = room.session!.state.players[0].discard.find(card => card.id === physical.id);
-    expect(authoritative?.definitionId).toBe("card-uaj2a23p");
+    expect(authoritative?.definitionId).toBe("card-wwvja4dh");
 
     room.disconnect(0);
     const resumed = new FakeConnection();
@@ -117,7 +147,7 @@ describe("game server rooms", () => {
       ...resumed.view!.players[0].discard,
       ...resumed.view!.nodes.flatMap(node => node.cards[0].map(entry => entry.card)),
     ].find(card => card.id === physical.id);
-    expect(visible && !("hidden" in visible) ? visible.definitionId : undefined).toBe("card-uaj2a23p");
+    expect(visible && !("hidden" in visible) ? visible.definitionId : undefined).toBe("card-wwvja4dh");
   });
 
   it("grants each consecutive online choice a fresh configured deadline and preserves it across reconnect", () => {

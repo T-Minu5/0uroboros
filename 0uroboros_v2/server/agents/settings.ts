@@ -5,6 +5,7 @@ import { DEFAULT_SELF_PLAY_RULES, sanitizeSelfPlayRules, type SelfPlayRules } fr
 /** Server-side agent switches. Never holds keys; the API only reports whether a model is configured. */
 export type AgentSettings = {
   agentsEnabled: boolean;
+  astra: { enabled: boolean };
   stratG: { enabled: boolean; recordDecisions: boolean };
   t5: { enabled: boolean };
   dv8: { enabled: boolean };
@@ -19,6 +20,7 @@ export type AgentSettings = {
 
 export const DEFAULT_AGENT_SETTINGS: AgentSettings = {
   agentsEnabled: true,
+  astra: { enabled: true },
   stratG: { enabled: true, recordDecisions: true },
   t5: { enabled: true },
   dv8: { enabled: true },
@@ -31,21 +33,22 @@ export const DEFAULT_AGENT_SETTINGS: AgentSettings = {
 
 const bool = (value: unknown, fallback: boolean) => typeof value === 'boolean' ? value : fallback;
 const int = (value: unknown, fallback: number, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
-const SECTIONS = ['stratG', 't5', 'dv8', 'vpDog', 'last2go', 'league', 'ecoStrat'] as const;
+const SECTIONS = ['astra', 'stratG', 't5', 'dv8', 'vpDog', 'last2go', 'league', 'ecoStrat'] as const;
 const section = (value: unknown): Record<string, unknown> => value && typeof value === 'object' ? value as Record<string, unknown> : {};
 
 export function sanitizeSettings(value: unknown, base: AgentSettings = DEFAULT_AGENT_SETTINGS): AgentSettings {
   const input = section(value);
-  const [stratG, t5, dv8, vpDog, last2go, league, eco] = SECTIONS.map(key => section(input[key]));
+  const [astra, stratG, t5, dv8, vpDog, last2go, league, eco] = SECTIONS.map(key => section(input[key]));
   return {
     agentsEnabled: bool(input.agentsEnabled, base.agentsEnabled),
+    astra: { enabled: bool(astra.enabled, base.astra.enabled) },
     stratG: { enabled: bool(stratG.enabled, base.stratG.enabled), recordDecisions: bool(stratG.recordDecisions, base.stratG.recordDecisions) },
     t5: { enabled: bool(t5.enabled, base.t5.enabled) },
     dv8: { enabled: bool(dv8.enabled, base.dv8.enabled) },
     vpDog: { enabled: bool(vpDog.enabled, base.vpDog.enabled) },
     last2go: { enabled: bool(last2go.enabled, base.last2go.enabled) },
     league: {
-      rounds: int(league.rounds, base.league.rounds, 1, 5), seedsPerBlock: int(league.seedsPerBlock, base.league.seedsPerBlock, 2, 8),
+      rounds: int(league.rounds, base.league.rounds, 1, 20), seedsPerBlock: int(league.seedsPerBlock, base.league.seedsPerBlock, 2, 8),
       ecoObserves: bool(league.ecoObserves, base.league.ecoObserves), learning: bool(league.learning, base.league.learning),
     },
     leagueRules: sanitizeSelfPlayRules(input.leagueRules ?? base.leagueRules),
@@ -59,6 +62,7 @@ export function sanitizeSettings(value: unknown, base: AgentSettings = DEFAULT_A
 
 /** The master switch gates every agent. */
 export const stratGActive = (settings: AgentSettings) => settings.agentsEnabled && settings.stratG.enabled;
+export const astraActive = (settings: AgentSettings) => settings.agentsEnabled && settings.astra.enabled;
 export const t5Active = (settings: AgentSettings) => settings.agentsEnabled && settings.t5.enabled;
 export const dv8Active = (settings: AgentSettings) => settings.agentsEnabled && settings.dv8.enabled;
 export const vpDogActive = (settings: AgentSettings) => settings.agentsEnabled && settings.vpDog.enabled;

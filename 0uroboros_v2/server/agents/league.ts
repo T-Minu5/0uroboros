@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ELO_START, expectedScore, kFactor, eloUpdate } from '@0uroboros/engine/elo';
 import type { SelfPlayResult, SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
-import type { StrategyProfile } from '@0uroboros/engine/ai/strategy';
+import { HARDEST_SKILL, HARD_SKILL, type SkillPolicy, type StrategyProfile } from '@0uroboros/engine/ai/strategy';
 import type { MatchReport } from '@0uroboros/engine/runtime';
 import type { LeagueArms, LeagueOutcome, Snapshot } from '../aiStrategist';
 import type { GameEvidence } from './evidence';
@@ -56,7 +56,7 @@ export type LeagueMember = {
 };
 type Harness = {
   compileForSelfPlay: (document: never) => unknown;
-  playSelfPlayGame: (options: { content: never; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; recordDecisions?: boolean; rules?: SelfPlayRules }) => SelfPlayResult;
+  playSelfPlayGame: (options: { content: never; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; seatSkills?: [SkillPolicy, SkillPolicy]; recordDecisions?: boolean; rules?: SelfPlayRules }) => SelfPlayResult;
 };
 export type LeagueTableRow = { agent: string; label: string | null; elo: number | null; games: number; wins: number; losses: number; ties: number };
 /** `learning: false` plays rating rounds only; checkpoints saved before the switch existed lack it and mean on. */
@@ -247,7 +247,11 @@ export function createLeague(options: LeagueOptions) {
       const play = async (seed: number, seats: [StrategyProfile, StrategyProfile], agents: [string, string]): Promise<SelfPlayResult> => {
         await tick();
         try {
-          const result = harness.playSelfPlayGame({ content: content as never, seed, strategy: seats[0], seatStrategies: seats, recordDecisions: false, ...(rules ? { rules } : {}) });
+          const skill = (agent: string) => agent === 'strat-g' ? HARDEST_SKILL : agent === 't-5' ? HARD_SKILL : HARDEST_SKILL;
+          const result = harness.playSelfPlayGame({
+            content: content as never, seed, strategy: seats[0], seatStrategies: seats,
+            seatSkills: [skill(agents[0]), skill(agents[1])], recordDecisions: false, ...(rules ? { rules } : {}),
+          });
           state.games++; run.games++; checkpoint.games = state.games;
           if (result.valid && result.report && options.onGame) {
             try { await options.onGame(result.report, agents); } catch (error) { log(`epoch tally failed (ignored): ${error instanceof Error ? error.message : String(error)}`); }

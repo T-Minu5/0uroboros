@@ -3,9 +3,10 @@
  * (`aiSeats: [0, 1]`). Cards and costs are untouched; the optional `SelfPlayRules` set the Configure options.
  */
 import { compileContent, type CompiledContent, type ContentDocument } from "../authoring/contentModel";
-import { defaultNodeWinVP, defaultServerVP, type Servers } from "../game";
+import { DEFAULT_DRAFT_POLICY_ID, isDraftPolicyId, type DraftPolicyId } from "../evaluationMarket";
+import { defaultNodeWinVP, defaultServerVP, serverMaximums, type Servers } from "../game";
 import { createSession, DEFAULT_END_GAME_AWARDS, seededRandom, type EndGameAwardId, type EndGameAwards, type MatchReport, type RuntimeSession } from "../runtime";
-import type { StrategyProfile } from "./strategy";
+import type { SkillPolicy, StrategyProfile } from "./strategy";
 
 /** Extra Collapse VP when the winner's Power strictly exceeds a threshold. */
 export type NodePowerVPTier = { exceedsPower: number; vp: number };
@@ -15,6 +16,10 @@ export type NodeWinMarginVP = { minMargin: number; vp: number };
 /** The Configure options that change the game itself (no timers, no opponent); shared by every AI self-play run. */
 export type SelfPlayRules = {
   serverVP: Servers;
+  /** Maximum integrity of each Server at the start of a game and after Restore. */
+  serverPower: Servers;
+  /** The final Cycle; its Draft completes before game-over scoring. */
+  lastCycle: number;
   noLocations: boolean;
   middleNodesOnly: boolean;
   noCircuitRewards: boolean;
@@ -43,10 +48,16 @@ export type SelfPlayRules = {
    * Default off matches the normal game.
    */
   draftToDrawTop: boolean;
+  /** Immutable code-owned Draft offer policy. Missing legacy values sanitize to classic-v1. */
+  draftPolicy: DraftPolicyId;
 };
 
 const RULE_VP_MAX = 50;
+export const SERVER_POWER_MAX = 100_000;
+export const LAST_CYCLE_MAX = 100;
 const clampInt = (value: unknown, fallback: number) => typeof value === "number" && Number.isFinite(value) ? Math.min(RULE_VP_MAX, Math.max(0, Math.round(value))) : fallback;
+const clampRuleInt = (value: unknown, min: number, max: number, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
 
 function sanitizeNodePowerVPTiers(raw: unknown): NodePowerVPTier[] {
   if (!Array.isArray(raw)) return [];
@@ -83,19 +94,27 @@ function retiredEndGameAwards(raw: unknown): EndGameAwards {
 
 /** Circuit and Trailing rewards default off, matching the Configure defaults. */
 export const DEFAULT_SELF_PLAY_RULES: SelfPlayRules = {
-  serverVP: { ...defaultServerVP }, noLocations: false, middleNodesOnly: false, noCircuitRewards: true, noTrailingRewards: true,
+  serverVP: { ...defaultServerVP }, serverPower: { ...serverMaximums }, lastCycle: 16,
+  noLocations: false, middleNodesOnly: false, noCircuitRewards: true, noTrailingRewards: true,
   mostCircuitsBonusVP: 0, nodeWinVP: defaultNodeWinVP, nodePowerVPTiers: [], nodeWinMarginVP: null,
   endGameAwards: retiredEndGameAwards(DEFAULT_END_GAME_AWARDS),
   endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
+  draftPolicy: DEFAULT_DRAFT_POLICY_ID,
 };
 
 export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
   const value = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof SelfPlayRules, unknown>>;
   const servers = (value.serverVP && typeof value.serverVP === "object" ? value.serverVP : {}) as Partial<Servers>;
+  const power = (value.serverPower && typeof value.serverPower === "object" ? value.serverPower : {}) as Partial<Servers>;
   const flag = (key: keyof SelfPlayRules) => typeof value[key] === "boolean" ? value[key] as boolean : DEFAULT_SELF_PLAY_RULES[key] as boolean;
   const noCircuitRewards = flag("noCircuitRewards");
   return {
     serverVP: { primary: clampInt(servers.primary, defaultServerVP.primary), backup: clampInt(servers.backup, defaultServerVP.backup) },
+    serverPower: {
+      primary: clampRuleInt(power.primary, 1, SERVER_POWER_MAX, serverMaximums.primary),
+      backup: clampRuleInt(power.backup, 1, SERVER_POWER_MAX, serverMaximums.backup),
+    },
+    lastCycle: clampRuleInt(value.lastCycle, 1, LAST_CYCLE_MAX, 16),
     noLocations: flag("noLocations"), middleNodesOnly: flag("middleNodesOnly"),
     // Trailing rewards are a subset of Circuit rewards, so they cannot be on while Circuits are off.
     noCircuitRewards, noTrailingRewards: noCircuitRewards || flag("noTrailingRewards"),
@@ -108,11 +127,18 @@ export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
     endGameAwardsOn: false,
     endGameAwardsPlayerChoice: false,
     draftToDrawTop: flag("draftToDrawTop"),
+    draftPolicy: isDraftPolicyId(value.draftPolicy) ? value.draftPolicy : DEFAULT_DRAFT_POLICY_ID,
   };
 }
 
 /** Keys left out of the hash while at their default so older hashes still match when possible. */
-const HASH_OPTIONAL: Record<string, number | boolean> = { draftToDrawTop: false };
+const HASH_OPTIONAL: Record<string, number | boolean | string> = {
+  draftToDrawTop: false,
+  draftPolicy: false,
+  "serverPower.primary": serverMaximums.primary,
+  "serverPower.backup": serverMaximums.backup,
+  lastCycle: 16,
+};
 
 /** Session always plays with end-game awards off and Most Circuits bonus 0. */
 export function effectiveEndGameRules(_rules: SelfPlayRules): Pick<SelfPlayRules, "endGameAwards" | "mostCircuitsBonusVP"> {
@@ -120,12 +146,15 @@ export function effectiveEndGameRules(_rules: SelfPlayRules): Pick<SelfPlayRules
 }
 
 /** Flat, labelled view of a ruleset; the basis for hashes and diffs. */
-export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label: string; value: number | boolean }[] {
+export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label: string; value: number | boolean | string }[] {
   const tiers = rules.nodePowerVPTiers ?? [];
   const margin = rules.nodeWinMarginVP;
   return [
     { key: "serverVP.primary", label: "Primary Server VP", value: rules.serverVP.primary },
     { key: "serverVP.backup", label: "Backup Server VP", value: rules.serverVP.backup },
+    { key: "serverPower.primary", label: "Primary Server Power", value: rules.serverPower.primary },
+    { key: "serverPower.backup", label: "Backup Server Power", value: rules.serverPower.backup },
+    { key: "lastCycle", label: "Last Cycle", value: rules.lastCycle },
     { key: "locations", label: "Locations", value: !rules.noLocations },
     { key: "middleNodesOnly", label: "Middle Nodes only", value: rules.middleNodesOnly },
     { key: "circuitRewards", label: "Circuit rewards", value: !rules.noCircuitRewards },
@@ -138,10 +167,16 @@ export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label
     { key: "nodeWinMarginVP.minMargin", label: "Node win-by margin", value: margin?.minMargin ?? 0 },
     { key: "nodeWinMarginVP.vp", label: "Node win-by VP", value: margin?.vp ?? 0 },
     { key: "draftToDrawTop", label: "Draft to top of deck", value: rules.draftToDrawTop },
+    {
+      key: "draftPolicy",
+      label: "Draft offer policy",
+      // Preserve classic/v1 hash compatibility while giving later immutable versions distinct hashes.
+      value: rules.draftPolicy === "astra-three-act-v1" ? true : rules.draftPolicy === DEFAULT_DRAFT_POLICY_ID ? false : rules.draftPolicy,
+    },
   ];
 }
 
-export type RuleChange = { key: string; label: string; from: number | boolean; to: number | boolean };
+export type RuleChange = { key: string; label: string; from: number | boolean | string; to: number | boolean | string };
 export function diffSelfPlayRules(before: SelfPlayRules, after: SelfPlayRules): RuleChange[] {
   const old = new Map(flattenSelfPlayRules(before).map(entry => [entry.key, entry.value]));
   return flattenSelfPlayRules(after).filter(entry => old.get(entry.key) !== entry.value).map(entry => ({ key: entry.key, label: entry.label, from: old.get(entry.key)!, to: entry.value }));
@@ -162,8 +197,9 @@ export type SelfPlayResult = {
   report: MatchReport | null; durationMs: number;
 };
 
-/** Only these endings are complete games; concessions and evaluation shortcuts are not. */
-const COMPLETE_ENDING = /^(Cycle 16 final Draft complete\.|Both Servers destroyed)/;
+/** Only scheduled final-Draft and Server-destruction endings are complete games. */
+const completeEnding = (reason: string, lastCycle: number) =>
+  reason.startsWith(`Cycle ${lastCycle} final Draft complete.`) || reason.startsWith("Both Servers destroyed");
 
 export function compileForSelfPlay(document: ContentDocument): CompiledContent {
   return compileContent(structuredClone(document));
@@ -173,7 +209,7 @@ export function compileForSelfPlay(document: ContentDocument): CompiledContent {
  * `seatStrategies` gives each seat its own profile (Strat-G's experiments); otherwise both play `strategy`.
  * `rules` applies the league ruleset; without it the engine defaults apply.
  */
-export function playSelfPlayGame(options: { content: CompiledContent; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; recordDecisions?: boolean; rules?: SelfPlayRules }): SelfPlayResult {
+export function playSelfPlayGame(options: { content: CompiledContent; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; seatSkills?: [SkillPolicy, SkillPolicy]; recordDecisions?: boolean; rules?: SelfPlayRules }): SelfPlayResult {
   const started = Date.now();
   let session: RuntimeSession | null = null;
   try {
@@ -181,25 +217,31 @@ export function playSelfPlayGame(options: { content: CompiledContent; seed: numb
     session = createSession({
       ...(rules ? {
         serverVP: { ...rules.serverVP },
+        serverPower: { ...rules.serverPower },
+        lastCycle: rules.lastCycle,
         noLocations: rules.noLocations,
         middleNodesOnly: rules.middleNodesOnly,
         noCircuitRewards: rules.noCircuitRewards,
         noTrailingRewards: rules.noTrailingRewards,
         draftToDrawTop: rules.draftToDrawTop,
+        draftPolicy: rules.draftPolicy,
         nodeWinVP: rules.nodeWinVP,
         nodePowerVPTiers: rules.nodePowerVPTiers,
         nodeWinMarginVP: rules.nodeWinMarginVP,
         ...effectiveEndGameRules(rules),
       } : {}),
       carryover: true, priorityPreference: "higher", random: seededRandom(options.seed),
+      draftRandom: seededRandom((options.seed ^ 0x27d4eb2d) >>> 0),
+      skillRandom: seededRandom((options.seed ^ 0x5bd1e995) >>> 0),
       strategicMarket: true, evaluationContent: true, content: options.content,
       strategy: structuredClone(options.strategy), aiSeats: [0, 1], recordDecisions: options.recordDecisions ?? true,
       ...(options.seatStrategies ? { seatStrategies: { 0: structuredClone(options.seatStrategies[0]), 1: structuredClone(options.seatStrategies[1]) } } : {}),
+      ...(options.seatSkills ? { seatSkills: { 0: structuredClone(options.seatSkills[0]), 1: structuredClone(options.seatSkills[1]) } } : {}),
     });
     runToEnd(session);
     const report = session.matchReport();
     const reason = session.state.endedReason ?? "";
-    const valid = report.phase === "gameover" && COMPLETE_ENDING.test(reason);
+    const valid = report.phase === "gameover" && completeEnding(reason, report.lastCycle ?? rules?.lastCycle ?? 16);
     return { seed: options.seed, valid, ...(valid ? {} : { invalidReason: report.phase !== "gameover" ? `stopped in ${report.phase} at Cycle ${report.cycle}` : `ended by: ${reason}` }), report, durationMs: Date.now() - started };
   } catch (error) {
     return { seed: options.seed, valid: false, invalidReason: `crashed: ${error instanceof Error ? error.message : String(error)}`, report: safeReport(session), durationMs: Date.now() - started };
@@ -224,7 +266,8 @@ function runToEnd(session: RuntimeSession) {
   };
   // Read through a function: the phase changes inside session calls, out of the type checker's sight.
   const phase = (): string => session.state.phase;
-  for (let cycle = 0; cycle < 17 && phase() !== "gameover"; cycle++) {
+  const lastCycle = session.view().lastCycle;
+  for (let cycle = 0; cycle <= lastCycle && phase() !== "gameover"; cycle++) {
     resolve();
     for (let turn = 1; turn <= 3 && phase() === "runtime"; turn++) { session.endTurn(); resolve(); }
     if (phase() === "gameover") return;
@@ -239,5 +282,5 @@ function runToEnd(session: RuntimeSession) {
     if (!session.state.draftEnded) throw new Error(`Draft did not finish in Cycle ${session.state.cycle}.`);
     session.nextCycle();
   }
-  if (phase() !== "gameover") throw new Error("Session did not finish within 16 Cycles.");
+  if (phase() !== "gameover") throw new Error(`Session did not finish within ${lastCycle} Cycles.`);
 }

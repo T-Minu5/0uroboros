@@ -1,4 +1,5 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { relative, resolve } from 'node:path';
 import { DEFAULT_STRATEGY, sanitizeProfile, versionLabel, type StrategyProfile } from '@0uroboros/engine/ai/strategy';
@@ -18,12 +19,15 @@ import { clientRulesFor, createClientRulesStore } from './clientRules';
 import { coach, coachingTips, combineTips, createCoachingStore, withoutCoaching, type CoachingStore } from './coaching';
 import {
   appendWatchedGame, buildHumanTempoStore, createHumanTempoStore, humanTempoNotebookSection, humanTempoStatus, humanTempoTips,
-  isWatchedHumanVsVpDog, withoutHumanTempo, type HumanTempoStore,
+  isWatchedHumanVsVpDog, tallyHumanPurchases, withoutHumanTempo, type HumanTempoStore, type WatchedGame,
 } from './humanTempo';
 import { baselineTips, createMentoringStore, handOff, TIPS_PER_MENTOR, type MentoringStore } from './mentoring';
 import { DV_8, LAST_2GO, STRAT_G, STRAT_G_PHASES, T_5, VP_DOG } from './roster';
-import { createSettingsStore, dv8Active, ecoStratActive, last2goActive, stratGActive, t5Active, vpDogActive } from './settings';
+import { astraActive, createSettingsStore, dv8Active, ecoStratActive, last2goActive, stratGActive, t5Active, vpDogActive } from './settings';
 import { chatWithStrat, isChatAudience, type ChatAudience, type ChatHistoryTurn, type ChatLearnerId, type LearnerChatBundle } from './chat';
+import { ASTRA_SNAPSHOT_SCHEMA, createAstraAdvisor, readHumanGameRecords, summarizeHumanGames, type AstraSnapshot } from './astra';
+import { BLOWOUT_MARGIN, CLOSE_MARGIN } from './ecoMetrics';
+import { createAstraStudyStore } from './astraStudy';
 
 /**
  * Wires the agents for the dev server. Whichever agent the human plays publishes the finished game to an
@@ -43,7 +47,10 @@ export type AgentSystemOptions = {
   log?: (message: string) => void;
 };
 
-const COMPLETE_ENDING = /^(Cycle 16 final Draft complete\.|Both Servers destroyed)/;
+const completeEnding = (report: MatchReport) => {
+  const reason = report.endedReason ?? '';
+  return reason.startsWith(`Cycle ${report.lastCycle ?? 16} final Draft complete.`) || reason.startsWith('Both Servers destroyed');
+};
 
 export function createAgentSystem(options: AgentSystemOptions) {
   const { cwd, env } = options;
@@ -58,12 +65,13 @@ export function createAgentSystem(options: AgentSystemOptions) {
     return { revision: typeof stored.revision === 'number' ? stored.revision : null, document: model.upgradeDocument(stored.document) as ContentDocument };
   };
   const readDocument = async () => (await readStored()).document;
+  const contentDigest = (document: unknown) => createHash('sha256').update(JSON.stringify(document, (key, value) => key === 'art' ? undefined : value)).digest('hex').slice(0, 16);
   /** The League reads content once per run; the same read stamps the epoch, so the fingerprint is what those games played. */
   const readLeagueDocument = async () => {
     const { revision, document } = await readStored();
     try {
-      const market = await options.loadModule('/packages/engine/src/evaluationMarket.ts') as { DRAFT_COST_SUMMARY?: string };
-      epochs.noteContent(contentFingerprint(revision, document, market.DRAFT_COST_SUMMARY ?? ''));
+      const market = await options.loadModule('/packages/engine/src/evaluationMarket.ts') as { DRAFT_COST_SUMMARY?: string; DRAFT_POLICY_SUMMARY?: string };
+      epochs.noteContent(contentFingerprint(revision, document, `${market.DRAFT_COST_SUMMARY ?? ''}; ${market.DRAFT_POLICY_SUMMARY ?? ''}`));
     } catch (error) { log(`content fingerprint failed (ignored): ${error instanceof Error ? error.message : String(error)}`); }
     return document;
   };
@@ -85,11 +93,11 @@ export function createAgentSystem(options: AgentSystemOptions) {
   /** Every agent can play the human; each finished game goes out to Eco-Strat tagged with the agent that played it. */
   const publishHumanGame = (agent: string) => (record: StratGGameRecord) => {
     const reason = record.report.endedReason ?? '';
-    const valid = record.report.phase === 'gameover' && COMPLETE_ENDING.test(reason);
+    const valid = record.report.phase === 'gameover' && completeEnding(record.report as MatchReport);
     bus.publish({
       id: `human-${agent}-${record.gameId}`, source: 'human-vs-agent', recordedAt: new Date().toISOString(), agent, seats: ['human', agent],
       valid, ...(valid ? {} : { invalidReason: record.report.phase !== 'gameover' ? `unfinished (${record.report.phase})` : `ended by: ${reason}` }),
-      report: record.report as MatchReport, stratG: record.stratG,
+      report: record.report as MatchReport, stratG: record.stratG, ...(record.study ? { study: record.study } : {}),
     });
   };
   /** Mentoring → coaching → human tempo last so watched Draft tempo wins contested fields. */
@@ -126,7 +134,12 @@ export function createAgentSystem(options: AgentSystemOptions) {
     }
     const version = typeof memory.version === 'number' ? memory.version : 0;
     const source = memory.profile && typeof memory.profile === 'object' ? memory.profile : {};
-    return { agent: id, label: versionLabel(version), profile: sanitizeProfile({ ...source, version, plan: memory.plan }, opponentBaseline(id)) };
+    const identity = [STRAT_G, T_5, DV_8, VP_DOG, LAST_2GO].find(item => item.id === id);
+    return {
+      agent: id, label: versionLabel(version),
+      profile: sanitizeProfile({ ...source, version, plan: memory.plan }, opponentBaseline(id)),
+      ...(identity?.skill ? { skill: identity.skill } : {}),
+    };
   }
 
   const member = (id: string, name: string, agent: typeof strategist, active: () => boolean): LeagueMember => ({
@@ -184,6 +197,8 @@ export function createAgentSystem(options: AgentSystemOptions) {
         ...(epoch.note ? { note: epoch.note } : {}),
         rules: {
           serverVP: { ...epoch.rules.serverVP },
+          serverPower: { ...epoch.rules.serverPower },
+          lastCycle: epoch.rules.lastCycle,
           noLocations: epoch.rules.noLocations,
           noCircuitRewards: epoch.rules.noCircuitRewards,
           noTrailingRewards: epoch.rules.noTrailingRewards,
@@ -195,6 +210,125 @@ export function createAgentSystem(options: AgentSystemOptions) {
     },
   });
   bus.subscribe(evidence => eco.observe(evidence));
+
+  const astraRoot = resolve(cwd, 'ai-agents/astra');
+  const astraStudy = createAstraStudyStore(astraRoot);
+  let astraStudyStatus: Awaited<ReturnType<typeof astraStudy.publicStatus>> = null;
+  const refreshAstraStudy = async () => (astraStudyStatus = await astraStudy.publicStatus());
+  void refreshAstraStudy();
+  const astra = createAstraAdvisor({
+    root: astraRoot,
+    apiKey: env.ASTRA_DISABLE_MODEL ? undefined : env.OPENAI_API_KEY,
+    model: env.ASTRA_MODEL,
+    timeoutMs: Number(env.ASTRA_TIMEOUT_MS) || undefined,
+    loadStudy: () => astraStudy.read(),
+    loadSnapshot: async (): Promise<AstraSnapshot> => {
+      const [{ revision, document }, currentEpoch, allEpochs, factsModule, market, budget] = await Promise.all([
+        readStored(),
+        epochs.current(),
+        epochs.list(),
+        options.loadModule('/packages/engine/src/ai/systemFacts.ts'),
+        options.loadModule('/packages/engine/src/evaluationMarket.ts'),
+        options.loadModule('/packages/engine/src/authoring/cardBudget.ts'),
+      ]);
+      const historical = [...allEpochs].reverse().find(epoch => epoch.id !== currentEpoch.id && epoch.tally.games > 0) ?? null;
+      const facts = (factsModule as { systemFacts: (value: ContentDocument) => unknown }).systemFacts(document);
+      const scoreCard = (budget as { scoreCard: (card: unknown, opts?: unknown) => unknown }).scoreCard;
+      const scores = document.cards.filter(card => card.enabled !== false).map(card => {
+        try { return scoreCard(card); } catch (error) { return { id: card.definitionId ?? card.id, name: card.name, error: error instanceof Error ? error.message : String(error) }; }
+      });
+      const humanRecords = await readHumanGameRecords([
+        { agent: 'strat-g', directory: resolve(stratGRoot, 'games') },
+        { agent: 't-5', directory: resolve(t5Root, 'games') },
+        { agent: 'dv-8', directory: resolve(dv8Root, 'games') },
+        { agent: 'vp-dog', directory: resolve(vpDogRoot, 'games') },
+        { agent: 'last-2go', directory: resolve(last2goRoot, 'games') },
+      ], 500);
+      const human = summarizeHumanGames(humanRecords);
+      const contentHash = contentDigest(document);
+      const warnings: string[] = [];
+      if (!currentEpoch.tally.games) warnings.push(`Current Epoch ${currentEpoch.id} has no games and is unmeasured. Do not transfer conclusions from Epoch ${historical?.id ?? 'none'} to it.`);
+      if (!human.games) warnings.push('No readable human-vs-agent games were found.');
+      if (historical && historical.tally.closeGames === undefined) warnings.push(`Epoch ${historical.id} predates close-game persistence; its close-game share is unavailable, not zero.`);
+      if (historical && historical.tally.killByCycle === undefined) warnings.push(`Epoch ${historical.id} predates kill-by-Cycle histograms; only aggregate first/second kill means are available.`);
+      const tallySummary = (epoch: typeof currentEpoch | null) => {
+        if (!epoch) return null;
+        const tally = epoch.tally, games = tally.games;
+        return {
+          epoch: epoch.id, rulesHash: epoch.rulesHash, games, lastCycle: epoch.rules.lastCycle,
+          destructionEndShare: games ? tally.destructionEnds / games : null,
+          scheduledLimitShare: games ? tally.cycle16Ends / games : null,
+          closeGameShare: games && tally.closeGames !== undefined ? tally.closeGames / games : null,
+          blowoutShare: games ? tally.blowouts / games : null,
+          bothDestroyedShare: games ? tally.bothDestroyed / games : null,
+          comebackShare: tally.decisive ? tally.comebacks / tally.decisive : null,
+          averageCycles: games ? tally.cycles / games : null,
+          averageVpMargin: games ? tally.margin / games : null,
+          kills: tally.kills ?? null,
+          killByCycle: tally.killByCycle ?? null,
+          scheduledStalls: tally.scheduledStalls ?? tally.cycle16Ends,
+          walletByCycle: tally.walletByCycle?.map((sum, index) => ({ cycle: index + 1, mean: tally.walletSamples?.[index] ? sum / tally.walletSamples[index] : null })),
+          drainByCycle: tally.drainByCycle?.map((sum, index) => ({ cycle: index + 1, mean: tally.drainSamples?.[index] ? sum / tally.drainSamples[index] : null })),
+        };
+      };
+      return {
+        schema: ASTRA_SNAPSHOT_SCHEMA,
+        generatedAt: new Date().toISOString(),
+        rulesHash: currentEpoch.rulesHash,
+        contentRevision: revision,
+        contentHash,
+        currentEpoch,
+        historicalEpoch: historical,
+        evidencePopulation: {
+          currentEpochGames: currentEpoch.tally.games,
+          historicalEpochGames: historical?.tally.games ?? 0,
+          humanGames: human.games,
+          warnings,
+        },
+        rulesAndCards: facts,
+        draft: {
+          activePolicy: currentEpoch.rules.draftPolicy,
+          policies: market.DRAFT_POLICIES,
+          offerCount: market.DRAFT_OFFER_COUNT,
+          slots: market.DRAFT_SLOTS,
+          tenSlots: market.DRAFT_SLOTS_TEN,
+          costBands: market.DRAFT_COST_BANDS,
+          summary: market.DRAFT_PHASE_SUMMARY,
+        },
+        cardBudget: {
+          formula: 'E = V / B(cost) + cryptoFloorPenalty; B(c) = alpha + beta*c + gamma*c^1.35',
+          weights: budget.BUDGET_WEIGHTS,
+          curves: budget.BASELINE_CURVES,
+          thresholds: budget.BAND_THRESHOLDS,
+          cryptoCostFloors: budget.CRYPTO_COST_FLOORS,
+          ongoingExpectations: budget.ONGOING_EXPECT,
+          deathrattleExpectation: budget.DEATHRATTLE_EXPECT,
+          scores,
+        },
+        leagueMetrics: {
+          definitions: { closeGameVpMarginAtMost: CLOSE_MARGIN, blowoutVpMarginGreaterThan: BLOWOUT_MARGIN, scheduledLimitUsesConfiguredLastCycle: true },
+          current: tallySummary(currentEpoch), historical: tallySummary(historical),
+        },
+        humanMatchups: { games: human.games, byAgent: human.byAgent },
+        sampledGames: human.samples.slice(0, 24),
+      };
+    },
+  });
+  bus.subscribe(async evidence => {
+    if (!evidence.study) return;
+    const [{ revision, document }, epoch] = await Promise.all([readStored(), epochs.current()]);
+    const result = await astraStudy.accept(evidence, evidence.study, { rulesHash: epoch.rulesHash, contentRevision: revision, contentHash: contentDigest(document) });
+    await refreshAstraStudy();
+    if (!result.complete) return;
+    try {
+      const report = await astra.assessStudy();
+      await astraStudy.finish(report.id);
+      await rolloutAstraStudy(report.id);
+    } catch (error) {
+      await astraStudy.fail(error instanceof Error ? error.message : String(error));
+    }
+    await refreshAstraStudy();
+  });
 
   let humanTempo: { store: HumanTempoStore | null; error: string | null; applying: boolean } = { store: null, error: null, applying: false };
   void humanTempoStore.read().then(store => { humanTempo.store = store; }).catch(() => undefined);
@@ -211,7 +345,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
       const games = appendWatchedGame(previous, evidence);
       await strategist.start();
       const start = withoutHumanTempo(strategist.memory().profile, previous);
-      const store = buildHumanTempoStore(games, start);
+      const store = buildHumanTempoStore(games, start, STRAT_G.envelope);
       await humanTempoStore.write(store);
       humanTempo.store = store;
       // Tips-only refresh: a full reboot would askModel + schedule lab trials and stall the app after every game.
@@ -225,6 +359,39 @@ export function createAgentSystem(options: AgentSystemOptions) {
     }
   }
   bus.subscribe(evidence => { void observeHumanTempo(evidence); });
+
+  /** Designer-authorized soft coaching from the completed Astra human study; bounded and reversible like human tempo. */
+  async function trainStratGFromAstraStudy() {
+    if (humanTempo.applying) throw Object.assign(new Error('Human-tempo coaching is already being applied.'), { status: 409 });
+    const study = await astraStudy.read();
+    if (!study || !['complete', 'applying'].includes(study.status) || study.games.length < 3) {
+      throw Object.assign(new Error('A completed Astra study with at least three valid games is required.'), { status: 409 });
+    }
+    humanTempo = { ...humanTempo, applying: true, error: null };
+    try {
+      const previous = await humanTempoStore.read();
+      await strategist.start();
+      const start = withoutHumanTempo(strategist.memory().profile, previous);
+      const games: WatchedGame[] = study.games.map(evidence => ({
+        id: evidence.id,
+        recordedAt: evidence.recordedAt,
+        bands: tallyHumanPurchases(evidence.report),
+      }));
+      const store = buildHumanTempoStore(games, start);
+      store.planBlurb = `Astra study coaching from ${games.length} human games: ${store.planBlurb}`;
+      store.lines = [`Astra study: soft coaching from the designer's ${games.length} completed human games.`, ...store.lines];
+      await humanTempoStore.write(store);
+      humanTempo.store = store;
+      await strategist.refreshTips();
+      log(`Astra study coaching: ${store.planBlurb}`);
+      return store;
+    } catch (error) {
+      humanTempo.error = error instanceof Error ? error.message : String(error);
+      throw error;
+    } finally {
+      humanTempo = { ...humanTempo, applying: false };
+    }
+  }
 
   // Hosted games reach Eco-Strat too, when the studio knows where the server is and holds its admin token.
   const online = env.OUROBOROS_EVIDENCE_URL && env.OUROBOROS_ADMIN_TOKEN
@@ -314,6 +481,51 @@ export function createAgentSystem(options: AgentSystemOptions) {
     } finally { coaching.running = false; }
   }
 
+  /**
+   * One guarded, idempotent publication boundary for the completed human study.
+   * Agent coaching happens before Epoch creation; any failure leaves Epoch 39 intact.
+   */
+  async function rolloutAstraStudy(reportId: string) {
+    const study = await astraStudy.read();
+    if (!study || study.status !== 'complete') throw new Error('Astra study analysis must complete before rollout.');
+    const current = await epochs.current();
+    if (current.id === 40 && current.note?.includes(study.id)) {
+      await astraStudy.finishRollout(current.id);
+      return current;
+    }
+    if (current.id !== study.provenance.epochId || current.rulesHash !== study.provenance.rulesHash) {
+      throw new Error('The league Epoch changed after the study was frozen; rollout stopped.');
+    }
+    if (current.id !== 39) throw new Error(`Astra Epoch 40 rollout requires Epoch 39, found Epoch ${current.id}.`);
+    if (league.running() || cohort.running) throw new Error('Stop active league and cohort runs before Astra rollout.');
+
+    await astraStudy.beginRollout();
+    await trainStratGFromAstraStudy();
+    await runMentoring();
+    if (mentoring.error) throw new Error(`Agent mentoring failed: ${mentoring.error}`);
+    await runCoaching();
+    if (coaching.error) throw new Error(`Agent coaching failed: ${coaching.error}`);
+
+    const cleared = await league.resetRatings();
+    if (!cleared.ok) throw new Error(cleared.reason);
+    const rules = sanitizeSelfPlayRules({ ...current.rules, draftPolicy: 'astra-three-act-v1' });
+    settings.write({ leagueRules: rules, league: { learning: false } });
+    let epoch;
+    try {
+      epoch = await epochs.begin(rules, {
+        eloWiped: true,
+        note: `Astra study ${study.id}; report ${reportId}; calibrated Strat-G hardest / T-5 hard; three-act Draft; learning frozen.`,
+      });
+    } catch (error) {
+      settings.write({ leagueRules: current.rules });
+      throw error;
+    }
+    if (epoch.id !== 40) throw new Error(`Expected Epoch 40, created Epoch ${epoch.id}.`);
+    await astraStudy.finishRollout(epoch.id);
+    log(`Astra rollout complete: Epoch ${epoch.id}, Draft ${rules.draftPolicy}, learning frozen.`);
+    return epoch;
+  }
+
   function start() {
     const current = settings.read();
     if (stratGActive(current)) void strategist.start();
@@ -330,7 +542,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
     const rel = (path: string) => relative(cwd, path);
     return {
       settings: current,
-      effective: { stratG: stratGActive(current), t5: t5Active(current), dv8: dv8Active(current), vpDog: vpDogActive(current), last2go: last2goActive(current), ecoStrat: ecoStratActive(current) },
+      effective: { astra: astraActive(current), stratG: stratGActive(current), t5: t5Active(current), dv8: dv8Active(current), vpDog: vpDogActive(current), last2go: last2goActive(current), ecoStrat: ecoStratActive(current) },
       settingsFile: rel(settings.file),
       stratG: { ...strategist.status(), paths: { notebook: rel(resolve(stratGRoot, 'NOTEBOOK.md')), memory: rel(resolve(stratGRoot, 'memory.json')), games: rel(resolve(stratGRoot, 'games')) } },
       t5: { ...t5.status(), paths: { notebook: rel(resolve(t5Root, 'NOTEBOOK.md')), memory: rel(resolve(t5Root, 'memory.json')) } },
@@ -342,6 +554,8 @@ export function createAgentSystem(options: AgentSystemOptions) {
       coaching: { running: coaching.running, error: coaching.error, store: coaching.store, file: rel(coachingStore.file), phases: STRAT_G_PHASES },
       humanTempo: { ...humanTempoStatus(humanTempo.store), error: humanTempo.error, applying: humanTempo.applying, file: rel(humanTempoStore.file) },
       ecoStrat: eco.status(),
+      astra: astra.status(),
+      astraStudy: astraStudyStatus,
       cohort: { running: cohort.running, kind: cohort.kind, phase: cohort.phase, seedBase: cohort.seedBase, cohortId: cohort.cohortId, valid: cohort.valid, invalid: cohort.invalid, target: cohort.target, error: cohort.error },
       rules: { current: current.leagueRules, hash: selfPlayRulesHash(current.leagueRules) },
       clientRules: clientRules.applied(),
@@ -362,6 +576,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
     const order = (name: string) => [name.slice(0, 10), Number(/-(\d+)\.md$/.exec(name)?.[1] ?? 0)] as const;
     const reports = (await readdir(resolve(ecoRoot, 'reports')).catch(() => [] as string[])).filter(name => /^[\w.-]+\.md$/.test(name))
       .sort((a, b) => { const [dateA, numberA] = order(a), [dateB, numberB] = order(b); return dateB.localeCompare(dateA) || numberB - numberA || b.localeCompare(a); });
+    const astraReports = (await readdir(resolve(astraRoot, 'reports')).catch(() => [] as string[])).filter(name => /^[\w.-]+\.md$/.test(name)).sort().reverse();
     const entries = [
       { id: 'strat-g-notebook', agent: 'strat-g', title: 'Notebook', file: resolve(stratGRoot, 'NOTEBOOK.md') },
       { id: 't-5-notebook', agent: 't-5', title: 'Notebook', file: resolve(t5Root, 'NOTEBOOK.md') },
@@ -370,6 +585,8 @@ export function createAgentSystem(options: AgentSystemOptions) {
       { id: 'last-2go-notebook', agent: 'last-2go', title: 'Notebook', file: resolve(last2goRoot, 'NOTEBOOK.md') },
       { id: 'eco-strat-journal', agent: 'eco-strat', title: 'Journal', file: resolve(ecoRoot, 'JOURNAL.md') },
       ...reports.map(name => ({ id: `eco-strat-report-${name.slice(0, -3)}`, agent: 'eco-strat', title: `Report ${name.slice(0, -3)}`, file: resolve(ecoRoot, 'reports', name) })),
+      { id: 'astra-advisor', agent: 'astra', title: 'Balance Advisor', file: resolve(astraRoot, 'ADVISOR.md') },
+      ...astraReports.map(name => ({ id: `astra-report-${name.slice(0, -3)}`, agent: 'astra', title: `Astra report ${name.slice(0, -3)}`, file: resolve(astraRoot, 'reports', name) })),
     ];
     const found = await Promise.all(entries.map(async entry => { try { return { ...entry, updatedAt: (await stat(entry.file)).mtime.toISOString() }; } catch { return null; } }));
     return found.filter(entry => entry !== null).map(({ file, ...entry }) => ({ ...entry, path: relative(cwd, file), file }));
@@ -393,6 +610,47 @@ export function createAgentSystem(options: AgentSystemOptions) {
     if (!isLocalRequest(request)) { reply(response, 403, { error: 'Agent controls are available only from this local app.' }); return; }
     try {
       if (path === '/api/agents/status' && request.method === 'GET') { reply(response, 200, status()); return; }
+      if (path === '/api/agents/astra/status' && request.method === 'GET') { reply(response, 200, astra.status()); return; }
+      if (path === '/api/agents/astra/study' && request.method === 'GET') { await refreshAstraStudy(); reply(response, 200, astraStudyStatus); return; }
+      if (path === '/api/agents/astra/study/start' && request.method === 'POST') {
+        if (!astraActive(settings.read())) { reply(response, 409, { error: 'Astra is switched off.' }); return; }
+        if (!stratGActive(settings.read())) { reply(response, 409, { error: 'Strat-G must be switched on for the study.' }); return; }
+        if (!astra.status().modelConfigured) { reply(response, 503, { error: 'Astra needs OPENAI_API_KEY before the study starts.' }); return; }
+        if (league.running() || cohort.running) { reply(response, 409, { error: 'Stop active league and cohort runs before starting the controlled study.' }); return; }
+        const [{ revision, document }, epoch, profile] = await Promise.all([readStored(), epochs.current(), stratGProfile()]);
+        if (epoch.id !== 39) { reply(response, 409, { error: `This protocol is designed to open Epoch 40 from Epoch 39; current Epoch is ${epoch.id}.` }); return; }
+        await astraStudy.start({
+          epochId: epoch.id, rulesHash: epoch.rulesHash, contentRevision: revision, contentHash: contentDigest(document),
+          opponent: 'strat-g', stratGVersion: profile.version, stratGProfile: profile.profile, priority: null,
+          serverPower: { ...epoch.rules.serverPower }, lastCycle: epoch.rules.lastCycle,
+        });
+        await refreshAstraStudy(); reply(response, 201, status()); return;
+      }
+      if (path === '/api/agents/astra/study/cancel' && request.method === 'POST') {
+        await astraStudy.cancel(); await refreshAstraStudy(); reply(response, 200, status()); return;
+      }
+      if (path === '/api/agents/astra/study/rollout' && request.method === 'POST') {
+        const study = await astraStudy.read();
+        if (!study || (study.status !== 'complete' && study.status !== 'failed')) { reply(response, 409, { error: 'A completed or failed analyzed study is required.' }); return; }
+        const reportId = study.reportId ?? (await astra.assessStudy()).id;
+        await astraStudy.finish(reportId);
+        const epoch = await rolloutAstraStudy(reportId);
+        await refreshAstraStudy();
+        reply(response, 200, { status: status(), epoch }); return;
+      }
+      if (path === '/api/agents/astra/study/session' && request.method === 'POST') {
+        const payload = await body(request) as { gameId?: unknown; priority?: unknown };
+        if (typeof payload.gameId !== 'string' || !/^[\w-]{1,64}$/.test(payload.gameId)) { reply(response, 400, { error: 'A valid gameId is required.' }); return; }
+        const session = await astraStudy.reserve(payload.gameId, typeof payload.priority === 'string' ? payload.priority : undefined);
+        await refreshAstraStudy();
+        if (!session) { reply(response, 204, null); return; }
+        reply(response, 200, session); return;
+      }
+      if (path === '/api/agents/astra/report' && request.method === 'GET') {
+        const report = await astra.report();
+        if (!report) { reply(response, 404, { error: 'Astra has not completed a report yet.' }); return; }
+        reply(response, 200, report); return;
+      }
       if (path === '/api/agents/documents' && request.method === 'GET') { reply(response, 200, (await documents()).map(({ file: _file, ...entry }) => entry)); return; }
       const documentId = /^\/api\/agents\/documents\/([\w.-]+)$/.exec(path)?.[1];
       if (documentId && request.method === 'GET') {
@@ -411,6 +669,28 @@ export function createAgentSystem(options: AgentSystemOptions) {
         const { leagueRules: _ignored, ...patch } = await body(request) as Record<string, unknown>;
         settings.write(patch);
         start();
+        reply(response, 200, status()); return;
+      }
+      if (path === '/api/agents/astra/assess' && request.method === 'POST') {
+        if (!astraActive(settings.read())) { reply(response, 409, { error: 'Astra is switched off.' }); return; }
+        if (!astra.status().modelConfigured) { reply(response, 503, { error: 'Astra needs OPENAI_API_KEY.' }); return; }
+        if (astra.status().running) { reply(response, 409, { error: 'Astra is already running.' }); return; }
+        void astra.assess().catch(error => log(`Astra assessment failed: ${error instanceof Error ? error.message : String(error)}`));
+        reply(response, 202, status()); return;
+      }
+      if (path === '/api/agents/astra/advise' && request.method === 'POST') {
+        if (!astraActive(settings.read())) { reply(response, 409, { error: 'Astra is switched off.' }); return; }
+        if (!astra.status().modelConfigured) { reply(response, 503, { error: 'Astra needs OPENAI_API_KEY.' }); return; }
+        const payload = await body(request) as { question?: unknown };
+        const question = typeof payload.question === 'string' ? payload.question.trim() : '';
+        if (!question) { reply(response, 400, { error: 'A follow-up question is required.' }); return; }
+        if (astra.status().running) { reply(response, 409, { error: 'Astra is already running.' }); return; }
+        void astra.advise(question).catch(error => log(`Astra follow-up failed: ${error instanceof Error ? error.message : String(error)}`));
+        reply(response, 202, status()); return;
+      }
+      if (path === '/api/agents/astra/train-strat-g' && request.method === 'POST') {
+        if (!astraActive(settings.read()) || !stratGActive(settings.read())) { reply(response, 409, { error: 'Astra and Strat-G must both be switched on.' }); return; }
+        await trainStratGFromAstraStudy();
         reply(response, 200, status()); return;
       }
       if (path === '/api/agents/league/epochs' && request.method === 'GET') { reply(response, 200, await epochHistory()); return; }
@@ -550,5 +830,5 @@ export function createAgentSystem(options: AgentSystemOptions) {
     }
   };
 
-  return { start, status, middlewares: [strategist.middleware, t5.middleware, dv8.middleware, vpDog.middleware, last2go.middleware, middleware], strategist, t5, dv8, vpDog, last2go, league, eco, settings, epochs, runEvaluationCohort, runMentoring, runCoaching, coachingState: () => ({ ...coaching }), mentoringState: () => ({ ...mentoring }), cohortState: () => ({ ...cohort }) };
+  return { start, status, middlewares: [strategist.middleware, t5.middleware, dv8.middleware, vpDog.middleware, last2go.middleware, middleware], strategist, t5, dv8, vpDog, last2go, league, eco, astra, settings, epochs, runEvaluationCohort, runMentoring, runCoaching, coachingState: () => ({ ...coaching }), mentoringState: () => ({ ...mentoring }), cohortState: () => ({ ...cohort }) };
 }

@@ -20,6 +20,8 @@ describe("league ruleset", () => {
   it("sanitizes rules: clamps VP, keeps flags, and turns trailing rewards off without Circuit rewards", () => {
     const clean = sanitizeSelfPlayRules({ serverVP: { primary: 999, backup: -4 }, nodeWinVP: "3", noLocations: true, noCircuitRewards: true, noTrailingRewards: false, endGameAwards: { mostDestroyed: { enabled: false, vp: 80 } } });
     expect(clean.serverVP).toEqual({ primary: 50, backup: 0 });
+    expect(clean.serverPower).toEqual({ primary: 1500, backup: 1000 });
+    expect(clean.lastCycle).toBe(16);
     expect(clean.noLocations).toBe(true);
     expect(clean.noTrailingRewards).toBe(true);
     expect(clean.endGameAwards.mostDestroyed).toEqual({ enabled: false, vp: 50 });
@@ -38,6 +40,24 @@ describe("league ruleset", () => {
     expect(selfPlayRulesHash(before)).toMatch(/^[0-9a-f]{8}$/);
     expect(selfPlayRulesHash(structuredClone(before))).toBe(selfPlayRulesHash(before));
     expect(selfPlayRulesHash(after)).not.toBe(selfPlayRulesHash(before));
+    const configured = rules({ serverPower: { primary: 2400, backup: 900 }, lastCycle: 12 });
+    expect(diffSelfPlayRules(before, configured)).toEqual(expect.arrayContaining([
+      { key: "serverPower.primary", label: "Primary Server Power", from: 1500, to: 2400 },
+      { key: "serverPower.backup", label: "Backup Server Power", from: 1000, to: 900 },
+      { key: "lastCycle", label: "Last Cycle", from: 16, to: 12 },
+    ]));
+    expect(selfPlayRulesHash(configured)).not.toBe(selfPlayRulesHash(before));
+  });
+
+  it("sanitizes Server Power and Last Cycle while preserving defaults for old epochs", () => {
+    expect(sanitizeSelfPlayRules({ serverPower: { primary: 0, backup: 999999 }, lastCycle: 999 })).toMatchObject({
+      serverPower: { primary: 1, backup: 100000 },
+      lastCycle: 100,
+    });
+    const old = structuredClone(DEFAULT_SELF_PLAY_RULES) as Partial<SelfPlayRules>;
+    delete old.serverPower;
+    delete old.lastCycle;
+    expect(sanitizeSelfPlayRules(old)).toEqual(DEFAULT_SELF_PLAY_RULES);
   });
 
   it("hashes node thresholds and Draft-to-top, ignoring retired End-game VP fields", () => {
@@ -49,6 +69,27 @@ describe("league ruleset", () => {
       expect.objectContaining({ key: "nodePowerVPTiers.0.exceedsPower", to: 10 }),
       expect.objectContaining({ key: "nodePowerVPTiers.0.vp", to: 2 }),
     ]));
+  });
+
+  it("versions Draft policy while preserving legacy epoch hashes", () => {
+    const classic = rules();
+    expect(classic.draftPolicy).toBe("classic-v1");
+    const legacy = structuredClone(classic) as Partial<SelfPlayRules>;
+    delete legacy.draftPolicy;
+    expect(sanitizeSelfPlayRules(legacy).draftPolicy).toBe("classic-v1");
+    expect(sanitizeSelfPlayRules({ ...classic, draftPolicy: "unknown-policy" }).draftPolicy).toBe("classic-v1");
+    expect(selfPlayRulesHash(sanitizeSelfPlayRules(legacy))).toBe(selfPlayRulesHash(classic));
+
+    const astra = rules({ draftPolicy: "astra-three-act-v1" });
+    expect(selfPlayRulesHash(astra)).not.toBe(selfPlayRulesHash(classic));
+    expect(diffSelfPlayRules(classic, astra)).toEqual([
+      { key: "draftPolicy", label: "Draft offer policy", from: false, to: true },
+    ]);
+    const astraV2 = rules({ draftPolicy: "astra-three-act-v2" });
+    expect(selfPlayRulesHash(astraV2)).not.toBe(selfPlayRulesHash(astra));
+    expect(diffSelfPlayRules(astra, astraV2)).toEqual([
+      { key: "draftPolicy", label: "Draft offer policy", from: true, to: "astra-three-act-v2" },
+    ]);
   });
 
   it("plays self-play games under the ruleset", () => {
@@ -90,6 +131,10 @@ describe("league epochs", () => {
     expect(tally.games).toBe(2);
     expect(tally.cycles).toBeGreaterThan(0);
     expect(tally.destructionEnds + tally.cycle16Ends).toBeLessThanOrEqual(2);
+    expect(tally.scheduledLimitEnds).toBe(tally.cycle16Ends);
+    expect(tally.scheduledStalls).toBe(tally.cycle16Ends);
+    expect(tally.closeGames).toBeGreaterThanOrEqual(0);
+    expect(Object.values(tally.killByCycle ?? {}).reduce((sum, count) => sum + count, 0)).toBeGreaterThanOrEqual((tally.kills?.first ?? 0) + (tally.kills?.second ?? 0));
 
     const cycle1Wallet = reports.reduce((sum, report) => sum + report.cycles[0].wallet[0] + report.cycles[0].wallet[1], 0);
     expect(walletByCycle(tally)[0]).toBeCloseTo(cycle1Wallet / 4);
@@ -166,6 +211,8 @@ describe("league rules settings and routes", () => {
       };
       const first = await call("GET", "/api/agents/league/rules");
       expect(first).toMatchObject({ status: 200, json: { rules: DEFAULT_SELF_PLAY_RULES, epoch: 1 } });
+      expect(await call("GET", "/api/agents/astra/status")).toMatchObject({ status: 200, json: { state: "unconfigured", modelConfigured: false } });
+      expect(await call("POST", "/api/agents/astra/assess")).toMatchObject({ status: 503, json: { error: "Astra needs OPENAI_API_KEY." } });
       expect((await call("PUT", "/api/agents/settings", { leagueRules: rules({ nodeWinVP: 9 }) })).json.settings.leagueRules.nodeWinVP).toBe(DEFAULT_SELF_PLAY_RULES.nodeWinVP);
       expect((await call("POST", "/api/agents/league/epoch", { rules: rules(), wipeElo: false })).status).toBe(409);
       const applied = await call("POST", "/api/agents/league/epoch", { rules: rules({ nodeWinVP: 3 }), note: "bigger Node wins" });

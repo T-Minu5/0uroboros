@@ -10,6 +10,7 @@ const ACCOUNTS = [
   { email: 'tc02net@gmail.com', name: 'Dotkrawler' },
   { email: 'bsf5578@gmail.com', name: '3R1AN' },
   { email: 'charliebink@gmail.com', name: 'Barltonio' },
+  { email: 'brett.kitani@gmail.com', name: 'Katanasword13' },
 ] as const;
 
 const dbFile = process.argv[2] ?? '.data/0uroboros.sqlite';

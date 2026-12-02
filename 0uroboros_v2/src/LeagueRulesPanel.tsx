@@ -1,18 +1,19 @@
 import { useState, type ReactNode } from 'react';
-import { DEFAULT_SELF_PLAY_RULES, diffSelfPlayRules, sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
+import { DEFAULT_SELF_PLAY_RULES, LAST_CYCLE_MAX, SERVER_POWER_MAX, diffSelfPlayRules, sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
+import { DRAFT_POLICIES, DRAFT_POLICY_IDS, type DraftPolicyId } from '@0uroboros/engine/evaluationMarket';
 import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, NODE_WIN_VP_MAX, SERVER_VP_MAX } from './gameSetup';
 import { Switch } from './leagueControls';
 
-const clamp = (value: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(value) || 0)));
+const clamp = (value: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(value) || 0)));
 const emptyTier = () => ({ exceedsPower: 0, vp: 0 });
 const emptyMargin = () => ({ minMargin: 0, vp: 0 });
 
-function NumberRow({ label, hint, value, max, base, disabled, onChange }: { label: string; hint?: string; value: number; max: number; base: number; disabled: boolean; onChange: (value: number) => void }) {
+function NumberRow({ label, hint, value, min = 0, max, base, disabled, onChange }: { label: string; hint?: string; value: number; min?: number; max: number; base: number; disabled: boolean; onChange: (value: number) => void }) {
   const changed = value !== base;
   return <label className={`lr-row lr-number${changed ? ' is-changed' : ''}`}>
     <span><b>{label}</b>{hint && <small>{hint}</small>}</span>
     {changed && <s title={`Current epoch: ${base}`}>{base}</s>}
-    <input type='number' inputMode='numeric' min={0} max={max} value={value} disabled={disabled} onChange={event => onChange(clamp(event.target.value, max))}/>
+    <input type='number' inputMode='numeric' min={min} max={max} value={value} disabled={disabled} onChange={event => onChange(clamp(event.target.value, min, max))}/>
   </label>;
 }
 
@@ -106,6 +107,21 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
 
     <Group title='Draft'>
       <div className={`lr-row${flag('draftToDrawTop')}`}><Switch label='Draft to top of deck' hint='Bought cards go on top of the draw pile instead of Discard (seen sooner)' on={draft.draftToDrawTop} disabled={locked} onChange={draftToDrawTop => set({ draftToDrawTop })}/></div>
+      <label className={`lr-row${flag('draftPolicy')}`}>
+        <span><b>Offer arc</b><small>{DRAFT_POLICIES[draft.draftPolicy].phases.map(phase => `C${phase.from}–${Number.isFinite(phase.to) ? phase.to : '+'}: ${phase.summary}`).join(' ')}</small></span>
+        <select value={draft.draftPolicy} disabled={locked} onChange={event => set({ draftPolicy: event.target.value as DraftPolicyId })}>
+          {DRAFT_POLICY_IDS.map(id => <option key={id} value={id}>{DRAFT_POLICIES[id].label}</option>)}
+        </select>
+      </label>
+    </Group>
+
+    <Group title='Servers'>
+      <NumberRow label='Primary Power' hint='Starting and maximum integrity' value={draft.serverPower.primary} base={current.serverPower.primary} min={1} max={SERVER_POWER_MAX} disabled={locked} onChange={primary => set({ serverPower: { ...draft.serverPower, primary } })}/>
+      <NumberRow label='Backup Power' hint='Starting and maximum integrity' value={draft.serverPower.backup} base={current.serverPower.backup} min={1} max={SERVER_POWER_MAX} disabled={locked} onChange={backup => set({ serverPower: { ...draft.serverPower, backup } })}/>
+    </Group>
+
+    <Group title='Game length'>
+      <NumberRow label='Last Cycle' hint='Game ends after this Cycle’s final Draft' value={draft.lastCycle} base={current.lastCycle} min={1} max={LAST_CYCLE_MAX} disabled={locked} onChange={lastCycle => set({ lastCycle })}/>
     </Group>
 
     <Group title='Victory points'>

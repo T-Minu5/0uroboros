@@ -8,7 +8,7 @@ import { sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/
  * choices; the epoch's Circuit mode only governs League games.
  */
 export type ClientRules = Pick<SelfPlayRules,
-  'serverVP' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards'
+  'serverVP' | 'serverPower' | 'lastCycle' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards'
   | 'endGameAwardsOn' | 'endGameAwardsPlayerChoice' | 'draftToDrawTop' | 'nodePowerVPTiers' | 'nodeWinMarginVP'
 >;
 export type ClientRulesFile = { appliedAt: string | null; epochId: number | null; rules: ClientRules | null };
@@ -16,13 +16,13 @@ export type ClientRulesFile = { appliedAt: string | null; epochId: number | null
 export function clientRulesFor(epochId: number, rules: SelfPlayRules, appliedAt: string): ClientRulesFile {
   const sanitized = sanitizeSelfPlayRules(rules);
   const {
-    serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
+    serverVP, serverPower, lastCycle, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
     endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers, nodeWinMarginVP,
   } = sanitized;
   return {
     appliedAt, epochId,
     rules: {
-      serverVP, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
+      serverVP, serverPower, lastCycle, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
       endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers, nodeWinMarginVP,
     },
   };

@@ -1,11 +1,12 @@
-import { defaultNodeWinVP, defaultServerVP, type Servers } from '@0uroboros/engine/game';
+import { defaultNodeWinVP, defaultServerVP, serverMaximums, type Servers } from '@0uroboros/engine/game';
 import {
   DEFAULT_END_GAME_AWARDS,
   END_GAME_AWARD_LABELS,
   type EndGameAwardId,
   type EndGameAwards,
 } from '@0uroboros/engine/runtime';
-import type { NodePowerVPTier, NodeWinMarginVP } from '@0uroboros/engine/ai/selfPlay';
+import { LAST_CYCLE_MAX, SERVER_POWER_MAX, type NodePowerVPTier, type NodeWinMarginVP } from '@0uroboros/engine/ai/selfPlay';
+import { DEFAULT_DRAFT_POLICY_ID, isDraftPolicyId, type DraftPolicyId } from '@0uroboros/engine/evaluationMarket';
 import clientRules from '../content/client-rules.json';
 
 /** Runtime turn countdown choices in seconds; null leaves turns untimed. */
@@ -21,6 +22,10 @@ export const END_GAME_AWARD_VP_MAX = 50;
 
 export type GameSetup = {
   serverVP: Servers;
+  /** Epoch-owned starting and maximum integrity for Primary / Backup Servers. */
+  serverPower: Servers;
+  /** Epoch-owned final Cycle. */
+  lastCycle: number;
   turnSeconds: number | null;
   /** Draft-phase deadline in seconds; null = no Draft timer. */
   draftSeconds: number | null;
@@ -59,6 +64,7 @@ export type GameSetup = {
    * Not a Configure choice — Apply Epoch sets it for every client game.
    */
   draftToDrawTop: boolean;
+  draftPolicy: DraftPolicyId;
 };
 
 export { DEFAULT_END_GAME_AWARDS, END_GAME_AWARD_LABELS, type EndGameAwardId, type EndGameAwards };
@@ -106,11 +112,12 @@ function sanitizeNodeWinMarginVP(raw: unknown): NodeWinMarginVP | null {
 
 export function sanitizeGameSetup(raw: unknown): GameSetup {
   const value = (raw && typeof raw === 'object' ? raw : {}) as {
-    serverVP?: Partial<Servers>; turnSeconds?: unknown; draftSeconds?: unknown; noLocations?: unknown;
+    serverVP?: Partial<Servers>; serverPower?: Partial<Servers>; lastCycle?: unknown;
+    turnSeconds?: unknown; draftSeconds?: unknown; noLocations?: unknown;
     middleNodesOnly?: unknown; circuitRewards?: unknown; noCircuitRewards?: unknown;
     trailingRewards?: unknown; noTrailingRewards?: unknown;
     mostCircuitsBonusVP?: unknown; nodeWinVP?: unknown; endGameAwards?: unknown;
-    endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown; draftToDrawTop?: unknown;
+    endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown; draftToDrawTop?: unknown; draftPolicy?: unknown;
     nodePowerVPTiers?: unknown; nodeWinMarginVP?: unknown;
   };
   // Explicit true/false wins; missing keys default off (snowball tests start without Circuit privileges).
@@ -126,6 +133,11 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
       : false;
   return {
     serverVP: { primary: clampInt(value.serverVP?.primary, 0, SERVER_VP_MAX, defaultServerVP.primary), backup: clampInt(value.serverVP?.backup, 0, SERVER_VP_MAX, defaultServerVP.backup) },
+    serverPower: {
+      primary: clampInt(value.serverPower?.primary, 1, SERVER_POWER_MAX, serverMaximums.primary),
+      backup: clampInt(value.serverPower?.backup, 1, SERVER_POWER_MAX, serverMaximums.backup),
+    },
+    lastCycle: clampInt(value.lastCycle, 1, LAST_CYCLE_MAX, 16),
     turnSeconds: typeof value.turnSeconds === 'number' && TURN_TIMER_CHOICES.includes(value.turnSeconds) ? value.turnSeconds : null,
     draftSeconds: typeof value.draftSeconds === 'number' && DRAFT_TIMER_CHOICES.includes(value.draftSeconds)
       ? value.draftSeconds
@@ -144,6 +156,7 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
     endGameAwardsOn: false,
     endGameAwardsPlayerChoice: false,
     draftToDrawTop: value.draftToDrawTop === true,
+    draftPolicy: isDraftPolicyId(value.draftPolicy) ? value.draftPolicy : DEFAULT_DRAFT_POLICY_ID,
   };
 }
 
@@ -186,10 +199,11 @@ export type ClientRulesFile = {
   appliedAt: string | null;
   epochId: number | null;
   rules: {
-    serverVP: Servers; nodeWinVP: number; mostCircuitsBonusVP: number; endGameAwards: EndGameAwards;
+    serverVP: Servers; serverPower?: Servers; lastCycle?: number;
+    nodeWinVP: number; mostCircuitsBonusVP: number; endGameAwards: EndGameAwards;
     noCircuitRewards: boolean; noTrailingRewards: boolean;
     endGameAwardsOn?: boolean; endGameAwardsPlayerChoice?: boolean;
-    draftToDrawTop?: boolean;
+    draftToDrawTop?: boolean; draftPolicy?: DraftPolicyId;
     nodePowerVPTiers?: NodePowerVPTier[];
     nodeWinMarginVP?: NodeWinMarginVP | null;
   } | null;
@@ -200,12 +214,14 @@ export function withClientRules(setup: GameSetup, file: ClientRulesFile | null |
   if (!rules) return setup;
   return sanitizeGameSetup({
     ...setup,
-    serverVP: rules.serverVP, nodeWinVP: rules.nodeWinVP, mostCircuitsBonusVP: 0,
+    serverVP: rules.serverVP, serverPower: rules.serverPower, lastCycle: rules.lastCycle,
+    nodeWinVP: rules.nodeWinVP, mostCircuitsBonusVP: 0,
     endGameAwards: rules.endGameAwards, circuitRewards: !rules.noCircuitRewards,
     trailingRewards: !rules.noCircuitRewards && !rules.noTrailingRewards,
     endGameAwardsPlayerChoice: false,
     endGameAwardsOn: false,
     draftToDrawTop: rules.draftToDrawTop === true,
+    draftPolicy: rules.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID,
     nodePowerVPTiers: rules.nodePowerVPTiers,
     nodeWinMarginVP: rules.nodeWinMarginVP,
   });

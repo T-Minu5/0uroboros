@@ -149,7 +149,7 @@ export function formatContentChange(change: ContentChange | null | undefined): s
 const stratGVersion = (cohort: Cohort) => typeof cohort.strategyVersion === 'number' ? `v${cohort.strategyVersion}` : cohort.strategyVersion;
 
 /** The designer's timing targets for the two pure archetypes. Aggression's target is destroying both Servers, whatever their integrity. */
-export const ARCHETYPE_TARGETS = { damageCycles: [10, 13], vpBought: 25, vpBoughtCycles: [11, 14], endCycles: [11, 14], aggressionFullKillRate: 0.83, aggressionFullKillLossRate: 0.5, pivotCycle: 8 } as const;
+export const ARCHETYPE_TARGETS = { damageCycles: [9, 12], vpBought: 25, vpBoughtCycles: [10, 12], endCycles: [9, 12], aggressionFullKillRate: 0.83, aggressionFullKillLossRate: 0.5, pivotCycle: 8 } as const;
 const T = ARCHETYPE_TARGETS;
 /** Only when the rules facts cannot be read; the real figure always comes from the current rules. */
 const FALLBACK_SERVER_INTEGRITY = ECO_FALLBACK_INTEGRITY;
@@ -162,7 +162,7 @@ function bothServersIntegrity(facts: Facts | null): number | null {
   return typeof rules?.primaryServer === 'number' && typeof rules?.backupServer === 'number' ? rules.primaryServer + rules.backupServer : null;
 }
 export const DESIGN_GOALS = [
-  `Across a large sample, ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}% of games should end by Server destruction (usually between Cycles ${T.endCycles[0]} and ${T.endCycles[1]}); at most ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}% should reach the full 16 Cycles — enough trade-off that destruction is common and decisive, without every game ending that way.`,
+  `Across a large sample, ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}% of games should end by Server destruction (usually between Cycles ${T.endCycles[0]} and ${T.endCycles[1]}); at most ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}% should reach the scheduled Cycle limit — enough trade-off that destruction is common and decisive, without every game ending that way.`,
   `Across a large sample, more than ${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}% of games should see both players destroy at least one opposing Server by the end.`,
   `Track how often a player destroys both enemy Servers but still loses on total VP. A full kill must stay threatening without automatically defeating an opponent who pivoted well.`,
   `Final scores: a margin under ${CLOSE_MARGIN} VP is a Close Game, over ${BLOWOUT_MARGIN} VP is a Blowout, and ${CLOSE_MARGIN}–${BLOWOUT_MARGIN} VP inclusive is a normal competitive outcome — even when a game ends by destruction.`,
@@ -195,13 +195,15 @@ export type LeagueEpochContext = {
   note?: string;
   rules: {
     serverVP: { primary: number; backup: number };
+    serverPower: { primary: number; backup: number };
+    lastCycle: number;
     noLocations: boolean;
     noCircuitRewards: boolean;
     noTrailingRewards: boolean;
     mostCircuitsBonusVP: number;
     nodeWinVP: number;
   };
-  changes: { key: string; label: string; from: number | boolean; to: number | boolean }[];
+  changes: { key: string; label: string; from: number | boolean | string; to: number | boolean | string }[];
 };
 export type EcoStratOptions = {
   /** Eco-Strat's own folder; the only place it writes. */
@@ -241,7 +243,7 @@ export type EcoStatus = {
 type FoundingTest = (m: GameMetrics) => { direction: Direction; note: string } | null;
 const FOUNDING: { id: string; topic: string; statement: string; test: FoundingTest }[] = [
   { id: 'destruction-decides', topic: 'Damage vs healing', statement: 'Server destruction, not accumulated VP, decides most games.',
-    test: m => m.endedBy === 'destruction' ? { direction: 'for', note: `ended by Server destruction at Cycle ${m.cycles}` } : m.endedBy === 'cycle16' ? { direction: 'against', note: 'went the full 16 Cycles' } : null },
+    test: m => m.endedBy === 'destruction' ? { direction: 'for', note: `ended by Server destruction at Cycle ${m.cycles}` } : m.endedBy === 'cycleLimit' ? { direction: 'against', note: 'reached the scheduled Cycle limit' } : null },
   { id: 'healing-not-viable', topic: 'Damage vs healing', statement: 'Restore cannot keep pace with Drain, so healing is not a viable defensive line.',
     test: m => { if (m.winner === null) return null; const loser = 1 - m.winner, offset = m.healOffset[loser]; return offset < 0.25 ? { direction: 'for', note: `loser healed ${Math.round(offset * 100)}% of the damage it took` } : offset >= 0.5 ? { direction: 'against', note: `loser healed ${Math.round(offset * 100)}% of the damage it took` } : { direction: 'neutral', note: `loser healed ${Math.round(offset * 100)}%` }; } },
   { id: 'circuit-snowball', topic: 'Circuit Rewards', statement: 'Even with trailing catch-up rewards always in the pool, Circuit Rewards still compound the Location leader\'s advantage more than they help the trailer.',
@@ -445,6 +447,8 @@ export function createEcoStrat(options: EcoStratOptions) {
     const { rules: r } = epoch;
     const flags = [
       `Server VP ${r.serverVP.primary}/${r.serverVP.backup} (destruction total ${r.serverVP.primary + r.serverVP.backup}; this is kill scoring, not Server HP)`,
+      `Server Power ${r.serverPower.primary}/${r.serverPower.backup} (${r.serverPower.primary + r.serverPower.backup} total integrity)`,
+      `Last Cycle ${r.lastCycle}`,
       r.noLocations ? 'No location text ON (Nodes are No Man\'s Land — Mel is testing card/reward balance without Location effects; Location VP still comes from nodeWinVP on Collapse)' : 'Locations ON',
       r.noCircuitRewards ? 'Circuit Rewards OFF (no lottery prizes; do not attribute HealOffset or Restore to Circuit Rewards)' : 'Circuit Rewards ON',
       r.noTrailingRewards ? 'Trailing Rewards OFF' : 'Trailing Rewards ON',
@@ -670,7 +674,7 @@ export function createEcoStrat(options: EcoStratOptions) {
 
   /** Signals worth tracking across games; keys are stable so repeats are counted, not duplicated. */
   function measuredObservations(m: GameMetrics, gameId: string) {
-    observeFact(`ended:${m.endedBy}`, 'Game length', m.endedBy === 'destruction' ? 'Game ended by Server destruction.' : m.endedBy === 'cycle16' ? 'Game went the full 16 Cycles.' : 'Game ended another way.', gameId);
+    observeFact(`ended:${m.endedBy}`, 'Game length', m.endedBy === 'destruction' ? 'Game ended by Server destruction.' : m.endedBy === 'cycleLimit' ? 'Game reached its scheduled Cycle limit.' : 'Game ended another way.', gameId);
     if (m.firstDestructionCycle !== null && m.firstDestructionCycle <= 6) observeFact('early-destruction', 'Damage vs healing', `A Server fell by Cycle ${m.firstDestructionCycle}.`, gameId);
     for (const destruction of m.destructions.filter(item => item.source !== 'card')) observeFact(`indirect-destruction:${destruction.source}:${destruction.sourceId}`, destruction.source === 'location' ? 'Locations' : 'Circuit Rewards', `A ${destruction.server} Server was destroyed by ${destruction.source} effect ${destruction.sourceId}.`, gameId);
     const restoreEvents = m.restoreEvents[0] + m.restoreEvents[1];
@@ -835,9 +839,9 @@ Reply as one JSON object:
  "newHypotheses": [{"topic": string, "statement": string (one plain sentence <=160 chars stating a general, testable rule; no single-game numbers)}] (<=3),
  "questions": string[] (<=3)}
 
-Final scores: metrics.vp.margins splits games into close (margin under ${CLOSE_MARGIN} VP), mid (${CLOSE_MARGIN}–${BLOWOUT_MARGIN} VP inclusive) and blowouts (over ${BLOWOUT_MARGIN} VP), overall and by how the game ended; metrics.vp.winnerLead says how much of the winner's lead came from destroying Servers versus every other VP source, and bothDestroyed counts games where each player destroyed at least one enemy Server (target more than ${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}%). Destruction endings should land in ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}% (Cycle 16 at most ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%). metrics.vp.winnerKill reports how often the winner destroyed both enemy Servers versus winning without a full kill (one Server + other VP, or no Servers). metrics.vpSources splits final VP into destructionVp, marketVp (printed VP on bought VP cards) and otherVp; use it when separating Server-kill scoring from market VP. metrics.timeline rows carry per-cycle locationsWon, cumulative circuitClaims and circuitDifferential (seat0−seat1). metrics.snowball.circuitLead2Plus tests whether a 2+ Circuit-claim lead snowballs (kept lead, later Circuits/Locations, game win). Use these to explain why margins are wide or narrow and what would close them without pushing destruction endings outside the band. metrics.cycles.destructionEnd says in which Cycle destruction endings came.
+Final scores: metrics.vp.margins splits games into close (margin under ${CLOSE_MARGIN} VP), mid (${CLOSE_MARGIN}–${BLOWOUT_MARGIN} VP inclusive) and blowouts (over ${BLOWOUT_MARGIN} VP), overall and by how the game ended; metrics.vp.winnerLead says how much of the winner's lead came from destroying Servers versus every other VP source, and bothDestroyed counts games where each player destroyed at least one enemy Server (target more than ${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}%). Destruction endings should land in ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}% (scheduled Cycle limit at most ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%). metrics.vp.winnerKill reports how often the winner destroyed both enemy Servers versus winning without a full kill (one Server + other VP, or no Servers). metrics.vpSources splits final VP into destructionVp, marketVp (printed VP on bought VP cards) and otherVp; use it when separating Server-kill scoring from market VP. metrics.timeline rows carry per-cycle locationsWon, cumulative circuitClaims and circuitDifferential (seat0−seat1). metrics.snowball.circuitLead2Plus tests whether a 2+ Circuit-claim lead snowballs (kept lead, later Circuits/Locations, game win). Use these to explain why margins are wide or narrow and what would close them without pushing destruction endings outside the band. metrics.cycles.destructionEnd says in which Cycle destruction endings came.
 
-Cycle-16 stalls: when games do not end by Server destruction, use metrics.cycle16Stall. Compare Cycle-16 games vs destruction endings on market VP, Server restore / restoreToDrain, and whether game-enders were offered or bought (∆-Wave, Chrome Mitchell, Veil of Cthulhu, The Shoggoth, Tihkal Hound, The Azimuthal Kill). Say whether the stall looks like repair-and-vp, missing-enders, mixed, or unclear — cite metrics.cycle16Stall.diagnosis and the numbers; do not invent a cause the metrics do not support.
+Cycle-limit stalls: when games do not end by Server destruction, use metrics.cycle16Stall (legacy field name). Compare games reaching the scheduled Cycle limit vs destruction endings on market VP, Server restore / restoreToDrain, and whether game-enders were offered or bought (∆-Wave, Chrome Mitchell, Veil of Cthulhu, The Shoggoth, Tihkal Hound, The Azimuthal Kill). Say whether the stall looks like repair-and-vp, missing-enders, mixed, or unclear — cite metrics.cycle16Stall.diagnosis and the numbers; do not invent a cause the metrics do not support.
 
 Node control: metrics.circuit.winsPerGame and metrics.circuit.winnerWonMoreCircuits use Cycles with a strict Location lead, distinct from circuitClaims. metrics.boardAwards.mostCircuitsVsMostNodes and particle remain diagnostic measures of how control is distributed, but end-game board awards are retired. Use these measures only to understand live Node control and snowballing; never turn them into an award recommendation.
 
@@ -937,11 +941,11 @@ Point of view: your own considered view of how a deck-building economy should wo
     const noModel = '_No model was available for this report, so this tab has measured facts only._';
     const glance: [string, string][] = [
       ['Games', `${m.games} (${sourceLabel}${input.cohort ? `, both seats Strat-G ${stratGVersion(input.cohort)}` : ''})`],
-      ['How games end', `${m.endedBy.destruction} by Server destruction, ${m.endedBy.cycle16} at Cycle 16${m.endedBy.other ? `, ${m.endedBy.other} another way` : ''}`],
+      ['How games end', `${m.endedBy.destruction} by Server destruction, ${m.endedBy.cycleLimit} at the scheduled Cycle limit${m.endedBy.other ? `, ${m.endedBy.other} another way` : ''}`],
       ['Length', `${m.cycles.avg} Cycles on average (${m.cycles.min}–${m.cycles.max}); the first Server falls around Cycle ${m.damage.avgFirstDestructionCycle || 'n/a'}`],
       ['Final score', `winners ${m.vp.avgWinner} VP, losers ${m.vp.avgLoser} VP on average; margin ${m.vp.margins.avgMargin} on average (median ${m.vp.margins.medianMargin})`],
       ['Close vs blowout', `${m.vp.margins.close} close (<${CLOSE_MARGIN} VP), ${m.vp.margins.competitive} mid (${CLOSE_MARGIN}–${BLOWOUT_MARGIN} VP), ${m.vp.margins.blowout} blowouts (>${BLOWOUT_MARGIN} VP)`],
-      ['Destruction targets', `${pct(m.games ? m.endedBy.destruction / m.games : null)} ended by Server destruction (target ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}%); ${pct(m.games ? m.endedBy.cycle16 / m.games : null)} reached Cycle 16 (cap ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%); both players destroyed a Server in ${m.vp.bothDestroyed} of ${m.games} (${pct(m.games ? m.vp.bothDestroyed / m.games : null)}, target >${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}%)`],
+      ['Destruction targets', `${pct(m.games ? m.endedBy.destruction / m.games : null)} ended by Server destruction (target ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}%); ${pct(m.games ? m.endedBy.cycleLimit / m.games : null)} reached the scheduled Cycle limit (cap ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%); both players destroyed a Server in ${m.vp.bothDestroyed} of ${m.games} (${pct(m.games ? m.vp.bothDestroyed / m.games : null)}, target >${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}%)`],
       ['Winner without full kill', `${m.vp.winnerKill.didNotDestroyBothServers} of ${m.vp.winnerKill.games} decisive games (${pct(m.vp.winnerKill.didNotDestroyBothServersShare)}) the winner did not destroy both enemy Servers (${m.vp.winnerKill.destroyedOneServer} destroyed one, ${m.vp.winnerKill.destroyedNoServers} destroyed none; ${m.vp.winnerKill.destroyedBothServers} full kills)`],
       ['Seat balance', `${m.seatWins[0]}–${m.seatWins[1]}${m.ties ? `, ${m.ties} tied` : ''}`],
       ['Spending per seat', `${m.economy.avgPurchasesPerSeat} cards for ${m.economy.avgSpentPerSeat} Crypto; ${m.economy.avgWalletLeftAtDraftEnd} Crypto left unspent per Draft`],
@@ -983,14 +987,14 @@ Point of view: your own considered view of how a deck-building economy should wo
     const aggression = byArchetype('Pure aggression'), economy = byArchetype('Pure economy'), balanced = byArchetype('Balanced');
     const ends = m.cycles.destructionEnd;
     const goals: [string, string, string[]][] = [
-      [`${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}% end by Server destruction (≤${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}% Cycle 16)`, `${m.endedBy.destruction} of ${m.games} games (${pct(m.games ? m.endedBy.destruction / m.games : null)}) ended by Server destruction (target ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}%); ${m.endedBy.cycle16} (${pct(m.games ? m.endedBy.cycle16 / m.games : null)}) reached Cycle 16 (cap ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%). The first Server fell around Cycle ${m.damage.avgFirstDestructionCycle || 'n/a'}.${ends.games ? ` ${ends.cycles11to14} of those ${ends.games} destruction endings landed in Cycles ${T.endCycles[0]}–${T.endCycles[1]} and ${ends.before11} earlier (average Cycle ${ends.avg}).` : ''}`, []],
+      [`${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}% end by Server destruction (≤${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}% reach the Cycle limit)`, `${m.endedBy.destruction} of ${m.games} games (${pct(m.games ? m.endedBy.destruction / m.games : null)}) ended by Server destruction (target ${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}%); ${m.endedBy.cycleLimit} (${pct(m.games ? m.endedBy.cycleLimit / m.games : null)}) reached the scheduled Cycle limit (cap ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%). The first Server fell around Cycle ${m.damage.avgFirstDestructionCycle || 'n/a'}.${ends.games ? ` ${ends.cycles11to14} of those ${ends.games} destruction endings landed in Cycles ${T.endCycles[0]}–${T.endCycles[1]} and ${ends.before11} earlier (average Cycle ${ends.avg}).` : ''}`, []],
       [`>${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}% of games: both players destroy at least one opposing Server`, `Both players destroyed a Server in ${m.vp.bothDestroyed} of ${m.games} games (${pct(m.games ? m.vp.bothDestroyed / m.games : null)}; target >${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}%).`, []],
       ['A full Server kill can still lose on total VP', aggression && arch
         ? `Pure aggression destroyed both Servers in ${aggression.destroyedBothServers.games} of ${aggression.games} games and still lost on VP in ${aggression.lostAfterDestroyingBoth} of those full-kill games.`
         : noLeague('Pure aggression'), []],
       [`Close (<${CLOSE_MARGIN} VP), mid (${CLOSE_MARGIN}–${BLOWOUT_MARGIN}), blowout (>${BLOWOUT_MARGIN})`, `${margins.close} of ${margins.games} games were close (${pct(margins.closeShare)}) and ${margins.blowout} were blowouts (${pct(margins.blowoutShare)}); average margin ${margins.avgMargin} VP, median ${margins.medianMargin}.`, [
         ...(endings.destruction.games ? [`Games ended by destruction: ${endings.destruction.games}, average margin ${endings.destruction.avgMargin} VP, ${endings.destruction.close} close, ${endings.destruction.blowout} blowouts.`] : []),
-        ...(endings.cycle16.games ? [`Games that reached Cycle 16: ${endings.cycle16.games}, average margin ${endings.cycle16.avgMargin} VP, ${endings.cycle16.close} close, ${endings.cycle16.blowout} blowouts.`] : []),
+        ...(endings.cycleLimit.games ? [`Games that reached the scheduled Cycle limit: ${endings.cycleLimit.games}, average margin ${endings.cycleLimit.avgMargin} VP, ${endings.cycleLimit.close} close, ${endings.cycleLimit.blowout} blowouts.`] : []),
         `Where the winner's lead came from: ${m.vp.winnerLead.fromDestruction} VP from destroying Servers, ${m.vp.winnerLead.fromOther} VP from everything else (on average).`,
       ]],
       [`Pure aggression destroys both Servers by Cycles ${T.damageCycles[0]}–${T.damageCycles[1]} in about ${Math.round(T.aggressionFullKillRate * 100)}% of games`, aggression && arch
@@ -1076,20 +1080,20 @@ Point of view: your own considered view of how a deck-building economy should wo
       ...(m.progress.earlyCircuitLeadLaterLocations.seats
         ? [`_Early Circuit lead (2+ by Cycle 8): ${m.progress.earlyCircuitLeadLaterLocations.games} games; that leader won more Locations in Cycles 9–16 ${pct(m.progress.earlyCircuitLeadLaterLocations.wonMoreLocationsInQ3Q4)} and won the game ${pct(m.progress.earlyCircuitLeadLaterLocations.wonGame)}._`, '']
         : ['_No seat held a 2+ Circuit-claim lead by Cycle 8 in this sample._', '']),
-      '### Cycle-16 stalls vs destruction endings',
+      '### Cycle-limit stalls vs destruction endings',
       '',
-      `_Diagnosis: **${m.cycle16Stall.diagnosis}.** ${m.cycle16Stall.note}_`,
+      `_Diagnosis: **${m.cycleLimitStall.diagnosis}.** ${m.cycleLimitStall.note}_`,
       '',
       `| Ending | Games | Avg market VP/seat | Restore/Drain | Game-ender offered | Game-ender bought |`,
       `| --- | ---: | ---: | ---: | ---: | ---: |`,
-      `| Cycle 16 | ${m.cycle16Stall.cycle16.games} | ${m.cycle16Stall.cycle16.avgMarketVpPerSeat} | ${m.cycle16Stall.cycle16.restoreToDrain} | ${pct(m.cycle16Stall.cycle16.gameEnders.anyOfferedShare)} | ${pct(m.cycle16Stall.cycle16.gameEnders.anyBoughtShare)} |`,
-      `| Server destruction | ${m.cycle16Stall.destruction.games} | ${m.cycle16Stall.destruction.avgMarketVpPerSeat} | ${m.cycle16Stall.destruction.restoreToDrain} | ${pct(m.cycle16Stall.destruction.gameEnders.anyOfferedShare)} | ${pct(m.cycle16Stall.destruction.gameEnders.anyBoughtShare)} |`,
+      `| Cycle limit | ${m.cycleLimitStall.cycleLimit.games} | ${m.cycleLimitStall.cycleLimit.avgMarketVpPerSeat} | ${m.cycleLimitStall.cycleLimit.restoreToDrain} | ${pct(m.cycleLimitStall.cycleLimit.gameEnders.anyOfferedShare)} | ${pct(m.cycleLimitStall.cycleLimit.gameEnders.anyBoughtShare)} |`,
+      `| Server destruction | ${m.cycleLimitStall.destruction.games} | ${m.cycleLimitStall.destruction.avgMarketVpPerSeat} | ${m.cycleLimitStall.destruction.restoreToDrain} | ${pct(m.cycleLimitStall.destruction.gameEnders.anyOfferedShare)} | ${pct(m.cycleLimitStall.destruction.gameEnders.anyBoughtShare)} |`,
       '',
-      ...(m.cycle16Stall.cycle16.gameEnders.cards.some(card => card.offers || card.copies)
+      ...(m.cycleLimitStall.cycleLimit.gameEnders.cards.some(card => card.offers || card.copies)
         ? [
           '| Game-ender | Offers | Affordable | Picks | Copies bought |',
           '| --- | ---: | ---: | ---: | ---: |',
-          ...m.cycle16Stall.cycle16.gameEnders.cards.filter(card => card.offers || card.copies).map(card => `| ${card.name} (Cycle 16) | ${card.offers} | ${card.affordable} | ${card.picks} | ${card.copies} |`),
+          ...m.cycleLimitStall.cycleLimit.gameEnders.cards.filter(card => card.offers || card.copies).map(card => `| ${card.name} (Cycle limit) | ${card.offers} | ${card.affordable} | ${card.picks} | ${card.copies} |`),
           '',
         ]
         : []),
@@ -1218,23 +1222,23 @@ Point of view: your own considered view of how a deck-building economy should wo
         const summary = judged.length
           ? `${judged.filter(row => row.verdict === 'closer').length} of ${judged.length} target metrics moved closer, ${judged.filter(row => row.verdict === 'further').length} further`
           : 'too few games on one side to judge';
-        const stallAfter = stallFromTally(after.tally);
-        const stallBefore = stallFromTally(before.tally);
+        const stallAfter = stallFromTally(after.tally, after.rules.serverPower.primary + after.rules.serverPower.backup, after.rules.lastCycle);
+        const stallBefore = stallFromTally(before.tally, before.rules.serverPower.primary + before.rules.serverPower.backup, before.rules.lastCycle);
         const pct = (value: number | null) => value === null ? 'n/a' : `${Math.round(value * 100)}%`;
         const advice = await askModel(`${ROLE}
 
-Task: write your point of view and recommendations for this **league epoch change**, not a full baseline play report. Focus on whether the measured metrics moved the right way, and on Cycle-16 stalls under this epoch. Compare rules AND content; never treat a rules toggle as the sole cause when content also changed.
+Task: write your point of view and recommendations for this **league epoch change**, not a full baseline play report. Focus on whether the measured metrics moved the right way, and on Cycle-limit stalls under this epoch. Compare rules AND content; never treat a rules toggle as the sole cause when content also changed.
 
-Context: Mel changed the league between epoch ${before.id} and epoch ${after.id}. Rules changed: ${changeLine(after)}. ${contentLine}${after.note ? ` Test focus: ${after.note}.` : ''} Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup} (kill scoring, not HP); Locations ${after.rules.noLocations ? 'OFF' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}; nodeWinVP ${after.rules.nodeWinVP}${after.rules.noLocations ? ' (Location VP in tallies is mostly this)' : ''}. ${SERVER_VP_VS_INTEGRITY} Games: ${before.tally.games} before, ${after.tally.games} after. Measured verdict: ${summary}.
+Context: Mel changed the league between epoch ${before.id} and epoch ${after.id}. Rules changed: ${changeLine(after)}. ${contentLine}${after.note ? ` Test focus: ${after.note}.` : ''} Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup} (kill scoring); Server Power ${after.rules.serverPower.primary}/${after.rules.serverPower.backup}; Last Cycle ${after.rules.lastCycle}; Locations ${after.rules.noLocations ? 'OFF' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}; nodeWinVP ${after.rules.nodeWinVP}${after.rules.noLocations ? ' (Location VP in tallies is mostly this)' : ''}. Games: ${before.tally.games} before, ${after.tally.games} after. Measured verdict: ${summary}.
 
-Cycle-16 stalls (after epoch): diagnosis=${stallAfter.diagnosis}. ${stallAfter.note} Prefer the coded diagnosis unless the numbers clearly contradict it. If diagnosis is drain-short, recommend Drain / cost / Repair changes — not trimming Server integrity via rules.serverVP.
+Cycle-limit stalls (after epoch, Last Cycle ${after.rules.lastCycle}): diagnosis=${stallAfter.diagnosis}. ${stallAfter.note} Prefer the coded diagnosis unless the numbers clearly contradict it. If diagnosis is drain-short, recommend Drain / cost / Repair changes — not trimming Server integrity via rules.serverVP.
 
 Write plainly. This report is about the epoch setup, not Strat-G coaching. Do not revise the journal-wide pointOfView — give an epoch-scoped view only.
 
 Reply as one JSON object:
 {"headline": string (<=350),
  "recommendations": [{"title": string (<=80), "change": string (<=250), "why": string[] (2-4), "cause": string (<=200), "hypothesis": string (<=350), "watchFor": string (<=200), "confidence": "strong"|"moderate"|"weak"|"insufficient", "test": string (<=200)}] (<=${MAX_RECOMMENDATIONS}),
- "findings": {"working": string[] (<=3), "problems": string[] (<=4), "stall": string (<=280: Cycle-16 stall verdict citing numbers), "uncertainties": string[] (<=3)},
+ "findings": {"working": string[] (<=3), "problems": string[] (<=4), "stall": string (<=280: scheduled Cycle-limit stall verdict citing numbers), "uncertainties": string[] (<=3)},
  "pointOfView": {"summary": string (<=500: your view of this epoch's results), "principles": [{"principle": string (<=110), "why": string (<=220), "here": string (<=220)}] (3-5)}}`,
           { before: { id: before.id, rulesHash: before.rulesHash, tally: before.tally, stall: stallBefore, content: before.content ?? null }, after: { id: after.id, rulesHash: after.rulesHash, changes: after.changes, contentChanges: after.contentChanges ?? [], note: after.note ?? null, rules: after.rules, tally: after.tally, stall: stallAfter, content: after.content ?? null }, content: { between: contentDiff?.between ?? null, during: contentDiff?.during ?? [], line: contentLine }, metrics: rows, summary },
           'medium', 180_000);
@@ -1273,7 +1277,7 @@ Reply as one JSON object:
           `Changed: ${changeLine(after)}.`,
           `Content: ${contentLine}`,
           ...(after.note ? [`Test focus: ${after.note}`, ''] : []),
-          `Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup} (kill scoring); Locations ${after.rules.noLocations ? 'OFF (No location text)' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}; nodeWinVP ${after.rules.nodeWinVP}.`,
+          `Rules under test: Server VP ${after.rules.serverVP.primary}/${after.rules.serverVP.backup} (kill scoring); Server Power ${after.rules.serverPower.primary}/${after.rules.serverPower.backup}; Last Cycle ${after.rules.lastCycle}; Locations ${after.rules.noLocations ? 'OFF (No location text)' : 'ON'}; Circuit Rewards ${after.rules.noCircuitRewards ? 'OFF' : 'ON'}; Trailing ${after.rules.noTrailingRewards ? 'OFF' : 'ON'}; mostCircuitsBonusVP ${after.rules.mostCircuitsBonusVP}; nodeWinVP ${after.rules.nodeWinVP}.`,
           '',
           `**Measured:** ${summary}.`,
           '',
@@ -1281,13 +1285,13 @@ Reply as one JSON object:
           '| --- | --- | ---: | ---: | --- |',
           ...rows.map(row => `| ${row.label} | ${row.targetLabel} | ${show(row, row.before)} | ${show(row, row.after)} | ${verdictText[row.verdict]} |`),
           '',
-          '### Cycle-16 stalls under this epoch',
+          `### Cycle-limit stalls under this epoch (Last Cycle ${after.rules.lastCycle})`,
           '',
           `_Diagnosis: **${stallAfter.diagnosis}.** ${stallAfter.note}_`,
           '',
           `| Ending | Games | Avg market VP/seat | Restore/Drain | Game-ender offered | Game-ender bought |`,
           `| --- | ---: | ---: | ---: | ---: | ---: |`,
-          `| Cycle 16 | ${stallAfter.cycle16.games} | ${stallAfter.cycle16.avgMarketVpPerSeat} | ${stallAfter.cycle16.restoreToDrain} | ${pct(stallAfter.cycle16.anyOfferedShare)} | ${pct(stallAfter.cycle16.anyBoughtShare)} |`,
+          `| Scheduled limit (Cycle ${after.rules.lastCycle}) | ${stallAfter.cycle16.games} | ${stallAfter.cycle16.avgMarketVpPerSeat} | ${stallAfter.cycle16.restoreToDrain} | ${pct(stallAfter.cycle16.anyOfferedShare)} | ${pct(stallAfter.cycle16.anyBoughtShare)} |`,
           `| Server destruction | ${stallAfter.destruction.games} | ${stallAfter.destruction.avgMarketVpPerSeat} | ${stallAfter.destruction.restoreToDrain} | ${pct(stallAfter.destruction.anyOfferedShare)} | ${pct(stallAfter.destruction.anyBoughtShare)} |`,
           '',
           ...(advice ? [

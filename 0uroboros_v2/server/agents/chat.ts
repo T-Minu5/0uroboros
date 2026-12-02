@@ -157,7 +157,7 @@ export type EcoChatFacts = {
   configurable?: { id: string; surface: string; label: string; default: string | number | boolean; cohortDefault: string | number | boolean; notes: string }[];
   market?: unknown;
   startingDeck?: { name: string; count: number }[];
-  cards?: { id: string; name: string; pool: string; cost: number; vp?: number; text?: string }[];
+  cards?: { id: string; name: string; pool: string; cost: number; vp?: number; text?: string; effects?: unknown }[];
   locations?: { id: string; name: string; rule: string; read?: string }[];
   circuitRewards?: { id: string; name: string; text: string; awardTrailing?: boolean }[];
   mods?: { id: string; name: string; text: string; kind?: string }[];
@@ -200,8 +200,9 @@ export function ecoChatContext(journal: Journal, lastReportMarkdown?: string | n
       circuitRewards: facts.circuitRewards?.length ?? 0,
       mods: facts.mods?.length ?? 0,
     },
-    cards: cardList.slice(0, 80).map(card => ({
+    cards: cardList.map(card => ({
       id: card.id, name: card.name, pool: card.pool, cost: card.cost, ...(card.vp ? { vp: card.vp } : {}), ...(card.text ? { text: card.text.slice(0, 220) } : {}),
+      ...(card.effects ? { effects: card.effects } : {}),
     })),
     locations: (facts.locations ?? []).slice(0, 40).map(location => ({
       id: location.id, name: location.name, rule: location.rule.slice(0, 280), ...(location.read ? { read: location.read.slice(0, 160) } : {}),
@@ -228,8 +229,8 @@ export function ecoChatContext(journal: Journal, lastReportMarkdown?: string | n
     measured: {
       destructionEndings: destruction,
       destructionEndRate: games.length ? destruction / games.length : null,
-      cycle16Endings: games.filter(game => game.endedBy === 'cycle16').length,
-      cycle16EndRate: games.length ? games.filter(game => game.endedBy === 'cycle16').length / games.length : null,
+      cycleLimitEndings: games.filter(game => game.endedBy === 'cycleLimit').length,
+      cycleLimitEndRate: games.length ? games.filter(game => game.endedBy === 'cycleLimit').length / games.length : null,
       bothDestroyed: 'not recorded on journal game entries; cite lastReportExcerpt if it states bothDestroyed / winnerKill',
       winnerKill: 'cite lastReportExcerpt for winner without full kill (didNotDestroyBothServers); not on journal game entries',
       margins: { closeUnder: CLOSE_MARGIN, blowoutOver: BLOWOUT_MARGIN, close, mid, blowout, avg: margins.length ? Number((margins.reduce((a, b) => a + b, 0) / margins.length).toFixed(2)) : null },

@@ -21,7 +21,22 @@ describe('authored content', () => {
     expect(compiled.baseCards.find(card => card.definitionId === 'eval-relocation-relay')?.onReveal).toEqual(steps([{ kind: 'moveCard' }]));
     expect(compiled.chaosCards.find(card => card.definitionId === 'eval-power-siphon')?.onReveal).toEqual([{ action: 'changePower', amount: -2, target: { type: 'card', who: 'opponent', where: 'board' }, pick: { mode: 'choose' } }]);
     expect(compiled.baseCards.find(card => card.definitionId === 'dash')?.onReveal).toEqual([{ action: 'draw', amount: 1, target: you }]);
+    expect(compiled.chaosCards.find(card => card.cardClass === 'Attack')?.draftRoles).toContain('aggressive-conversion');
+    expect(compiled.vpCards.find(card => card.draftRoles?.includes('balanced-conversion'))?.draftRoles).toContain('balanced-conversion');
     for (const reward of compiled.circuitRewards) expect(reward.effect).toEqual(reward.effects![0]);
+  });
+
+  it('validates semantic Draft roles and required Astra lane coverage', () => {
+    const document = createDefaultContent();
+    findCard(document, 'dash').draftRoles = ['development', 'development'];
+    findCard(document, 'eval-hostile-reroute').draftRoles = ['not-a-role' as never];
+    const errors = validateContent(document);
+    expect(errors.some(error => error.includes('draftRoles[1]: duplicate role development'))).toBe(true);
+    expect(errors.some(error => error.includes('expected development, aggressive-conversion, balanced-conversion, immediate, long-horizon'))).toBe(true);
+
+    const noAggressive = createDefaultContent();
+    for (const card of noAggressive.cards) card.draftRoles = card.draftRoles?.filter(role => role !== 'aggressive-conversion');
+    expect(validateContent(noAggressive)).toContain('cards: at least 1 enabled non-Generated card with Draft role aggressive-conversion required');
   });
 
   it('reports malformed and legacy effects, incompatible pools and market shortages', () => {

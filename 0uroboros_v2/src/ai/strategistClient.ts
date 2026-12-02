@@ -14,6 +14,15 @@ import { STUDIO_TOOLS } from '../studioTools';
 export type StrategistBrief = { version: number; mode: 'llm' | 'heuristic'; plan: string; profile: StrategyProfile; theories: string[]; disabled?: boolean; recordDecisions?: boolean; experiment?: { id: string; hypothesis: string } | null };
 
 export type OpponentId = string;
+export type HumanStudyArm = 'aggressive' | 'balanced';
+export type HumanStudySeedLabel = 'A' | 'B';
+export type HumanStudyTag = {
+  studyId: string; protocolId: 'astra-paired-seeds-2x2-v1'; assignmentId: string;
+  pairId: string; seedLabel: HumanStudySeedLabel; token: string; arm: HumanStudyArm;
+};
+export type HumanStudySession = HumanStudyTag & {
+  slot: number; total: number; seed: number; opponent: 'strat-g'; profile: StrategyProfile; version: number; instruction: string;
+};
 /** The pack's first opponent is the default; a saved choice that the pack no longer offers falls back to it. */
 export const resolveOpponent = (opponents: readonly AuthoredOpponent[], id: string | null | undefined): AuthoredOpponent | null => pickOpponent(opponents, id);
 export const opponentName = (opponents: readonly AuthoredOpponent[], id: OpponentId) => resolveOpponent(opponents, id)?.name ?? id;
@@ -34,21 +43,31 @@ export async function loadStrategist(agent: OpponentId): Promise<StrategistBrief
   } catch { return null; }
 }
 
-function post(path: string, agent: OpponentId, gameId: string, report: MatchReport) {
-  return fetch(route(path, agent), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gameId, report }) });
+function post(path: string, agent: OpponentId, gameId: string, report: MatchReport, study?: HumanStudyTag | null) {
+  return fetch(route(path, agent), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gameId, report, ...(study ? { study } : {}) }) });
+}
+
+export async function reserveHumanStudy(gameId: string, priority?: string): Promise<HumanStudySession | null> {
+  if (!STUDIO_TOOLS) return null;
+  try {
+    const response = await fetch('/api/agents/astra/study/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gameId, priority }),
+    });
+    return response.ok ? await response.json() as HumanStudySession : null;
+  } catch { return null; }
 }
 
 /** In-game notes after each Draft (studio build only); failures never interrupt play. */
-export function reportCycle(gameId: string, report: MatchReport, agent: OpponentId): void {
+export function reportCycle(gameId: string, report: MatchReport, agent: OpponentId, study?: HumanStudyTag | null): void {
   if (!STUDIO_TOOLS) return;
-  post('/api/ai/observe', agent, gameId, report).catch(() => undefined);
+  post('/api/ai/observe', agent, gameId, report, study).catch(() => undefined);
 }
 
 /** Final report (studio build only); the agent debriefs and returns the plan the next game will use. */
-export async function reportGame(gameId: string, report: MatchReport, agent: OpponentId): Promise<StrategistBrief | null> {
+export async function reportGame(gameId: string, report: MatchReport, agent: OpponentId, study?: HumanStudyTag | null): Promise<StrategistBrief | null> {
   if (!STUDIO_TOOLS) return null;
   try {
-    const response = await post('/api/ai/game', agent, gameId, report);
+    const response = await post('/api/ai/game', agent, gameId, report, study);
     return response.ok ? await response.json() as StrategistBrief : null;
   } catch { return null; }
 }

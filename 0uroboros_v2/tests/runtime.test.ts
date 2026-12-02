@@ -190,6 +190,44 @@ describe("Local Runtime session", () => {
     expect(session.state.endedReason).toMatch(/VP/);
   });
 
+  it("uses configured Server Power for starting integrity, Restore caps, views and reports", () => {
+    const session = createSession({
+      carryover: false, priorityPreference: "higher", random: seededRandom(17), aiSeats: [],
+      practiceMarket: [starterCards[0]], serverPower: { primary: 1000, backup: 400 },
+    });
+    expect(session.state.players.map(player => player.servers)).toEqual([
+      { primary: 1000, backup: 400 }, { primary: 1000, backup: 400 },
+    ]);
+    session.state.players[0].servers.primary = 900;
+    session.state.players[0].hand = [{
+      ...starterCards[0], id: "custom-restore", onReveal: [{
+        action: "repairServer", amount: 500, target: { type: "server", who: "self", server: "primary" },
+      }],
+    }];
+    session.state.players[1].hand = [];
+    session.deploy("custom-restore", 0, 0);
+    session.endTurn(0); session.endTurn(1); drain(session);
+    expect(session.state.players[0].servers.primary).toBe(1000);
+    expect(session.view().serverPower).toEqual({ primary: 1000, backup: 400 });
+    expect(session.matchReport().serverPower).toEqual({ primary: 1000, backup: 400 });
+  });
+
+  it("ends after the configured Last Cycle final Draft", () => {
+    const session = createSession({
+      carryover: false, priorityPreference: "higher", random: seededRandom(19),
+      practiceMarket: [starterCards[0]], lastCycle: 2,
+    });
+    for (let index = 1; index <= 2; index++) {
+      cycle(session);
+      session.endDraft(); session.nextCycle();
+    }
+    expect(session.state.phase).toBe("gameover");
+    expect(session.state.cycle).toBe(2);
+    expect(session.state.endedReason).toMatch(/^Cycle 2 final Draft complete\./);
+    expect(session.view().lastCycle).toBe(2);
+    expect(session.matchReport().lastCycle).toBe(2);
+  });
+
   it("uses no fabricated market when no development fixture was supplied", () => {
     const session = createSession({ carryover: true, priorityPreference: "lower", random: seededRandom(4) });
     expect(session.state.market).toEqual([]);

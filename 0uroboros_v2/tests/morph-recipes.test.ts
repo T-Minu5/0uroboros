@@ -148,13 +148,13 @@ describe('Morph recipes', () => {
       game.state.nodeOrder = [0, 1, 2, 3, 4];
     };
     playThrough();
-    expect(game.state.players[0].hand.find(item => item.id === 'infantry')?.definitionId).toBe('alpha');
-    game.deploy('infantry', 0); game.endTurn(); playThrough();
     expect(game.state.players[0].hand.find(item => item.id === 'infantry')?.definitionId).toBe('bravo');
     game.deploy('infantry', 0); game.endTurn(); playThrough();
     expect(game.state.players[0].hand.find(item => item.id === 'infantry')?.definitionId).toBe('charlie');
     game.deploy('infantry', 0); game.endTurn(); playThrough();
     expect(game.state.players[0].hand.find(item => item.id === 'infantry')?.definitionId).toBe('alpha');
+    game.deploy('infantry', 0); game.endTurn(); playThrough();
+    expect(game.state.players[0].hand.find(item => item.id === 'infantry')?.definitionId).toBe('bravo');
   });
 
   it('resetAfterCycle restores the original form during end-of-Cycle cleanup', () => {

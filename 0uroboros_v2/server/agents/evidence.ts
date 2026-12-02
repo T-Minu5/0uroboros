@@ -1,4 +1,6 @@
 import type { MatchReport } from '@0uroboros/engine/runtime';
+import type { HumanStudyTag } from './astraStudy';
+export type { HumanStudyTag } from './astraStudy';
 
 /**
  * Evidence flows one way: games (and Strat-G's own record of them) go out to evaluators as
@@ -29,6 +31,8 @@ export type GameEvidence = {
   seats?: [string, string];
   /** Self-play and league games: hash of the league ruleset they were played under. */
   rulesHash?: string;
+  /** Controlled Astra human-play study assignment, validated server-side. */
+  study?: HumanStudyTag;
 };
 
 export function deepFreeze<T>(value: T): T {

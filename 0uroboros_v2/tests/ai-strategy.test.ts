@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cryptoPayout, cryptoPerDraw, cryptoPerHand, cryptoPlays, DEFAULT_STRATEGY, draftScore, effectTotal, handValue, isJunkCrypto, optionValue, planDraft, sanitizeProfile, thinningPicks, type StrategyContext } from "@0uroboros/engine/ai/strategy";
+import { cryptoPayout, cryptoPerDraw, cryptoPerHand, cryptoPlays, DEFAULT_STRATEGY, draftScore, effectTotal, handValue, HARD_SKILL, HARDEST_SKILL, isJunkCrypto, lanePowerSwing, optionValue, planDraft, sanitizeProfile, skillChoiceIndex, thinningPicks, type StrategyContext } from "@0uroboros/engine/ai/strategy";
 import { createSession, firstLegalSelection, seededRandom, type MatchReport, type RuntimeSession } from "@0uroboros/engine/runtime";
 import { canDeploy, legalNodes, type Card } from "@0uroboros/engine/game";
 import { createStrategist } from "../server/aiStrategist";
@@ -19,6 +19,14 @@ const byId = (id: string): Card => structuredClone(cards.find(card => card.id ==
 const starter = ["slash-dot", "dash-dot", "dotkrawler", "rezz-razor", "rezz-blade", "byte-coin", "byte-coin", "kilo-coin", "vault-encryption", "vault-encryption"].map(byId);
 const context = (cycle: number, owned: Card[] = starter, extra: Partial<StrategyContext> = {}): StrategyContext => ({ cycle, finalCycle: 16, owned, ownServers: 3500, ownServersMax: 3500, enemyServers: 3500, enemyServersMax: 3500, ...extra });
 const option = (id: string, available = 8) => ({ id, card: byId(id), available });
+
+describe("AI execution skill", () => {
+  it("keeps Strat-G optimal and allows only bounded near-best T-5 variation", () => {
+    expect(skillChoiceIndex([10, 9.5, 2], HARDEST_SKILL, () => 0)).toBe(0);
+    expect(skillChoiceIndex([10, 9.5, 2], { ...HARD_SKILL, suboptimalChoiceRate: 1 }, () => 0)).toBe(1);
+    expect(skillChoiceIndex([10, 5], { ...HARD_SKILL, suboptimalChoiceRate: 1 }, () => 0)).toBe(0);
+  });
+});
 
 describe("opponent draft strategy", () => {
   it("never buys Shyte-Coin and prefers one big Crypto over a pile of small ones", () => {
@@ -548,6 +556,13 @@ describe("Last2Go brain hooks", () => {
 });
 
 describe("AI strategic in-game choices", () => {
+  it("counts immediate Power effects and lane multipliers when looking for a Node flip", () => {
+    const boost = { ...byId("slash-dot"), power: 1, onReveal: [{ action: "changePower", amount: 3, target: { type: "card", who: "self", where: "thisNode" } }] } as Card;
+    const multiplier = { ...byId("slash-dot"), power: 1, triggers: [{ kind: "multiplyNode", min: 2, max: 2, random: false }] } as Card;
+    expect(lanePowerSwing(boost)).toBe(4);
+    expect(lanePowerSwing(boost, [multiplier], 1)).toBe(8);
+  });
+
   it("resolves transferPower with a strategy pick instead of logging random", () => {
     const session = createSession({
       carryover: true, priorityPreference: "higher", strategicMarket: true, evaluationContent: true,

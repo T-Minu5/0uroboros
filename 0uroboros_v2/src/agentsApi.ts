@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { packHash } from '@0uroboros/content/hash';
 import { DEFAULT_OPPONENTS } from '@0uroboros/engine/ai/opponents';
 import type { RuleChange, SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
-import type { StrategyProfile } from '@0uroboros/engine/ai/strategy';
+import type { SkillPolicy, StrategyProfile } from '@0uroboros/engine/ai/strategy';
 import { upgradeDocument, validateContent, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import type { AgentDocument } from './AgentReader';
 
 export type { RuleChange, SelfPlayRules };
 export type AgentSettings = {
   agentsEnabled: boolean;
+  astra: { enabled: boolean };
   stratG: { enabled: boolean; recordDecisions: boolean };
   t5: { enabled: boolean };
   dv8: { enabled: boolean };
@@ -92,7 +93,24 @@ export type HumanTempoStatus = {
   error: string | null; applying: boolean; file: string;
 };
 export type AgentsStatus = {
-  settings: AgentSettings; effective: { stratG: boolean; t5: boolean; dv8: boolean; vpDog: boolean; last2go: boolean; ecoStrat: boolean }; settingsFile: string;
+  settings: AgentSettings; effective: { astra: boolean; stratG: boolean; t5: boolean; dv8: boolean; vpDog: boolean; last2go: boolean; ecoStrat: boolean }; settingsFile: string;
+  astra: {
+    state: 'running' | 'ready' | 'unconfigured'; modelConfigured: boolean; model: string; running: boolean; lastError: string | null;
+    lastReport: { id: string; at: string; kind: 'assessment' | 'follow-up' | 'human-study' } | null;
+    paths: { advisor: string; reports: string };
+  };
+  astraStudy: {
+    id: string; status: 'collecting' | 'analyzing' | 'applying' | 'complete' | 'cancelled' | 'failed'; createdAt: string;
+    protocol: { id: 'astra-paired-seeds-2x2-v1'; version: 1; assignmentCount: 4; pairCount: 2 } | null;
+    progress: { aggressive: number; balanced: number; total: number };
+    target: { aggressive: number; balanced: number; total: number };
+    next: {
+      slot: number; arm: 'aggressive' | 'balanced'; pairId: string; seedLabel: 'A' | 'B'; opponent: 'strat-g';
+    } | null;
+    invalid: { at: string; gameId: string; reason: string }[];
+    reportId: string | null; error: string | null;
+    rollout?: { startedAt: string; completedAt: string | null; epochId: number | null } | null;
+  } | null;
   stratG: LearnerStatus;
   t5: LearnerStatus;
   dv8: LearnerStatus;
@@ -123,7 +141,7 @@ export type AgentsStatus = {
 export const cohortPhaseLabel = (phase: AgentsStatus['cohort']['phase']) =>
   phase === 'studying' ? 'studying the new build first' : phase === 'researching' ? 'reading research first' : phase === 'playing' ? 'playing (Eco-Strat reads each game)' : 'starting';
 export type AgentsPatch = {
-  agentsEnabled?: boolean; stratG?: Partial<AgentSettings['stratG']>; t5?: Partial<AgentSettings['t5']>; dv8?: Partial<AgentSettings['dv8']>; vpDog?: Partial<AgentSettings['vpDog']>;
+  agentsEnabled?: boolean; astra?: Partial<AgentSettings['astra']>; stratG?: Partial<AgentSettings['stratG']>; t5?: Partial<AgentSettings['t5']>; dv8?: Partial<AgentSettings['dv8']>; vpDog?: Partial<AgentSettings['vpDog']>;
   last2go?: Partial<AgentSettings['last2go']>;
   league?: Partial<AgentSettings['league']>; ecoStrat?: Partial<AgentSettings['ecoStrat']>;
 };
@@ -142,7 +160,7 @@ export type PublishedOpponent = { label: string; revision: number; hash: string 
  * cards the pack has disabled are dropped. Commit and deploy the pack to ship it.
  */
 export async function publishOpponent(agent: string): Promise<PublishedOpponent> {
-  const best = await readJson<{ label: string; profile: StrategyProfile }>(await fetch(`/api/agents/publishable?agent=${encodeURIComponent(agent)}`, { cache: 'no-store' }));
+  const best = await readJson<{ label: string; profile: StrategyProfile; skill?: SkillPolicy }>(await fetch(`/api/agents/publishable?agent=${encodeURIComponent(agent)}`, { cache: 'no-store' }));
   const stored = await readJson<{ revision: number; document: unknown }>(await fetch('/api/content', { cache: 'no-store' }));
   const document = upgradeDocument(stored.document) as ContentDocument;
   const enabled = new Set(document.cards.filter(card => card.enabled).map(card => card.definitionId ?? card.id));
@@ -150,7 +168,7 @@ export async function publishOpponent(agent: string): Promise<PublishedOpponent>
   const opponents = document.opponents ?? [];
   const current = opponents.find(entry => entry.id === agent) ?? DEFAULT_OPPONENTS.find(entry => entry.id === agent);
   if (!current) throw new Error(`${agent} is not an opponent.`);
-  const entry = { id: agent, name: current.name, style: current.style, profile };
+  const entry = { id: agent, name: current.name, style: current.style, profile, ...(best.skill ? { skill: best.skill } : {}) };
   const next: ContentDocument = { ...document, opponents: opponents.some(item => item.id === agent) ? opponents.map(item => item.id === agent ? entry : item) : [...opponents, entry] };
   const errors = validateContent(next);
   if (errors.length) throw new Error(errors[0]);
@@ -192,7 +210,7 @@ export function useAgents(active = true) {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Request failed.'); }
   }, []);
   const update = useCallback((patch: AgentsPatch) => send('/api/agents/settings', 'PUT', patch), [send]);
-  const act = useCallback((agent: 'eco-strat' | 'league' | 'mentoring' | 'coaching', action: string) => send(`/api/agents/${agent}/${action}`, 'POST'), [send]);
+  const act = useCallback((agent: 'astra' | 'eco-strat' | 'league' | 'mentoring' | 'coaching', action: string, body?: unknown) => send(`/api/agents/${agent}/${action}`, 'POST', body), [send]);
   /** Saves the ruleset as a new league epoch (wiping Elo unless told not to). Resolves true on success. */
   const applyRules = useCallback(async (rules: SelfPlayRules, options: { wipeElo: boolean; note?: string }) => {
     try {
@@ -207,7 +225,12 @@ export function useAgents(active = true) {
   /** Writes the current epoch's VP and Circuit reward rules into the game client's defaults. */
   const applyClientRules = useCallback(() => send('/api/agents/league/apply-client', 'POST'), [send]);
 
-  return { status, error, docs, epochs, update, act, applyRules, applyClientRules, refresh, chat: chatWithStrat };
+  const assessAstra = useCallback(() => act('astra', 'assess'), [act]);
+  const askAstra = useCallback((question: string) => act('astra', 'advise', { question }), [act]);
+  const startAstraStudy = useCallback(() => send('/api/agents/astra/study/start', 'POST'), [send]);
+  const cancelAstraStudy = useCallback(() => send('/api/agents/astra/study/cancel', 'POST'), [send]);
+  const retryAstraRollout = useCallback(() => send('/api/agents/astra/study/rollout', 'POST'), [send]);
+  return { status, error, docs, epochs, update, act, assessAstra, askAstra, startAstraStudy, cancelAstraStudy, retryAstraRollout, applyRules, applyClientRules, refresh, chat: chatWithStrat };
 }
 
 export type ChatAudience = 'strat-g' | 'eco-strat' | 't-5' | 'dv-8' | 'vp-dog' | 'last-2go' | 'both' | 'all';

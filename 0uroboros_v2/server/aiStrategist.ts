@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CRYPTO_UPGRADE_PAYOUT, cryptoPayout, DEFAULT_STRATEGY, effectTotal, handValue, hasAction, isJunkCrypto, locationRead, sanitizeProfile, versionLabel, type LocationRules, type StrategyProfile, type StrategyWeights } from '@0uroboros/engine/ai/strategy';
 import { migrateCard } from '@0uroboros/engine/effects/migrate';
 import type { SelfPlayResult } from '@0uroboros/engine/ai/selfPlay';
+import { cardEffectsFact } from '@0uroboros/engine/ai/systemFacts';
 import { DRAFT_COPIES_PER_PLAYER, DRAFT_OFFER_COUNT, DRAFT_PHASE_SUMMARY, DRAFT_SOLAR_MONK_COUNT } from '@0uroboros/engine/evaluationMarket';
 import { defaultServerVP, serverMaximums, type Card, type Servers } from '@0uroboros/engine/game';
 import type { MatchReport } from '@0uroboros/engine/runtime';
@@ -11,6 +12,7 @@ import { isLocalRequest } from './contentApi';
 import { DECKBUILDING_BASICS, DECKBUILDING_PROFILE_NOTE, EARLY_ECONOMY_PLAYBOOK, EFFECTS_SYNERGY_PRACTICE, RUNTIME_PLAY_PLAYBOOK } from './agents/deckbuilding';
 import { withChange, type BaselineTips, type Tip } from './agents/mentoring';
 import { clampToEnvelope, describeEnvelope, type StrategistIdentity } from './agents/roster';
+import type { HumanStudyTag } from './agents/evidence';
 
 /**
  * Strat-G, the strategy agent behind the AI opponent (internal ids keep the original
@@ -113,6 +115,7 @@ export type StrategistBrief = {
 /** What Strat-G publishes after each human game; a frozen copy, with nothing returned. */
 export type StratGGameRecord = {
   gameId: string; report: MatchReport;
+  study?: HumanStudyTag;
   stratG: { version: number; mode: StrategistMemory['mode']; plan: string; notes: string[]; theories: Pick<Theory, 'id' | 'text' | 'status' | 'confidence' | 'support' | 'against'>[] } | null;
 };
 export type StratGStatus = {
@@ -182,12 +185,16 @@ const LAB_SEEDS = 20;
 const LAB_TRIALS_PER_TRIGGER = 3;
 /** Human-field games per arm before adopt/reject; fewer stays inconclusive. League A/B remains the primary adoption path. */
 const FIELD_GAMES_PER_ARM = 8;
-/** Only these endings are complete games; concessions and the lookdev "end session" shortcut are not. */
-const COMPLETE_GAME = /^(Cycle 16 final Draft complete\.|Both Servers destroyed)/;
+/** Only scheduled final-Draft and Server-destruction endings are complete games. */
+const completeGame = (report: MatchReport) => {
+  const reason = report.endedReason ?? '';
+  return reason.startsWith(`Cycle ${report.lastCycle ?? 16} final Draft complete.`) || reason.startsWith('Both Servers destroyed');
+};
 
 const BASELINE_PLAYBOOK = [
+  'Designer direction: accelerate the complete game to a 12-Cycle schedule. Plan engines, pivots and payoff timing to matter by Cycle 12, while still reading the authoritative session Last Cycle.',
   'Phase 2, midgame (Cycles 5-8): balance four things every Draft: attacks (Chaos and Drain), the deck engine, Server Restore and VP collection. No single pillar takes the whole Wallet.',
-  'Phase 3, endgame (Cycles 9-16): attack the enemy Servers like crazy, deploying every Drain card I draw by turn 3 (earlier only where it also takes a lane), and spend most of each Wallet on VP cards. The final Draft buys only VP.',
+  'Phase 3, endgame (Cycles 9-12): convert the engine into VP and pressure. Server Drain is one route; Power boosts, auras and multipliers that flip Nodes are equally real ways to win Locations, node VP and Circuit eligibility. The final Draft buys only VP.',
   'Draft after Cycle 4: score every card from its actual effects (no fixed table) and by how much it improves the weak starting deck; buy the best set the whole Wallet affords; skip cards that would only dilute the deck.',
   'Deploy: draw and engine cards first so they fuel later turns; then sequence other reveals so later cards benefit from earlier effects. Contest Nodes whose Location pays the winner; concede Locations that pay the loser or clog my deck when Circuit count allows.',
   'Choices after Cycle 4: trash, discard and Scry are picked deliberately: trash my own junk (Crypto-Shyte, Glitch), pollute the opponent when the effect puts junk in their deck, and hit their best cards.',
@@ -342,7 +349,7 @@ async function writeAtomic(path: string, text: string) {
 async function loadCatalog(contentFile: string): Promise<Catalog> {
   const stored = await readJson<{ document?: { cards?: CatalogCard[]; locations?: CatalogLocation[]; startingDecks?: { id: string; cards: { cardId: string; count: number }[] }[]; activeStartingDeckId?: string } }>(contentFile);
   const cards = new Map<string, CatalogCard>(), locations = new Map<string, CatalogLocation>();
-  for (const card of stored?.document?.cards ?? []) if (card.enabled !== false && !card.generated) cards.set(card.definitionId ?? card.id, migrateCard(card));
+  for (const card of stored?.document?.cards ?? []) if (card.enabled !== false) cards.set(card.definitionId ?? card.id, migrateCard(card));
   for (const location of stored?.document?.locations ?? []) if (location.enabled !== false) locations.set(location.id, location);
   const decks = stored?.document?.startingDecks ?? [];
   const active = decks.find(deck => deck.id === stored?.document?.activeStartingDeckId) ?? decks[0];
@@ -353,7 +360,7 @@ async function loadCatalog(contentFile: string): Promise<Catalog> {
 /** Why a finished session does not count as a game, or null when it does. */
 function notCounted(report: MatchReport): string | null {
   if (report.phase !== 'gameover') return `unfinished (${report.phase} at Cycle ${report.cycle})`;
-  if (!COMPLETE_GAME.test(report.endedReason ?? '')) return `ended at Cycle ${report.cycle} by: ${report.endedReason ?? 'unknown'}`;
+  if (!completeGame(report)) return `ended at Cycle ${report.cycle} by: ${report.endedReason ?? 'unknown'}`;
   return null;
 }
 
@@ -364,7 +371,7 @@ function marginFor(report: MatchReport, seat: 0 | 1): number {
 }
 
 const FULL_INTEGRITY = serverMaximums.primary + serverMaximums.backup;
-const neutralContext = (cycle: number) => ({ cycle, finalCycle: 16, owned: [], ownServers: FULL_INTEGRITY, ownServersMax: FULL_INTEGRITY, enemyServers: FULL_INTEGRITY, enemyServersMax: FULL_INTEGRITY });
+const neutralContext = (cycle: number) => ({ cycle, finalCycle: 12, owned: [], ownServers: FULL_INTEGRITY, ownServersMax: FULL_INTEGRITY, enemyServers: FULL_INTEGRITY, enemyServersMax: FULL_INTEGRITY });
 
 /** A one-line read on what a card is for, from its effects. */
 function describeCard(card: CatalogCard, profile: StrategyProfile): string {
@@ -379,6 +386,9 @@ function describeCard(card: CatalogCard, profile: StrategyProfile): string {
   else if (total('damageServer', true) > 0) roles.push('light Drain');
   if (total('repairServer') >= 150) roles.push('Server defense');
   if (total('trashCards') > 0 || hasAction(effects, 'scry')) roles.push('deck thinning');
+  if (total('changePower') > 0 || total('changePower', true) < 0 || card.aura || card.triggers?.some(trigger => trigger.kind === 'multiplyNode')) roles.push('lane-winning Power');
+  if (card.triggers?.length) roles.push('Ongoing host');
+  if (card.ifs?.length) roles.push('If/Then/Else package');
   if ((card.power ?? 0) >= 5) roles.push('high Power');
   const early = handValue(card, profile, neutralContext(3)), late = handValue(card, profile, neutralContext(11));
   return `${roles.join(', ') || 'utility'}; est. hand value ${round(early, 1)} early / ${round(late, 1)} late at cost ${card.cost}. Untested.`;
@@ -689,7 +699,7 @@ const ADVICE_REPLY = `Reply with a single JSON object: {"plan": string (<= 600 c
 const TIPS_REPLY = 'Reply with a single JSON object: {"tips": [{"text": string (<= 200 chars, specific: name cards, Cycles and numbers), "change": {the values in YOUR OWN profile that embody this tip, as absolute values for any of economyUntilCycle, chaosFromCycle, vpFromCycle, handCryptoTarget, minBuyScore, dilution, "weights": {...}, "cardBias": {definitionId: points}}}]}, best tip first.';
 
 function compactCatalog(catalog: Catalog, profile: StrategyProfile): string {
-  const cards = [...catalog.cards.values()].map(card => `${card.definitionId ?? card.id} | ${card.name} | ${card.pool ?? card.type} | cost ${card.cost} | power ${card.power ?? 0}${card.vp ? ` | ${card.vp} VP` : ''}${card.cryptoValue ? ` | Crypto ${card.cryptoValue}` : ''} | ${card.effect}`);
+  const cards = [...catalog.cards.values()].map(card => `${card.definitionId ?? card.id} | ${card.name} | ${card.pool ?? card.type} | cost ${card.cost} | power ${card.power ?? 0}${card.vp ? ` | ${card.vp} VP` : ''}${card.cryptoValue ? ` | Crypto ${card.cryptoValue}` : ''} | ${card.effect} | effects ${JSON.stringify(cardEffectsFact(card))}`);
   const locations = [...catalog.locations.values()].map(location => `${location.id} | ${location.name} | ${location.rule} | read (my weights, Cycle 8): ${locationRead(location, profile)}`);
   return `CARDS (id | name | pool | cost | power | effect):\n${cards.join('\n')}\n\nLOCATIONS (id | name | rule | read):\n${locations.join('\n')}`;
 }
@@ -1370,11 +1380,11 @@ export function createStrategist(options: StrategistOptions = {}) {
   /** A deep-frozen copy for read-only consumers; mutating it cannot reach Strat-G's memory. */
   function snapshot(): Readonly<StrategistMemory> { return deepFreeze(structuredClone(memory)); }
 
-  function publish(gameId: string, report: MatchReport, entry: { notes: string[] } | null) {
+  function publish(gameId: string, report: MatchReport, entry: { notes: string[] } | null, study?: HumanStudyTag) {
     if (!options.onGameRecorded) return;
     try {
       const record: StratGGameRecord = {
-        gameId, report: structuredClone(report),
+        gameId, report: structuredClone(report), ...(study ? { study: structuredClone(study) } : {}),
         stratG: online && entry ? {
           version: memory.version, mode: memory.mode, plan: memory.plan, notes: [...entry.notes],
           theories: memory.theories.filter(theory => theory.status !== 'retired').map(({ id, text, status, confidence, support, against }) => ({ id, text, status, confidence, support, against })),
@@ -1457,7 +1467,7 @@ export function createStrategist(options: StrategistOptions = {}) {
   }
 
   /** Post-game debrief: complete games are scored and learned from; anything else is filed and ignored. */
-  async function debrief(gameId: string, report: MatchReport) {
+  async function debrief(gameId: string, report: MatchReport, study?: HumanStudyTag) {
     return serialize(async () => {
       await start();
       const entry = await gameEntry(gameId);
@@ -1470,7 +1480,14 @@ export function createStrategist(options: StrategistOptions = {}) {
         games.delete(gameId);
         await persist();
         log(`ignored a session that is not a complete game (${skip})`);
-        publish(gameId, report, entry);
+        publish(gameId, report, entry, study);
+        return brief();
+      }
+      if (study) {
+        entry.notes.push(`Astra human study: ${study.arm} arm (${study.assignmentId}). Opponent learning was frozen.`);
+        await writeAtomic(entry.file, `${JSON.stringify({ gameId, version: memory.version, startedAt: entry.startedAt, finished: true, study, notes: entry.notes, report }, null, 2)}\n`);
+        games.delete(gameId);
+        publish(gameId, report, entry, study);
         return brief();
       }
 
@@ -1499,7 +1516,7 @@ export function createStrategist(options: StrategistOptions = {}) {
       games.delete(gameId);
       await persist();
       log(`debrief saved (${memory.record.aiWins}-${memory.record.humanWins}-${memory.record.ties}).${memory.experiment ? ` Experiment ${memory.experiment.id}: ${memory.experiment.stage}.` : ''}`);
-      publish(gameId, report, entry);
+      publish(gameId, report, entry, study);
       scheduleLab(true);
       return brief();
     });
@@ -1512,7 +1529,7 @@ export function createStrategist(options: StrategistOptions = {}) {
     response.end(JSON.stringify(value));
   }
 
-  async function body(request: IncomingMessage): Promise<{ gameId?: unknown; report?: unknown }> {
+  async function body(request: IncomingMessage): Promise<{ gameId?: unknown; report?: unknown; study?: unknown }> {
     let size = 0;
     const chunks: Uint8Array[] = [];
     for await (const chunk of request) {
@@ -1541,13 +1558,16 @@ export function createStrategist(options: StrategistOptions = {}) {
       if ((path === '/api/ai/observe' || path === '/api/ai/game') && request.method === 'POST') {
         const payload = await body(request);
         if (typeof payload.gameId !== 'string' || !/^[\w-]{1,64}$/.test(payload.gameId) || !validReport(payload.report)) { reply(response, 400, { error: 'Expected { gameId, report }.' }); return; }
+        const raw = payload.study as Partial<HumanStudyTag> | undefined;
+        const study = raw && typeof raw.studyId === 'string' && typeof raw.assignmentId === 'string' && typeof raw.token === 'string' && (raw.arm === 'aggressive' || raw.arm === 'balanced')
+          ? raw as HumanStudyTag : undefined;
         if (!enabled()) {
           // The agent is off: nothing is learned, but the finished game is still published for observers.
-          if (path === '/api/ai/game') publish(payload.gameId, payload.report, null);
+          if (path === '/api/ai/game') publish(payload.gameId, payload.report, null, study);
           reply(response, 200, { ok: true, ignored: true }); return;
         }
         if (path === '/api/ai/observe') { await observe(payload.gameId, payload.report); reply(response, 200, { ok: true }); return; }
-        reply(response, 200, await debrief(payload.gameId, payload.report));
+        reply(response, 200, await debrief(payload.gameId, payload.report, study));
         return;
       }
       reply(response, 404, { error: `Unknown ${name} route.` });

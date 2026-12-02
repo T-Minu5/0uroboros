@@ -15,10 +15,14 @@ export type ReplayResult = { session: RuntimeSession; events: RuntimeEvent[] };
 /** `strategy` overrides the profile; otherwise an `ai` table replays with the pack opponent its settings recorded. */
 export function replayGame(replay: ReplayRecord, content: CompiledContent, strategy?: StrategyProfile): ReplayResult {
   const clock = { now: replay.startedAt };
-  const profile = strategy ?? (replay.mode === "ai" ? pickOpponent(content.opponents, replay.settings.opponent)?.profile : undefined);
+  const opponent = replay.mode === "ai" ? pickOpponent(content.opponents, replay.settings.opponent) : null;
+  const profile = strategy ?? opponent?.profile;
   const session = createSession({
     content, strategicMarket: true, evaluationContent: true,
     carryover: replay.settings.carryover, priorityPreference: replay.settings.priorityPreference,
+    ...(replay.settings.serverVP ? { serverVP: { ...replay.settings.serverVP } } : {}),
+    ...(replay.settings.serverPower ? { serverPower: { ...replay.settings.serverPower } } : {}),
+    lastCycle: replay.settings.lastCycle,
     noLocations: replay.settings.noLocations,
     noCircuitRewards: replay.settings.noCircuitRewards, noTrailingRewards: replay.settings.noTrailingRewards,
     midCycleDraw: replay.settings.midCycleDraw,
@@ -30,9 +34,14 @@ export function replayGame(replay: ReplayRecord, content: CompiledContent, strat
     nodePowerVPTiers: replay.settings.nodePowerVPTiers ?? [],
     nodeWinMarginVP: replay.settings.nodeWinMarginVP ?? null,
     draftToDrawTop: replay.settings.draftToDrawTop,
+    draftPolicy: replay.settings.draftPolicy,
     endGameAwards: mergeEndGameAwards(replay.settings.endGameAwards),
-    random: seededRandom(replay.seed), aiSeats: replay.aiSeats, seatNames: replay.seatNames, recordDecisions: false,
+    random: seededRandom(replay.seed),
+    draftRandom: seededRandom((replay.seed ^ 0x27d4eb2d) >>> 0),
+    skillRandom: seededRandom((replay.seed ^ 0x5bd1e995) >>> 0),
+    aiSeats: replay.aiSeats, seatNames: replay.seatNames, recordDecisions: false,
     ...(profile ? { strategy: profile } : {}),
+    ...(opponent?.skill ? { skill: opponent.skill } : {}),
     now: () => clock.now,
   });
   const events: RuntimeEvent[] = [];

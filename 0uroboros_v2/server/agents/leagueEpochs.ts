@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 import { diffSelfPlayRules, sanitizeSelfPlayRules, selfPlayRulesHash, type RuleChange, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
 import type { MatchReport } from '@0uroboros/engine/runtime';
 import {
-  BLOWOUT_MARGIN, diagnoseCycle16Stall, gameMetrics, isGameEnder, SERVER_INTEGRITY, stallRates, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE,
+  BLOWOUT_MARGIN, CLOSE_MARGIN, diagnoseCycle16Stall, gameMetrics, isGameEnder, SERVER_INTEGRITY, stallRates, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE,
   TARGET_DESTRUCTION_END_RATE_MAX, TARGET_DESTRUCTION_END_RATE_MIN, type StallBucket, type StallDiagnosis, type StallRates, type TopDrainer,
 } from './ecoMetrics';
 
@@ -17,6 +17,8 @@ import {
 export type EpochTally = {
   games: number; decisive: number; seat0Wins: number;
   destructionEnds: number; cycle16Ends: number; cycles: number; margin: number; blowouts: number; bothDestroyed: number;
+  /** Scheduled-limit aliases and metrics. Legacy cycle16 fields remain readable. */
+  scheduledLimitEnds?: number; scheduledStalls?: number; closeGames?: number;
   /** Decisive games where a seat led on VP at Cycle 8, and how many of those the Cycle 8 leader won. */
   leaderAt8: number; leaderAt8Won: number;
   /** Winners that came back from 5+ VP down. */
@@ -36,12 +38,16 @@ export type EpochTally = {
   agents?: Record<string, AgentTally>; agentGames?: number;
   /** Per-Cycle stall sums for each ending, from one consistent set of games. Absent before they were tracked. */
   cycle16Rates?: RateSums; destructionRates?: RateSums;
+  scheduledLimitRates?: RateSums;
   /** Each Cycle-16 game's highest-Drain seat; `short` counts games where it dealt less than both Servers' integrity. */
   cycle16TopDrainer?: { games: number; drain: number; victimRestore: number; short: number };
+  scheduledLimitTopDrainer?: { games: number; drain: number; victimRestore: number; short: number };
   /** Drain dealt in each Cycle, summed over seats: index 0 is Cycle 1. `drainSamples` counts the seats that reached each Cycle. */
   drainByCycle?: number[]; drainSamples?: number[];
   /** Games tracked for kills; how many had a first (and a second) Server kill, and the summed Cycle it happened in. */
   kills?: { games: number; first: number; firstCycles: number; second: number; secondCycles: number };
+  /** Number of opponent Server kills on each Cycle; keys are Cycle numbers. */
+  killByCycle?: Record<string, number>;
 };
 type RateSums = { games: number; cycles: number; drain: number; restore: number; marketVp: number };
 /** Sums for one agent's seats; divide by `seats` (or `cycles` for Crypto) for averages. */
@@ -143,7 +149,7 @@ const ratio = (hits: number, total: number) => total ? hits / total : null;
 /** The metrics the designer balances toward, with the targets Eco-Strat uses in its reports. */
 export const EPOCH_METRICS: (EpochMetric & { value: (tally: EpochTally) => number | null })[] = [
   { id: 'destructionEnds', label: 'Games ended by Server destruction', unit: 'rate', target: { kind: 'band', min: TARGET_DESTRUCTION_END_RATE_MIN, max: TARGET_DESTRUCTION_END_RATE_MAX }, targetLabel: `${Math.round(TARGET_DESTRUCTION_END_RATE_MIN * 100)}–${Math.round(TARGET_DESTRUCTION_END_RATE_MAX * 100)}%`, value: t => ratio(t.destructionEnds, t.games) },
-  { id: 'cycle16Ends', label: 'Games that went all 16 Cycles', unit: 'rate', target: { kind: 'max', max: TARGET_CYCLE16_MAX_RATE }, targetLabel: `at most ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%`, value: t => ratio(t.cycle16Ends, t.games) },
+  { id: 'cycle16Ends', label: 'Games that reached the scheduled Cycle limit', unit: 'rate', target: { kind: 'max', max: TARGET_CYCLE16_MAX_RATE }, targetLabel: `at most ${Math.round(TARGET_CYCLE16_MAX_RATE * 100)}%`, value: t => ratio(t.cycle16Ends, t.games) },
   { id: 'bothDestroyed', label: 'Both players destroyed a Server', unit: 'rate', target: { kind: 'min', min: TARGET_BOTH_DESTROYED_RATE }, targetLabel: `over ${Math.round(TARGET_BOTH_DESTROYED_RATE * 100)}%`, value: t => ratio(t.bothDestroyed, t.games) },
   { id: 'leaderAt8Wins', label: 'Cycle 8 VP leader went on to win', unit: 'rate', target: { kind: 'lower' }, targetLabel: 'lower means less snowball', value: t => ratio(t.leaderAt8Won, t.leaderAt8) },
   { id: 'comebacks', label: 'Winner came back from 5+ VP down', unit: 'rate', target: { kind: 'higher' }, targetLabel: 'higher means more comebacks', value: t => ratio(t.comebacks, t.decisive) },
@@ -189,13 +195,14 @@ export function targetDistance(target: MetricTarget, value: number): number | nu
 
 export const emptyTally = (): EpochTally => ({
   games: 0, decisive: 0, seat0Wins: 0, destructionEnds: 0, cycle16Ends: 0, cycles: 0, margin: 0, blowouts: 0, bothDestroyed: 0,
+  scheduledLimitEnds: 0, scheduledStalls: 0, closeGames: 0,
   leaderAt8: 0, leaderAt8Won: 0, comebacks: 0, circuitClaims: 0,
   cycle16MarketVp: 0, cycle16Restore: 0, cycle16Drain: 0,
   destructionMarketVp: 0, destructionRestore: 0, destructionDrain: 0,
   cycle16EnderBuys: 0, cycle16EnderOffers: 0, destructionEnderBuys: 0, destructionEnderOffers: 0,
   walletByCycle: [], walletSamples: [], cardVp: 0, locationVp: 0, circuitVp: 0, vpSamples: 0,
-  cycle16Rates: emptyRates(), destructionRates: emptyRates(), cycle16TopDrainer: { games: 0, drain: 0, victimRestore: 0, short: 0 },
-  drainByCycle: [], drainSamples: [], kills: { games: 0, first: 0, firstCycles: 0, second: 0, secondCycles: 0 },
+  cycle16Rates: emptyRates(), scheduledLimitRates: emptyRates(), destructionRates: emptyRates(), cycle16TopDrainer: { games: 0, drain: 0, victimRestore: 0, short: 0 }, scheduledLimitTopDrainer: { games: 0, drain: 0, victimRestore: 0, short: 0 },
+  drainByCycle: [], drainSamples: [], kills: { games: 0, first: 0, firstCycles: 0, second: 0, secondCycles: 0 }, killByCycle: {},
 });
 const emptyRates = (): RateSums => ({ games: 0, cycles: 0, drain: 0, restore: 0, marketVp: 0 });
 
@@ -210,6 +217,8 @@ function addDrainAndKills(tally: EpochTally, report: MatchReport, m: ReturnType<
   }
   const kills = tally.kills ??= { games: 0, first: 0, firstCycles: 0, second: 0, secondCycles: 0 };
   const cycles = m.destructions.filter(item => item.victim !== item.by).map(item => item.cycle).sort((a, b) => a - b);
+  const histogram = tally.killByCycle ??= {};
+  for (const cycle of cycles) histogram[String(cycle)] = (histogram[String(cycle)] ?? 0) + 1;
   kills.games++;
   if (cycles.length > 0) { kills.first++; kills.firstCycles += cycles[0]; }
   if (cycles.length > 1) { kills.second++; kills.secondCycles += cycles[1]; }
@@ -249,7 +258,12 @@ export function addToTally(tally: EpochTally, report: MatchReport, seats?: reado
   if (seats) addAgents(tally, report, seats);
   tally.cycles += m.cycles; tally.margin += m.vpMargin; tally.circuitClaims += m.circuitClaims[0] + m.circuitClaims[1];
   if (m.endedBy === 'destruction') tally.destructionEnds++;
-  if (m.endedBy === 'cycle16') tally.cycle16Ends++;
+  if (m.endedBy === 'cycleLimit') {
+    tally.cycle16Ends++;
+    tally.scheduledLimitEnds = (tally.scheduledLimitEnds ?? 0) + 1;
+    tally.scheduledStalls = (tally.scheduledStalls ?? 0) + 1;
+  }
+  if (m.vpMargin <= CLOSE_MARGIN) tally.closeGames = (tally.closeGames ?? 0) + 1;
   if (m.vpMargin > BLOWOUT_MARGIN) tally.blowouts++;
   if (m.destructionVP[0] > 0 && m.destructionVP[1] > 0) tally.bothDestroyed++;
   const marketVp = m.marketVp[0] + m.marketVp[1];
@@ -257,15 +271,18 @@ export function addToTally(tally: EpochTally, report: MatchReport, seats?: reado
   const drain = m.drain[0] + m.drain[1];
   const enders = enderPresence(report);
   addDrainAndKills(tally, report, m);
-  if (m.endedBy === 'cycle16' || m.endedBy === 'destruction') {
-    const sums = m.endedBy === 'cycle16' ? tally.cycle16Rates ??= emptyRates() : tally.destructionRates ??= emptyRates();
+  if (m.endedBy === 'cycleLimit' || m.endedBy === 'destruction') {
+    const sums = m.endedBy === 'cycleLimit' ? tally.scheduledLimitRates ?? tally.cycle16Rates ?? emptyRates() : tally.destructionRates ??= emptyRates();
+    if (m.endedBy === 'cycleLimit') { tally.scheduledLimitRates = sums; tally.cycle16Rates = sums; }
     sums.games++; sums.cycles += m.cycles; sums.drain += drain; sums.restore += restore; sums.marketVp += marketVp;
   }
-  if (m.endedBy === 'cycle16') {
+  if (m.endedBy === 'cycleLimit') {
     const top = m.drain[1] > m.drain[0] ? 1 : 0;
-    const drainer = tally.cycle16TopDrainer ??= { games: 0, drain: 0, victimRestore: 0, short: 0 };
+    const drainer = tally.scheduledLimitTopDrainer ?? tally.cycle16TopDrainer ?? { games: 0, drain: 0, victimRestore: 0, short: 0 };
+    tally.scheduledLimitTopDrainer = drainer; tally.cycle16TopDrainer = drainer;
     drainer.games++; drainer.drain += m.drain[top]; drainer.victimRestore += m.restore[1 - top];
-    if (m.drain[top] < SERVER_INTEGRITY) drainer.short++;
+    const configuredIntegrity = report.serverPower ? report.serverPower.primary + report.serverPower.backup : SERVER_INTEGRITY;
+    if (m.drain[top] < configuredIntegrity) drainer.short++;
     tally.cycle16MarketVp = (tally.cycle16MarketVp ?? 0) + marketVp;
     tally.cycle16Restore = (tally.cycle16Restore ?? 0) + restore;
     tally.cycle16Drain = (tally.cycle16Drain ?? 0) + drain;
@@ -296,10 +313,10 @@ export type StallSummary = {
  * Compact Cycle-16 stall summary from an epoch tally (for Eco epoch reports). Older tallies lack the per-Cycle sums: a
  * Cycle-16 game always lasts 16 Cycles, and destruction games get the remaining Cycles when every game ended one of the two ways.
  */
-export function stallFromTally(tally: EpochTally, integrity = SERVER_INTEGRITY): {
+export function stallFromTally(tally: EpochTally, integrity = SERVER_INTEGRITY, lastCycle = 16): {
   cycle16: StallSummary; destruction: StallSummary; integrity: number; diagnosis: StallDiagnosis; note: string;
 } {
-  const legacyDestructionCycles = tally.destructionEnds + tally.cycle16Ends === tally.games ? tally.cycles - 16 * tally.cycle16Ends : null;
+  const legacyDestructionCycles = tally.destructionEnds + tally.cycle16Ends === tally.games ? tally.cycles - lastCycle * tally.cycle16Ends : null;
   const rates = (sums: RateSums | undefined, games: number, cycles: number | null, drain: number, restore: number, marketVp: number) => sums?.games
     ? stallRates(sums.games, sums.cycles, sums.drain, sums.restore, sums.marketVp)
     : stallRates(games, cycles, drain, restore, marketVp);
@@ -319,7 +336,7 @@ export function stallFromTally(tally: EpochTally, integrity = SERVER_INTEGRITY):
     tally.cycle16Ends,
     tally.cycle16MarketVp ?? 0, tally.cycle16Restore ?? 0, tally.cycle16Drain ?? 0,
     tally.cycle16EnderBuys ?? 0, tally.cycle16EnderOffers ?? 0,
-    rates(tally.cycle16Rates, tally.cycle16Ends, 16 * tally.cycle16Ends, tally.cycle16Drain ?? 0, tally.cycle16Restore ?? 0, tally.cycle16MarketVp ?? 0),
+    rates(tally.cycle16Rates, tally.cycle16Ends, lastCycle * tally.cycle16Ends, tally.cycle16Drain ?? 0, tally.cycle16Restore ?? 0, tally.cycle16MarketVp ?? 0),
     top?.games ? { avgDrain: Math.round(top.drain / top.games), avgVictimRestore: Math.round(top.victimRestore / top.games), shortShare: Number((top.short / top.games).toFixed(2)) } : null,
   );
   const destruction = bucket(
@@ -358,7 +375,10 @@ export function createEpochStore(file: string, initialRules: () => SelfPlayRules
     if (store) return store;
     try {
       const saved = JSON.parse(await readFile(file, 'utf8')) as Store;
-      if (saved?.schema === 1 && Array.isArray(saved.epochs) && saved.epochs.length) store = saved;
+      if (saved?.schema === 1 && Array.isArray(saved.epochs) && saved.epochs.length) {
+        // Fill rules introduced after an epoch was recorded without rewriting its historical hash or diff.
+        store = { ...saved, epochs: saved.epochs.map(epoch => ({ ...epoch, rules: sanitizeSelfPlayRules(epoch.rules) })) };
+      }
     } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
     if (!store) {
       const rules = sanitizeSelfPlayRules(initialRules());

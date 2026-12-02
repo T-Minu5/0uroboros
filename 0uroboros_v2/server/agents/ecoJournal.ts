@@ -287,8 +287,9 @@ function summarySections(journal: Journal): string[] {
     const close = list.filter(game => isCloseMargin(margin(game))).length, blowout = list.filter(game => isBlowoutMargin(margin(game))).length;
     return `| ${label} | ${list.length}${share(list.length, games.length)} | ${close} | ${list.length - close - blowout} | ${blowout} |`;
   };
-  const destruction = games.filter(game => game.endedBy === 'destruction'), full = games.filter(game => game.endedBy === 'cycle16');
-  const other = games.filter(game => game.endedBy !== 'destruction' && game.endedBy !== 'cycle16');
+  const destruction = games.filter(game => game.endedBy === 'destruction');
+  const full = games.filter(game => game.endedBy === 'cycleLimit' || game.endedBy === 'cycle16');
+  const other = games.filter(game => game.endedBy !== 'destruction' && game.endedBy !== 'cycleLimit' && game.endedBy !== 'cycle16');
   const top = topRecommendations(journal, 3);
   const buys = journal.purchases?.buildId === journal.currentBuild ? journal.purchases : null;
   const achievements = journal.achievements?.buildId === journal.currentBuild ? journal.achievements : null;
@@ -327,10 +328,10 @@ function summarySections(journal: Journal): string[] {
     `### How games end`,
     ``,
     ...(games.length ? [
-      `${destruction.length} of ${games.length} games on this build${share(destruction.length, games.length)} ended by Server destruction and ${full.length}${share(full.length, games.length)} went the full 16 Cycles.`,
+      `${destruction.length} of ${games.length} games on this build${share(destruction.length, games.length)} ended by Server destruction and ${full.length}${share(full.length, games.length)} reached the scheduled Cycle limit.`,
       ``,
       `| Ending | Games | Close (<${CLOSE_MARGIN} VP) | Mid | Blowout (>${BLOWOUT_MARGIN} VP) |`, '| --- | --- | --- | --- | --- |',
-      row('Server destruction', destruction), row('Full 16 Cycles', full), ...(other.length ? [row('Other', other)] : []), row('**All games**', games),
+      row('Server destruction', destruction), row('Scheduled Cycle limit', full), ...(other.length ? [row('Other', other)] : []), row('**All games**', games),
     ] : ['_No games on this build yet._']),
     ``,
   ];

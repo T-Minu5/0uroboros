@@ -8,7 +8,7 @@ import { Choice, Fold, pick, Progress, ReportControl, reportStamp, Switch } from
 import { LeagueRulesPanel } from './LeagueRulesPanel';
 
 const COHORT_GAMES = [10, 20, 30, 50] as const;
-const LEAGUE_ROUNDS = [1, 3, 5] as const;
+const LEAGUE_ROUNDS = [1, 3, 5, 10, 20] as const;
 const LEAGUE_SEEDS = [2, 4, 8] as const;
 const ELO_START = 1200;
 const MEMBERS = [
@@ -29,7 +29,7 @@ function changeText(change: ProfileChange) {
 }
 const RECIPIENTS = ['t-5', 'strat-g'] as const;
 const DRAFT_KEY = 'ouroboros.leagueRulesDraft';
-const ruleValue = (value: number | boolean) => typeof value === 'boolean' ? (value ? 'on' : 'off') : String(value);
+const ruleValue = (value: number | boolean | string) => typeof value === 'boolean' ? (value ? 'on' : 'off') : String(value);
 const metricValue = (row: MetricRow, value: number | null) => value === null ? 'n/a' : row.unit === 'rate' ? `${Math.round(value * 100)}%` : value.toFixed(1);
 const VERDICT: Record<MetricRow['verdict'], string> = { closer: 'Closer', further: 'Further', same: 'Steady', 'n/a': 'Too few games' };
 

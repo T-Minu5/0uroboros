@@ -72,6 +72,9 @@ export type LegacyEffect = {
 export type CardClass = 'Action' | 'Utility' | 'Runtime' | 'Attack' | 'Hacker' | 'Horror' | 'Volume' | 'Solar-monk';
 export const CARD_CLASSES: readonly CardClass[] = ['Action', 'Utility', 'Runtime', 'Attack', 'Hacker', 'Horror', 'Volume', 'Solar-monk'];
 export const VP_CLASSES: readonly CardClass[] = ['Volume', 'Solar-monk'];
+/** Stable semantic roles used by versioned Draft policies. These describe when a card helps, not its printed subtype. */
+export const DRAFT_ROLES = ['development', 'aggressive-conversion', 'balanced-conversion', 'immediate', 'long-horizon'] as const;
+export type DraftRole = typeof DRAFT_ROLES[number];
 /** Solar-monks are VP cards that are also Characters: they cost an Action and count wherever an effect says Character. */
 export const isSolarMonk = (card: Pick<Card, 'type' | 'cardClass'>) => card.type === 'VP' && card.cardClass === 'Solar-monk';
 export const isCharacterCard = (card: Pick<Card, 'type' | 'cardClass'>) => card.type === 'Character' || isSolarMonk(card);
@@ -89,6 +92,8 @@ export type CardDeathrattle = {
 };
 export type Card = {
   cardClass?: CardClass;
+  /** Authored semantic membership used by Draft policies; order has no meaning. */
+  draftRoles?: readonly DraftRole[];
   generated?: boolean;
   /**
    * Cycle token: at cleanup (and when retired) the card is removed from the game instead of
@@ -245,7 +250,7 @@ export function setPowerDelta(card: Card, delta: number) {
   if (delta) card.powerDelta = delta;
   else delete card.powerDelta;
 }
-export const serverMaximums: Servers = { primary: 2000, backup: 1500 };
+export const serverMaximums: Servers = { primary: 1500, backup: 1000 };
 /** VP the destroyer scores for taking each enemy Server to zero. */
 export const defaultServerVP: Servers = { primary: 16, backup: 24 };
 /** End-game bonus VP for the seat with the most Circuit wins (Eco-Strat initial). 0 disables. */
@@ -258,9 +263,9 @@ export const defaultNodeWinVP = 1;
  * health they have taken (75% gone counts as 75% of that Server's VP). Destroyed Servers already paid out into VP.
  * Callers may already fold strict end-game award leads into `vp` (see Runtime trailing eligibility).
  */
-export function projectedVP(vp: number, enemyServers: Servers, serverVP: Servers = defaultServerVP): number {
-  return (Object.keys(serverMaximums) as (keyof Servers)[]).reduce((sum, server) =>
-    enemyServers[server] > 0 ? sum + (1 - enemyServers[server] / serverMaximums[server]) * serverVP[server] : sum, vp);
+export function projectedVP(vp: number, enemyServers: Servers, serverVP: Servers = defaultServerVP, serverPower: Servers = serverMaximums): number {
+  return (Object.keys(serverPower) as (keyof Servers)[]).reduce((sum, server) =>
+    enemyServers[server] > 0 ? sum + (1 - enemyServers[server] / serverPower[server]) * serverVP[server] : sum, vp);
 }
 
 /**
@@ -270,8 +275,15 @@ export function projectedVP(vp: number, enemyServers: Servers, serverVP: Servers
 export const TRAILING_REWARDS_FROM_CYCLE = 8;
 
 /** The player behind on projected VP, or null when they are level (to the hundredth). */
-export function trailingPlayer(players: readonly [{ vp: number; servers: Servers }, { vp: number; servers: Servers }], serverVP: Servers = defaultServerVP): PlayerId | null {
-  const [mine, theirs] = [projectedVP(players[0].vp, players[1].servers, serverVP), projectedVP(players[1].vp, players[0].servers, serverVP)].map(value => Math.round(value * 100));
+export function trailingPlayer(
+  players: readonly [{ vp: number; servers: Servers }, { vp: number; servers: Servers }],
+  serverVP: Servers = defaultServerVP,
+  serverPower: Servers = serverMaximums,
+): PlayerId | null {
+  const [mine, theirs] = [
+    projectedVP(players[0].vp, players[1].servers, serverVP, serverPower),
+    projectedVP(players[1].vp, players[0].servers, serverVP, serverPower),
+  ].map(value => Math.round(value * 100));
   return mine === theirs ? null : mine < theirs ? 0 : 1;
 }
 
@@ -403,12 +415,18 @@ export function revealOrder(deployments: readonly Deployment[], turn: number, pr
   return ordered;
 }
 
-export function applyServerEffect(servers: Servers, kind: "drain" | "restore", amount: number, serverVP: Servers = defaultServerVP): { servers: Servers; target: keyof Servers | null; amount: number; destructionVP: number } {
+export function applyServerEffect(
+  servers: Servers,
+  kind: "drain" | "restore",
+  amount: number,
+  serverVP: Servers = defaultServerVP,
+  serverPower: Servers = serverMaximums,
+): { servers: Servers; target: keyof Servers | null; amount: number; destructionVP: number } {
   if (!Number.isFinite(amount) || amount < 0) throw new Error("Server effect amount must be nonnegative.");
   const target = servers.primary > 0 ? "primary" : servers.backup > 0 ? "backup" : null;
   if (!target) return { servers: { ...servers }, target, amount: 0, destructionVP: 0 };
   const before = servers[target];
-  const after = kind === "drain" ? Math.max(0, before - amount) : Math.min(serverMaximums[target], before + amount);
+  const after = kind === "drain" ? Math.max(0, before - amount) : Math.min(serverPower[target], before + amount);
   return { servers: { ...servers, [target]: after }, target, amount: Math.abs(after - before), destructionVP: after === 0 ? serverVP[target] : 0 };
 }
 

@@ -27,7 +27,7 @@ function make(card: Card, other?: Card) {
     player.draw = [pad(`pad-${seat}-a`), pad(`pad-${seat}-b`)];
     player.discard = [];
     player.wallet = 0;
-    player.servers = { primary: 2000, backup: 1500 };
+    player.servers = { primary: 1500, backup: 1000 };
   });
   return game;
 }

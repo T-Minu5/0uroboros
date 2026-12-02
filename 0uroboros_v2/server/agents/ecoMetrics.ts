@@ -12,7 +12,7 @@ const mean = (values: number[]) => values.length ? values.reduce((sum, value) =>
 const rate = (hits: number, total: number) => total ? round(hits / total) : null;
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-export type EndedBy = 'destruction' | 'cycle16' | 'other';
+export type EndedBy = 'destruction' | 'cycleLimit' | 'other';
 /** Final VP margins: below CLOSE_MARGIN is close, above BLOWOUT_MARGIN is a blowout; between is mid. */
 export const CLOSE_MARGIN = 12;
 export const BLOWOUT_MARGIN = 21;
@@ -227,7 +227,7 @@ export type GameMetrics = {
 export function endedBy(report: MatchReport): EndedBy {
   const reason = report.endedReason ?? '';
   if (/Servers destroyed/i.test(reason)) return 'destruction';
-  if (/^Cycle 16 final Draft complete/.test(reason)) return 'cycle16';
+  if (reason.startsWith(`Cycle ${report.lastCycle ?? 16} final Draft complete.`) || /^Cycle \d+ final Draft complete\./.test(reason)) return 'cycleLimit';
   return 'other';
 }
 
@@ -463,7 +463,13 @@ export function cohortMetrics(games: { id: string; report: MatchReport }[]) {
 
   return {
     games: n, decisive: decisive.length, ties: n - decisive.length,
-    endedBy: { destruction: rows.filter(row => row.m.endedBy === 'destruction').length, cycle16: rows.filter(row => row.m.endedBy === 'cycle16').length, other: rows.filter(row => row.m.endedBy === 'other').length },
+    endedBy: {
+      destruction: rows.filter(row => row.m.endedBy === 'destruction').length,
+      cycleLimit: rows.filter(row => row.m.endedBy === 'cycleLimit').length,
+      /** Historical response alias; new consumers should use `cycleLimit`. */
+      cycle16: rows.filter(row => row.m.endedBy === 'cycleLimit').length,
+      other: rows.filter(row => row.m.endedBy === 'other').length,
+    },
     cycles: {
       avg: avg(m => m.cycles), min: n ? Math.min(...rows.map(row => row.m.cycles)) : 0, max: n ? Math.max(...rows.map(row => row.m.cycles)) : 0,
       /** The Cycle games ended by Server destruction finished in. */
@@ -472,7 +478,11 @@ export function cohortMetrics(games: { id: string; report: MatchReport }[]) {
     seatWins: [decisive.filter(row => row.m.winner === 0).length, decisive.filter(row => row.m.winner === 1).length] as Pair,
     vp: { avgWinner: round(mean(decisive.map(row => row.m.finalVP[row.m.winner!]))), avgLoser: round(mean(decisive.map(row => row.m.finalVP[1 - row.m.winner!]))), avgMargin: avg(m => m.vpMargin), destructionVPShare: round(sum(rows.map(row => sum(row.m.destructionVP))) / Math.max(1, sum(rows.map(row => sum(row.m.finalVP))))),
       /** Close games (margin < CLOSE_MARGIN) versus blowouts (margin > BLOWOUT_MARGIN), overall and by how the game ended. */
-      margins: { ...marginsOf(rows), byEnding: { destruction: marginsOf(rows.filter(row => row.m.endedBy === 'destruction')), cycle16: marginsOf(rows.filter(row => row.m.endedBy === 'cycle16')) } },
+      margins: { ...marginsOf(rows), byEnding: {
+        destruction: marginsOf(rows.filter(row => row.m.endedBy === 'destruction')),
+        cycleLimit: marginsOf(rows.filter(row => row.m.endedBy === 'cycleLimit')),
+        cycle16: marginsOf(rows.filter(row => row.m.endedBy === 'cycleLimit')),
+      } },
       /** Where the winner's lead came from: Server-destruction VP versus every other VP source. */
       winnerLead: {
         fromDestruction: round(mean(decisive.map(row => row.m.destructionVP[row.m.winner!] - row.m.destructionVP[loserOf(row)]))),
@@ -760,8 +770,15 @@ export function cohortMetrics(games: { id: string; report: MatchReport }[]) {
      * stalling the race, or were game-enders (∆-Wave, Chrome Mitchell, Veil of Cthulhu, Shoggoth,
      * Tihkal, Azimuthal) never offered / bought? Compared against destruction endings in the same cohort.
      */
+    cycleLimitStall: (() => {
+      const cycleLimit = endingBucket(rows.filter(row => row.m.endedBy === 'cycleLimit'));
+      const destruction = endingBucket(rows.filter(row => row.m.endedBy === 'destruction'));
+      const { diagnosis, note } = diagnoseCycle16Stall(cycleLimit, destruction);
+      return { cycleLimit, destruction, diagnosis, note };
+    })(),
+    /** Historical response alias; new consumers should use `cycleLimitStall`. */
     cycle16Stall: (() => {
-      const cycle16 = endingBucket(rows.filter(row => row.m.endedBy === 'cycle16'));
+      const cycle16 = endingBucket(rows.filter(row => row.m.endedBy === 'cycleLimit'));
       const destruction = endingBucket(rows.filter(row => row.m.endedBy === 'destruction'));
       const { diagnosis, note } = diagnoseCycle16Stall(cycle16, destruction);
       return { cycle16, destruction, diagnosis, note };
@@ -841,10 +858,10 @@ export function isGameEnder(definitionId: string, name = ''): boolean {
 
 export type StallDiagnosis = 'drain-short' | 'repair-and-vp' | 'missing-enders' | 'mixed' | 'unclear';
 /**
- * Both Servers' full integrity (Primary 2000 + Backup 1500). Matches `serverMaximums` in the engine.
+ * Both Servers' full integrity (Primary 1500 + Backup 1000). Matches `serverMaximums` in the engine.
  * This is a code constant, not a League / Configure knob; Server VP is separate.
  */
-export const SERVER_INTEGRITY = 3500;
+export const SERVER_INTEGRITY = 2500;
 /** Alias kept for callers that only need a fallback when facts are unavailable. */
 export const FALLBACK_SERVER_INTEGRITY = SERVER_INTEGRITY;
 
@@ -865,13 +882,17 @@ export function stallRates(games: number, cycles: number | null, drain: number, 
   return { avgCycles: games && cycles ? round(cycles / games, 1) : null, drainPerSeatPerCycle: per(drain), restorePerSeatPerCycle: per(restore), marketVpPerSeatPerCycle: per(marketVp) };
 }
 
-/** Per-ending-bucket stats for Cycle-16 stall diagnosis. */
+/** Per-ending-bucket stats for scheduled cycle-limit stall diagnosis. */
 export function endingBucket(rows: { report: MatchReport; m: GameMetrics }[], integrity = SERVER_INTEGRITY) {
   const n = rows.length;
   const totalDrain = sum(rows.map(row => sum(row.m.drain)));
   const totalRestore = sum(rows.map(row => sum(row.m.restore)));
   const perSeat = (fn: (m: GameMetrics, seat: Seat) => number) => round(mean(rows.flatMap(row => SEATS.map(seat => fn(row.m, seat)))));
-  const tops = rows.map(row => { const top: Seat = row.m.drain[1] > row.m.drain[0] ? 1 : 0; return { drain: row.m.drain[top], victimRestore: row.m.restore[1 - top] }; });
+  const tops = rows.map(row => {
+    const top: Seat = row.m.drain[1] > row.m.drain[0] ? 1 : 0;
+    const configured = row.report.serverPower;
+    return { drain: row.m.drain[top], victimRestore: row.m.restore[1 - top], integrity: configured ? configured.primary + configured.backup : integrity };
+  });
   const enderPresence = (row: { report: MatchReport }) => {
     const offered = new Set<string>();
     let affordable = false;
@@ -912,7 +933,7 @@ export function endingBucket(rows: { report: MatchReport; m: GameMetrics }[], in
     restoreToDrain: totalDrain ? round(totalRestore / totalDrain) : 0,
     avgHealOffset: perSeat((m, seat) => m.healOffset[seat]),
     rates: stallRates(n, sum(rows.map(row => row.m.cycles)), totalDrain, totalRestore, sum(rows.map(row => sum(row.m.marketVp)))),
-    topDrainer: { avgDrain: round(mean(tops.map(top => top.drain))), avgVictimRestore: round(mean(tops.map(top => top.victimRestore))), shortShare: rate(tops.filter(top => top.drain < integrity).length, n) },
+    topDrainer: { avgDrain: round(mean(tops.map(top => top.drain))), avgVictimRestore: round(mean(tops.map(top => top.victimRestore))), shortShare: rate(tops.filter(top => top.drain < top.integrity).length, n) },
     gameEnders: {
       anyOfferedShare: rate(presence.filter(item => item.offered).length, n),
       anyAffordableShare: rate(presence.filter(item => item.affordable).length, n),

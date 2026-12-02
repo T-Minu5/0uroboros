@@ -119,7 +119,7 @@ describe('authoring effects overhaul', () => {
     expect(locationEvents.some(event => event.kind === 'crypto' && event.amount === 2)).toBe(true);
     expect(locationEvents.some(event => event.kind === 'drain' && event.amount === 200)).toBe(true);
     expect(game.state.players[0].wallet).toBeGreaterThanOrEqual(2);
-    expect(game.state.players[1].servers.primary + game.state.players[1].servers.backup).toBeLessThan(3500);
+    expect(game.state.players[1].servers.primary + game.state.players[1].servers.backup).toBeLessThan(2500);
   });
 
   it('attaches permanent modifiers, doubles printed hooks, and applies location power auras', () => {

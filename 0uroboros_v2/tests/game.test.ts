@@ -117,18 +117,18 @@ describe("Canonical engine primitives", () => {
   });
 
   it("Drains Primary without overkill spill and awards destruction only once", () => {
-    const result = applyServerEffect({ primary: 50, backup: 1500 }, "drain", 100);
-    expect(result).toEqual({ servers: { primary: 0, backup: 1500 }, target: "primary", amount: 50, destructionVP: defaultServerVP.primary });
+    const result = applyServerEffect({ primary: 50, backup: 1000 }, "drain", 100);
+    expect(result).toEqual({ servers: { primary: 0, backup: 1000 }, target: "primary", amount: 50, destructionVP: defaultServerVP.primary });
     const next = applyServerEffect(result.servers, "drain", 2000);
     expect(next.servers).toEqual({ primary: 0, backup: 0 });
     expect(next.destructionVP).toBe(defaultServerVP.backup);
     expect(applyServerEffect(next.servers, "drain", 100).destructionVP).toBe(0);
-    expect(applyServerEffect({ primary: 50, backup: 1500 }, "drain", 100, { primary: 6, backup: 10 }).destructionVP).toBe(6);
+    expect(applyServerEffect({ primary: 50, backup: 1000 }, "drain", 100, { primary: 6, backup: 10 }).destructionVP).toBe(6);
   });
 
   it("Restores Primary first with no overflow or resurrection, then Backup fallback", () => {
-    expect(applyServerEffect({ primary: 1980, backup: 1200 }, "restore", 100).servers).toEqual({ primary: 2000, backup: 1200 });
-    expect(applyServerEffect({ primary: 0, backup: 1400 }, "restore", 200).servers).toEqual({ primary: 0, backup: 1500 });
+    expect(applyServerEffect({ primary: 1480, backup: 700 }, "restore", 100).servers).toEqual({ primary: 1500, backup: 700 });
+    expect(applyServerEffect({ primary: 0, backup: 900 }, "restore", 200).servers).toEqual({ primary: 0, backup: 1000 });
     expect(applyServerEffect({ primary: 0, backup: 0 }, "restore", 100).target).toBeNull();
   });
 
