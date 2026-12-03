@@ -8,6 +8,7 @@
     "./art-manifest.json": "./art-manifest.json",
     "./pack": "./pack.ts",
     "./document": "./document.ts",
-    "./hash": "./hash.ts"
+    "./hash": "./hash.ts",
+    "./lock": "./lock.ts"
   }
 }

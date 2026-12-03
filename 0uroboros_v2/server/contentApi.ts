@@ -1,7 +1,8 @@
-import { copyFile, mkdir, open, readFile, rename, unlink } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { copyFile, mkdir, open, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ContentDocument } from '@0uroboros/engine/authoring/contentModel';
+import { buildContentLock, serializeContentLock } from '../packages/content/lock.ts';
 
 export type ContentModelModule = {
   createDefaultContent(): ContentDocument;
@@ -77,6 +78,20 @@ async function atomicSave(filePath: string, value: StoredContent) {
   } catch (error) {
     await unlink(tempPath).catch(() => undefined);
     await unlink(backupTempPath).catch(() => undefined);
+    throw error;
+  }
+  await saveLock(filePath, value.document);
+}
+
+/** Studio saves are the author's approval, so the content lock follows every successful write. */
+async function saveLock(filePath: string, document: ContentDocument | null) {
+  const lockPath = join(dirname(filePath), 'content-lock.json');
+  const tempPath = `${lockPath}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
+  try {
+    await writeFile(tempPath, serializeContentLock(buildContentLock(document)), 'utf8');
+    await rename(tempPath, lockPath);
+  } catch (error) {
+    await unlink(tempPath).catch(() => undefined);
     throw error;
   }
 }

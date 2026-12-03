@@ -13,6 +13,8 @@
     "release:build": "node scripts/build-release.mjs",
     "build:client": "npm run assets:check && tsc --noEmit && npm run lint:boundaries && OUROBOROS_TARGET=client vite build && node scripts/check-client-bundle.mjs dist/client",
     "lint:boundaries": "node scripts/check-boundaries.mjs",
+    "content:approve": "node scripts/content-lock.ts",
+    "content:check": "node scripts/content-lock.ts --check",
     "assets:manifest": "node scripts/build-art-manifest.mjs",
     "assets:optimise": "node scripts/optimise-assets.mjs",
     "assets:check": "node scripts/optimise-assets.mjs --check && node scripts/build-art-manifest.mjs --check",

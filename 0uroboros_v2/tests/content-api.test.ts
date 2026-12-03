@@ -3,8 +3,9 @@ import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createContentApi } from '../server/contentApi';
+import { buildContentLock, diffContentLock } from '@0uroboros/content/lock';
 import { createDefaultContent, validateContent } from '@0uroboros/engine/authoring/contentModel';
 
 const cleanup: (() => Promise<void>)[] = [];
@@ -55,6 +56,18 @@ describe('local content API', () => {
     const backup = JSON.parse(await readFile(`${filePath}.bak`, 'utf8'));
     expect(backup.revision).toBe(1);
     expect((await request('GET')).body.revision).toBe(2);
+  });
+
+  it('rewrites the content lock on every Studio save so author edits stay approved', async () => {
+    const { request, filePath } = await setup();
+    const initial = (await request('GET')).body;
+    const card = initial.document.cards.find((entry: { definitionId: string }) => entry.definitionId === 'eval-signal-amplifier');
+    card.power = (card.power ?? 0) + 3;
+    expect((await request('PUT', initial)).status).toBe(200);
+    const lock = JSON.parse(await readFile(join(dirname(filePath), 'content-lock.json'), 'utf8'));
+    const saved = JSON.parse(await readFile(filePath, 'utf8'));
+    expect(diffContentLock(lock, saved.document)).toEqual([]);
+    expect(lock).toEqual(buildContentLock(saved.document));
   });
 
   it('rejects malformed content and cross-origin writes without changing the file', async () => {

@@ -44,6 +44,7 @@ const env = {
 };
 
 if (process.env.OUROBOROS_RELEASE_SKIP_CHECKS !== '1') {
+  run('npm', ['run', 'content:check'], env);
   run('npm', ['run', 'assets:check'], env);
   run('npx', ['tsc', '--noEmit'], env);
   run('npm', ['run', 'lint:boundaries'], env);
