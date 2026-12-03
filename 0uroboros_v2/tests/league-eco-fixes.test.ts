@@ -8,6 +8,7 @@ import {
 } from '../server/agents/leagueEpochs';
 import { leagueGameCount } from '../server/agents/league';
 import type { MatchReport } from '@0uroboros/engine/runtime';
+import { serverMaximums } from '@0uroboros/engine/game';
 
 const rates = (drain: number, restore: number, marketVp: number, cycles = 16, games = 10): NonNullable<StallBucket['rates']> =>
   stallRates(games, cycles * games, drain * games * 2, restore * games * 2, marketVp * games * 2);
@@ -38,7 +39,7 @@ describe('stall diagnosis', () => {
     expect(diagnosis).toBe('drain-short');
     expect(note).toMatch(/integrity|Drain/i);
     expect(SERVER_INTEGRITY).toBe(FALLBACK_SERVER_INTEGRITY);
-    expect(SERVER_INTEGRITY).toBe(2500);
+    expect(SERVER_INTEGRITY).toBe(serverMaximums.primary + serverMaximums.backup);
   });
 
   it('uses per-Cycle rates for repair-and-vp when Drain is not short', () => {

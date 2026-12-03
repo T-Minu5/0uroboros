@@ -22,6 +22,7 @@ function session(): RuntimeSession {
   const game = createSession({
     carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true,
     random: seededRandom(23), aiSeats: [], midCycleDraw: false, noLocations: true, noCircuitRewards: true,
+    serverPower: { primary: 2000, backup: 2000 },
   });
   game.state.nodeOrder = [0, 1, 2, 3, 4];
   game.state.players.forEach((player, seat) => {
@@ -29,7 +30,6 @@ function session(): RuntimeSession {
     player.draw = Array.from({ length: 8 }, (_, i) => card(`pad-${seat}-${i}`));
     player.discard = [];
     player.wallet = 0;
-    player.servers = { primary: 2000, backup: 2000 };
   });
   game.state.turn = 1;
   game.state.phase = 'runtime';

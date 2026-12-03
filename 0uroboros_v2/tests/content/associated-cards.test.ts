@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compileContent, normalizeDocument, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
-import authored from '../content/authored-content.json';
-import { associatedCardFamily, associatedIdsFromCard } from '../src/associatedCards';
+import authored from '../../content/authored-content.json';
+import { associatedCardFamily, associatedIdsFromCard } from '../../src/associatedCards';
 
 const content = compileContent(normalizeDocument((authored as { document: ContentDocument }).document));
 const catalog = content.cards;

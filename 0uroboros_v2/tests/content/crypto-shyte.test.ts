@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import authored from '../content/authored-content.json';
+import authored from '../../content/authored-content.json';
 import { compileContent, createDefaultContent, validateContent, type AuthoredMod, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { canDeploy, isCharacterCard, isPlayableCrypto, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeEvent, type RuntimeSession } from '@0uroboros/engine/runtime';

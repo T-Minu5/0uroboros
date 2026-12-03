@@ -3,6 +3,7 @@ import authored from "../content/authored-content.json";
 import { compileForSelfPlay } from "@0uroboros/engine/ai/selfPlay";
 import { DEFAULT_STRATEGY, draftScore, locationRead, locationStakes, sanitizeProfile, strategyPhase, type StrategyContext, type StrategyProfile } from "@0uroboros/engine/ai/strategy";
 import { systemFacts } from "@0uroboros/engine/ai/systemFacts";
+import { serverMaximums } from "@0uroboros/engine/game";
 import type { ContentDocument } from "@0uroboros/engine/authoring/contentModel";
 import { baselineOf } from "../server/aiStrategist";
 import { coach, coachingTips, combineTips, mirrorProfile, withoutCoaching } from "../server/agents/coaching";
@@ -64,7 +65,7 @@ describe("Location valuation", () => {
     expect(facts.configurable.find(item => item.id === "nodeWinVP")).toMatchObject({ default: 1, surface: "configure" });
     expect(facts.configurable.find(item => item.id === "mostCircuitsBonusVP")).toMatchObject({ default: 0, surface: "legacy" });
     expect(facts.configurable.find(item => item.id === "draftCrypto")).toBeUndefined();
-    expect(facts.configurable.find(item => item.id === "serverPower")).toMatchObject({ default: "1500 / 1000", surface: "configure" });
+    expect(facts.configurable.find(item => item.id === "serverPower")).toMatchObject({ default: `${serverMaximums.primary} / ${serverMaximums.backup}`, surface: "configure" });
     expect(facts.configurable.find(item => item.id === "lastCycle")).toMatchObject({ default: 16, surface: "configure" });
     expect(facts.market.currency).toMatch(/no persistent Crypto shelf/i);
     expect(facts.mods.some(mod => mod.kind === "builtin")).toBe(true);

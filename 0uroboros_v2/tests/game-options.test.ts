@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import authored from "../content/authored-content.json";
 import { compileForSelfPlay } from "@0uroboros/engine/ai/selfPlay";
 import { NO_MANS_LAND } from "@0uroboros/engine/content";
-import { starterCards } from "@0uroboros/engine/game";
+import { serverMaximums, starterCards } from "@0uroboros/engine/game";
 import { createSession, seededRandom, type RuntimeSession, type SessionConfig } from "@0uroboros/engine/runtime";
 import { publishedContent, PACK_REVISION } from "@0uroboros/content/document";
 import { Lobby } from "@0uroboros/server/lobby";
@@ -131,7 +131,7 @@ describe("setup and look defaults", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("keeps game options through a save; Draft Crypto shelf is not a Configure field", () => {
-    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 0, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 }, serverPower: { primary: 1500, backup: 1000 }, lastCycle: 16 });
+    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 0, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16 });
     expect(sanitizeGameSetup({ noLocations: true, noTrailingRewards: true, midCycleDraw: false, draftCrypto: true, middleNodesOnly: true, noActions: true, mostCircuitsBonusVP: 0, nodeWinVP: 0 })).toMatchObject({ noLocations: true, middleNodesOnly: true, circuitRewards: false, trailingRewards: false, mostCircuitsBonusVP: 0, nodeWinVP: 0 });
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noTrailingRewards");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noCircuitRewards");

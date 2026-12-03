@@ -6,7 +6,7 @@ import { compileContent, createDefaultContent, normalizeDocument, validateConten
 import { isGeneratedCard, newCardCategory, poolForClass } from '../src/authoring/cardBrowser';
 import { createSession, seededRandom, type RuntimeEvent, type RuntimeSession } from '@0uroboros/engine/runtime';
 import { isNoTargetEvent, eventTime } from '../src/presentation';
-import { starterCards, type Card, type EvaluationEffect, type PlayerId } from '@0uroboros/engine/game';
+import { serverMaximums, starterCards, type Card, type EvaluationEffect, type PlayerId } from '@0uroboros/engine/game';
 
 const catalog: Card[] = [
   { id: 'alpha', definitionId: 'alpha-definition', name: 'Alpha Relay', type: 'Character', power: 2, cost: 2, art: '/alpha.png', effect: '' },
@@ -119,7 +119,7 @@ describe('authoring effects overhaul', () => {
     expect(locationEvents.some(event => event.kind === 'crypto' && event.amount === 2)).toBe(true);
     expect(locationEvents.some(event => event.kind === 'drain' && event.amount === 200)).toBe(true);
     expect(game.state.players[0].wallet).toBeGreaterThanOrEqual(2);
-    expect(game.state.players[1].servers.primary + game.state.players[1].servers.backup).toBeLessThan(2500);
+    expect(game.state.players[1].servers.primary + game.state.players[1].servers.backup).toBeLessThan(serverMaximums.primary + serverMaximums.backup);
   });
 
   it('attaches permanent modifiers, doubles printed hooks, and applies location power auras', () => {

@@ -4,7 +4,7 @@ import { compileForSelfPlay } from "@0uroboros/engine/ai/selfPlay";
 import { validateContent, type ContentDocument } from "@0uroboros/engine/authoring/contentModel";
 import { serverVPNote } from "../server/aiStrategist";
 import { withTrailing } from "../src/authoring/modRewards";
-import { projectedEndGameAwardVP, projectedVP, starterCards, TRAILING_REWARDS_FROM_CYCLE, trailingPlayer, type PlayerId } from "@0uroboros/engine/game";
+import { projectedEndGameAwardVP, projectedVP, serverMaximums, starterCards, TRAILING_REWARDS_FROM_CYCLE, trailingPlayer, type PlayerId } from "@0uroboros/engine/game";
 import { createSession, firstLegalSelection, seededRandom, type RuntimeSession } from "@0uroboros/engine/runtime";
 
 const document = (authored as unknown as { document: ContentDocument }).document;
@@ -33,18 +33,21 @@ function cycleEnd(locationWinner: PlayerId, setup: (session: RuntimeSession) => 
   return session;
 }
 
+/** Server integrity as shares of the engine maximum, so fixtures keep their meaning if the default changes. */
+const servers = (primary: number, backup: number) => ({ primary: serverMaximums.primary * primary, backup: serverMaximums.backup * backup });
+
 describe("projected VP", () => {
   it("credits the share of each standing enemy Server's destruction VP matching the health it has lost", () => {
-    expect(projectedVP(3, { primary: 375, backup: 1000 }, { primary: 8, backup: 16 })).toBe(9);
-    expect(projectedVP(0, { primary: 1500, backup: 1000 })).toBe(0);
-    expect(projectedVP(10, { primary: 0, backup: 500 }, { primary: 8, backup: 16 })).toBe(18);
+    expect(projectedVP(3, servers(0.25, 1), { primary: 8, backup: 16 })).toBe(9);
+    expect(projectedVP(0, { ...serverMaximums })).toBe(0);
+    expect(projectedVP(10, servers(0, 0.5), { primary: 8, backup: 16 })).toBe(18);
   });
 
   it("names the player behind, or nobody when level", () => {
-    const full = { primary: 1500, backup: 1000 };
+    const full = { ...serverMaximums };
     expect(trailingPlayer([{ vp: 5, servers: full }, { vp: 4, servers: full }], { primary: 8, backup: 16 })).toBe(1);
-    expect(trailingPlayer([{ vp: 0, servers: full }, { vp: 5, servers: { primary: 375, backup: 1000 } }], { primary: 8, backup: 16 })).toBe(1);
-    expect(trailingPlayer([{ vp: 6, servers: { primary: 375, backup: 1000 } }, { vp: 0, servers: full }], { primary: 8, backup: 16 })).toBeNull();
+    expect(trailingPlayer([{ vp: 0, servers: full }, { vp: 5, servers: servers(0.25, 1) }], { primary: 8, backup: 16 })).toBe(1);
+    expect(trailingPlayer([{ vp: 6, servers: servers(0.25, 1) }, { vp: 0, servers: full }], { primary: 8, backup: 16 })).toBeNull();
   });
 
   it("sums strict end-game award leads into projected VP per seat", () => {
@@ -71,13 +74,13 @@ describe("Server VP change announcement", () => {
 
 describe("Circuit Rewards awarded to the trailing player", () => {
   it("goes to the trailing player even when the other player won every Location", () => {
-    const session = cycleEnd(0, game => { game.state.players[1].servers = { primary: 375, backup: 1000 }; game.state.players[1].rewardVP = 5; });
+    const session = cycleEnd(0, game => { game.state.players[1].servers = servers(0.25, 1); game.state.players[1].rewardVP = 5; });
     expect(session.state.circuitReward.definition?.awardTrailing).toBe(true);
     expect(session.state.circuitEligible).toEqual([1]);
   });
 
   it("counts Server damage taken against the player who took it", () => {
-    const session = cycleEnd(1, game => { game.state.players[0].rewardVP = 3; game.state.players[0].servers = { primary: 750, backup: 1000 }; });
+    const session = cycleEnd(1, game => { game.state.players[0].rewardVP = 3; game.state.players[0].servers = servers(0.5, 1); });
     expect(session.state.circuitEligible).toEqual([0]);
   });
 
@@ -97,7 +100,7 @@ describe("Circuit Rewards awarded to the trailing player", () => {
 
   it("does not offer trailing rewards before Cycle 8", () => {
     const session = cycleEnd(0, game => {
-      game.state.players[1].servers = { primary: 500, backup: 1500 };
+      game.state.players[1].servers = servers(0.25, 1);
       game.state.players[1].rewardVP = 5;
     }, TRAILING_REWARDS_FROM_CYCLE - 1, mixedContent);
     expect(session.state.cycle).toBe(TRAILING_REWARDS_FROM_CYCLE - 1);
@@ -115,7 +118,7 @@ describe("Circuit Rewards awarded to the trailing player", () => {
     session.state.nodes[1].cards[1].push({ card: { ...starterCards[0], id: "p1-n1", vp: undefined, onReveal: [] }, owner: 1, node: 1, order: 2, revealed: true });
     // Seat 1 trails on VP — catch-up must not fire while Locations are tied.
     session.state.players[1].rewardVP = 5;
-    session.state.players[1].servers = { primary: 500, backup: 1500 };
+    session.state.players[1].servers = servers(0.25, 1);
     session.endTurn(); drain(session);
     expect(session.state.nodes.filter(node => node.winner === 0)).toHaveLength(1);
     expect(session.state.nodes.filter(node => node.winner === 1)).toHaveLength(1);

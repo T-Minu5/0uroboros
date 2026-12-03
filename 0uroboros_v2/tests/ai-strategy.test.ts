@@ -467,13 +467,17 @@ describe("per-seat self-play profiles", () => {
   it("lets each AI seat play its own strategy profile", () => {
     const content = compileContent(structuredClone((authored as unknown as { document: ContentDocument }).document));
     const vpHeavy = { ...DEFAULT_STRATEGY, vpFromCycle: 4, weights: { ...DEFAULT_STRATEGY.weights, vp: 5 } };
-    const fixtureRules = { ...DEFAULT_SELF_PLAY_RULES, serverPower: { primary: 2000, backup: 1500 } };
-    const vpBuys = (report: MatchReport, owner: 0 | 1) => report.purchases.filter(item => item.owner === owner && item.category === "VP" && item.cycle < 10).length;
-    // Seed 3 keeps seat-1 VP bias visible under this explicit, isolated fixture ruleset.
-    const mirror = playSelfPlayGame({ content, seed: 3, strategy: DEFAULT_STRATEGY, recordDecisions: false, rules: fixtureRules });
-    const split = playSelfPlayGame({ content, seed: 3, strategy: DEFAULT_STRATEGY, seatStrategies: [DEFAULT_STRATEGY, vpHeavy], recordDecisions: false, rules: fixtureRules });
-    expect(mirror.valid && split.valid).toBe(true);
-    expect(vpBuys(split.report!, 1)).toBeGreaterThan(vpBuys(mirror.report!, 1));
+    const fixtureRules = { ...DEFAULT_SELF_PLAY_RULES, serverPower: { primary: 2000, backup: 1500 }, lastCycle: 10 };
+    const vpBuys = (report: MatchReport, owner: 0 | 1) => report.purchases.filter(item => item.owner === owner && item.category === "VP").length;
+    // Summed over seeds: a single seed's market on the live pack can hide the bias, the population cannot.
+    let mirrorBuys = 0, splitBuys = 0;
+    for (const seed of [1, 2, 3, 4]) {
+      const mirror = playSelfPlayGame({ content, seed, strategy: DEFAULT_STRATEGY, recordDecisions: false, rules: fixtureRules });
+      const split = playSelfPlayGame({ content, seed, strategy: DEFAULT_STRATEGY, seatStrategies: [DEFAULT_STRATEGY, vpHeavy], recordDecisions: false, rules: fixtureRules });
+      expect(mirror.valid && split.valid).toBe(true);
+      mirrorBuys += vpBuys(mirror.report!, 1); splitBuys += vpBuys(split.report!, 1);
+    }
+    expect(splitBuys).toBeGreaterThan(mirrorBuys);
   }, 30_000);
 });
 

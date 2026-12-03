@@ -7,6 +7,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import authored from "../content/authored-content.json";
 import { compileForSelfPlay, DEFAULT_SELF_PLAY_RULES, diffSelfPlayRules, playSelfPlayGame, sanitizeSelfPlayRules, selfPlayRulesHash, type SelfPlayRules } from "@0uroboros/engine/ai/selfPlay";
 import { DEFAULT_STRATEGY } from "@0uroboros/engine/ai/strategy";
+import { serverMaximums } from "@0uroboros/engine/game";
 import type { ContentDocument } from "@0uroboros/engine/authoring/contentModel";
 import { addToTally, compareTallies, createEpochStore, emptyTally, MIN_COMPARABLE_GAMES, targetDistance, walletByCycle, type EpochTally } from "../server/agents/leagueEpochs";
 import { gameMetrics } from "../server/agents/ecoMetrics";
@@ -20,7 +21,7 @@ describe("league ruleset", () => {
   it("sanitizes rules: clamps VP, keeps flags, and turns trailing rewards off without Circuit rewards", () => {
     const clean = sanitizeSelfPlayRules({ serverVP: { primary: 999, backup: -4 }, nodeWinVP: "3", noLocations: true, noCircuitRewards: true, noTrailingRewards: false, endGameAwards: { mostDestroyed: { enabled: false, vp: 80 } } });
     expect(clean.serverVP).toEqual({ primary: 50, backup: 0 });
-    expect(clean.serverPower).toEqual({ primary: 1500, backup: 1000 });
+    expect(clean.serverPower).toEqual(serverMaximums);
     expect(clean.lastCycle).toBe(16);
     expect(clean.noLocations).toBe(true);
     expect(clean.noTrailingRewards).toBe(true);

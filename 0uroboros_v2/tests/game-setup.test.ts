@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { serverMaximums } from '@0uroboros/engine/game';
 import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, DEFAULT_END_GAME_AWARDS, DRAFT_TIMER_CHOICES, disabledEndGameAwards, playEndGameRules, sanitizeGameSetup, withClientRules } from '../src/gameSetup';
 
 const retiredAwards = disabledEndGameAwards(DEFAULT_END_GAME_AWARDS);
@@ -64,7 +65,7 @@ describe('withClientRules', () => {
 describe('sanitizeGameSetup', () => {
   it('defaults Open Circuit mode, 300s Draft, Circuit and trailing rewards off, and Server VP 16/24', () => {
     expect(sanitizeGameSetup(null)).toEqual({
-      serverVP: { primary: 16, backup: 24 }, serverPower: { primary: 1500, backup: 1000 }, lastCycle: 16,
+      serverVP: { primary: 16, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: null, draftSeconds: 300,
       noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
       mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [], nodeWinMarginVP: null,
@@ -75,7 +76,7 @@ describe('sanitizeGameSetup', () => {
 
   it('clamps Server VP, accepts both timers, and retires End-game VP', () => {
     expect(sanitizeGameSetup({ serverVP: { primary: 6.4, backup: -3 }, turnSeconds: 2, cryptoSwap: { enabled: true, cycle: 40 }, midCycleDraw: false })).toEqual({
-      serverVP: { primary: 6, backup: 0 }, serverPower: { primary: 1500, backup: 1000 }, lastCycle: 16,
+      serverVP: { primary: 6, backup: 0 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: null, draftSeconds: 300,
       noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
       mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [], nodeWinMarginVP: null,
@@ -88,7 +89,7 @@ describe('sanitizeGameSetup', () => {
       nodePowerVPTiers: [{ exceedsPower: 12, vp: 3 }, { exceedsPower: 20, vp: 5 }],
       nodeWinMarginVP: { minMargin: 4, vp: 2 },
     })).toEqual({
-      serverVP: { primary: 10, backup: 24 }, serverPower: { primary: 1500, backup: 1000 }, lastCycle: 16,
+      serverVP: { primary: 10, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: 45, draftSeconds: 90,
       noLocations: false, middleNodesOnly: true, circuitRewards: true, trailingRewards: false,
       mostCircuitsBonusVP: 0, nodeWinVP: 50, nodePowerVPTiers: [{ exceedsPower: 12, vp: 3 }, { exceedsPower: 20, vp: 5 }],

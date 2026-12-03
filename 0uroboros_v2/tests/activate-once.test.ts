@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { starterCards, type Card } from '@0uroboros/engine/game';
+import { serverMaximums, starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
 
 const pad = (id: string, extra: Partial<Card> = {}): Card =>
@@ -27,7 +27,7 @@ function make(card: Card, other?: Card) {
     player.draw = [pad(`pad-${seat}-a`), pad(`pad-${seat}-b`)];
     player.discard = [];
     player.wallet = 0;
-    player.servers = { primary: 1500, backup: 1000 };
+    player.servers = { ...serverMaximums };
   });
   return game;
 }

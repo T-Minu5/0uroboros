@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { compileContent, normalizeDocument, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { serverMaximums, starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
-import authored from '../content/authored-content.json';
-import { destroyPreviewIds } from '../src/destroyPreview';
+import authored from '../../content/authored-content.json';
+import { destroyPreviewIds } from '../../src/destroyPreview';
+import { liveContent } from '../fixtures/liveContent';
 
-const liveContent = compileContent(normalizeDocument((authored as { document: ContentDocument }).document));
 const liveCard = (definitionId: string): Card => {
   const def = liveContent.cards.find(entry => (entry.definitionId ?? entry.id) === definitionId);
   if (!def) throw new Error(`Missing ${definitionId}`);

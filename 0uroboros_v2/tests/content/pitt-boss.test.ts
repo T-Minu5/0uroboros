@@ -3,7 +3,7 @@ import { describeCardIf } from '@0uroboros/engine/effects/cardIfs';
 import { compileContent, normalizeDocument, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
-import authored from '../content/authored-content.json';
+import authored from '../../content/authored-content.json';
 
 const PITT_BOSS = 'card-uva6c8bo';
 

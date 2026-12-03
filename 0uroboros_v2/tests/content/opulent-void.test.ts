@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { compileContent, normalizeDocument, type ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import { starterCards, type Card } from '@0uroboros/engine/game';
 import { createSession, seededRandom, type RuntimeSession } from '@0uroboros/engine/runtime';
-import authored from '../content/authored-content.json';
+import { liveContent } from '../fixtures/liveContent';
 
-const liveContent = compileContent(normalizeDocument((authored as { document: ContentDocument }).document));
 const opulentVoid = (): Card => structuredClone(liveContent.cards.find(card => card.name === 'Opulent Void')!);
 const pad = (id: string): Card => ({ ...starterCards[0], id, definitionId: id, name: id, power: 2, onReveal: [] });
 

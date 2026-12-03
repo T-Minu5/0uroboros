@@ -39,7 +39,7 @@ describe("Runtime V1 rules", () => {
   });
 });
 
-import { applyServerEffect, controlledWeights, defaultServerVP, DISCARD_RESHUFFLES, drawCards, mirroredOpening, nodeWinner, revealOrder, selectCircuitNode, transferProbability, type Deployment } from "@0uroboros/engine/game";
+import { applyServerEffect, controlledWeights, defaultServerVP, serverMaximums, DISCARD_RESHUFFLES, drawCards, mirroredOpening, nodeWinner, revealOrder, selectCircuitNode, transferProbability, type Deployment } from "@0uroboros/engine/game";
 
 describe("Canonical engine primitives", () => {
   it("mirrors the five-card opening and remaining deck while keeping distinct owned instances", () => {
@@ -127,8 +127,8 @@ describe("Canonical engine primitives", () => {
   });
 
   it("Restores Primary first with no overflow or resurrection, then Backup fallback", () => {
-    expect(applyServerEffect({ primary: 1480, backup: 700 }, "restore", 100).servers).toEqual({ primary: 1500, backup: 700 });
-    expect(applyServerEffect({ primary: 0, backup: 900 }, "restore", 200).servers).toEqual({ primary: 0, backup: 1000 });
+    expect(applyServerEffect({ primary: serverMaximums.primary - 20, backup: 700 }, "restore", 100).servers).toEqual({ primary: serverMaximums.primary, backup: 700 });
+    expect(applyServerEffect({ primary: 0, backup: serverMaximums.backup - 100 }, "restore", 200).servers).toEqual({ primary: 0, backup: serverMaximums.backup });
     expect(applyServerEffect({ primary: 0, backup: 0 }, "restore", 100).target).toBeNull();
   });
 
