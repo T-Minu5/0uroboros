@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { serverMaximums, type PlayerId } from '@0uroboros/engine/game';
+import { serverMaximums, type PlayerId, type Servers } from '@0uroboros/engine/game';
 import type { CycleRecord, RuntimeEvent, SessionPhase } from '@0uroboros/engine/runtime';
 import { summarizeEvents, type SeatNames } from './logSummary';
 import './log-drawer.css';
@@ -16,13 +16,13 @@ const sectionOf = (phase: SessionPhase|undefined, turn: number|undefined): Secti
  phase === 'collapse' ? 'collapse' : phase === 'draft' ? 'draft' : phase === 'gameover' ? 'end' : `turn-${Math.min(3, Math.max(1, turn ?? 1))}` as SectionId;
 
 type Live = { cycle: number; turn: number; phase: SessionPhase };
-type Props = { events: RuntimeEvent[]; cycles: CycleRecord[]; live: Live|null; colors: [string, string]; names: SeatNames; close: () => void };
+type Props = { events: RuntimeEvent[]; cycles: CycleRecord[]; live: Live|null; colors: [string, string]; names: SeatNames; close: () => void; serverPower?: Servers };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const signed = (n: number) => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0';
 const winnerLabel = (winner: PlayerId|null, names: SeatNames) => winner === null ? 'Tie' : names[winner];
 
-export function LogDrawer({ events, cycles, live, colors, names, close }: Props) {
+export function LogDrawer({ events, cycles, live, colors, names, close, serverPower = serverMaximums }: Props) {
  const grouped = useMemo(() => {
   const byCycle = new Map<number, Map<SectionId, RuntimeEvent[]>>();
   let cycle = 1;
@@ -131,7 +131,7 @@ export function LogDrawer({ events, cycles, live, colors, names, close }: Props)
      return <section key={id} className={`log-section log-section--${id}`} data-section={id}
       ref={el => { if (el) sectionRefs.current.set(id, el); else sectionRefs.current.delete(id); }}>
       <h3 className='log-section-head'>{SECTION_LABEL[id]}{id !== 'end' && <span>{count} {count === 1 ? 'entry' : 'entries'}</span>}</h3>
-      {id === 'collapse' && <CollapseSummary record={record} previous={previous} names={names}/>}
+      {id === 'collapse' && <CollapseSummary record={record} previous={previous} names={names} serverPower={serverPower}/>}
       {id === 'collapse' && record && count > 0 && <h4 className='log-subhead'>Resolution</h4>}
       {id === 'end'
        ? <ol className='log-events'>{list.map(e => <li key={e.id} data-event-kind={e.kind} data-event-id={e.id}>{e.text}</li>)}</ol>
@@ -147,10 +147,10 @@ export function LogDrawer({ events, cycles, live, colors, names, close }: Props)
  </aside>;
 }
 
-function CollapseSummary({ record, previous, names }: { record: CycleRecord|null; previous: CycleRecord|null; names: SeatNames }) {
+function CollapseSummary({ record, previous, names, serverPower }: { record: CycleRecord|null; previous: CycleRecord|null; names: SeatNames; serverPower: Servers }) {
  if (!record) return <p className='log-collapse-pending'>The summary appears once every Node has resolved.</p>;
  const startVP = previous?.vp ?? [0, 0];
- const fullIntegrity = serverMaximums.primary + serverMaximums.backup;
+ const fullIntegrity = serverPower.primary + serverPower.backup;
  const startIntegrity = previous?.servers ?? [fullIntegrity, fullIntegrity];
  const rows: { label: string; values: [string, string]; deltas?: [string, string] }[] = [
   { label: 'Locations won', values: [String(record.locationsWon[0]), String(record.locationsWon[1])] },

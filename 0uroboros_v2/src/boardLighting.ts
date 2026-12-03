@@ -1,7 +1,12 @@
 import { createContext, createElement, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { serverMaximums } from '@0uroboros/engine/game';
 import type { ServerValues } from './ServerLights';
 
-export const SERVER_MAX = { primary: 1500, backup: 1000 } as const;
+/** Share of `maximum` left in `value`, 0..1; a missing or zero maximum reads as empty. */
+export function healthRatio(value: number, maximum: number): number {
+  if (!Number.isFinite(value) || !Number.isFinite(maximum) || maximum <= 0) return 0;
+  return Math.min(1, Math.max(0, value / maximum));
+}
 /** Scene-wide exposure, applied linearly before tone mapping; backdrop art divides it back out so only lighting dims. */
 export const BOARD_EXPOSURE = 0.85;
 export const LIGHT_PULSE_S = 1.5;
@@ -46,13 +51,16 @@ const BoardLightingContext = createContext<{ current: BoardLightingState } | nul
 
 type EffectLike = { id: number; kind: string; target?: string; targetOwner?: number; player?: number } | null | undefined;
 
-function sideHealthOf(server: ServerValues, maximum: ServerValues) {
-  return (Math.max(0, server.primary) + Math.max(0, server.backup)) / (maximum.primary + maximum.backup);
+export function sideHealthOf(server: ServerValues, maximum: ServerValues) {
+  return healthRatio(Math.max(0, server.primary) + Math.max(0, server.backup), maximum.primary + maximum.backup);
 }
+
+const centerHealthOf = (server: ServerValues, maximum: ServerValues) =>
+  ({ primary: healthRatio(server.primary, maximum.primary), backup: healthRatio(server.backup, maximum.backup) });
 
 export function BoardLightingProvider({
   servers,
-  serverPower = SERVER_MAX,
+  serverPower = serverMaximums,
   effect,
   awardNode,
   children,
@@ -65,10 +73,7 @@ export function BoardLightingProvider({
 }) {
   const state = useRef<BoardLightingState>({
     sideHealth: [sideHealthOf(servers[0], serverPower), sideHealthOf(servers[1], serverPower)],
-    centerHealth: [
-      { primary: servers[0].primary / serverPower.primary, backup: servers[0].backup / serverPower.backup },
-      { primary: servers[1].primary / serverPower.primary, backup: servers[1].backup / serverPower.backup },
-    ],
+    centerHealth: [centerHealthOf(servers[0], serverPower), centerHealthOf(servers[1], serverPower)],
     pulse: null,
     award: null,
   });
@@ -76,10 +81,7 @@ export function BoardLightingProvider({
   useEffect(() => {
     const s = state.current;
     s.sideHealth = [sideHealthOf(servers[0], serverPower), sideHealthOf(servers[1], serverPower)];
-    s.centerHealth = [
-      { primary: servers[0].primary / serverPower.primary, backup: servers[0].backup / serverPower.backup },
-      { primary: servers[1].primary / serverPower.primary, backup: servers[1].backup / serverPower.backup },
-    ];
+    s.centerHealth = [centerHealthOf(servers[0], serverPower), centerHealthOf(servers[1], serverPower)];
   }, [servers[0].primary, servers[0].backup, servers[1].primary, servers[1].backup, serverPower.primary, serverPower.backup]);
 
   useEffect(() => {
@@ -106,13 +108,13 @@ export function BoardLightingProvider({
       clearAward: () => (state.current.award = null),
       health: (owner: number, primary: number, backup: number) => {
         state.current.centerHealth[owner] = { primary, backup };
-        state.current.sideHealth[owner] = (primary * SERVER_MAX.primary + backup * SERVER_MAX.backup) / (SERVER_MAX.primary + SERVER_MAX.backup);
+        state.current.sideHealth[owner] = (primary * serverPower.primary + backup * serverPower.backup) / (serverPower.primary + serverPower.backup);
       },
     };
     return () => {
       delete w.__boardLighting;
     };
-  }, []);
+  }, [serverPower.primary, serverPower.backup]);
 
   const value = useMemo(() => state, []);
   return createElement(BoardLightingContext.Provider, { value }, children);

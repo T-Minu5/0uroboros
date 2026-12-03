@@ -4,7 +4,8 @@ import { RoundedBox, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { SERVER_X, SERVER_Z, serverZ } from './boardLayout';
-import { SERVER_MAX, lightingNow, pulseDuration, pulseEnvelope, useBoardLighting } from './boardLighting';
+import { serverMaximums } from '@0uroboros/engine/game';
+import { healthRatio, lightingNow, pulseDuration, pulseEnvelope, useBoardLighting } from './boardLighting';
 import { usePlayerColors } from './playerTheme';
 import { MATCAP_URL } from './NodeSealOrigami';
 import { DISC_COUNT, DISC_RADIUS, DISC_THICKNESS, TUBE_LENGTH, advanceDiscPhases, discAt, discScale } from './pulseOrigami';
@@ -301,13 +302,13 @@ function IntegrityTube({owner,target,x,z,ratio,maximum,healing,attacking,power,i
   <mesh position={[0,-.13,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[4.08,1.83]}/><shaderMaterial args={shared} vertexShader={vertex} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fragmentShader={`varying vec2 vUv;uniform float fill,power,flicker;uniform vec3 tint;void main(){float glow=pow(max(0.,1.-length((vUv-.5)*2.)),3.)*(.2+fill)*power*(1.-flicker*.75);gl_FragColor=vec4(tint,glow*${(.18*SERVER_DIM).toFixed(4)});}`}/></mesh>
  </group>;
 }
-export function ServerLights({servers,healing,attacking,power=1,styles,readoutBacking=true,neon=false}:{servers:[ServerValues,ServerValues];healing:ServerPulse|null;attacking:ServerPulse|null;power?:number;styles:readonly [ServerStyle,ServerStyle];readoutBacking?:boolean;neon?:boolean}) {
+export function ServerLights({servers,serverPower=serverMaximums,healing,attacking,power=1,styles,readoutBacking=true,neon=false}:{servers:[ServerValues,ServerValues];serverPower?:ServerValues;healing:ServerPulse|null;attacking:ServerPulse|null;power?:number;styles:readonly [ServerStyle,ServerStyle];readoutBacking?:boolean;neon?:boolean}) {
  const colors=usePlayerColors();
  return <>{servers.flatMap((server,owner)=>(['backup','primary'] as const).map(target=>{
-  const maximum=SERVER_MAX[target];
+  const maximum=serverPower[target];
   const activeAttack=attacking?.owner===owner&&attacking.target===target?attacking:null;
   const activeHeal=healing?.owner===owner&&healing.target===target?healing:null;
-  return <IntegrityTube key={`${owner}-${target}`} owner={owner} target={target} x={tubeX(target)} z={serverZ(owner,neon)} maximum={maximum} attacking={activeAttack} healing={activeHeal} ratio={server[target]/maximum} power={power} idle={colors[owner].tube} style={styles[owner]}/>;
+  return <IntegrityTube key={`${owner}-${target}`} owner={owner} target={target} x={tubeX(target)} z={serverZ(owner,neon)} maximum={maximum} attacking={activeAttack} healing={activeHeal} ratio={healthRatio(server[target],maximum)} power={power} idle={colors[owner].tube} style={styles[owner]}/>;
  }))}
  {readoutBacking&&(['backup','primary'] as const).map(target=><ReadoutBacking key={target} x={tubeX(target)} color={colors[1].tube} power={power}/>)}</>;
 }
