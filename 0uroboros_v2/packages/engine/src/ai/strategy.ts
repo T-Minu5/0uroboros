@@ -1,7 +1,9 @@
-import { type Card, type CardTrigger } from '../game';
+import { DEFAULT_LAST_CYCLE, serverMaximums, type Card, type CardTrigger } from '../game';
 import type { CardIf } from '../effects/cardIfs';
 import { migrateEffects } from '../effects/migrate';
 import type { AnyEffect, ChoiceOption, EffectStep, Who } from '../effects/types';
+
+const FULL_SERVERS = serverMaximums.primary + serverMaximums.backup;
 
 /** Agent versions read `v{release}.{revision}`; the revision counts changes to the playing profile since the release began. */
 export const STRATEGY_RELEASE = 1;
@@ -217,6 +219,7 @@ const NEUTRAL: Multipliers = { econ: 1, drain: 1, restore: 1, vp: 1 };
 const ENEMY = new Set<Who>(['opponent', 'loser', 'other']);
 /** Cards that only clog a deck when gained (Locations hand them out). */
 const JUNK_CARDS = new Set(['glitch', 'shyte-coin', 'crypto-shyte']);
+const OWN_THINNING_ZONES = new Set(['hand', 'discard', 'handOrDiscard', 'deck', 'deckTop', 'deckBottom']);
 const targetWho = (step: EffectStep): Who | undefined => step.target && 'who' in step.target ? step.target.who : undefined;
 const listValue = (steps: readonly EffectStep[] | undefined, w: StrategyWeights, m: Multipliers) =>
   (steps ?? []).reduce((sum, step) => sum + effectValue(step, w, m), 0);
@@ -234,7 +237,12 @@ function effectValue(step: EffectStep, w: StrategyWeights, m: Multipliers): numb
     case 'draw': value = sign * w.draw * amount; break;
     case 'gainCrypto': value = sign * w.crypto * amount * m.econ; break;
     case 'payCrypto': value = -sign * w.crypto * amount * m.econ; break;
-    case 'gainCard': value = sign * (step.cardId && JUNK_CARDS.has(step.cardId) ? -w.thin : w.draw * 1.2) * amount; break;
+    case 'gainCard': {
+      // Cards handed to the other player are junk (Glitch, Lesion): clutter for them, a win for the controller.
+      const junk = [step.cardId, ...(step.cardIds ?? [])].some(id => !!id && JUNK_CARDS.has(id));
+      value = (foe ? w.thin : junk ? -w.thin : w.draw * 1.2) * amount;
+      break;
+    }
     case 'gainVP': value = sign * w.vp * amount; break;
     case 'damageServer': value = (foe ? 1 : mixed ? 0 : -1) * w.drain * (amount / 100) * m.drain; break;
     case 'repairServer': value = sign * w.restore * (amount / 100) * m.restore; break;
@@ -246,7 +254,12 @@ function effectValue(step: EffectStep, w: StrategyWeights, m: Multipliers): numb
     case 'mill': case 'stealCrypto': case 'bump': value = (foe || mixed ? 1 : -0.5) * w.disrupt * amount; break;
     case 'destroyCard': case 'trashCard': {
       const relation = step.target?.type === 'card' ? step.target.relation : undefined;
-      value = relation === 'self' ? 0 : (foe || mixed ? 1 : -1) * w.disrupt * 1.5;
+      const where = step.target?.type === 'card' ? step.target.where : undefined;
+      // Your own hand, Discard or deck: the controller picks what goes (Glitch, Shyte, spent Crypto), so it thins.
+      const ownCollection = !foe && !mixed && !!where && OWN_THINNING_ZONES.has(where);
+      value = relation === 'self' ? 0
+        : ownCollection ? w.thin * Math.max(1, step.pick?.count ?? 1) * m.econ
+          : (foe || mixed ? 1 : -1) * w.disrupt * 1.5;
       break;
     }
     case 'moveCard': case 'transferPower': value = w.power * 0.5; break;
@@ -522,8 +535,27 @@ export function draftScore(card: Card, profile: StrategyProfile, context: Strate
     ? (strategyPhase(profile, context.cycle) === 'endgame' ? profile.weights.chaos : (-0.5 + 1.5 * midgameShare(profile, context.cycle)) * profile.weights.chaos)
     : 0;
   // Early opener still values draw, Actions and trash enablers (Night Scythe) once Crypto buys are scored above them.
-  const value = (handValue(card, profile, context) + chaos + consolidationValue(card, profile, context, m)) * uses;
+  const value = (handValue(card, profile, context) + chaos + consolidationValue(card, profile, context, m) + cleanupValue(card, profile, context, m)) * uses;
   return value / (1 + 0.5 * copies) - dilution + bias + mirrorBonus;
+}
+
+/**
+ * What a card that destroys or trashes your own hand / Discard / deck cards is worth on top of its printed thinning,
+ * given the junk already owned: each Glitch, Shyte or other dead card it can clear is a cleaner deck, and a Glitch
+ * also hands back the VP it costs.
+ */
+function cleanupValue(card: Card, profile: StrategyProfile, context: StrategyContext, m: Multipliers): number {
+  const removals = stepsOf(card.onReveal)
+    .filter(step => (step.action === 'destroyCard' || step.action === 'trashCard' || step.action === 'trashCards')
+      && step.target?.type === 'card' && step.target.who === 'self' && OWN_THINNING_ZONES.has(step.target.where))
+    .reduce((sum, step) => sum + Math.max(1, step.action === 'trashCards' ? step.amount ?? 1 : step.pick?.count ?? 1), 0);
+  if (!removals) return 0;
+  const junk = context.owned
+    .filter(item => keepValue(item, profile, context, true) < JUNK_KEEP_VALUE)
+    .sort((a, b) => (a.vp ?? 0) - (b.vp ?? 0))
+    .slice(0, removals);
+  return junk.reduce((sum, item) => sum + profile.weights.thin * 0.5 * Math.max(m.econ, 0.3)
+    + (item.type === 'VP' && (item.vp ?? 0) < 0 ? profile.weights.vp * -(item.vp ?? 0) * m.vp : 0), 0);
 }
 
 /** Compiled cards drop their pool, but only Chaos Characters carry these classes. */
@@ -707,7 +739,7 @@ const round2 = (value: number) => Math.round(value * 100) / 100 || 0;
 
 /** One plain line on how a Location plays, for agents that read rules as text. */
 export function locationRead(location: LocationRules, profile: StrategyProfile = DEFAULT_STRATEGY, context?: StrategyContext): string {
-  const read = locationStakes(location, profile, context ?? { cycle: 8, finalCycle: 16, owned: [], ownServers: 3500, ownServersMax: 3500, enemyServers: 3500, enemyServersMax: 3500 }, 1);
+  const read = locationStakes(location, profile, context ?? { cycle: 8, finalCycle: DEFAULT_LAST_CYCLE, owned: [], ownServers: FULL_SERVERS, ownServersMax: FULL_SERVERS, enemyServers: FULL_SERVERS, enemyServersMax: FULL_SERVERS }, 1);
   const parts = [
     read.stake >= 0.5 ? `contest it: holding it is worth about ${read.stake} hand points more than losing it`
       : read.stake <= -0.5 ? `winning it hands the other player about ${-read.stake} hand points, so commit only what the Circuit count needs or concede it`
@@ -772,6 +804,51 @@ export function thinningPicks(candidates: readonly Card[], profile: StrategyProf
       }
       const average = rest.length ? rest.reduce((sum, item) => sum + handValue(item, profile, context), 0) / rest.length : 0;
       if (value(card) >= profile.dilution * average) break;
+    }
+    picks.push(card);
+    owned = rest;
+  }
+  return picks;
+}
+
+/** Cards a deck shows per Cycle: the five-card deal plus mid-Cycle and effect draws. */
+const DRAWS_PER_CYCLE = 7;
+
+/** Times `card` should still be drawn before the game ends, from Cycles left and how often a deck this size cycles. */
+function futureDraws(context: StrategyContext, deckSize: number): number {
+  const cyclesLeft = Math.max(0, context.finalCycle - context.cycle) + 0.5;
+  return cyclesLeft * Math.min(1, DRAWS_PER_CYCLE / Math.max(1, deckSize));
+}
+
+/**
+ * Which of the controller's own `candidates` to destroy or trash when each card removed pays `reward` hand points
+ * (the step's follow-up, e.g. +2 Crypto). Junk (Glitch, negative VP, Shyte, early Basic Encryption) always goes: it
+ * thins the deck and, for a Glitch, takes its -VP off the score. Positive VP stays. Anything else goes only when what
+ * it would still earn on its remaining draws is under the reward plus the thinning. A Crypto card is weighed in Crypto:
+ * what it still pays before the game ends against `rewardCrypto`, so it is cashed in late, when few draws remain, kept
+ * while it still funds the Drafts, and never in the final Cycle, when no Draft is left to spend on. Empty means decline.
+ */
+export function rewardedRemovalPicks(candidates: readonly Card[], profile: StrategyProfile, context: StrategyContext, limit: number, reward: number, rewardCrypto = 0): Card[] {
+  const m = multipliers(profile, context);
+  let owned = [...context.owned];
+  const picks: Card[] = [];
+  const keep = (card: Card) => keepValue(card, profile, { ...context, owned }, true);
+  for (const card of [...candidates].sort((a, b) => keep(a) - keep(b))) {
+    if (picks.length >= limit) break;
+    const rest = owned.filter(item => item.id !== card.id);
+    const junk = keep(card) < JUNK_KEEP_VALUE || (earlyEconomy(context.cycle) && EARLY_JUNK_VP.has(definition(card)));
+    if (!junk) {
+      if (card.type === 'VP' && (card.vp ?? 0) > 0) continue;
+      if (rest.length < MIN_THIN_DECK) continue;
+      const average = rest.length ? rest.reduce((sum, item) => sum + handValue(item, profile, context), 0) / rest.length : 0;
+      const play = handValue(card, profile, context);
+      const below = play < average;
+      const draws = futureDraws(context, owned.length);
+      if (card.type === 'Crypto') {
+        if (context.cycle >= context.finalCycle) continue;
+        if (earlyEconomy(context.cycle) && !incomeHoldsWithout(card, owned, profile, context)) continue;
+        if (cryptoPerDraw(card, context) * draws >= rewardCrypto + (below ? 0.5 : 0)) continue;
+      } else if (Math.max(0, play) * draws >= reward + (below ? profile.weights.thin * m.econ * 0.5 : 0)) continue;
     }
     picks.push(card);
     owned = rest;

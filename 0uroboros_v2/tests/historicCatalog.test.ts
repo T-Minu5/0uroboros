@@ -60,8 +60,15 @@ describe('Historic catalog activation',()=>{
  it('follows the Cycle 2 max-cost guidance and still rotates later',()=>{
   for(let seed=1;seed<=80;seed++){
    const offer=draftOffer(seededRandom(seed),bundledContent,new Set(),new Set(),2);
-   for(const pile of offer.filter(item=>item.card.type!=='Crypto')){expect(pile.card.cost,pile.card.name).toBeGreaterThanOrEqual(1);expect(pile.card.cost,pile.card.name).toBeLessThanOrEqual(8);}
-   for(const pile of offer)expect(fitsDraftCost(pile.card,2,pile.category),pile.card.name).toBe(true);
+   expect(offer).toHaveLength(DRAFT_SLOTS.length);
+   for(const [index,pile] of offer.entries()){
+    const top=index<DRAFT_SLOTS.length-4;
+    if(pile.card.type!=='Crypto'){
+     expect(pile.card.cost,pile.card.name).toBeGreaterThanOrEqual(1);
+     expect(pile.card.cost,pile.card.name).toBeLessThanOrEqual(top?8:5);
+    }
+    expect(fitsDraftCost(pile.card,2,pile.category,{slotIndex:index,slotCount:DRAFT_SLOTS.length}),pile.card.name).toBe(true);
+   }
   }
   const late=draftOffer(seededRandom(3),bundledContent,new Set(),new Set(),14);
   expect(late.length).toBeGreaterThanOrEqual(8);

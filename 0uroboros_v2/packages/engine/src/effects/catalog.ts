@@ -685,7 +685,7 @@ export function cardTargetText(target: Target | undefined, pick: Pick | undefine
   if (mode === 'all') {
     const owner = target.who === 'self' && scope === 'card' ? 'your ' : enemy;
     const allSide = target.who === 'both' || target.who === 'self' ? '' : side;
-    return `all ${owner}${onBoard && !here ? 'revealed ' : ''}cards${allSide}${place}`;
+    return `all ${owner}${target.filter?.others ? 'other ' : ''}${onBoard && !here ? 'revealed ' : ''}cards${allSide}${place}`;
   }
   const noun = onBoard ? `revealed ${enemy}${cardNoun}` : cardNoun;
   if (mode === 'weakest' || mode === 'strongest') return `the ${count === 1 ? '' : `${count} `}${mode} ${noun}${side}${place}`;
@@ -1176,7 +1176,7 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
     const filter = step.target.filter as Record<string, unknown>;
     if (!record(filter)) errors.push(`${p}.target.filter: expected an object`);
     else {
-      for (const key of Object.keys(filter)) if (!['cardType', 'cardClass', 'definitionId', 'definitionIds', 'this', 'minCost', 'maxCost'].includes(key)) errors.push(`${p}.target.filter.${key}: unsupported field`);
+      for (const key of Object.keys(filter)) if (!['cardType', 'cardClass', 'definitionId', 'definitionIds', 'this', 'others', 'minCost', 'maxCost'].includes(key)) errors.push(`${p}.target.filter.${key}: unsupported field`);
       if (filter.cardType !== undefined && !['Character', 'VP', 'Crypto'].includes(String(filter.cardType))) errors.push(`${p}.target.filter.cardType: expected Character, VP or Crypto`);
       if (Array.isArray(filter.cardClass)) {
         if (!filter.cardClass.length) errors.push(`${p}.target.filter.cardClass: list at least one class or leave it out`);
@@ -1204,6 +1204,9 @@ function validateStep(item: unknown, p: string, scope: Scope, cards: ValidationC
       }
       if (filter.this !== undefined && typeof filter.this !== 'boolean') {
         errors.push(`${p}.target.filter.this: expected true or false`);
+      }
+      if (filter.others !== undefined && typeof filter.others !== 'boolean') {
+        errors.push(`${p}.target.filter.others: expected true or false`);
       }
       if (filter.minCost !== undefined && (!Number.isFinite(filter.minCost) || Number(filter.minCost) < 0 || Number(filter.minCost) > 100)) {
         errors.push(`${p}.target.filter.minCost: expected a number from 0 to 100`);

@@ -15,7 +15,7 @@ import type { CompiledContent } from './authoring/contentModel';
 import {
   type Card, type CardClass, type CardType, type CardModifier, type CardDeathrattle, type PlayerId, type RandomSource, type Deployment, type Servers,
   type OpeningSchedule,
-  applyServerEffect, serverMaximums, defaultServerVP, drawCards,
+  applyServerEffect, serverMaximums, defaultServerVP, DEFAULT_LAST_CYCLE, drawCards,
   initialWeights, MIDDLE_NODES, legalNodes, playableNodes, mirroredOpening, nodeWinner, projectedEndGameAwardVP, TRAILING_REWARDS_FROM_CYCLE, trailingPlayer,
   selectCircuitNode, revealOrder, starterEffects, canDeploy,
   shuffleCards, reshuffleDiscard, effectiveCardPower, cardPowerFloor, expandDeck, DEFAULT_STARTING_DECK, setPowerDelta, isCharacterCard,
@@ -27,7 +27,7 @@ import { DECK_ENDS, filterClasses, isBuiltinModifier, isStep, type ActionId, typ
 import { isUnsilenceableWhenTrigger, MULTIPLY_MAX, MULTIPLY_MIN, REFLECT_PERCENTS, type CardTrigger, type ListenWhose, type TriggerEvent } from "./effects/triggers";
 import type { CardIf } from "./effects/cardIfs";
 import { formatAmount, transferFlow, transferText } from "./transferText";
-import { comboValue, cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, handValue, HARDEST_SKILL, JUNK_KEEP_VALUE, keepValue, lanePowerSwing, locationStakes, optionValue, planDraft, playsEarly, sanitizeSkillPolicy, skillChoiceIndex, strategyPhase, thinningPicks, type SkillPolicy, type StrategyContext, type StrategyProfile } from "./ai/strategy";
+import { comboValue, cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, effectTotal, handValue, HARDEST_SKILL, JUNK_KEEP_VALUE, keepValue, lanePowerSwing, locationStakes, optionValue, planDraft, playsEarly, rewardedRemovalPicks, sanitizeSkillPolicy, skillChoiceIndex, strategyPhase, thinningPicks, type SkillPolicy, type StrategyContext, type StrategyProfile } from "./ai/strategy";
 import { TelemetryCollector, type GameTelemetry } from "./ai/telemetry";
 
 export type SessionPhase = "runtime" | "reveal" | "collapse" | "draft" | "gameover";
@@ -448,6 +448,8 @@ type EffectContext = {
   source: Deployment;
   /** Deathrattle source has already moved to Trash/Destroyed, but may still modify itself. */
   departedSource?: boolean;
+  /** The `then` steps waiting on the step now resolving, so the AI can weigh what paying its cost earns. */
+  followUp?: readonly EffectStep[];
   /** The Location's Node (Location scopes). */
   node?: number;
   /** The Node's winner when the list started (Location scopes); null on a tie. */
@@ -479,12 +481,20 @@ const CARD_VERBS: Partial<Record<ActionId, string>> = { moveCard: "move", change
 const ZONE_PLACE_TEXT: Partial<Record<CardWhere, string>> = { hand: "hand", wallet: "wallet", bank: "Effect Bank", deck: "deck", discard: "Discard", handOrDiscard: "hand or Discard" };
 /** A card off the board and the player who owns it. */
 type ZoneCard = { card: Card; owner: PlayerId };
+/** An Activate spent during planning: `order` shares the placement counter, so it reveals in sequence with cards. */
+type ArmedActivate = { owner: PlayerId; cardId: string; order: number; bodies: (() => RuntimeEvent)[] };
+/** One enemy Server Drain the AI expects to land. */
+type DrainHit = { amount: number; slot: ServerSlot };
+const drainHits = (steps: readonly EffectStep[]): DrainHit[] => steps
+  .filter(step => step.action === "damageServer" && step.target?.type === "server" && step.target.who === "opponent" && (step.amount ?? 0) > 0)
+  .map(step => ({ amount: step.amount!, slot: step.target?.type === "server" ? step.target.server : "auto" }));
 /** A reveal counted toward Location play conditions / events. */
 type NodePlayRecord = { node: number; owner: PlayerId; definitionId: string; cardClass?: CardClass; turn: number };
 /** Actions that handle `optional` themselves rather than through a yes/skip prompt. */
 const OPTIONAL_INSIDE = new Set<ActionId>(["discardCards", "trashCards", "sacrificeCards", "placeCard", "copyText"]);
 export const matchesFilter = (card: Card, filter?: CardFilter, source?: Card) => {
   if (!filter) return true;
+  if (filter.others && source && card.id === source.id) return false;
   const classes = filterClasses(filter), cardClass = card.cardClass ?? (card.type === "VP" ? "Volume" : undefined);
   const identity = card.definitionId ?? card.id;
   const cost = card.cost ?? 0;
@@ -599,6 +609,8 @@ type PlanningSnapshot = {
   relocatedThisTurn: string[]; relocatedThisCycle: string[]; moved: number;
   /** Deferred move side effects this seat had queued when the snapshot was taken. */
   deferred: number;
+  /** Cards this seat had already Activated this turn. */
+  activated: string[];
 };
 
 export class RuntimeSession {
@@ -687,13 +699,14 @@ export class RuntimeSession {
    * only run once both seats end the turn (start of the reveal/resolve window).
    */
   private collectingActivateChoices = false;
-  private deferredActivateQueue: (() => RuntimeEvent)[] = [];
+  /** This turn's armed Activates; each resolves in its seat's action sequence, after the cards placed before it. */
+  private armedActivates: ArmedActivate[] = [];
 
   constructor(config: SessionConfig) {
     if (typeof config.carryover !== "boolean" || !["higher", "lower"].includes(config.priorityPreference)) throw new Error("Explicit Action carryover and priority policy are required.");
     if (config.practiceMarket?.some(card => !starterEffects[card.name])) throw new Error("Practice market only supports the canonical starter cards.");
     const serverPower = { ...(config.serverPower ?? serverMaximums) };
-    const lastCycle = config.lastCycle ?? 16;
+    const lastCycle = config.lastCycle ?? DEFAULT_LAST_CYCLE;
     if (Object.values(serverPower).some(value => !Number.isInteger(value) || value <= 0)) throw new Error("Server Power must use positive integers.");
     if (!Number.isInteger(lastCycle) || lastCycle <= 0) throw new Error("Last Cycle must be a positive integer.");
     this.config = { ...config, serverPower, lastCycle, content: config.content ? structuredClone(config.content) : undefined };
@@ -889,7 +902,7 @@ export class RuntimeSession {
       : [];
     const view = {...snapshot, seat: 0 as PlayerId, finalScore: this.state.phase === "gameover" ? [this.scoreBreakdown(0), this.scoreBreakdown(1)] : null, openNodes: this.openNodes(), playableNodes: [...this.playableNodeList()], canUndoPlanning: this.state.phase === "runtime" && !this.queue.length && !this.state.turnReady[me] && !!planning, planningCardIds: planning ? this.state.nodes.flatMap(node => node.cards[me]).filter(card => card.order > planning.order).map(card => card.card.id) : [], movableCardIds, moveDestinations, serverVP: { ...(this.config.serverVP ?? defaultServerVP) }, playBlockedNodes: [0, 1, 2, 3, 4].filter(node => this.playsBlocked(node)), silencedCardIds: this.silencedCardIds(), activatedCardIds: [...this.activatedCardIds], activatableCardIds, deck: structuredClone(this.activeCards(me).map(card => this.shownCard(card))).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)), endGameStandings: this.endGameStandings()} as unknown as SessionView;
     view.serverPower = { ...(this.config.serverPower ?? serverMaximums) };
-    view.lastCycle = this.config.lastCycle ?? 16;
+    view.lastCycle = this.config.lastCycle ?? DEFAULT_LAST_CYCLE;
     if (!this.state.circuitEligible.includes(me)) view.circuitReward.definition = null;
     view.players.forEach((player,owner)=>player.bank.forEach((entry,index)=>{const timer=this.runtimeTimers.get(entry.card.id);if(timer&&Number.isFinite(this.timerUntil(timer)))entry.remainingTurns=Math.max(0,this.timerUntil(timer)-timer.age);entry.effectsLeft=this.bankEffectsLeft(this.state.players[owner].bank[index]);}));
     const hidden = (_card: Card, index: number) => ({ id: `hidden-${index}`, hidden: true as const });
@@ -1273,25 +1286,129 @@ export class RuntimeSession {
     if (this.state.turnReady[owner]) throw new Error("This seat has committed its turn.");
     const placement = this.findLivePlacement(cardId);
     if (!placement || !this.canActivate(placement, owner)) throw new Error("That card cannot Activate.");
-    this.activatedCardIds.add(placement.card.id);
-    const steps = this.steps(placement.card.activate, "card");
-    const ctx = this.cardContext(placement);
-    // Choices/modals run now; mutations are deferred until both seats end turn and cards resolve.
-    if (steps.length) {
-      this.collectingActivateChoices = true;
-      this.queue.unshift(
-        ...steps.map(step => () => this.resolveStep(ctx, step)),
-        () => {
-          this.collectingActivateChoices = false;
-          return this.event("actions", `${placement.card.name}: Activate locks in. Effect resolves after both players end their turn.`, {
-            owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 0,
-          });
-        },
-      );
-    }
+    // Activate is a planning action like a placement: Undo takes it back, and it resolves in sequence with the cards.
+    const step = this.takePlanningSnapshot(owner);
+    const snapshot = this.planningSnapshot[owner] ?? step;
+    this.armActivate(placement, owner, ++this.order);
+    this.planningSnapshot[owner] = snapshot;
+    this.planningSteps[owner].push(step);
     return this.event("actions", `${placement.card.name}: Activate.`, {
       owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 1,
     });
+  }
+
+  /** Spends the Activate and queues its steps: choices run now, mutations wait for its slot in the reveal sequence. */
+  private armActivate(placement: Deployment, owner: PlayerId, order: number, bodies: (() => RuntimeEvent)[] = []): void {
+    this.activatedCardIds.add(placement.card.id);
+    this.armedActivates.push({ owner, cardId: placement.card.id, order, bodies });
+    const steps = this.steps(placement.card.activate, "card");
+    if (!steps.length) return;
+    const ctx = this.cardContext(placement);
+    this.collectingActivateChoices = true;
+    this.queue.unshift(
+      ...steps.map(step => () => this.resolveStep(ctx, step)),
+      () => {
+        this.collectingActivateChoices = false;
+        return this.event("actions", `${placement.card.name}: Activate locks in. Effect resolves in turn order after both players end their turn.`, {
+          owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 0,
+        });
+      },
+    );
+  }
+
+  /** Mutations an armed Activate holds until its slot; they join the Activate currently being armed. */
+  private deferActivate(body: () => RuntimeEvent) {
+    this.armedActivates.at(-1)?.bodies.push(body);
+  }
+
+  /**
+   * AI seats spend an Activate as a kill shot: a sacrifice-for-Drain Activate (Orobas Fulminate) goes off when its
+   * Drain, together with the cards the seat placed this turn, destroys an enemy Server. The AI acts as if it
+   * activated before placing them, so the Drain lands at its first slot, ahead of its own reveals.
+   * Partial Drain scores nothing, so it is not worth the cards.
+   */
+  private aiActivate(owner: PlayerId) {
+    for (const placement of this.state.nodes.flatMap(node => node.cards[owner])) {
+      if (!this.canActivate(placement, owner) || !this.activateKillsServer(placement, owner)) continue;
+      this.recordDecision({ kind: "choice", cycle: this.state.cycle, turn: this.state.turn, owner, source: placement.card.name, prompt: "Activate", picked: ["kill shot"], method: "strategy" });
+      const placed = this.state.nodes.flatMap(node => node.cards[owner]).filter(entry => !entry.revealed).map(entry => entry.order);
+      const order = placed.length ? Math.min(...placed) - 0.5 : ++this.order;
+      const announce = () => this.event("actions", `${placement.card.name}: Activate.`, {
+        owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 1,
+      });
+      const held = this.queue;
+      this.queue = [];
+      this.armActivate(placement, owner, order, [announce]);
+      for (let guard = 0; this.queue.length && guard < 1000; guard++) this.queue.shift()!();
+      this.queue = held;
+      this.collectingActivateChoices = false;
+    }
+  }
+
+  /**
+   * Whether this Activate destroys an enemy Server this turn. Its Drain lands first, then the seat's cards placed this
+   * turn reveal, so their Drain finishes what the Activate leaves; the Activate must add a kill those cards lack alone.
+   */
+  private activateKillsServer(placement: Deployment, owner: PlayerId): boolean {
+    const shot = this.killShotHits(placement, owner);
+    if (!shot) return false;
+    const enemy = (1 - owner) as PlayerId;
+    const incoming = this.state.nodes.flatMap(node => node.cards[owner]).filter(entry => !entry.revealed).flatMap(entry => this.revealDrainHits(entry.card));
+    return this.serverKills(enemy, [...shot, ...incoming]) > this.serverKills(enemy, incoming);
+  }
+
+  /** Enemy Server Drain an Activate buys, or null when it has none or its sacrifice cannot be paid right now. */
+  private killShotHits(placement: Deployment, owner: PlayerId): DrainHit[] | null {
+    const hits: DrainHit[] = [];
+    for (const step of this.steps(placement.card.activate, "card")) {
+      if (step.action === "sacrificeCards") {
+        const revealedHere = this.state.nodes[placement.node].cards[owner].filter(entry => entry.revealed).length;
+        if (revealedHere < (step.pick?.count ?? 1)) return null;
+      }
+      hits.push(...drainHits([step, ...(step.then ?? [])]));
+    }
+    return hits.length ? hits : null;
+  }
+
+  /** Enemy Server Drain a card deals on Reveal (follow-ups of a declinable cost are not counted on). */
+  private revealDrainHits(card: Card): DrainHit[] {
+    return this.steps(card.onReveal, "card").flatMap(step => drainHits(step.optional ? [step] : [step, ...(step.then ?? [])]));
+  }
+
+  /** How many of the target's Servers the hits destroy, applied in order. */
+  private serverKills(target: PlayerId, hits: readonly DrainHit[]): number {
+    let servers = this.state.players[target].servers, kills = 0;
+    for (const hit of hits) {
+      for (const slot of hit.slot === "both" ? ["primary", "backup"] as const : [hit.slot]) {
+        const result = this.applyTargetedServerEffect(servers, "drain", hit.amount, slot === "auto" ? undefined : slot);
+        servers = result.servers;
+        if (result.destructionVP > 0) kills++;
+      }
+    }
+    return kills;
+  }
+
+  /**
+   * Attack cards in hand the seat should place this turn because, with a ready kill-shot Activate, their Reveal Drain
+   * brings an enemy Server into reach. Empty when the Activate kills alone or the hand cannot close the gap.
+   */
+  private killShotSupport(owner: PlayerId, hand: readonly Card[]): Set<string> {
+    const enemy = (1 - owner) as PlayerId;
+    const shot = this.state.nodes.flatMap(node => node.cards[owner])
+      .filter(placement => this.canActivate(placement, owner))
+      .map(placement => this.killShotHits(placement, owner)).find(Boolean);
+    if (!shot || this.serverKills(enemy, shot)) return new Set();
+    const total = (hits: readonly DrainHit[]) => hits.reduce((sum, hit) => sum + hit.amount, 0);
+    const attackers = hand.map(card => ({ card, hits: this.revealDrainHits(card) }))
+      .filter(entry => entry.hits.length && this.openNodes().some(node => !canDeploy(entry.card, this.state.turn, node, this.occupancy(node, owner), this.playableNodeList()) && !this.playsBlocked(node)))
+      .sort((a, b) => total(b.hits) - total(a.hits));
+    const support = new Set<string>(), hits = [...shot];
+    for (const { card, hits: drain } of attackers) {
+      support.add(card.id);
+      hits.push(...drain);
+      if (this.serverKills(enemy, hits)) return support;
+    }
+    return new Set();
   }
 
   private canActivate(placement: Deployment, owner: PlayerId): boolean {
@@ -1352,6 +1469,7 @@ export class RuntimeSession {
       nodes: this.state.nodes.map(node => [...node.cards[owner]]), order: this.order,
       relocatedThisTurn: [...this.relocatedThisTurn[owner]], relocatedThisCycle: [...this.relocatedThisCycle[owner]],
       moved: player.moved, deferred: this.deferredMoves[owner].length,
+      activated: this.armedActivates.filter(entry => entry.owner === owner).map(entry => entry.cardId),
     };
   }
 
@@ -1385,8 +1503,14 @@ export class RuntimeSession {
       node.cards[owner] = [...snapshot.nodes[index]];
       node.cards[owner].forEach(placement => { placement.node = index; });
     });
-    // `order` only rewinds while no later placement by the other seat depends on it.
-    if (!this.state.nodes.some(node => node.cards[1 - owner].some(placement => placement.order > snapshot.order))) this.order = snapshot.order;
+    // Activates armed after the snapshot are taken back and can be used again.
+    const kept = new Set(snapshot.activated);
+    for (const entry of this.armedActivates.filter(item => item.owner === owner && !kept.has(item.cardId))) this.activatedCardIds.delete(entry.cardId);
+    this.armedActivates = this.armedActivates.filter(item => item.owner !== owner || kept.has(item.cardId));
+    // `order` only rewinds while no later placement or Activate by the other seat depends on it.
+    const otherLater = this.state.nodes.some(node => node.cards[1 - owner].some(placement => placement.order > snapshot.order))
+      || this.armedActivates.some(item => item.owner !== owner && item.order > snapshot.order);
+    if (!otherLater) this.order = snapshot.order;
     this.relocatedThisTurn[owner] = new Set(snapshot.relocatedThisTurn);
     this.relocatedThisCycle[owner] = new Set(snapshot.relocatedThisCycle);
     this.state.movedTotal = Math.max(0, this.state.movedTotal - (player.moved - snapshot.moved));
@@ -1432,15 +1556,6 @@ export class RuntimeSession {
     for (const fire of held) fire();
   }
 
-  /** Queue Activate effect bodies that were armed (with any choices already locked) during planning. */
-  private enqueueDeferredActivates() {
-    const bodies = this.deferredActivateQueue;
-    this.deferredActivateQueue = [];
-    this.collectingActivateChoices = false;
-    if (!bodies.length) return;
-    for (const body of bodies) this.queue.push(() => body());
-  }
-
   private place(owner: PlayerId, cardId: string, node: number): RuntimeEvent {
     const player = this.state.players[owner];
     const card = player.hand.find(item => item.id === cardId);
@@ -1476,7 +1591,7 @@ export class RuntimeSession {
       .filter(purchase => purchase.cycle === this.state.cycle && purchase.owner === enemySeat)
       .map(purchase => purchase.definitionId);
     return {
-      cycle: this.state.cycle, finalCycle: this.config.lastCycle ?? 16,
+      cycle: this.state.cycle, finalCycle: this.config.lastCycle ?? DEFAULT_LAST_CYCLE,
       owned: [...own.draw, ...own.hand, ...own.discard, ...this.ownedBankCards(owner)],
       ownServers: own.servers.primary + own.servers.backup, ownServersMax: max,
       enemyServers: enemy.servers.primary + enemy.servers.backup, enemyServersMax: max,
@@ -1497,10 +1612,13 @@ export class RuntimeSession {
   private aiDeploy(owner: PlayerId) {
     const player = this.state.players[owner], enemy = (1 - owner) as PlayerId;
     const profile = this.strategyOf(owner), context = this.strategyContext(owner);
+    // Attack cards that bring a kill-shot Activate into reach go down this turn, ahead of every other plan.
+    const support = this.killShotSupport(owner, player.hand);
     // Last2Go-style agents hold the hand until holdUntilTurn so they can react to opponent placements.
-    if (profile.holdUntilTurn && this.state.turn < profile.holdUntilTurn) return;
+    const holding = Boolean(profile.holdUntilTurn && this.state.turn < profile.holdUntilTurn);
+    if (holding && !support.size) return;
     const priority = new Map(player.hand.map(card => [card.id, deployPriority(card, profile, context)]));
-    const hand = [...player.hand].sort((a, b) => priority.get(b.id)! - priority.get(a.id)!);
+    const hand = [...player.hand].sort((a, b) => Number(support.has(b.id)) - Number(support.has(a.id)) || priority.get(b.id)! - priority.get(a.id)!);
     const stakes = new Map(this.state.nodes.map((state, node) => [node, state.location ? locationStakes(state.location, profile, context, this.state.turn) : null]));
     const majorityBias = Boolean(profile.holdUntilTurn);
     const winsBefore = this.locationWins();
@@ -1509,7 +1627,9 @@ export class RuntimeSession {
     const selective = Boolean(this.config.strategicMarket) && this.state.turn < 3;
     for (const card of hand) {
       // Plain coins stay in hand for Draft auto-resolve; Crypto with Power, Ongoing or a better reveal deploys.
-      if (!cryptoPlays(card, context)) continue;
+      const forced = support.has(card.id);
+      if (holding && !forced) continue;
+      if (!forced && !cryptoPlays(card, context)) continue;
       const open = this.openNodes().filter(node => !canDeploy(card, this.state.turn, node, this.occupancy(node, owner), this.playableNodeList()) && !this.playsBlocked(node));
       const locationScore = (node: number, swing: number) => {
         const read = stakes.get(node);
@@ -1547,7 +1667,7 @@ export class RuntimeSession {
         return { score, takesLane };
       };
       const reads = new Map(open.map(node => [node, tactical(node)]));
-      const candidates = selective && !playsEarly(card) ? open.filter(node => reads.get(node)!.takesLane) : open;
+      const candidates = selective && !forced && !playsEarly(card) ? open.filter(node => reads.get(node)!.takesLane) : open;
       candidates.sort((a, b) => this.config.strategicMarket ? reads.get(b)!.score - reads.get(a)!.score || a - b : this.state.nodes[a].cards[owner].length - this.state.nodes[b].cards[owner].length || a - b);
       if (!candidates.length) continue;
       const choice = this.config.strategicMarket
@@ -1575,11 +1695,13 @@ export class RuntimeSession {
       if (waiting.length) return this.event("turn", `${this.say(owner, "You commit", "commits")} the turn; waiting for ${this.subject(waiting[0])}.`, { owner });
     }
     this.planningSnapshot = [null, null]; this.planningSteps = [[], []];
-    for (const seat of this.aiSeats) this.aiDeploy(seat);
+    for (const seat of this.aiSeats) { this.aiDeploy(seat); this.aiActivate(seat); }
     this.state.phase = "reveal";
     this.flushDeferredMoves();
-    this.enqueueDeferredActivates();
-    this.enqueueRevealWindow();
+    const armed = this.armedActivates;
+    this.armedActivates = [];
+    this.collectingActivateChoices = false;
+    this.enqueueRevealWindow(armed);
     this.queue.push(() => this.enqueueEnemyPlayedHereThisTurnIfs());
     this.queue.push(() => this.enqueueRuntimeSchedule("end"));
     this.queue.push(() => {
@@ -1646,58 +1768,78 @@ export class RuntimeSession {
     return this.event("turn", `${this.say(owner, "You resume", "resumes")} planning.`, { owner });
   }
 
-  private enqueueRevealWindow() {
+  /**
+   * Each seat's actions resolve in the order it took them, alternating seats from the priority seat: a placed card
+   * reveals in its slot, and an armed Activate resolves in its slot, after the cards placed before it.
+   */
+  private enqueueRevealWindow(armed: readonly ArmedActivate[] = []) {
     const ordered = revealOrder(this.state.nodes.flatMap(node => node.cards.flat()), this.state.turn, this.state.priority, this.openNodes());
-    ordered.forEach((placement, index) => {
-      const revealEffects=this.hookEffects(placement.card, 'onReveal');
-      const locationOnPlay=(this.state.nodes[placement.node]?.location?.onPlay?.length ?? 0) > 0;
-      const runtimeOpening=this.turnTimed(placement.card) && ((placement.card.recurring?.length ?? 0)>0 || (placement.card.schedule ?? []).some(entry=>entry.at===1&&(entry.timing ?? "start")==="start") || revealEffects.some(effect=>effect.action==="morph"));
-      // If bus runs before On Reveal so “two at Location → Merge” can still see the other copy.
-      const followers=1+revealEffects.length+(locationOnPlay?1:0)+(runtimeOpening?1:0); // +1 for fireRevealIfs
-      const isLastInWindow = index === ordered.length - 1;
-      this.queue.push(() => {
-        placement.revealed = true;
-        this.telemetry.notePlay(placement.card.id);
-        placement.revealSequence = ++this.revealCounter;
-        this.revealCountCycle++;
-        this.revealCountTurn++;
-        if (placement.node >= 0 && placement.node < this.revealCountNodeCycle.length) this.revealCountNodeCycle[placement.node]++;
-        this.playedThisCycle.add(placement.card.id);
-        if(this.turnTimed(placement.card)) {
-          const duration=placement.card.duration ?? 0, cycleBound=placement.card.durationPeriod !== "runtime";
-          const timer:RuntimeTimer={placement,age:1,formStartAge:1,formExpiresAt:duration===99||cycleBound?Infinity:duration,morphTriggers:[],...(cycleBound?{cycleBound}:{})};
-          this.rememberMorphTriggers(timer,placement.card);
-          this.runtimeTimers.set(placement.card.id,timer);
-          this.expiredOnBoard.delete(placement.card.id);
-        }
-        this.recalculate();
-        // This card's own reveal steps are still at the head of the queue; waiting triggers land after them.
-        const triggered=this.claimNextRevealTriggers(placement);
-        if(triggered.length)this.queue.splice(followers,0,...triggered);
-        return this.event("reveal", `${placement.card.name} reveals.`, { node: placement.node, owner: placement.owner, cardId: placement.card.id });
-      });
-      const ctx = this.cardContext(placement);
-      this.queue.push(() => this.fireRevealIfs(placement, isLastInWindow));
-      for (const effect of revealEffects) this.queue.push(() => this.resolveStep(ctx, effect));
-      // Location on-play: when a card reveals here.
-      if (locationOnPlay) {
-        this.queue.push(() => this.enqueueLocationOnPlay(placement));
+    type Action = { order: number; placement?: Deployment; activate?: ArmedActivate };
+    const seats = ([0, 1] as PlayerId[]).map(owner => [
+      ...ordered.filter(placement => placement.owner === owner).map((placement): Action => ({ order: placement.order, placement })),
+      ...armed.filter(entry => entry.owner === owner).map((activate): Action => ({ order: activate.order, activate })),
+    ].sort((a, b) => a.order - b.order));
+    const sequence: Action[] = [];
+    while (seats[0].length || seats[1].length) {
+      const first = seats[this.state.priority].shift(), second = seats[1 - this.state.priority].shift();
+      if (first) sequence.push(first);
+      if (second) sequence.push(second);
+    }
+    const lastReveal = sequence.filter(action => action.placement).at(-1)?.placement;
+    for (const action of sequence) {
+      if (action.activate) for (const body of action.activate.bodies) this.queue.push(body);
+      else this.enqueueReveal(action.placement!, action.placement === lastReveal);
+    }
+  }
+
+  private enqueueReveal(placement: Deployment, isLastInWindow: boolean) {
+    const revealEffects=this.hookEffects(placement.card, 'onReveal');
+    const locationOnPlay=(this.state.nodes[placement.node]?.location?.onPlay?.length ?? 0) > 0;
+    const runtimeOpening=this.turnTimed(placement.card) && ((placement.card.recurring?.length ?? 0)>0 || (placement.card.schedule ?? []).some(entry=>entry.at===1&&(entry.timing ?? "start")==="start") || revealEffects.some(effect=>effect.action==="morph"));
+    // If bus runs before On Reveal so “two at Location → Merge” can still see the other copy.
+    const followers=1+revealEffects.length+(locationOnPlay?1:0)+(runtimeOpening?1:0); // +1 for fireRevealIfs
+    this.queue.push(() => {
+      placement.revealed = true;
+      this.telemetry.notePlay(placement.card.id);
+      placement.revealSequence = ++this.revealCounter;
+      this.revealCountCycle++;
+      this.revealCountTurn++;
+      if (placement.node >= 0 && placement.node < this.revealCountNodeCycle.length) this.revealCountNodeCycle[placement.node]++;
+      this.playedThisCycle.add(placement.card.id);
+      if(this.turnTimed(placement.card)) {
+        const duration=placement.card.duration ?? 0, cycleBound=placement.card.durationPeriod !== "runtime";
+        const timer:RuntimeTimer={placement,age:1,formStartAge:1,formExpiresAt:duration===99||cycleBound?Infinity:duration,morphTriggers:[],...(cycleBound?{cycleBound}:{})};
+        this.rememberMorphTriggers(timer,placement.card);
+        this.runtimeTimers.set(placement.card.id,timer);
+        this.expiredOnBoard.delete(placement.card.id);
       }
-      this.queue.push(() => this.recordNodePlay(placement));
-      if(runtimeOpening)this.queue.push(()=>{
-        const timer=this.runtimeTimers.get(placement.card.id);
-        const effects=timer?this.scheduledEffects(timer,"start"):[];
-        if (timer && effects.length) this.telemetry.noteTrigger(`${placement.card.definitionId ?? placement.card.id}:duration:start`, true);
-        if(timer)timer.firedSlot=timer.age*2;
-        if(!effects.length)return this.event("bank",`${placement.card.name}: no opening Runtime effects.`);
-        this.queue.unshift(...effects.slice(1).map(effect=>()=>effect.action==="morph"?this.resolveMorph(placement,effect,true):this.resolveStep(ctx,effect)));
-        return effects[0].action==="morph"?this.resolveMorph(placement,effects[0],true):this.resolveStep(ctx,effects[0]);
-      });
-      if (this.state.nodes[placement.node]?.location?.conditions?.length) {
-        this.queueLocationConditionCheck(placement.node);
-      }
-      if (this.runtimeHacks().length) this.queue.push(() => this.enqueueRuntimeHackCheck(placement));
+      this.recalculate();
+      // This card's own reveal steps are still at the head of the queue; waiting triggers land after them.
+      const triggered=this.claimNextRevealTriggers(placement);
+      if(triggered.length)this.queue.splice(followers,0,...triggered);
+      return this.event("reveal", `${placement.card.name} reveals.`, { node: placement.node, owner: placement.owner, cardId: placement.card.id });
     });
+    const ctx = this.cardContext(placement);
+    this.queue.push(() => this.fireRevealIfs(placement, isLastInWindow));
+    for (const effect of revealEffects) this.queue.push(() => this.resolveStep(ctx, effect));
+    // Location on-play: when a card reveals here.
+    if (locationOnPlay) {
+      this.queue.push(() => this.enqueueLocationOnPlay(placement));
+    }
+    this.queue.push(() => this.recordNodePlay(placement));
+    if(runtimeOpening)this.queue.push(()=>{
+      const timer=this.runtimeTimers.get(placement.card.id);
+      const effects=timer?this.scheduledEffects(timer,"start"):[];
+      if (timer && effects.length) this.telemetry.noteTrigger(`${placement.card.definitionId ?? placement.card.id}:duration:start`, true);
+      if(timer)timer.firedSlot=timer.age*2;
+      if(!effects.length)return this.event("bank",`${placement.card.name}: no opening Runtime effects.`);
+      this.queue.unshift(...effects.slice(1).map(effect=>()=>effect.action==="morph"?this.resolveMorph(placement,effect,true):this.resolveStep(ctx,effect)));
+      return effects[0].action==="morph"?this.resolveMorph(placement,effects[0],true):this.resolveStep(ctx,effects[0]);
+    });
+    if (this.state.nodes[placement.node]?.location?.conditions?.length) {
+      this.queueLocationConditionCheck(placement.node);
+    }
+    if (this.runtimeHacks().length) this.queue.push(() => this.enqueueRuntimeHackCheck(placement));
   }
 
   /** Card-level If bus: first/last reveal and two-at-location, evaluated on this card’s reveal. */
@@ -2016,7 +2158,7 @@ export class RuntimeSession {
     // During Activate arming, lock the pick now and apply the effect body when both seats end turn.
     const apply = this.collectingActivateChoices
       ? (ids: string[]) => {
-          this.deferredActivateQueue.push(() => resolve(ids));
+          this.deferActivate(() => resolve(ids));
           const labels = ids.map(id => options.find(option => option.id === id)?.label).filter(Boolean);
           return this.event("choice", `${placement.card.name}: Activate choice locked in${labels.length ? ` (${labels.join(", ")})` : ""}.`, {
             node: placement.node, owner: placement.owner, source: "card", sourceName: placement.card.name, amount: 0,
@@ -2451,7 +2593,7 @@ export class RuntimeSession {
     this.queue.unshift(() => {
       if (this.collectingActivateChoices) {
         // Head's mutations (and any failure marks) are deferred; run `then` after them in the same order.
-        this.deferredActivateQueue.push(() => {
+        this.deferActivate(() => {
           if (this.failedOutcomes !== failures) {
             return this.event("choice", `${ctx.source.card.name}: chained effects cancelled.`, { owner: ctx.source.owner, cardId: ctx.source.card.id, source: "card", sourceName: ctx.source.card.name, amount: 0 });
           }
@@ -2512,7 +2654,7 @@ export class RuntimeSession {
   /** Resolves one catalog step. Location and Circuit events carry their source. */
   private resolveStep(ctx: EffectContext, step: EffectStep): RuntimeEvent {
     if (this.collectingActivateChoices && !this.stepMayOpenChoice(step)) {
-      this.deferredActivateQueue.push(() => this.resolveStep(ctx, step));
+      this.deferActivate(() => this.resolveStep(ctx, step));
       return this.event("actions", `${ctx.source.card.name}: Activate effect armed.`, {
         ...this.base(ctx), amount: 0,
       });
@@ -2562,7 +2704,7 @@ export class RuntimeSession {
     if (step.then?.length && step.action !== "discardCards" && step.action !== "trashCards" && !(step.target?.type === "card" && step.target.relation === "next")) {
       const { then, ...head } = step;
       // resolveStep so Activate arming can defer non-choice heads while still opening choice heads now.
-      return this.resolveChained(ctx, then, () => this.resolveStep(ctx, head));
+      return this.resolveChained(ctx, then, () => this.resolveStep({ ...ctx, followUp: then }, head));
     }
     if (step.optional && !OPTIONAL_INSIDE.has(step.action) && !(step.target?.type === "card" && !DECK_ENDS.includes(step.target.where) && (step.pick?.mode ?? "choose") === "choose")) {
       const { optional: _optional, ...required } = step;
@@ -3034,8 +3176,7 @@ export class RuntimeSession {
       return this.event("choice", `${placement.card.name}: selection complete (${selected}).`, { owner, source: "card", sourceName: placement.card.name });
     };
     const eligible = poolCards();
-    const accessingHand = !fromDiscard && !fromDeck && victim !== owner;
-    if (accessingHand) this.announceHandAccess(owner, victim, ctx);
+    this.announceZoneAccess(ctx, victim, where);
     // Cost-for-benefit: if the seat cannot pay the full minimum, skip the modal and explain why.
     if (minimum > 0 && eligible.length < minimum) {
       if (step.then?.length || !step.optional) {
@@ -3298,6 +3439,7 @@ export class RuntimeSession {
       }
       return this.zoneCards(host, where).filter(card => this.isZoneTargetLegal(step, card)).map(card => ({ card, owner: host }));
     });
+    for (const owner of owners) this.announceZoneAccess(ctx, owner, where);
     if (DECK_ENDS.includes(where)) {
       const count = ACTIONS[step.action].pickCount ? Math.max(1, step.pick?.count ?? 1) : 1;
       const picks = owners.flatMap(owner => candidates([owner]).slice(0, count));
@@ -3357,6 +3499,24 @@ export class RuntimeSession {
     return [...entries].sort((a, b) => Number(good(b)) - Number(good(a)) || (good(a) ? b.power - a.power : a.power - b.power)).slice(0, count).map(entry => entry.id);
   }
 
+  /**
+   * The AI destroying or trashing its own off-board cards: junk always, anything else only when the step's follow-up
+   * (e.g. +2 Crypto) beats what the card would still earn. Null when the pool holds the other player's cards.
+   */
+  private aiRemovalPicks(step: EffectStep, followUp: readonly EffectStep[] | undefined, chooser: PlayerId, candidates: readonly ZoneCard[], count: number): ZoneCard[] | null {
+    if (step.action !== "destroyCard" && step.action !== "trashCard") return null;
+    if (candidates.some(entry => entry.owner !== chooser)) return null;
+    const profile = this.strategyOf(chooser), context = this.strategyContext(chooser);
+    const reward = optionValue([...(followUp ?? [])], profile, context) / count;
+    const rewardCrypto = effectTotal(followUp, "gainCrypto") / count;
+    const chosen = rewardedRemovalPicks(candidates.map(entry => entry.card), profile, context, count, reward, rewardCrypto);
+    if (!step.optional && chosen.length < count) {
+      const value = (card: Card) => keepValue(card, profile, context, true);
+      chosen.push(...candidates.map(entry => entry.card).filter(card => !chosen.includes(card)).sort((a, b) => value(a) - value(b)).slice(0, count - chosen.length));
+    }
+    return chosen.map(card => candidates.find(entry => entry.card === card)!);
+  }
+
   /** Picks among off-board candidates by the step's pick rule, then applies the step to each pick. */
   private pickZoneCards(ctx: EffectContext, step: EffectStep, where: CardWhere, candidates: ZoneCard[]): RuntimeEvent {
     const mode = step.pick?.mode ?? "choose";
@@ -3394,7 +3554,8 @@ export class RuntimeSession {
       options, verb: CHOICE_VERBS[step.action],
       ...(count > 1 || step.optional ? { select: { min: step.optional ? 0 : count, max: count } } : {}),
       ...(drawerZone ? { zone: drawerZone, ...(discardOwner !== undefined ? { zoneOwner: discardOwner } : {}) } : {}),
-      aiPick: () => this.aiCardPicks(step, chooser, candidates.map(entry => ({ id: id(entry), owner: entry.owner, power: this.livePower(entry.card) })), count) ?? this.randomSelection({ options, ...(count > 1 || step.optional ? { select: { min: step.optional ? 0 : count, max: count } } : {}) }),
+      aiPick: () => this.aiRemovalPicks(step, ctx.followUp ?? step.then, chooser, candidates, count)?.map(id)
+        ?? this.aiCardPicks(step, chooser, candidates.map(entry => ({ id: id(entry), owner: entry.owner, power: this.livePower(entry.card) })), count) ?? this.randomSelection({ options, ...(count > 1 || step.optional ? { select: { min: step.optional ? 0 : count, max: count } } : {}) }),
       resolve: ids => ids.length ? apply(candidates.filter(entry => ids.includes(id(entry)))) : this.event("choice", `${card.name}: optional ${CARD_VERBS[step.action] ?? "effect"} skipped.`, this.base(ctx)),
     });
   }
@@ -3927,6 +4088,14 @@ export class RuntimeSession {
     this.announceAccess(accessor, handOwner, source);
   }
 
+  /** A card effect reaching into a non-empty deck or Discard, or into another player's hand, is an access. */
+  private announceZoneAccess(ctx: EffectContext, zoneOwner: PlayerId, where: CardWhere): void {
+    if (!this.zoneCards(zoneOwner, where).length) return;
+    const accessor = ctx.source.owner;
+    if (where === "deck" || where === "discard" || where === "handOrDiscard" || DECK_ENDS.includes(where)) this.announceDeckAccess(accessor, zoneOwner, ctx);
+    else if ((where === "hand" || where === "wallet") && accessor !== zoneOwner) this.announceHandAccess(accessor, zoneOwner, ctx);
+  }
+
   private nodeBlocksDestroy(node: number): boolean {
     return !!this.state.nodes[node]?.location?.passives?.immuneDestroy;
   }
@@ -3992,7 +4161,7 @@ export class RuntimeSession {
     host.modifiers = [...(host.modifiers ?? []), modifier];
     this.recalculate();
     const deckOwner = this.cardOwner(host);
-    if (deckOwner !== undefined && (step.target?.type === "card" && (step.target.where === "collection" || step.target.where === "deck"))) {
+    if (deckOwner !== undefined && step.target?.type === "card" && step.target.where === "collection") {
       this.announceDeckAccess(ctx.source.owner, deckOwner, ctx);
     }
     return this.event("power", `${card.name}: attach ${this.modifierName(modifier)} to ${host.name}.`, { ...this.base(ctx), targetOwner: this.cardOwner(host) ?? ctx.source.owner, amount: modifier.amount ?? 1, targetCardId: host.id });
@@ -4017,7 +4186,7 @@ export class RuntimeSession {
     const kept = host.modifiers!.filter(modifier => !removed.includes(modifier));
     if (kept.length) host.modifiers = kept; else delete host.modifiers;
     this.recalculate();
-    if (step.target?.type === "card" && (step.target.where === "collection" || step.target.where === "deck")) {
+    if (step.target?.type === "card" && step.target.where === "collection") {
       this.announceDeckAccess(ctx.source.owner, targetOwner, ctx);
     }
     const names = [...new Set(removed.map(modifier => this.modifierName(modifier)))].join(", ");
@@ -4769,7 +4938,7 @@ export class RuntimeSession {
         : where === "discard" ? this.state.players[owner].discard
           : fromDeck ? this.state.players[owner].draw
             : this.state.players[owner].hand;
-    if (fromDeck) this.announceDeckAccess(owner, owner, ctx);
+    if (fromDeck || (where === "discard" && pileOf().length)) this.announceDeckAccess(owner, owner, ctx);
     const candidates = pileOf().filter(card => matchesFilter(card, filter));
     if (!candidates.length) {
       const empty = where === "trash" ? "Shared Trash is empty." : where === "destroyed" ? "Destroyed pile is empty."
@@ -4816,8 +4985,7 @@ export class RuntimeSession {
     const { card, owner } = ctx.source;
     const target = step.target?.type === "card" ? step.target : undefined;
     const filter = step.filter ?? target?.filter;
-    const runCopy = (source: Card, deckOwner?: PlayerId): RuntimeEvent => {
-      if (deckOwner !== undefined) this.announceDeckAccess(owner, deckOwner, ctx);
+    const runCopy = (source: Card): RuntimeEvent => {
       const printed = this.steps(source.onReveal, "card").filter(entry => entry.action !== "copyPreviousOnReveal" && entry.action !== "copyText");
       if (!printed.length) {
         return this.event("choice", `${card.name}: nothing to copy from ${source.name}.`, this.base(ctx));
@@ -4839,6 +5007,7 @@ export class RuntimeSession {
     const who = target?.who ?? "self";
     const seats = this.whoPlayers(ctx, who, false);
     const deckOwner = (seats[0] ?? owner) as PlayerId;
+    this.announceZoneAccess(ctx, deckOwner, "deck");
     const pool = this.state.players[deckOwner].draw.filter(entry =>
       matchesFilter(entry, filter)
       && isCharacterCard(entry)
@@ -4847,7 +5016,7 @@ export class RuntimeSession {
       return step.optional ? this.skipUnmet(ctx, "No matching card to copy.") : this.noTarget(ctx, step);
     }
     const pick = pool[Math.floor(this.config.random() * pool.length)];
-    return runCopy(pick, deckOwner);
+    return runCopy(pick);
   }
 
   private resolveScheduledEffect(placement: Deployment, step: EffectStep, timing: "start" | "end"): RuntimeEvent {
@@ -5483,7 +5652,7 @@ export class RuntimeSession {
       strategyVersion: this.strategy.version, strategyExperiment: this.config.strategyExperiment ?? null, cycle: this.state.cycle, phase: this.state.phase,
       draftPolicy: this.config.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID,
       winner: this.state.winner, endedReason: this.state.endedReason,
-      serverPower: { ...(this.config.serverPower ?? serverMaximums) }, lastCycle: this.config.lastCycle ?? 16,
+      serverPower: { ...(this.config.serverPower ?? serverMaximums) }, lastCycle: this.config.lastCycle ?? DEFAULT_LAST_CYCLE,
       finalVP: [local.totalVP, opponent.totalVP],
       servers: [local.servers.primary + local.servers.backup, opponent.servers.primary + opponent.servers.backup],
       finalScore: [this.scoreBreakdown(0), this.scoreBreakdown(1)],
@@ -5498,7 +5667,7 @@ export class RuntimeSession {
 
   nextCycle(): RuntimeEvent {
     if (this.state.phase !== "draft" || !this.state.draftEnded || this.queue.length || this.state.choice) throw new Error("End Draft and finish resolution before advancing.");
-    const lastCycle = this.config.lastCycle ?? 16;
+    const lastCycle = this.config.lastCycle ?? DEFAULT_LAST_CYCLE;
     if (this.state.cycle >= lastCycle) return this.gameOver(`Cycle ${lastCycle} final Draft complete.`);
     this.expireRuntimeTimers();
     this.state.cycle++;
@@ -5507,7 +5676,7 @@ export class RuntimeSession {
     this.relocatedThisTurn.forEach(set => set.clear());
     this.relocatedThisCycle.forEach(set => set.clear());
     this.deferredMoves = [[], []];
-    this.deferredActivateQueue = [];
+    this.armedActivates = [];
     this.collectingActivateChoices = false;
     this.ongoingSilence = [];
     this.state.selectedNode = null;
@@ -5548,7 +5717,7 @@ export class RuntimeSession {
     this.state.phase = "gameover"; this.state.winner = (1 - owner) as PlayerId;
     this.state.endedReason = bonusNote ? `${reason} ${bonusNote}` : reason;
     this.queue = []; this.state.choice = null; this.choiceResolver = null;
-    this.deferredActivateQueue = [];
+    this.armedActivates = [];
     this.collectingActivateChoices = false;
     return this.event("gameover", this.state.endedReason, { owner });
   }
@@ -5645,7 +5814,7 @@ export class RuntimeSession {
     this.state.winner = nodeWinner([local, opponent]);
     this.state.endedReason = `${reason} ${local === opponent ? "Tie" : this.say(local > opponent ? 0 : 1, "You win", "wins")}, ${local} to ${opponent} VP.`;
     this.queue = []; this.state.choice = null; this.choiceResolver = null;
-    this.deferredActivateQueue = [];
+    this.armedActivates = [];
     this.collectingActivateChoices = false;
     return this.event("gameover", this.state.endedReason);
   }

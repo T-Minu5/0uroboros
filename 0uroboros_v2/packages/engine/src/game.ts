@@ -251,6 +251,8 @@ export function setPowerDelta(card: Card, delta: number) {
   else delete card.powerDelta;
 }
 export const serverMaximums: Servers = { primary: 1500, backup: 1000 };
+/** The final Cycle when a session or ruleset does not set one. */
+export const DEFAULT_LAST_CYCLE = 16;
 /** VP the destroyer scores for taking each enemy Server to zero. */
 export const defaultServerVP: Servers = { primary: 16, backup: 24 };
 /** End-game bonus VP for the seat with the most Circuit wins (Eco-Strat initial). 0 disables. */

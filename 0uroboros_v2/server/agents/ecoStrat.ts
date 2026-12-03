@@ -145,6 +145,18 @@ export function formatContentChange(change: ContentChange | null | undefined): s
     : '';
   return `${parts.join('; ')}${rev}`;
 }
+export const CARD_TEXT_RULE = 'Card names do not describe what cards do. Say what a card does only from its text and effects in the card facts given here, and before proposing a Drain, Restore, draw, Crypto or Power change on a card, check that the card has that effect; if no listed card fits a proposal, say so instead of naming one.';
+
+/** Card facts for an epoch report: full text for cards added or edited between the epochs, a compact line for the rest. */
+export function epochCardFacts(facts: Facts | null, changes: readonly (ContentChange | null)[]) {
+  const named = new Set(changes.flatMap(change => change ? [...change.added, ...change.edited] : []));
+  const all = facts?.cards ?? [];
+  return {
+    changed: all.filter(card => named.has(card.name)).map(card => ({ id: card.id, name: card.name, type: card.type, cost: card.cost, power: card.power, vp: card.vp, text: card.text, effects: card.effects })),
+    pool: all.map(card => ({ name: card.name, type: card.type, cost: card.cost, power: card.power, vp: card.vp, text: card.text })),
+  };
+}
+
 /** The designer's stated goals; Eco-Strat judges balance against these, not against its own taste. */
 const stratGVersion = (cohort: Cohort) => typeof cohort.strategyVersion === 'number' ? `v${cohort.strategyVersion}` : cohort.strategyVersion;
 
@@ -183,7 +195,7 @@ type Facts = {
   configurable?: { id: string; surface: string; label: string; default: string | number | boolean; cohortDefault: string | number | boolean; notes: string }[];
   market?: unknown;
   startingDeck?: { name: string; count: number }[];
-  cards?: { id: string; name: string; pool: string; cost: number; vp?: number }[];
+  cards?: { id: string; name: string; pool: string; type?: string; cost: number; power?: number; vp?: number; text?: string; effects?: unknown }[];
   locations?: { id: string; name: string; rule: string; read?: string }[];
   circuitRewards?: { id: string; name: string; text: string }[];
   mods?: { id: string; name: string; text: string; kind?: string }[];
@@ -307,6 +319,7 @@ export function createEcoStrat(options: EcoStratOptions) {
   let reportsQueued = 0;
   let reportFailure: { at: string; message: string } | null = null;
   let starterCache: { buildId: string | null; names: string[] } | null = null;
+  let cardTextCache: { buildId: string | null; texts: Map<string, string> } | null = null;
 
   /** One task touches the journal at a time. League games arrive in bursts far faster than they can be read, so they wait in their own lane and everything else goes first. */
   type Job = { task: () => Promise<unknown>; resolve: (value: never) => void; reject: (error: unknown) => void };
@@ -395,6 +408,13 @@ export function createEcoStrat(options: EcoStratOptions) {
     const facts = await options.loadFacts().catch(() => null);
     starterCache = { buildId: build?.id ?? null, names: [...new Set((facts?.startingDeck ?? []).map(entry => entry.name))] };
     return starterCache.names;
+  }
+  /** Printed text by card definition id, so per-game card stats carry what each card does. */
+  async function cardTexts(): Promise<Map<string, string>> {
+    if (cardTextCache && cardTextCache.buildId === (build?.id ?? null)) return cardTextCache.texts;
+    const facts = await options.loadFacts().catch(() => null);
+    cardTextCache = { buildId: build?.id ?? null, texts: new Map((facts?.cards ?? []).filter(card => card.text).map(card => [card.id, card.text!])) };
+    return cardTextCache.texts;
   }
   const markStarters = <T extends { name: string }>(cards: T[], starters: Iterable<string>) => {
     const names = new Set(starters);
@@ -723,8 +743,8 @@ export function createEcoStrat(options: EcoStratOptions) {
         for (const founding of FOUNDING) { const outcome = founding.test(m); if (outcome) addEvidence(founding.id, outcome.direction, outcome.note, 'measured', evidence.id, evidence.cohortId); }
         measuredObservations(m, evidence.id);
         const starters = await startingDeck();
-        const interpretation = await askModel(`${ROLE}\n\nTask: privately update your hypotheses from one finished game. Use the measured METRICS; the aiPlayer fields show what the AI player (the agent named there) decided and believed, which is evidence about play quality, not truth about the game. In league games and human games, seatArchetypes names the deck archetype in seat 0 and seat 1 (Human is the designer playing); judge each AI against its design goal. Pay special attention to whether a player behind in Server destruction by Cycle 8 still had enough Node, card-VP and Power-interaction opportunity to pivot, destroy at least one Server, and win on total VP. ${startingDeckNote(starters)} Reply as {"observations": [{"topic": string, "text": string}] (<=4, specific, cite numbers), "hypothesisUpdates": [{"id": existing hypothesis id, "direction": "for"|"against"|"neutral", "note": string}] (only where this game is real evidence), "newHypotheses": [{"topic": string, "statement": string (one plain sentence <=160 chars stating a general, testable rule; no numbers from this one game)}] (<=2), "questions": string[] (<=2)}.`,
-          { game: { id: evidence.id, source: evidence.source, ...(evidence.seats ? { seatArchetypes: evidence.seats.map(agent => ARCHETYPES[agent] ?? agent) } : {}), metrics: compactGame(m, starters) }, aiPlayer: stratGSummary(evidence), hypotheses: hypothesesForModel() }, 'low', 120_000);
+        const interpretation = await askModel(`${ROLE}\n\nTask: privately update your hypotheses from one finished game. Use the measured METRICS; the aiPlayer fields show what the AI player (the agent named there) decided and believed, which is evidence about play quality, not truth about the game. In league games and human games, seatArchetypes names the deck archetype in seat 0 and seat 1 (Human is the designer playing); judge each AI against its design goal. Pay special attention to whether a player behind in Server destruction by Cycle 8 still had enough Node, card-VP and Power-interaction opportunity to pivot, destroy at least one Server, and win on total VP. ${startingDeckNote(starters)} ${CARD_TEXT_RULE} Each entry in metrics.cards carries its card text. Reply as {"observations": [{"topic": string, "text": string}] (<=4, specific, cite numbers), "hypothesisUpdates": [{"id": existing hypothesis id, "direction": "for"|"against"|"neutral", "note": string}] (only where this game is real evidence), "newHypotheses": [{"topic": string, "statement": string (one plain sentence <=160 chars stating a general, testable rule; no numbers from this one game)}] (<=2), "questions": string[] (<=2)}.`,
+          { game: { id: evidence.id, source: evidence.source, ...(evidence.seats ? { seatArchetypes: evidence.seats.map(agent => ARCHETYPES[agent] ?? agent) } : {}), metrics: compactGame(m, starters, await cardTexts()) }, aiPlayer: stratGSummary(evidence), hypotheses: hypothesesForModel() }, 'low', 120_000);
         if (interpretation) {
           for (const item of Array.isArray(interpretation.data.observations) ? interpretation.data.observations.slice(0, 4) as { topic?: unknown; text?: unknown }[] : []) {
             const text = str(item?.text, 400);
@@ -752,11 +772,13 @@ export function createEcoStrat(options: EcoStratOptions) {
     return journal.cohorts.some(cohort => cohort.kind === 'baseline' && cohort.buildId === build?.id && cohort.status === 'complete');
   }
 
-  function compactGame(m: GameMetrics, starters: string[]) {
+  function compactGame(m: GameMetrics, starters: string[], texts: ReadonlyMap<string, string>) {
     const { cards, timeline, locations, ...rest } = m;
+    const used = cards.filter(card => card.plays[0] + card.plays[1] + card.bought[0] + card.bought[1] > 0).slice(0, 25);
     return {
       ...rest, timeline: timeline.filter(row => row.cycle % 2 === 0 || row.cycle === m.cycles),
-      locationsByWinner: locations.length, cards: markStarters(cards.filter(card => card.plays[0] + card.plays[1] + card.bought[0] + card.bought[1] > 0).slice(0, 25), starters),
+      locationsByWinner: locations.length,
+      cards: markStarters(used, starters).map(card => texts.has(card.definitionId) ? { ...card, text: texts.get(card.definitionId) } : card),
     };
   }
 
@@ -854,6 +876,8 @@ Archetypes: ${archetypes ? `archetypes holds ${archetypes.games} league games by
 Neglected cards: cardDemand counts each Draft once per seat and lists cards that were affordable but almost never bought, with a diagnosis computed by code. Game dynamics: rarely offered, priced above typical budgets, offered when nobody buys that kind of card, or a whole price band ignored. AI player: the AI's rules refuse the card. The card itself: same-cost peers get bought instead. ${humanGames ? `${humanGames} of these games had a human seat; every other buyer was the AI` : 'Every buyer here was the AI'}, so "the card" can still mean the AI's scoring undervalues it: say so when you suspect it. Give your own verdict for each neglected card and what would make it wanted, or why the dynamic hides it.
 
 ${startingDeckNote([...starters])}
+
+Card abilities: ${CARD_TEXT_RULE} facts.cards holds every card's text and structured effects.
 
 Strat-G: compare your view with Strat-G's (agree / disagree / it over- or undervalues X / not enough data). Do not address Strat-G or give it instructions.
 
@@ -1225,6 +1249,7 @@ Point of view: your own considered view of how a deck-building economy should wo
         const stallAfter = stallFromTally(after.tally, after.rules.serverPower.primary + after.rules.serverPower.backup, after.rules.lastCycle);
         const stallBefore = stallFromTally(before.tally, before.rules.serverPower.primary + before.rules.serverPower.backup, before.rules.lastCycle);
         const pct = (value: number | null) => value === null ? 'n/a' : `${Math.round(value * 100)}%`;
+        const cards = epochCardFacts(await options.loadFacts().catch(() => null), [contentDiff?.between ?? null, ...(contentDiff?.during ?? [])]);
         const advice = await askModel(`${ROLE}
 
 Task: write your point of view and recommendations for this **league epoch change**, not a full baseline play report. Focus on whether the measured metrics moved the right way, and on Cycle-limit stalls under this epoch. Compare rules AND content; never treat a rules toggle as the sole cause when content also changed.
@@ -1233,6 +1258,8 @@ Context: Mel changed the league between epoch ${before.id} and epoch ${after.id}
 
 Cycle-limit stalls (after epoch, Last Cycle ${after.rules.lastCycle}): diagnosis=${stallAfter.diagnosis}. ${stallAfter.note} Prefer the coded diagnosis unless the numbers clearly contradict it. If diagnosis is drain-short, recommend Drain / cost / Repair changes — not trimming Server integrity via rules.serverVP.
 
+Card abilities: ${CARD_TEXT_RULE} cards.changed holds the current text and effects of every card added or edited between these epochs (their earlier text is not recorded, so do not guess what an edit changed); cards.pool lists every enabled card.
+
 Write plainly. This report is about the epoch setup, not Strat-G coaching. Do not revise the journal-wide pointOfView — give an epoch-scoped view only.
 
 Reply as one JSON object:
@@ -1240,7 +1267,7 @@ Reply as one JSON object:
  "recommendations": [{"title": string (<=80), "change": string (<=250), "why": string[] (2-4), "cause": string (<=200), "hypothesis": string (<=350), "watchFor": string (<=200), "confidence": "strong"|"moderate"|"weak"|"insufficient", "test": string (<=200)}] (<=${MAX_RECOMMENDATIONS}),
  "findings": {"working": string[] (<=3), "problems": string[] (<=4), "stall": string (<=280: scheduled Cycle-limit stall verdict citing numbers), "uncertainties": string[] (<=3)},
  "pointOfView": {"summary": string (<=500: your view of this epoch's results), "principles": [{"principle": string (<=110), "why": string (<=220), "here": string (<=220)}] (3-5)}}`,
-          { before: { id: before.id, rulesHash: before.rulesHash, tally: before.tally, stall: stallBefore, content: before.content ?? null }, after: { id: after.id, rulesHash: after.rulesHash, changes: after.changes, contentChanges: after.contentChanges ?? [], note: after.note ?? null, rules: after.rules, tally: after.tally, stall: stallAfter, content: after.content ?? null }, content: { between: contentDiff?.between ?? null, during: contentDiff?.during ?? [], line: contentLine }, metrics: rows, summary },
+          { before: { id: before.id, rulesHash: before.rulesHash, tally: before.tally, stall: stallBefore, content: before.content ?? null }, after: { id: after.id, rulesHash: after.rulesHash, changes: after.changes, contentChanges: after.contentChanges ?? [], note: after.note ?? null, rules: after.rules, tally: after.tally, stall: stallAfter, content: after.content ?? null }, content: { between: contentDiff?.between ?? null, during: contentDiff?.during ?? [], line: contentLine }, cards, metrics: rows, summary },
           'medium', 180_000);
         const id = `${now().slice(0, 10)}-league-epoch-${after.id}`;
         const rawRecs = advice && Array.isArray(advice.data.recommendations) ? (advice.data.recommendations as Record<string, unknown>[]).slice(0, MAX_RECOMMENDATIONS) : [];

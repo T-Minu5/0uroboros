@@ -25,7 +25,7 @@ const snapshot = (): AstraSnapshot => ({
     warnings: ['Current Epoch 37 has no games and is unmeasured.'],
   },
   rulesAndCards: { cards: [{ id: 'x', effects: { onReveal: [{ action: 'power', amount: 2 }] } }] },
-  draft: { costBands: [{ from: 1, to: 1, max: 6 }] },
+  draft: { costBands: [{ from: 1, to: 1, topMax: 6, bottomMax: 5 }] },
   cardBudget: { formula: 'E = V / B(cost) + cryptoFloorPenalty' },
   leagueMetrics: { current: { games: 0 }, historical: { games: 160 } },
   humanMatchups: { games: 3 },

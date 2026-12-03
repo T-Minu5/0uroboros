@@ -48,44 +48,78 @@ export const DRAFT_COPIES_PER_PLAYER=2;
 /** Prefer identities not seen in this many prior Draft rounds, when the pool allows. */
 export const DRAFT_AVOID_ROUNDS=3;
 /**
- * Draft cost guidance by Cycle. `min`/`max` bound every offered card (including Crypto);
- * `attackHorrorMin` is the lowest cost for Attack/Horror Chaos cards. A slot only breaks its
- * band when no matching card fits.
+ * Draft cost guidance by Cycle, shared by classic and Astra policies.
+ * Top row = every slot before the last four; bottom row = the last four slots
+ * (Attack / Horror / Solar Monk / VP in classic). A slot only breaks its band when
+ * no matching card fits.
  */
-export type DraftCostBand={from:number;to:number;min?:number;max?:number;attackHorrorMin?:number};
+export type DraftCostBand={
+ from:number;
+ to:number;
+ topMin?:number;
+ topMax?:number;
+ bottomMin?:number;
+ bottomMax?:number;
+ attackHorrorMin?:number;
+ vpMin?:number;
+};
+/** Last N slots are the bottom-row throttle zone for every Draft policy. */
+export const DRAFT_BOTTOM_SLOT_COUNT=4;
+export type DraftCostContext={slotIndex?:number;slotCount?:number};
 export const DRAFT_COST_BANDS:readonly DraftCostBand[]=[
- {from:1,to:1,max:6},
- {from:2,to:2,max:8},
- {from:3,to:3,max:9},
- {from:4,to:4,max:10},
- {from:5,to:8},
- {from:9,to:9,attackHorrorMin:6},
- {from:10,to:10,attackHorrorMin:7},
- {from:11,to:11,attackHorrorMin:9},
- {from:12,to:Number.POSITIVE_INFINITY},
+ {from:1,to:1,topMax:6,bottomMax:5},
+ {from:2,to:2,topMax:8,bottomMax:5},
+ {from:3,to:3,topMax:9,bottomMax:6},
+ {from:4,to:4,topMax:10,bottomMax:6},
+ {from:5,to:5,topMax:11,bottomMax:7},
+ {from:6,to:6,topMax:12,bottomMin:4,bottomMax:8},
+ {from:7,to:7,bottomMin:5,bottomMax:9},
+ {from:8,to:8,bottomMin:6,bottomMax:10},
+ {from:9,to:9,attackHorrorMin:6,vpMin:5},
+ {from:10,to:10,attackHorrorMin:6,vpMin:6},
+ {from:11,to:11,attackHorrorMin:6,vpMin:4},
+ // Cycles 12–14 authored; later Cycles keep the same floors for 16-Cycle schedules.
+ {from:12,to:Number.POSITIVE_INFINITY,attackHorrorMin:7},
 ];
 export function draftCostBand(cycle:number):DraftCostBand{
  return DRAFT_COST_BANDS.find(band=>cycle>=band.from&&cycle<=band.to)??DRAFT_COST_BANDS[DRAFT_COST_BANDS.length-1];
 }
-/** True when the card fits the Cycle's cost band; always true without a Cycle. */
-export function fitsDraftCost(card:Card,cycle?:number,category?:MarketCategory):boolean{
+/** Bottom row is always the trailing DRAFT_BOTTOM_SLOT_COUNT slots. */
+export function isDraftBottomSlot(slotIndex:number,slotCount:number):boolean{
+ return slotIndex>=Math.max(0,slotCount-DRAFT_BOTTOM_SLOT_COUNT);
+}
+/** True when the card fits the Cycle's cost band for an optional slot; always true without a Cycle. */
+export function fitsDraftCost(card:Card,cycle?:number,category?:MarketCategory,context:DraftCostContext={}):boolean{
  if(cycle===undefined)return true;
  const band=draftCostBand(cycle), cost=Math.max(0,card.cost);
- if(band.min!==undefined&&cost<band.min)return false;
- if(band.max!==undefined&&cost>band.max)return false;
+ const {slotIndex,slotCount}=context;
+ const hasSlot=slotIndex!==undefined&&slotCount!==undefined&&slotCount>0;
+ const bottom=hasSlot?isDraftBottomSlot(slotIndex!,slotCount!):false;
+ // Without a slot, treat the card as top-row so unit checks keep a single ceiling.
+ const min=hasSlot?(bottom?band.bottomMin:band.topMin):band.topMin;
+ const max=hasSlot?(bottom?band.bottomMax:band.topMax):band.topMax;
+ if(min!==undefined&&cost<min)return false;
+ if(max!==undefined&&cost>max)return false;
  const chaosClass=category==='Chaos'?chaosClassOf(card):card.cardClass;
  if(band.attackHorrorMin!==undefined&&(chaosClass==='Attack'||chaosClass==='Horror')&&cost<band.attackHorrorMin)return false;
+ if(band.vpMin!==undefined&&card.type==='VP'&&cost<band.vpMin)return false;
  return true;
 }
 const describeBand=(band:DraftCostBand)=>{
  const rules=[
-  band.min!==undefined&&band.max!==undefined?`cost ${band.min}–${band.max}`:band.max!==undefined?`max cost ${band.max}`:'',
-  band.attackHorrorMin!==undefined?`Attack/Horror cost ${band.attackHorrorMin}+`:'',
+  band.topMin!==undefined&&band.topMax!==undefined?`top ${band.topMin}–${band.topMax}`
+   :band.topMax!==undefined?`top max ${band.topMax}`
+   :band.topMin!==undefined?`top min ${band.topMin}`:'',
+  band.bottomMin!==undefined&&band.bottomMax!==undefined?`bottom ${band.bottomMin}–${band.bottomMax}`
+   :band.bottomMax!==undefined?`bottom max ${band.bottomMax}`
+   :band.bottomMin!==undefined?`bottom min ${band.bottomMin}`:'',
+  band.attackHorrorMin!==undefined?`Attack/Horror ${band.attackHorrorMin}+`:'',
+  band.vpMin!==undefined?`Solar Monk/Volume ${band.vpMin}+`:'',
  ].filter(Boolean);
  const cycles=Number.isFinite(band.to)?`Cycles ${band.from}–${band.to}`:`Cycles ${band.from}+`;
  return `${cycles}: ${rules.length?rules.join(', '):'any cost'}`;
 };
-export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Includes Crypto`;
+export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Shared by classic and Astra policies`;
 /** @deprecated Soft crypto floor removed; kept for older imports that still check Crypto income. */
 export const DRAFT_CRYPTO_GAIN_MIN=2;
 
@@ -334,12 +368,13 @@ function pickForSlot(
  previousIds:ReadonlySet<string>,
  random:RandomSource,
  cycle?:number,
+ context:DraftCostContext={},
 ):PoolEntry|undefined{
  const matchers=[slot.matches,...(slot.fallbacks??[]).map(fallback=>fallback.matches)];
  for(const matches of matchers){
   const unused=pool.filter(entry=>matches(entry)&&!taken.has(cardId(entry.card)));
   if(!unused.length)continue;
-  const withCost=unused.filter(({card,category})=>fitsDraftCost(card,cycle,category));
+  const withCost=unused.filter(({card,category})=>fitsDraftCost(card,cycle,category,context));
   const prefer=withCost.length?withCost:unused;
   const fresh=prefer.filter(({card})=>!previousIds.has(cardId(card)));
   return pick(fresh.length?fresh:prefer,1,random)[0];
@@ -351,6 +386,7 @@ function pickForSlot(
  * One Draft round: ordered rotating offers (2 copies per player). Slot order is top row then
  * bottom row. Identities from the last DRAFT_AVOID_ROUNDS rounds are avoided while the pool allows.
  * `gameIds` is ignored (fixed piles removed). Pass `DRAFT_SLOTS_TEN` for the optional 10-card Draft.
+ * Cost bands are shared across classic and Astra policies; the trailing four slots use bottom-row limits.
  */
 export function draftOffer(
  random:RandomSource,
@@ -365,8 +401,8 @@ export function draftOffer(
  const pool=allPool(content);
  const taken=new Set<string>();
  const offered:{card:Card;category:MarketCategory}[]=[];
- for(const slot of selectedSlots){
-  const entry=pickForSlot(slot,pool,taken,previousIds,random,cycle);
+ for(const [slotIndex,slot] of selectedSlots.entries()){
+  const entry=pickForSlot(slot,pool,taken,previousIds,random,cycle,{slotIndex,slotCount:selectedSlots.length});
   if(!entry)continue;
   taken.add(cardId(entry.card));
   offered.push({card:entry.card,category:slot.category(entry)});

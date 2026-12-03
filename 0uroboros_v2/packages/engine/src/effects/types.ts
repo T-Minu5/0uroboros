@@ -35,6 +35,8 @@ export type CardFilter = {
    * OR’d with `definitionId` / `definitionIds` when those are also set.
    */
   this?: boolean;
+  /** Leave out the resolving card itself (“other ally cards here”). */
+  others?: boolean;
   /** Inclusive printed-cost bounds for changePower / gain recipes. */
   minCost?: number;
   maxCost?: number;
