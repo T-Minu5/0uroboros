@@ -4,7 +4,7 @@
   "mode": "llm",
   "profile": {
     "version": 57,
-    "plan": "In Cycles 1-4, I focused on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Crypto-Shyte. The goal was to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I balanced aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I aimed to ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasized a handCryptoTarget of 11.82 and a minimum buy score of 1. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+    "plan": "In Cycles 1-4, I will maximize Wallet income by drafting high-value Crypto-generating cards and Characters while trashing weak cards like Crypto-Shyte. From Cycle 5, I will balance aggression, engine development, and Server Restore while adapting to Locations for effective VP collection. In Cycles 9-12, my strategy will focus on aggressive attacks on opponent Servers, prioritizing high-value VP cards and leveraging Server destruction for additional VP. My profile emphasizes a handCryptoTarget of 11.5 and a minimum buy score of 1.9, with adjusted weights for draw and power. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
     "economyUntilCycle": 4,
     "chaosFromCycle": 9,
     "vpFromCycle": 9,
@@ -33,7 +33,7 @@
       "card-55s9aexv": 0.21
     }
   },
-  "plan": "In Cycles 1-4, I focused on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Crypto-Shyte. The goal was to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I balanced aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I aimed to ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasized a handCryptoTarget of 11.82 and a minimum buy score of 1. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+  "plan": "In Cycles 1-4, I will maximize Wallet income by drafting high-value Crypto-generating cards and Characters while trashing weak cards like Crypto-Shyte. From Cycle 5, I will balance aggression, engine development, and Server Restore while adapting to Locations for effective VP collection. In Cycles 9-12, my strategy will focus on aggressive attacks on opponent Servers, prioritizing high-value VP cards and leveraging Server destruction for additional VP. My profile emphasizes a handCryptoTarget of 11.5 and a minimum buy score of 1.9, with adjusted weights for draw and power. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
   "baseline": {
     "profile": {
       "version": 0,
@@ -5772,13 +5772,13 @@
     },
     {
       "id": "improve-economy",
-      "text": "Enhancing my economy through dense Crypto cards will allow for more competitive Drafts.",
+      "text": "Enhancing early game economy through high-value Crypto cards will lead to better midgame performance.",
       "status": "retired",
       "confidence": 0.5,
       "support": 0,
       "against": 0,
       "createdBy": 56,
-      "updatedBy": 56,
+      "updatedBy": 57,
       "observation": "The human's Draft wallet consistently outpaces mine, indicating a need for better economy.",
       "hypothesis": "If I prioritize dense Crypto cards and effective draw mechanics, I will improve my economy and have better chances of winning."
     },
@@ -5796,355 +5796,41 @@
     {
       "id": "new-card-synergy",
       "text": "New cards like Dumpster Fire and Trashware enhance early game strategies by promoting deck thinning and resource recovery.",
-      "status": "proposed",
+      "status": "retired",
       "confidence": 0.5,
       "support": 0,
       "against": 0,
       "createdBy": 57,
       "updatedBy": 57
+    },
+    {
+      "id": "human-economy",
+      "text": "The human's economy is significantly stronger due to early investments in high-value Crypto cards.",
+      "status": "retired",
+      "confidence": 0.5,
+      "support": 0,
+      "against": 0,
+      "createdBy": 57,
+      "updatedBy": 57,
+      "observation": "The human's Draft wallet consistently outpaces mine, impacting their ability to buy stronger cards.",
+      "interpretation": "The human's focus on high-value Crypto cards allows them to build a stronger economy earlier in the game.",
+      "hypothesis": "If I prioritize high-value Crypto cards early, I can enhance my economy and contest more effectively."
+    },
+    {
+      "id": "human-economy-strategy",
+      "text": "The human consistently maintains a larger Draft wallet, allowing them to outpace my economic growth throughout the game.",
+      "status": "retired",
+      "confidence": 0.5,
+      "support": 0,
+      "against": 0,
+      "createdBy": 57,
+      "updatedBy": 57,
+      "observation": "The human's Draft wallet frequently exceeds mine, enabling them to buy high-value cards earlier.",
+      "interpretation": "The human's early investment in strong Crypto cards significantly boosts their economy.",
+      "hypothesis": "If I can match or exceed the human's Draft wallet size, I may improve my chances of winning."
     }
   ],
   "notes": [
-    {
-      "version": 55,
-      "at": "2026-12-01T04:41:40.555Z",
-      "text": "New experiment x541-drain: Valuing Drain higher ends games by Server destruction before the opponent's engine pays off. Change: drain weight 2.58→3. Prediction: Earlier Server kills and more wins than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T04:49:32.176Z",
-      "text": "Now v1.56: adopted x541-drain (drain weight 2.58→3)."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T04:49:32.176Z",
-      "text": "Experiment x541-drain adopted: league 28/48 for the experiment vs 23/48 for the current best against vp-dog@v1.28, last-2go@v1.17, t-5@v1.23 (margin +4/game) → promising. Adopted into the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T04:49:32.183Z",
-      "text": "New experiment x542-disrupt: Valuing disruption higher slows the opponent's plan more than it costs mine. Change: disrupt weight 0.83→1.08. Prediction: More wins and a better margin than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T04:57:08.947Z",
-      "text": "Experiment x542-disrupt inconclusive: league 21.5/48 for the experiment vs 21/48 for the current best against t-5@v1.23, t-5@v1.19, vp-dog@v1.25 (margin +0.7/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T04:57:08.947Z",
-      "text": "New experiment x543-draw: Valuing draw higher cycles back to the best cards faster than extra Crypto does. Change: draw weight 2.58→2.98. Prediction: More wins and more Locations won than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:03:11.362Z",
-      "text": "Experiment x543-draw inconclusive: league 25/48 for the experiment vs 22/48 for the current best against vp-dog@v1.25, vp-dog@v1.24, last-2go@v1.17 (margin +5.7/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:11:44.332Z",
-      "text": "New experiment x544-fallback-544-4: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: restore weight 1.72→1.97. Prediction: More wins or a better margin than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:13:42.580Z",
-      "text": "Experiment x544-fallback-544-4 inconclusive: league 23/48 for the experiment vs 23/48 for the current best against vp-dog@v1.24, last-2go@v1.15, t-5@v1.23 (margin -0.2/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:19:49.038Z",
-      "text": "New experiment x545-fallback-545-0: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: power weight 1.39→1.64. Prediction: More wins or a better margin than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:21:50.331Z",
-      "text": "Experiment x545-fallback-545-0 rejected: league 27.5/48 for the experiment vs 28/48 for the current best against vp-dog@v1.27, vp-dog@v1.24, last-2go@v1.17 (margin -1.6/game) → rejected. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:27:53.974Z",
-      "text": "New experiment x546-fallback-546-5: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: vp weight 2.67→2.92. Prediction: More wins or a better margin than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:29:55.285Z",
-      "text": "Experiment x546-fallback-546-5 inconclusive: league 28/48 for the experiment vs 25.5/48 for the current best against last-2go@v1.14, strat-g@v1.53, vp-dog@v1.28 (margin +0.8/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:47:00.712Z",
-      "text": "New experiment x547-fallback-547-1: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: draw weight 2.58→2.83. Prediction: More wins or a better margin than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:48:58.608Z",
-      "text": "Experiment x547-fallback-547-1 inconclusive: league 27/48 for the experiment vs 25/48 for the current best against last-2go@v1.17, vp-dog@v1.25, strat-g@v1.53 (margin +1.8/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:57:15.429Z",
-      "text": "New experiment x548-fallback-548-2: A small envelope-clamped nudge while the experiment menu has nothing left to try. Change: crypto weight 2.07→2.32. Prediction: More wins or a better margin than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:59:03.965Z",
-      "text": "Experiment x548-fallback-548-2 rejected: league 24.5/48 for the experiment vs 26/48 for the current best against vp-dog@v1.28, t-5@v1.22, t-5@v1.23 (margin -0.7/game) → rejected. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T05:59:03.965Z",
-      "text": "New experiment x549-crypto: Valuing Crypto income more — Character Crypto lines and shelf Coins when present — and aiming for a richer hand out-buys the opponent mid-game. Change: Crypto target 11.75→12, crypto weight 2.07→2.37. Prediction: Bigger mid-game Wallets and more wins than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T06:09:36.777Z",
-      "text": "Experiment x549-crypto rejected: league 26/48 for the experiment vs 29/48 for the current best against vp-dog@v1.28, vp-dog@v1.26 (margin -5.4/game) → rejected. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T06:09:36.777Z",
-      "text": "New experiment x550-restore: Valuing Restore higher keeps my Servers alive long enough to win on VP. Change: restore weight 1.72→2.12. Prediction: Fewer losses by Server destruction than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T06:19:59.768Z",
-      "text": "Experiment x550-restore inconclusive: league 25.5/48 for the experiment vs 24.5/48 for the current best against strat-g@v1.52, strat-g@v1.55, strat-g@v1.54 (margin +1.2/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T06:19:59.768Z",
-      "text": "New experiment x551-leaner: A stricter purchase bar (fewer, better cards) keeps the deck sharp. Change: min buy score 2.33→2.83, dilution 1.09→1.29. Prediction: More wins with a smaller deck than the current best."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:18:51.284Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:18:55.878Z",
-      "text": "Human's economy is consistently outpacing mine. Focus on aggressive VP collection and disruption."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:18:55.878Z",
-      "text": "Warning: my Servers are at critical levels. Defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:18:55.878Z",
-      "text": "Observation: I lost most Locations in recent games, indicating a need for higher board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:18:55.878Z",
-      "text": "Consider drafting cards that enhance my power early to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:02.106Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:10.022Z",
-      "text": "My economy is consistently lagging behind the human player's; I need to focus on aggressive VP collection and disruption."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:10.022Z",
-      "text": "I lost most Locations in recent games, indicating a need for higher board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:10.022Z",
-      "text": "Warning: my Servers are at critical levels. Defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:10.022Z",
-      "text": "Observation: I need to draft cards that enhance my power early to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:24.996Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:30.112Z",
-      "text": "Warning: my Servers are at critical levels; defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:30.112Z",
-      "text": "I consistently lose most Locations; I need to improve my board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:30.112Z",
-      "text": "Focus on drafting cards that enhance my early game power to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:39.544Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:45.320Z",
-      "text": "Warning: my Servers are at critical levels; defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:45.320Z",
-      "text": "I consistently lose most Locations; I need to improve my board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:19:45.320Z",
-      "text": "Focus on drafting cards that enhance my early game power to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:21:33.725Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:21:39.624Z",
-      "text": "Warning: my Servers are at critical levels. Defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:21:39.624Z",
-      "text": "I consistently lose most Locations; I need to improve my board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:21:39.624Z",
-      "text": "Observation: the human's Draft wallet consistently outpaces mine."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:21:39.624Z",
-      "text": "Consider drafting cards that enhance my Power early to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:21:59.873Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:03.882Z",
-      "text": "Recent games indicate a consistent failure to contest Locations effectively; I need to prioritize Power in the early game."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:03.882Z",
-      "text": "Human players are consistently outpacing my economy; I need to improve my early Crypto generation."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:03.882Z",
-      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy, especially in terms of deck thinning and Crypto generation."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:10.537Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:17.771Z",
-      "text": "Observation: My economy is consistently lagging behind the human player's; I need to focus on aggressive VP collection and disruption."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:17.771Z",
-      "text": "Warning: My Servers are at critical levels. Defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:17.771Z",
-      "text": "I lost most Locations in recent games, indicating a need for higher board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:22:17.771Z",
-      "text": "Consider drafting cards that enhance my Power early to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:23:00.434Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:23:04.442Z",
-      "text": "Observation: I consistently lose most Locations; I need to improve my board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:23:04.442Z",
-      "text": "Warning: my Servers are at critical levels. Defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:23:04.442Z",
-      "text": "Consider drafting cards that enhance my Power early to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:24:47.324Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:24:53.119Z",
-      "text": "Warning: my Servers are at critical levels. Defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:24:53.119Z",
-      "text": "I consistently lose most Locations; I need to improve my board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:24:53.119Z",
-      "text": "Focus on drafting cards that enhance my early game power to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:24:53.119Z",
-      "text": "Observation: the human's Draft wallet consistently outpaces mine."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:24:53.119Z",
-      "text": "Consider drafting cards that enhance my Power early to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:24.746Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:29.954Z",
-      "text": "Focus on drafting cards that enhance my early game power to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:29.954Z",
-      "text": "Warning: my Servers are at critical levels; defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:29.954Z",
-      "text": "I consistently lose most Locations; I need to improve my board Power."
-    },
     {
       "version": 56,
       "at": "2026-12-01T07:25:29.954Z",
@@ -7304,6 +6990,346 @@
       "version": 57,
       "at": "2026-12-02T21:08:03.661Z",
       "text": "The human won at Cycle 9 with both Servers destroyed, indicating my defense was insufficient."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:10:45.148Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-20-0. New cards since last version: SUN•SP0T, Solar • Flare, Queen Quasar."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:10:55.900Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:10:55.900Z",
+      "text": "Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:10:55.900Z",
+      "text": "A Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:10:55.900Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:10:55.900Z",
+      "text": "I need to improve my board Power to contest Locations more effectively."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:00.594Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-20-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:09.050Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:09.050Z",
+      "text": "My Servers are critically low; defense and Restore strategies are crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:09.050Z",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:18.049Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-20-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:24.906Z",
+      "text": "Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:24.906Z",
+      "text": "Warning: My Servers are critically low; defense and Restore strategies are crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:24.906Z",
+      "text": "Opportunity: A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T09:11:24.906Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy by promoting deck thinning."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:20:39.616Z",
+      "text": "Debrief: The human won at Cycle 12 (Both Servers destroyed. T-Minu5 wins, 76 to 20 VP.). VP human 76 / me 20. Servers human 1655 / me 0. Human bought: Crypto-Echo x2, Temporal Rift x2, Tihkal Hound x2, The Shoggoth x2, Slash-ØN1, 501.AR, Dama de Fuego, Crypto-Canary, Atomic Mass, 1337 Speaker, Crypto-Drone, The Hobo Mancer, Calavera-Dorada, Danda, Crypto-Alchemist, Subroutine Succubus, Rezz Razor, Kim Dracula, Spit Jackal. I bought: Crypto-Echo x2, Time Slide x2, Crypto-Vault, Summon the Acolytes, Cowl Obscyra, Crypto-Canary, Crypto-Cycle, Bitten Brittin, The Heisenberg Hag, Bump Key, Subroutine Succubus, Temporal Rift, Bloodlet Drone, Dash-Dot, Tihkal Hound, Quantum Archive."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:20:39.616Z",
+      "text": "Signals worth an experiment: my Servers fell below 40%; the human won on VP bought before my VP window."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:20:51.766Z",
+      "text": "The human's early investment in high-value Crypto cards (e.g., Mega Cache) significantly boosted their economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:20:51.766Z",
+      "text": "Locations like 'Data Breach' and 'Backup Failure' provided strategic advantages for both players, impacting VP collection."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:20:51.766Z",
+      "text": "The human's ability to consistently maintain a larger Draft wallet allowed them to outpace my economic growth throughout the game."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:20:51.766Z",
+      "text": "My board Power was insufficient to contest critical Locations, resulting in losing many key Nodes."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:20:51.766Z",
+      "text": "The human's aggressive Drain strategy effectively pressured my Servers, leading to their destruction by Cycle 12."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:32:08.498Z",
+      "text": "v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:32:14.334Z",
+      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:32:14.334Z",
+      "text": "Improve board Power to contest critical Locations more effectively."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:32:14.334Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:32:14.334Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:34:08.581Z",
+      "text": "v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:34:14.586Z",
+      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:34:14.586Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:34:14.586Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:34:14.586Z",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:35:43.342Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:35:51.249Z",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:35:51.249Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:35:51.249Z",
+      "text": "I need to improve my board Power to contest Locations more effectively."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:35:51.249Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T18:35:51.249Z",
+      "text": "My Servers are critically low; defense and Restore strategies are crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:04.852Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:12.451Z",
+      "text": "The human's economy is significantly stronger due to early investments in high-value Crypto cards."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:12.451Z",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:12.451Z",
+      "text": "My Servers are critically low; defense and Restore strategies are crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:48.089Z",
+      "text": "v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:52.734Z",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:52.734Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy by promoting deck thinning."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:52.734Z",
+      "text": "The human's early investment in high-value Crypto cards (e.g., Mega Cache) significantly boosted their economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:52.734Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:32:52.734Z",
+      "text": "I need to improve my board Power to contest Locations more effectively."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:48:16.110Z",
+      "text": "v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:48:29.029Z",
+      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:48:29.029Z",
+      "text": "Improve board Power to contest critical Locations more effectively."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T20:48:29.029Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:21.797Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:30.430Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:30.430Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:30.430Z",
+      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:30.430Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:44.504Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:53.076Z",
+      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:53.076Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:53.076Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:53.076Z",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:00:53.076Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:01:19.808Z",
+      "text": "v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:01:27.271Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:01:27.271Z",
+      "text": "I need to improve my board Power to contest Locations more effectively."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:01:27.271Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:01:27.271Z",
+      "text": "My Servers are critically low; defense and Restore strategies are crucial now."
     }
   ],
   "cardNotes": {
@@ -7546,8 +7572,8 @@
     "particle-card": "utility; est. hand value 6.6 early / 6.6 late at cost 0. Untested.",
     "dit-bot": "deck-cycling draw engine, lane-winning Power; est. hand value 21.7 early / 21.7 late at cost 0. Untested.",
     "owl-king": "deck-cycling draw engine, economy, endgame Drain finisher; est. hand value 26 early / 17.4 late at cost 0. Untested.",
-    "crypto-shyte": "low-value Crypto (skip); est. hand value 3.7 early / 1.8 late at cost 0. Untested.",
-    "glitch": "-1 VP finisher; est. hand value -1.1 early / -1.1 late at cost 0. Untested.",
+    "crypto-shyte": "Continue avoiding; it dilutes deck efficiency.",
+    "glitch": "Low-value Crypto; should be skipped.",
     "card-t2g3tg0s": "utility; est. hand value 3.7 early / 1.1 late at cost 0. Untested.",
     "card-v8yz6w6n": "economy; est. hand value 8.9 early / 1.1 late at cost 0. Untested.",
     "card-wyxvqtsp": "economy; est. hand value 6.3 early / 1.1 late at cost 0. Untested.",
@@ -7590,7 +7616,10 @@
     "card-s41jv78b": "3 VP finisher, deck-cycling draw engine, high Power; est. hand value 16 early / 13.4 late at cost 0. Untested.",
     "card-dqvvftlg": "utility; est. hand value 3.7 early / 1.1 late at cost 0. Untested.",
     "card-a430zhrz": "endgame Drain finisher; est. hand value 8.6 early / 19.1 late at cost 0. Untested.",
-    "card-b7tslfo7": "endgame Drain finisher, Ongoing host; est. hand value 8.1 early / 20.9 late at cost 0. Untested."
+    "card-b7tslfo7": "endgame Drain finisher, Ongoing host; est. hand value 8.1 early / 20.9 late at cost 0. Untested.",
+    "card-q51cig53": "1 VP finisher, If/Then/Else package; est. hand value 6.4 early / 6.4 late at cost 0. Untested.",
+    "card-x22vgok9": "1 VP finisher, lane-winning Power, If/Then/Else package; est. hand value 4.5 early / 4.5 late at cost 0. Untested.",
+    "card-guf9sth0": "4 VP finisher, economy; est. hand value 11.3 early / 6.1 late at cost 11. Untested."
   },
   "knownCards": [
     "eval-signal-surveyor",
@@ -7805,7 +7834,10 @@
     "card-93nlm9tl",
     "card-6sa9o5zj",
     "card-a430zhrz",
-    "card-b7tslfo7"
+    "card-b7tslfo7",
+    "card-q51cig53",
+    "card-x22vgok9",
+    "card-guf9sth0"
   ],
   "knownLocations": [
     "quantum_commons",
@@ -7954,14 +7986,14 @@
     },
     "temporal-rift": {
       "ai": {
-        "bought": 13,
-        "games": 8,
+        "bought": 14,
+        "games": 9,
         "wins": 3
       },
       "human": {
-        "bought": 3,
-        "games": 3,
-        "wins": 3
+        "bought": 5,
+        "games": 4,
+        "wins": 4
       }
     },
     "root-rune": {
@@ -8007,9 +8039,9 @@
         "wins": 1
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "razor-blade-jade": {
@@ -8079,9 +8111,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 3,
-        "games": 3,
-        "wins": 3
+        "bought": 4,
+        "games": 4,
+        "wins": 4
       }
     },
     "shiva-of-cern": {
@@ -8146,14 +8178,14 @@
     },
     "tihkal-hound": {
       "ai": {
-        "bought": 5,
-        "games": 5,
+        "bought": 6,
+        "games": 6,
         "wins": 1
       },
       "human": {
-        "bought": 8,
-        "games": 6,
-        "wins": 5
+        "bought": 10,
+        "games": 7,
+        "wins": 6
       }
     },
     "atomic-unit": {
@@ -8254,14 +8286,14 @@
     },
     "subroutine_succubus": {
       "ai": {
-        "bought": 7,
-        "games": 6,
+        "bought": 8,
+        "games": 7,
         "wins": 1
       },
       "human": {
-        "bought": 5,
-        "games": 5,
-        "wins": 3
+        "bought": 6,
+        "games": 6,
+        "wins": 4
       }
     },
     "eval-phase-runner": {
@@ -8314,8 +8346,8 @@
     },
     "bloodlet-drone": {
       "ai": {
-        "bought": 17,
-        "games": 11,
+        "bought": 18,
+        "games": 12,
         "wins": 2
       },
       "human": {
@@ -8379,15 +8411,15 @@
         "wins": 0
       },
       "human": {
-        "bought": 3,
-        "games": 3,
-        "wins": 3
+        "bought": 4,
+        "games": 4,
+        "wins": 4
       }
     },
     "card-ot1vjma3": {
       "ai": {
-        "bought": 6,
-        "games": 4,
+        "bought": 7,
+        "games": 5,
         "wins": 1
       },
       "human": {
@@ -8506,8 +8538,8 @@
     },
     "dash-dot": {
       "ai": {
-        "bought": 5,
-        "games": 4,
+        "bought": 6,
+        "games": 5,
         "wins": 1
       },
       "human": {
@@ -8638,8 +8670,8 @@
     },
     "summon-the-acolytes": {
       "ai": {
-        "bought": 5,
-        "games": 4,
+        "bought": 6,
+        "games": 5,
         "wins": 0
       },
       "human": {
@@ -8650,8 +8682,8 @@
     },
     "cowl-obscyra": {
       "ai": {
-        "bought": 3,
-        "games": 3,
+        "bought": 4,
+        "games": 4,
         "wins": 0
       },
       "human": {
@@ -8710,8 +8742,8 @@
     },
     "kilo-cycle": {
       "ai": {
-        "bought": 2,
-        "games": 2,
+        "bought": 3,
+        "games": 3,
         "wins": 0
       },
       "human": {
@@ -8727,9 +8759,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 5,
-        "games": 4,
-        "wins": 4
+        "bought": 6,
+        "games": 5,
+        "wins": 5
       }
     },
     "card-tgyg8mea": {
@@ -8823,9 +8855,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 5,
-        "games": 4,
-        "wins": 3
+        "bought": 7,
+        "games": 5,
+        "wins": 4
       }
     },
     "card-y2pvqyqx": {
@@ -8847,9 +8879,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 6,
-        "games": 5,
-        "wins": 5
+        "bought": 7,
+        "games": 6,
+        "wins": 6
       }
     },
     "card-jabbhu7e": {
@@ -8914,8 +8946,8 @@
     },
     "card-dtwoicuu": {
       "ai": {
-        "bought": 1,
-        "games": 1,
+        "bought": 2,
+        "games": 2,
         "wins": 0
       },
       "human": {
@@ -8955,9 +8987,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 0,
-        "games": 0,
-        "wins": 0
+        "bought": 1,
+        "games": 1,
+        "wins": 1
       }
     },
     "ms-mosquito": {
@@ -8974,8 +9006,8 @@
     },
     "time-slide": {
       "ai": {
-        "bought": 5,
-        "games": 5,
+        "bought": 7,
+        "games": 6,
         "wins": 0
       },
       "human": {
@@ -8998,14 +9030,14 @@
     },
     "card-aro3pgdc": {
       "ai": {
-        "bought": 4,
-        "games": 2,
+        "bought": 6,
+        "games": 3,
         "wins": 0
       },
       "human": {
-        "bought": 2,
-        "games": 1,
-        "wins": 1
+        "bought": 4,
+        "games": 2,
+        "wins": 2
       }
     },
     "card-6iyioksi": {
@@ -9106,8 +9138,8 @@
     },
     "card-z7zrkq2l": {
       "ai": {
-        "bought": 2,
-        "games": 1,
+        "bought": 3,
+        "games": 2,
         "wins": 0
       },
       "human": {
@@ -9123,9 +9155,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 3,
-        "games": 2,
-        "wins": 2
+        "bought": 4,
+        "games": 3,
+        "wins": 3
       }
     },
     "card-soulvmyc": {
@@ -9142,14 +9174,14 @@
     },
     "crypto-canary": {
       "ai": {
-        "bought": 2,
-        "games": 2,
+        "bought": 3,
+        "games": 3,
         "wins": 0
       },
       "human": {
-        "bought": 3,
-        "games": 3,
-        "wins": 2
+        "bought": 4,
+        "games": 4,
+        "wins": 3
       }
     },
     "astra-ascii": {
@@ -9183,9 +9215,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "card-4sxu69gf": {
@@ -9243,9 +9275,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "card-85izaeru": {
@@ -9310,8 +9342,8 @@
     },
     "quantum-archive": {
       "ai": {
-        "bought": 4,
-        "games": 2,
+        "bought": 5,
+        "games": 3,
         "wins": 0
       },
       "human": {
@@ -9334,8 +9366,8 @@
     },
     "card-t8s915o7": {
       "ai": {
-        "bought": 0,
-        "games": 0,
+        "bought": 1,
+        "games": 1,
         "wins": 0
       },
       "human": {
@@ -9423,9 +9455,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 0
+        "bought": 2,
+        "games": 2,
+        "wins": 1
       }
     },
     "card-tnat5oln": {
@@ -9483,9 +9515,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "card-tr1upqhw": {
@@ -9606,6 +9638,30 @@
         "bought": 0,
         "games": 0,
         "wins": 0
+      }
+    },
+    "card-vls0e5lo": {
+      "ai": {
+        "bought": 0,
+        "games": 0,
+        "wins": 0
+      },
+      "human": {
+        "bought": 1,
+        "games": 1,
+        "wins": 1
+      }
+    },
+    "card-jr76r2hk": {
+      "ai": {
+        "bought": 0,
+        "games": 0,
+        "wins": 0
+      },
+      "human": {
+        "bought": 1,
+        "games": 1,
+        "wins": 1
       }
     }
   },
@@ -9746,9 +9802,9 @@
       "humanWon": 11
     },
     "location-f83zsdwl": {
-      "seen": 538,
-      "aiWon": 156,
-      "humanWon": 283
+      "seen": 593,
+      "aiWon": 171,
+      "humanWon": 313
     },
     "location-4044n9xw": {
       "seen": 2,
@@ -9887,9 +9943,9 @@
     }
   },
   "record": {
-    "games": 24,
+    "games": 25,
     "aiWins": 4,
-    "humanWins": 20,
+    "humanWins": 21,
     "ties": 0
   },
   "ignored": {
@@ -10362,7 +10418,7 @@
       "bootedAt": "2026-12-02T01:40:37.001Z",
       "mode": "llm",
       "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte. The aim is to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I will balance aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I will ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasizes a handCryptoTarget of 11.75 and a minimum buy score of 2. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
-      "games": 1,
+      "games": 2,
       "aiWins": 0
     }
   ],
@@ -10636,7 +10692,7 @@
     },
     {
       "label": "strat-g@v1.57",
-      "savedAt": "2026-12-02T04:12:37.049Z",
+      "savedAt": "2026-12-03T21:01:27.271Z",
       "profile": {
         "version": 57,
         "plan": "",

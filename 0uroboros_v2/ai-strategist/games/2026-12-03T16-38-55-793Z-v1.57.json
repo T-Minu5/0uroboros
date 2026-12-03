@@ -1,0 +1,4338 @@
+{
+  "gameId": "game-mx7rzktn",
+  "version": 57,
+  "startedAt": "2026-12-03T16:38:55.793Z",
+  "finished": false,
+  "notes": [
+    "Cycle 1: VP 4-3 (human-me), Servers 2425/2425, Locations won 3-2, Draft wallets 7/7. Human bought Ghetto Blaster, Nyx Luna; I bought Thorn Shadow, Crypto-Binary.",
+    "Observation: the human already owns 2 Chaos cards by Cycle 1 - an early-aggression line. Watch my Servers.",
+    "Cycle 2: VP 6-5 (human-me), Servers 2385/2325, Locations won 3-2, Draft wallets 8/9. Human bought Dama de Fuego, Crypto-Echo; I bought Crypto-Echo, Crypto-Echo.",
+    "Observation: the human already owns 2 Chaos cards by Cycle 2 - an early-aggression line. Watch my Servers.",
+    "Cycle 3: VP 9-6 (human-me), Servers 2385/2325, Locations won 2-1, Draft wallets 8/8. Human bought Spit Jackal; I bought nothing.",
+    "Observation: the human already owns 3 Chaos cards by Cycle 3 - an early-aggression line. Watch my Servers."
+  ],
+  "report": {
+    "strategyVersion": 57,
+    "strategyExperiment": null,
+    "cycle": 4,
+    "phase": "reveal",
+    "draftPolicy": "classic-v1",
+    "winner": null,
+    "endedReason": null,
+    "serverPower": {
+      "primary": 1500,
+      "backup": 1000
+    },
+    "lastCycle": 14,
+    "finalVP": [
+      9,
+      6
+    ],
+    "servers": [
+      2385,
+      2325
+    ],
+    "finalScore": [
+      {
+        "total": 9,
+        "vpCards": [
+          {
+            "id": "0:acquired-7",
+            "definitionId": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 4,
+            "power": 0,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/dama-de-fuego-2.png",
+            "effect": "+1 Power. +1 Card. +1 Crypto. When this card's power reaches 3, morph into the Dama de Fénix",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "self"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "choose"
+                }
+              },
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "powerReached",
+                "power": 3,
+                "then": [
+                  {
+                    "action": "morph",
+                    "formIds": [
+                      "card-s41jv78b"
+                    ],
+                    "selection": "sequential"
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ],
+            "powerDelta": 1
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "0:acquired-4",
+            "definitionId": "nyx-luna",
+            "name": "Nyx Luna",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/chaos cards/attack/nyx-luna.png",
+            "effect": "Drain -60 Backup. +1 Crypto.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 60,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "backup"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Slip through the night and strike opponent's backup server.",
+            "draftRoles": [
+              "aggressive-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:acquired-9",
+            "definitionId": "card-jr76r2hk",
+            "name": "Spit Jackal",
+            "type": "Character",
+            "cardClass": "Attack",
+            "generated": false,
+            "cost": 8,
+            "power": 3,
+            "art": "/assets/card_art/uploads/spit-jackal.png",
+            "effect": "If: First card revealed at this Location, Drain -275, Draw 2, +2 Crypto; else Drain -325.",
+            "onReveal": [],
+            "ifs": [
+              {
+                "kind": "firstRevealed",
+                "scope": "thisNode",
+                "then": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 275
+                  },
+                  {
+                    "action": "draw",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "action": "damageServer",
+                    "target": {
+                      "type": "server",
+                      "who": "opponent",
+                      "server": "auto"
+                    },
+                    "amount": 325
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "aggressive-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-4",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:rezz-razor-1",
+            "definitionId": "rezz-razor",
+            "name": "Rezz Razor",
+            "type": "Character",
+            "cost": 3,
+            "art": "/assets/card_art/chaos cards/attack/rezz-razor.png",
+            "effect": "Drain -75. +1 Card.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 75,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Exploit a vulnerability in the opponent's server.",
+            "draftRoles": [
+              "aggressive-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:acquired-3",
+            "definitionId": "jinx-001",
+            "name": "Ghetto Blaster",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "art": "/assets/card_art/uploads/ghetto-blaster.png",
+            "effect": "Destroy your next revealed card, then +1 Card. +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "next"
+                },
+                "then": [
+                  {
+                    "action": "draw",
+                    "amount": 1,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 3,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:acquired-7",
+            "definitionId": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 4,
+            "power": 1,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/dama-de-fuego-2.png",
+            "effect": "+1 Power. +1 Card. +1 Crypto. When this card's power reaches 3, morph into the Dama de Fénix",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "self"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "choose"
+                }
+              },
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "powerReached",
+                "power": 3,
+                "then": [
+                  {
+                    "action": "morph",
+                    "formIds": [
+                      "card-s41jv78b"
+                    ],
+                    "selection": "sequential"
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ],
+            "powerDelta": 1,
+            "basePower": 0
+          },
+          {
+            "id": "0:acquired-8",
+            "definitionId": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 3,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/crypto/print-crypto-echo.png",
+            "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "anyCardDestroyed",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  }
+                ]
+              }
+            ],
+            "power": 2,
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:night-scythe-1",
+            "definitionId": "night-scythe",
+            "name": "Night Scythe",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/utility/night-scythe.png",
+            "effect": "+1 Crypto. You may trash 1 card from your hand. ",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 1,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Trim runtime code for stronger routines.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-5",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-7",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-6",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          }
+        ],
+        "cardVP": 1,
+        "locationVP": 8,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 9,
+              "vp": 0
+            },
+            {
+              "exceedsPower": 14,
+              "vp": 0
+            }
+          ]
+        }
+      },
+      {
+        "total": 6,
+        "vpCards": [
+          {
+            "id": "1:basic-encryption-1",
+            "definitionId": "basic-encryption",
+            "name": "Basic Encryption",
+            "type": "VP",
+            "cost": 3,
+            "art": "/assets/card_art/volume/1vp.png",
+            "effect": "Repair +35.",
+            "power": 1,
+            "vp": 1,
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "amount": 35,
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                }
+              }
+            ],
+            "storyText": "Basic encryption.",
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "1:crypto-shyte-3",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:basic-encryption-1",
+            "definitionId": "basic-encryption",
+            "name": "Basic Encryption",
+            "type": "VP",
+            "cost": 3,
+            "art": "/assets/card_art/volume/1vp.png",
+            "effect": "Repair +35.",
+            "power": 1,
+            "vp": 1,
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "amount": 35,
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "auto"
+                }
+              }
+            ],
+            "storyText": "Basic encryption.",
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:acquired-2",
+            "definitionId": "byte-heist",
+            "name": "Crypto-Binary",
+            "type": "Crypto",
+            "cost": 3,
+            "art": "/assets/card_art/base cards/utility/byte-heist.png",
+            "effect": "+2 Crypto.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "storyText": "Pocket a Byte-coin and yield both tactical advantage and lasting prosperity.",
+            "cryptoValue": 0,
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-4",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-6",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:rezz-razor-1",
+            "definitionId": "rezz-razor",
+            "name": "Rezz Razor",
+            "type": "Character",
+            "cost": 3,
+            "art": "/assets/card_art/chaos cards/attack/rezz-razor.png",
+            "effect": "Drain -75. +1 Card.",
+            "power": 3,
+            "onReveal": [
+              {
+                "action": "damageServer",
+                "amount": 75,
+                "target": {
+                  "type": "server",
+                  "who": "opponent",
+                  "server": "auto"
+                }
+              },
+              {
+                "action": "draw",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "cardClass": "Attack",
+            "storyText": "Exploit a vulnerability in the opponent's server.",
+            "draftRoles": [
+              "aggressive-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:acquired-6",
+            "definitionId": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 3,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/crypto/print-crypto-echo.png",
+            "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "anyCardDestroyed",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  }
+                ]
+              }
+            ],
+            "power": 2,
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:acquired-5",
+            "definitionId": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 3,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/crypto/print-crypto-echo.png",
+            "effect": "\n+1 Crypto.Ongoing: When any card is destroyed, +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "triggers": [
+              {
+                "kind": "when",
+                "event": "anyCardDestroyed",
+                "then": [
+                  {
+                    "action": "gainCrypto",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 2
+                  }
+                ]
+              }
+            ],
+            "power": 2,
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:night-scythe-1",
+            "definitionId": "night-scythe",
+            "name": "Night Scythe",
+            "type": "Character",
+            "cost": 2,
+            "art": "/assets/card_art/base cards/utility/night-scythe.png",
+            "effect": "+1 Crypto. You may trash 1 card from your hand. ",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "trashCards",
+                "amount": 1,
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "hand"
+                },
+                "pick": {
+                  "mode": "choose"
+                },
+                "optional": true
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Utility",
+            "storyText": "Trim runtime code for stronger routines.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-2",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-1",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-5",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:crypto-shyte-7",
+            "definitionId": "crypto-shyte",
+            "name": "Crypto-Shyte",
+            "type": "Crypto",
+            "generated": true,
+            "cost": 0,
+            "power": 1,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/greenbug.png",
+            "effect": "+1 Crypto.",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ],
+            "storyText": "A generated Crypto token that can be deployed: 1 Power, +1 Crypto on reveal. Not a Draft card and not a mod host.",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:acquired-1",
+            "definitionId": "thorn-shadow",
+            "name": "Thorn Shadow",
+            "type": "Character",
+            "cost": 4,
+            "art": "/assets/card_art/base cards/action/thorn-shadow.png",
+            "effect": "+2 Crypto on reveal. Then +1 Crypto, for the next 3 Cycles.",
+            "power": 1,
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "duration": 3,
+            "durationPeriod": "cycle",
+            "cardClass": "Action",
+            "recurring": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "draftRoles": [
+              "development",
+              "immediate",
+              "long-horizon"
+            ]
+          }
+        ],
+        "cardVP": 1,
+        "locationVP": 5,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 9,
+              "vp": 0
+            },
+            {
+              "exceedsPower": 14,
+              "vp": 0
+            }
+          ]
+        }
+      }
+    ],
+    "marketVp": [
+      1,
+      0
+    ],
+    "purchases": [
+      {
+        "cycle": 1,
+        "owner": 1,
+        "instanceId": "1:acquired-1",
+        "definitionId": "thorn-shadow",
+        "name": "Thorn Shadow",
+        "category": "Base",
+        "cost": 4,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 1,
+        "instanceId": "1:acquired-2",
+        "definitionId": "byte-heist",
+        "name": "Crypto-Binary",
+        "category": "Crypto",
+        "cost": 3,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 0,
+        "instanceId": "0:acquired-3",
+        "definitionId": "jinx-001",
+        "name": "Ghetto Blaster",
+        "category": "Chaos",
+        "cost": 5,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 0,
+        "instanceId": "0:acquired-4",
+        "definitionId": "nyx-luna",
+        "name": "Nyx Luna",
+        "category": "Chaos",
+        "cost": 2,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 1,
+        "instanceId": "1:acquired-5",
+        "definitionId": "card-aro3pgdc",
+        "name": "Crypto-Echo",
+        "category": "Crypto",
+        "cost": 3,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 1,
+        "instanceId": "1:acquired-6",
+        "definitionId": "card-aro3pgdc",
+        "name": "Crypto-Echo",
+        "category": "Crypto",
+        "cost": 3,
+        "vp": 0
+      },
+      {
+        "cycle": 2,
+        "owner": 0,
+        "instanceId": "0:acquired-7",
+        "definitionId": "card-20fn3o2h",
+        "name": "Dama de Fuego",
+        "category": "VP",
+        "cost": 4,
+        "vp": 1
+      },
+      {
+        "cycle": 2,
+        "owner": 0,
+        "instanceId": "0:acquired-8",
+        "definitionId": "card-aro3pgdc",
+        "name": "Crypto-Echo",
+        "category": "Crypto",
+        "cost": 3,
+        "vp": 0
+      },
+      {
+        "cycle": 3,
+        "owner": 0,
+        "instanceId": "0:acquired-9",
+        "definitionId": "card-jr76r2hk",
+        "name": "Spit Jackal",
+        "category": "Chaos",
+        "cost": 8,
+        "vp": 0
+      }
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "vp": [
+          4,
+          3
+        ],
+        "servers": [
+          2425,
+          2425
+        ],
+        "wallet": [
+          7,
+          7
+        ],
+        "locationsWon": [
+          3,
+          2
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          }
+        ],
+        "circuit": null,
+        "particleNode": 0,
+        "particleWinner": 1,
+        "deckSize": [
+          10,
+          10
+        ],
+        "market": [
+          {
+            "id": "thorn-shadow",
+            "name": "Thorn Shadow",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "the-inbetweener",
+            "name": "The Inbetweener",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "byte-heist",
+            "name": "Crypto-Binary",
+            "category": "Crypto",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "jinx-001",
+            "name": "Ghetto Blaster",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "nyx-luna",
+            "name": "Nyx Luna",
+            "category": "Chaos",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "name": "Pihkal hound",
+            "category": "Chaos",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-099bvoal",
+            "name": "i0N",
+            "category": "VP",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 2,
+        "vp": [
+          6,
+          5
+        ],
+        "servers": [
+          2385,
+          2325
+        ],
+        "wallet": [
+          8,
+          9
+        ],
+        "locationsWon": [
+          3,
+          2
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          }
+        ],
+        "circuit": null,
+        "particleNode": 0,
+        "particleWinner": 1,
+        "deckSize": [
+          11,
+          12
+        ],
+        "market": [
+          {
+            "id": "card-qzq05qzx",
+            "name": "Access Binding",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "dotkrawler",
+            "name": "Dotkrawler",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "category": "Crypto",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-y7nje0x2",
+            "name": "Banishing-3R14N",
+            "category": "Chaos",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "node-feratu",
+            "name": "Node Feratu",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "cycle": 3,
+        "vp": [
+          9,
+          6
+        ],
+        "servers": [
+          2385,
+          2325
+        ],
+        "wallet": [
+          8,
+          8
+        ],
+        "locationsWon": [
+          2,
+          1
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": null
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": null
+          }
+        ],
+        "circuit": null,
+        "particleNode": 4,
+        "particleWinner": null,
+        "deckSize": [
+          13,
+          14
+        ],
+        "market": [
+          {
+            "id": "card-b6g3cr8i",
+            "name": "Recycle Bot",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "holly-hedge",
+            "name": "Holly Hedge",
+            "category": "Base",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-vwe403ql",
+            "name": "Tulpa-Polymer",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "category": "Chaos",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-jr76r2hk",
+            "name": "Spit Jackal",
+            "category": "Chaos",
+            "cost": 8,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-55s9aexv",
+            "name": "Sun Scythe",
+            "category": "VP",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-soulvmyc",
+            "name": "R.0.1. Matrix",
+            "category": "VP",
+            "cost": 7,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "decks": [
+      {
+        "nyx-luna": 1,
+        "card-jr76r2hk": 1,
+        "crypto-shyte": 7,
+        "rezz-razor": 1,
+        "jinx-001": 1,
+        "card-20fn3o2h": 1,
+        "card-aro3pgdc": 1,
+        "night-scythe": 1
+      },
+      {
+        "crypto-shyte": 7,
+        "basic-encryption": 1,
+        "byte-heist": 1,
+        "rezz-razor": 1,
+        "card-aro3pgdc": 2,
+        "night-scythe": 1,
+        "thorn-shadow": 1
+      }
+    ],
+    "aiSeats": [
+      1
+    ],
+    "telemetry": {
+      "schemaVersion": 2,
+      "events": 646,
+      "drainDealt": [
+        210,
+        150
+      ],
+      "restoreDone": [
+        35,
+        35
+      ],
+      "drainBySource": {
+        "card": [
+          210,
+          150
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "restoreBySource": {
+        "card": [
+          35,
+          35
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "wastedRestores": [
+        0,
+        0
+      ],
+      "restoreEvents": [
+        1,
+        1
+      ],
+      "drainEvents": [
+        3,
+        2
+      ],
+      "drawn": [
+        10,
+        8
+      ],
+      "actionsGained": [
+        0,
+        0
+      ],
+      "cryptoGained": [
+        23,
+        24
+      ],
+      "vpGained": [
+        8,
+        5
+      ],
+      "powerIncreased": [
+        1,
+        0
+      ],
+      "cardPowerDrained": [
+        0,
+        0
+      ],
+      "cardPowerRestored": [
+        0,
+        0
+      ],
+      "cardsTrashed": [
+        0,
+        0
+      ],
+      "cardsDestroyed": [
+        1,
+        0
+      ],
+      "cryptoStolenBumped": [
+        0,
+        0
+      ],
+      "enemyAccesses": [
+        0,
+        0
+      ],
+      "destructions": [],
+      "cards": {
+        "rezz-razor": {
+          "definitionId": "rezz-razor",
+          "name": "Rezz Razor",
+          "cost": 3,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            150,
+            150
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            2
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "night-scythe": {
+          "definitionId": "night-scythe",
+          "name": "Night Scythe",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Utility",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "crypto-shyte": {
+          "definitionId": "crypto-shyte",
+          "name": "Crypto-Shyte",
+          "cost": 0,
+          "type": "Crypto",
+          "plays": [
+            15,
+            14
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            15,
+            14
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "jinx-001": {
+          "definitionId": "jinx-001",
+          "name": "Ghetto Blaster",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Hacker",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            1,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            3,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            1,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "basic-encryption": {
+          "definitionId": "basic-encryption",
+          "name": "Basic Encryption",
+          "cost": 3,
+          "type": "VP",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            35,
+            35
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "byte-heist": {
+          "definitionId": "byte-heist",
+          "name": "Crypto-Binary",
+          "cost": 3,
+          "type": "Crypto",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "nyx-luna": {
+          "definitionId": "nyx-luna",
+          "name": "Nyx Luna",
+          "cost": 2,
+          "type": "Character",
+          "cardClass": "Attack",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            60,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            1,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "thorn-shadow": {
+          "definitionId": "thorn-shadow",
+          "name": "Thorn Shadow",
+          "cost": 4,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            4
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "card-20fn3o2h": {
+          "definitionId": "card-20fn3o2h",
+          "name": "Dama de Fuego",
+          "cost": 4,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            1,
+            0
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            1,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            1,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            1,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "card-aro3pgdc": {
+          "definitionId": "card-aro3pgdc",
+          "name": "Crypto-Echo",
+          "cost": 3,
+          "type": "Crypto",
+          "plays": [
+            1,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            1,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        }
+      },
+      "locations": {},
+      "circuit": {},
+      "perCycle": [
+        {
+          "cycle": 1,
+          "drain": [
+            75,
+            75
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 216
+        },
+        {
+          "cycle": 2,
+          "drain": [
+            135,
+            75
+          ],
+          "restore": [
+            35,
+            35
+          ],
+          "events": 222
+        },
+        {
+          "cycle": 3,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 207
+        },
+        {
+          "cycle": 4,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 1
+        }
+      ],
+      "failedOutcomes": [
+        0,
+        0
+      ],
+      "randomResults": 0,
+      "choices": [
+        3,
+        3
+      ],
+      "cardLifecycle": [
+        {
+          "instanceId": "1:acquired-1",
+          "definitionId": "thorn-shadow",
+          "name": "Thorn Shadow",
+          "owner": 1,
+          "purchasedCycle": 1,
+          "destination": "drawTop",
+          "firstDrawCycle": 2,
+          "firstPlayCycle": 2,
+          "reshuffles": 1,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "1:acquired-2",
+          "definitionId": "byte-heist",
+          "name": "Crypto-Binary",
+          "owner": 1,
+          "purchasedCycle": 1,
+          "destination": "drawTop",
+          "firstDrawCycle": 2,
+          "firstPlayCycle": 2,
+          "reshuffles": 1,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "0:acquired-3",
+          "definitionId": "jinx-001",
+          "name": "Ghetto Blaster",
+          "owner": 0,
+          "purchasedCycle": 1,
+          "destination": "drawTop",
+          "firstDrawCycle": 2,
+          "firstPlayCycle": 2,
+          "reshuffles": 1,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "0:acquired-4",
+          "definitionId": "nyx-luna",
+          "name": "Nyx Luna",
+          "owner": 0,
+          "purchasedCycle": 1,
+          "destination": "drawTop",
+          "firstDrawCycle": 2,
+          "firstPlayCycle": 2,
+          "reshuffles": 1,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "1:acquired-5",
+          "definitionId": "card-aro3pgdc",
+          "name": "Crypto-Echo",
+          "owner": 1,
+          "purchasedCycle": 2,
+          "destination": "drawTop",
+          "firstDrawCycle": 3,
+          "firstPlayCycle": 3,
+          "reshuffles": 0,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "1:acquired-6",
+          "definitionId": "card-aro3pgdc",
+          "name": "Crypto-Echo",
+          "owner": 1,
+          "purchasedCycle": 2,
+          "destination": "drawTop",
+          "firstDrawCycle": 3,
+          "firstPlayCycle": 3,
+          "reshuffles": 0,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "0:acquired-7",
+          "definitionId": "card-20fn3o2h",
+          "name": "Dama de Fuego",
+          "owner": 0,
+          "purchasedCycle": 2,
+          "destination": "drawTop",
+          "firstDrawCycle": 3,
+          "firstPlayCycle": 3,
+          "reshuffles": 0,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "0:acquired-8",
+          "definitionId": "card-aro3pgdc",
+          "name": "Crypto-Echo",
+          "owner": 0,
+          "purchasedCycle": 2,
+          "destination": "drawTop",
+          "firstDrawCycle": 3,
+          "firstPlayCycle": 3,
+          "reshuffles": 0,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": 1,
+          "drawToPlayCycles": 0,
+          "neverDrawn": false,
+          "neverPlayed": false
+        },
+        {
+          "instanceId": "0:acquired-9",
+          "definitionId": "card-jr76r2hk",
+          "name": "Spit Jackal",
+          "owner": 0,
+          "purchasedCycle": 3,
+          "destination": "drawTop",
+          "firstDrawCycle": 4,
+          "firstPlayCycle": null,
+          "reshuffles": 0,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": null,
+          "drawToPlayCycles": null,
+          "neverDrawn": false,
+          "neverPlayed": true
+        }
+      ],
+      "triggers": {
+        "thorn-shadow:duration:start": {
+          "opportunities": 2,
+          "fired": 2,
+          "missed": 0
+        }
+      },
+      "serverEffects": {
+        "drain": {
+          "requested": [
+            210,
+            150
+          ],
+          "applied": [
+            210,
+            150
+          ],
+          "lost": [
+            0,
+            0
+          ]
+        },
+        "restore": {
+          "requested": [
+            35,
+            35
+          ],
+          "applied": [
+            35,
+            35
+          ],
+          "lost": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "decisions": [
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Rezz Razor",
+        "definitionId": "rezz-razor",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 3.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 0,
+        "card": "Rezz Razor",
+        "definitionId": "rezz-razor",
+        "node": 4,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Night Scythe",
+        "definitionId": "night-scythe",
+        "node": 4,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "human-undo",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "scope": "last"
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "legalNodes": [
+          3,
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Night Scythe",
+        "definitionId": "night-scythe",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 1,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 14,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 11,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 24,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 51,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 7,
+        "phase": "economy",
+        "bought": "Thorn Shadow",
+        "cost": 4,
+        "plan": [
+          "Thorn Shadow",
+          "Crypto-Binary"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Binary",
+            "cost": 3,
+            "score": 12.71
+          },
+          {
+            "name": "Thorn Shadow",
+            "cost": 4,
+            "score": 11.48
+          },
+          {
+            "name": "The Inbetweener",
+            "cost": 4,
+            "score": 5.15
+          }
+        ],
+        "offered": [
+          {
+            "id": "thorn-shadow",
+            "score": 11.48
+          },
+          {
+            "id": "the-inbetweener",
+            "score": 5.15
+          },
+          {
+            "id": "byte-heist",
+            "score": 12.71
+          },
+          {
+            "id": "jinx-001",
+            "score": null
+          },
+          {
+            "id": "nyx-luna",
+            "score": null
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "score": null
+          },
+          {
+            "id": "card-099bvoal",
+            "score": null
+          },
+          {
+            "id": "vault-encryption",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 3,
+        "phase": "economy",
+        "bought": "Crypto-Binary",
+        "cost": 3,
+        "plan": [
+          "Crypto-Binary"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Binary",
+            "cost": 3,
+            "score": 12.42
+          }
+        ],
+        "offered": [
+          {
+            "id": "byte-heist",
+            "score": 12.42
+          },
+          {
+            "id": "nyx-luna",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 1,
+        "owner": 1,
+        "walletLeft": 0,
+        "phase": "economy"
+      },
+      {
+        "kind": "human-draft",
+        "cycle": 1,
+        "owner": 0,
+        "wallet": 7,
+        "bought": "Ghetto Blaster",
+        "definitionId": "jinx-001",
+        "cost": 5,
+        "offers": [
+          {
+            "id": "thorn-shadow",
+            "name": "Thorn Shadow",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "the-inbetweener",
+            "name": "The Inbetweener",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "byte-heist",
+            "name": "Crypto-Binary",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "jinx-001",
+            "name": "Ghetto Blaster",
+            "cost": 5,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "nyx-luna",
+            "name": "Nyx Luna",
+            "cost": 2,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "name": "Pihkal hound",
+            "cost": 5,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-099bvoal",
+            "name": "i0N",
+            "cost": 6,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          }
+        ],
+        "affordable": [
+          {
+            "id": "thorn-shadow",
+            "name": "Thorn Shadow",
+            "cost": 4
+          },
+          {
+            "id": "the-inbetweener",
+            "name": "The Inbetweener",
+            "cost": 4
+          },
+          {
+            "id": "byte-heist",
+            "name": "Crypto-Binary",
+            "cost": 3
+          },
+          {
+            "id": "jinx-001",
+            "name": "Ghetto Blaster",
+            "cost": 5
+          },
+          {
+            "id": "nyx-luna",
+            "name": "Nyx Luna",
+            "cost": 2
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "name": "Pihkal hound",
+            "cost": 5
+          },
+          {
+            "id": "card-099bvoal",
+            "name": "i0N",
+            "cost": 6
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "cost": 4
+          }
+        ]
+      },
+      {
+        "kind": "human-draft",
+        "cycle": 1,
+        "owner": 0,
+        "wallet": 2,
+        "bought": "Nyx Luna",
+        "definitionId": "nyx-luna",
+        "cost": 2,
+        "offers": [
+          {
+            "id": "thorn-shadow",
+            "name": "Thorn Shadow",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "the-inbetweener",
+            "name": "The Inbetweener",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "byte-heist",
+            "name": "Crypto-Binary",
+            "cost": 3,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "jinx-001",
+            "name": "Ghetto Blaster",
+            "cost": 5,
+            "stock": 1,
+            "affordable": false
+          },
+          {
+            "id": "nyx-luna",
+            "name": "Nyx Luna",
+            "cost": 2,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "name": "Pihkal hound",
+            "cost": 5,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-099bvoal",
+            "name": "i0N",
+            "cost": 6,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          }
+        ],
+        "affordable": [
+          {
+            "id": "nyx-luna",
+            "name": "Nyx Luna",
+            "cost": 2
+          }
+        ]
+      },
+      {
+        "kind": "human-draft-end",
+        "cycle": 1,
+        "owner": 0,
+        "walletLeft": 0,
+        "reason": "pass",
+        "offers": [
+          {
+            "id": "thorn-shadow",
+            "name": "Thorn Shadow",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "the-inbetweener",
+            "name": "The Inbetweener",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "byte-heist",
+            "name": "Crypto-Binary",
+            "cost": 3,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "jinx-001",
+            "name": "Ghetto Blaster",
+            "cost": 5,
+            "stock": 1,
+            "affordable": false
+          },
+          {
+            "id": "nyx-luna",
+            "name": "Nyx Luna",
+            "cost": 2,
+            "stock": 1,
+            "affordable": false
+          },
+          {
+            "id": "card-bdk9d9h3",
+            "name": "Pihkal hound",
+            "cost": 5,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-099bvoal",
+            "name": "i0N",
+            "cost": 6,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "vault-encryption",
+            "name": "Vault Encryption",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          }
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 0,
+        "card": "Ghetto Blaster",
+        "definitionId": "jinx-001",
+        "node": 0,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 0,
+        "card": "Basic Encryption",
+        "definitionId": "basic-encryption",
+        "node": 0,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 2,
+        "owner": 1,
+        "card": "Rezz Razor",
+        "definitionId": "rezz-razor",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 3.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 0,
+        "card": "Rezz Razor",
+        "definitionId": "rezz-razor",
+        "node": 3,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 0,
+        "card": "Nyx Luna",
+        "definitionId": "nyx-luna",
+        "node": 2,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 0,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 0,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "legalNodes": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Basic Encryption",
+        "definitionId": "basic-encryption",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 10.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Binary",
+        "definitionId": "byte-heist",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 1.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Thorn Shadow",
+        "definitionId": "thorn-shadow",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 2,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft",
+        "cycle": 2,
+        "owner": 1,
+        "wallet": 9,
+        "phase": "economy",
+        "bought": "Crypto-Echo",
+        "cost": 3,
+        "plan": [
+          "Crypto-Echo",
+          "Crypto-Echo"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Echo",
+            "cost": 3,
+            "score": 9.86
+          },
+          {
+            "name": "Dotkrawler",
+            "cost": 4,
+            "score": 7.29
+          },
+          {
+            "name": "Access Binding",
+            "cost": 3,
+            "score": -1.03
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-qzq05qzx",
+            "score": -1.03
+          },
+          {
+            "id": "dotkrawler",
+            "score": 7.29
+          },
+          {
+            "id": "card-aro3pgdc",
+            "score": 9.86
+          },
+          {
+            "id": "card-y7nje0x2",
+            "score": null
+          },
+          {
+            "id": "card-b4fjznmc",
+            "score": null
+          },
+          {
+            "id": "node-feratu",
+            "score": null
+          },
+          {
+            "id": "card-20fn3o2h",
+            "score": null
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft",
+        "cycle": 2,
+        "owner": 1,
+        "wallet": 6,
+        "phase": "economy",
+        "bought": "Crypto-Echo",
+        "cost": 3,
+        "plan": [
+          "Crypto-Echo"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Echo",
+            "cost": 3,
+            "score": 9.57
+          },
+          {
+            "name": "Dotkrawler",
+            "cost": 4,
+            "score": 6.99
+          },
+          {
+            "name": "Access Binding",
+            "cost": 3,
+            "score": -1.33
+          }
+        ],
+        "offered": [
+          {
+            "id": "card-qzq05qzx",
+            "score": -1.33
+          },
+          {
+            "id": "dotkrawler",
+            "score": 6.99
+          },
+          {
+            "id": "card-aro3pgdc",
+            "score": 9.57
+          },
+          {
+            "id": "card-y7nje0x2",
+            "score": null
+          },
+          {
+            "id": "card-b4fjznmc",
+            "score": null
+          },
+          {
+            "id": "card-20fn3o2h",
+            "score": null
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 2,
+        "owner": 1,
+        "walletLeft": 3,
+        "phase": "economy"
+      },
+      {
+        "kind": "human-draft",
+        "cycle": 2,
+        "owner": 0,
+        "wallet": 8,
+        "bought": "Dama de Fuego",
+        "definitionId": "card-20fn3o2h",
+        "cost": 4,
+        "offers": [
+          {
+            "id": "card-qzq05qzx",
+            "name": "Access Binding",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "dotkrawler",
+            "name": "Dotkrawler",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-y7nje0x2",
+            "name": "Banishing-3R14N",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "cost": 6,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "node-feratu",
+            "name": "Node Feratu",
+            "cost": 7,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          }
+        ],
+        "affordable": [
+          {
+            "id": "card-qzq05qzx",
+            "name": "Access Binding",
+            "cost": 3
+          },
+          {
+            "id": "dotkrawler",
+            "name": "Dotkrawler",
+            "cost": 4
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "cost": 3
+          },
+          {
+            "id": "card-y7nje0x2",
+            "name": "Banishing-3R14N",
+            "cost": 3
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "cost": 6
+          },
+          {
+            "id": "node-feratu",
+            "name": "Node Feratu",
+            "cost": 7
+          },
+          {
+            "id": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "cost": 4
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "cost": 4
+          }
+        ]
+      },
+      {
+        "kind": "human-draft",
+        "cycle": 2,
+        "owner": 0,
+        "wallet": 4,
+        "bought": "Crypto-Echo",
+        "definitionId": "card-aro3pgdc",
+        "cost": 3,
+        "offers": [
+          {
+            "id": "card-qzq05qzx",
+            "name": "Access Binding",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "dotkrawler",
+            "name": "Dotkrawler",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-y7nje0x2",
+            "name": "Banishing-3R14N",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "cost": 6,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "node-feratu",
+            "name": "Node Feratu",
+            "cost": 7,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "cost": 4,
+            "stock": 1,
+            "affordable": true
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          }
+        ],
+        "affordable": [
+          {
+            "id": "card-qzq05qzx",
+            "name": "Access Binding",
+            "cost": 3
+          },
+          {
+            "id": "dotkrawler",
+            "name": "Dotkrawler",
+            "cost": 4
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "cost": 3
+          },
+          {
+            "id": "card-y7nje0x2",
+            "name": "Banishing-3R14N",
+            "cost": 3
+          },
+          {
+            "id": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "cost": 4
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "cost": 4
+          }
+        ]
+      },
+      {
+        "kind": "human-draft-end",
+        "cycle": 2,
+        "owner": 0,
+        "walletLeft": 1,
+        "reason": "pass",
+        "offers": [
+          {
+            "id": "card-qzq05qzx",
+            "name": "Access Binding",
+            "cost": 3,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "dotkrawler",
+            "name": "Dotkrawler",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-aro3pgdc",
+            "name": "Crypto-Echo",
+            "cost": 3,
+            "stock": 1,
+            "affordable": false
+          },
+          {
+            "id": "card-y7nje0x2",
+            "name": "Banishing-3R14N",
+            "cost": 3,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "cost": 6,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "node-feratu",
+            "name": "Node Feratu",
+            "cost": 7,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-20fn3o2h",
+            "name": "Dama de Fuego",
+            "cost": 4,
+            "stock": 1,
+            "affordable": false
+          },
+          {
+            "id": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          }
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 0,
+        "card": "Dama de Fuego",
+        "definitionId": "card-20fn3o2h",
+        "node": 2,
+        "legalNodes": [
+          0,
+          4,
+          2
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 0,
+        "card": "Crypto-Echo",
+        "definitionId": "card-aro3pgdc",
+        "node": 0,
+        "legalNodes": [
+          0,
+          4,
+          2
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crypto-Echo",
+        "definitionId": "card-aro3pgdc",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 13,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 1,
+        "owner": 1,
+        "card": "Crypto-Echo",
+        "definitionId": "card-aro3pgdc",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 13,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "card": "Night Scythe",
+        "definitionId": "night-scythe",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 1,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "choice",
+        "cycle": 3,
+        "turn": 2,
+        "owner": 1,
+        "source": "Night Scythe",
+        "prompt": "Night Scythe: select up to 1 card to trash.",
+        "picked": [],
+        "method": "strategy"
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 0,
+        "card": "Night Scythe",
+        "definitionId": "night-scythe",
+        "node": 3,
+        "legalNodes": [
+          0,
+          4,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "legalNodes": [
+          0,
+          4,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "legalNodes": [
+          0,
+          4,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 2,
+        "legalNodes": [
+          0,
+          4,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "legalNodes": [
+          0,
+          4,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 0,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "legalNodes": [
+          0,
+          4,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 3,
+        "turn": 3,
+        "owner": 1,
+        "card": "Crypto-Shyte",
+        "definitionId": "crypto-shyte",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 3,
+        "owner": 1,
+        "walletLeft": 8,
+        "phase": "economy"
+      },
+      {
+        "kind": "human-draft",
+        "cycle": 3,
+        "owner": 0,
+        "wallet": 8,
+        "bought": "Spit Jackal",
+        "definitionId": "card-jr76r2hk",
+        "cost": 8,
+        "offers": [
+          {
+            "id": "card-b6g3cr8i",
+            "name": "Recycle Bot",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "holly-hedge",
+            "name": "Holly Hedge",
+            "cost": 8,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-vwe403ql",
+            "name": "Tulpa-Polymer",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "cost": 7,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-jr76r2hk",
+            "name": "Spit Jackal",
+            "cost": 8,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-55s9aexv",
+            "name": "Sun Scythe",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-soulvmyc",
+            "name": "R.0.1. Matrix",
+            "cost": 7,
+            "stock": 2,
+            "affordable": true
+          }
+        ],
+        "affordable": [
+          {
+            "id": "card-b6g3cr8i",
+            "name": "Recycle Bot",
+            "cost": 3
+          },
+          {
+            "id": "holly-hedge",
+            "name": "Holly Hedge",
+            "cost": 8
+          },
+          {
+            "id": "card-vwe403ql",
+            "name": "Tulpa-Polymer",
+            "cost": 4
+          },
+          {
+            "id": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "cost": 7
+          },
+          {
+            "id": "card-jr76r2hk",
+            "name": "Spit Jackal",
+            "cost": 8
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "cost": 4
+          },
+          {
+            "id": "card-55s9aexv",
+            "name": "Sun Scythe",
+            "cost": 4
+          },
+          {
+            "id": "card-soulvmyc",
+            "name": "R.0.1. Matrix",
+            "cost": 7
+          }
+        ]
+      },
+      {
+        "kind": "human-draft-end",
+        "cycle": 3,
+        "owner": 0,
+        "walletLeft": 0,
+        "reason": "pass",
+        "offers": [
+          {
+            "id": "card-b6g3cr8i",
+            "name": "Recycle Bot",
+            "cost": 3,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "holly-hedge",
+            "name": "Holly Hedge",
+            "cost": 8,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-vwe403ql",
+            "name": "Tulpa-Polymer",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-vvtftu3v",
+            "name": "Marlie Murder",
+            "cost": 7,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-jr76r2hk",
+            "name": "Spit Jackal",
+            "cost": 8,
+            "stock": 1,
+            "affordable": false
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-55s9aexv",
+            "name": "Sun Scythe",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-soulvmyc",
+            "name": "R.0.1. Matrix",
+            "cost": 7,
+            "stock": 2,
+            "affordable": false
+          }
+        ]
+      }
+    ]
+  }
+}

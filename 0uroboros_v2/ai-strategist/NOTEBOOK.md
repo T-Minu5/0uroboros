@@ -10,7 +10,7 @@ Style envelope (every profile is clamped into it): economyUntilCycle 4-4, chaosF
 
 ## Current agent: v1.57 (model-assisted)
 
-Record against the human (complete games only): 4 wins, 20 losses, 0 ties over 24 games. Ignored 28 sessions that were not complete games.
+Record against the human (complete games only): 4 wins, 21 losses, 0 ties over 25 games. Ignored 28 sessions that were not complete games.
 
 League snapshots (newest first): strat-g@v1.57, strat-g@v1.56, strat-g@v1.55, strat-g@v1.54, strat-g@v1.53
 
@@ -18,7 +18,7 @@ League snapshots (newest first): strat-g@v1.57, strat-g@v1.56, strat-g@v1.55, st
 
 _Documentary only: the numeric profile below governs what is actually played. The plan must not invent settings the profile does not have._
 
-In Cycles 1-4, I focused on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Crypto-Shyte. The goal was to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I balanced aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I aimed to ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasized a handCryptoTarget of 11.82 and a minimum buy score of 1. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
+In Cycles 1-4, I will maximize Wallet income by drafting high-value Crypto-generating cards and Characters while trashing weak cards like Crypto-Shyte. From Cycle 5, I will balance aggression, engine development, and Server Restore while adapting to Locations for effective VP collection. In Cycles 9-12, my strategy will focus on aggressive attacks on opponent Servers, prioritizing high-value VP cards and leveraging Server destruction for additional VP. My profile emphasizes a handCryptoTarget of 11.5 and a minimum buy score of 1.9, with adjusted weights for draw and power. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
 
 ### Profile in play (current best — executable)
 
@@ -132,16 +132,13 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - none yet
 
 ### Under test
-- **new-card-synergy** (untested · v1.57): New cards like Dumpster Fire and Trashware enhance early game strategies by promoting deck thinning and resource recovery.
+- none
 
 ### Refuted
 - none yet
 
 ## Card and Location notes
 
-- **Alchemic-Mega**: economy; est. hand value 14.1 early / 1.1 late at cost 0. Untested.
-- **Glitch-B**: -1 VP finisher; est. hand value -1.1 early / -1.1 late at cost 0. Untested.
-- **Glitch-C**: -1 VP finisher; est. hand value -1.1 early / -1.1 late at cost 0. Untested.
 - **Glitch-D**: -1 VP finisher; est. hand value -1.1 early / -1.1 late at cost 0. Untested.
 - **Glitch-E**: -1 VP finisher; est. hand value -1.1 early / -1.1 late at cost 0. Untested.
 - **Mary Malice**: endgame Drain finisher; est. hand value 4 early / 7.5 late at cost 0. Untested.
@@ -179,6 +176,9 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - **Shyte-Scraper**: utility; est. hand value 3.7 early / 1.1 late at cost 0. Untested.
 - **Night Terror**: endgame Drain finisher; est. hand value 8.6 early / 19.1 late at cost 0. Untested.
 - **Paralysis Demon**: endgame Drain finisher, Ongoing host; est. hand value 8.1 early / 20.9 late at cost 0. Untested.
+- **SUN•SP0T**: 1 VP finisher, If/Then/Else package; est. hand value 6.4 early / 6.4 late at cost 0. Untested.
+- **Solar • Flare**: 1 VP finisher, lane-winning Power, If/Then/Else package; est. hand value 4.5 early / 4.5 late at cost 0. Untested.
+- **Queen Quasar**: 4 VP finisher, economy; est. hand value 11.3 early / 6.1 late at cost 11. Untested.
 
 ## Card results (complete games where a side bought it)
 
@@ -186,11 +186,11 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - Zenith Wetware: 2/2 wins (me 0/0, human 2/2)
 - Zenith Worx: 2/2 wins (me 0/0, human 2/2)
 - Invocation of the Sword: 3/3 wins (me 1/1, human 2/2)
-- 501.AR: 3/3 wins (me 0/0, human 3/3)
+- 501.AR: 4/4 wins (me 0/0, human 4/4)
 - The Qubit Kid: 2/2 wins (me 0/0, human 2/2)
 - Jump ship: 2/2 wins (me 0/0, human 2/2)
 - The Trash Man: 2/2 wins (me 0/0, human 2/2)
-- Slash-ØN1: 4/4 wins (me 0/0, human 4/4)
+- Slash-ØN1: 5/5 wins (me 0/0, human 5/5)
 - Astra Wraith: 5/5 wins (me 0/0, human 5/5)
 - Dolly DoS: 6/6 wins (me 0/0, human 6/6)
 - Koppy-Kat: 4/4 wins (me 0/0, human 4/4)
@@ -200,7 +200,7 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 
 ## Locations (from my side, complete games)
 
-- No Man's Land: seen 538, I won 156, human won 283
+- No Man's Land: seen 593, I won 171, human won 313
 - Quantum commons: seen 33, I won 12, human won 17
 - The Hangout: seen 31, I won 11, human won 15
 - FX Bumper: seen 30, I won 10, human won 16
@@ -218,50 +218,50 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 
 ## Recent notes
 
-- v1.57 · 2026-12-02 21:08 · The human won at Cycle 9 with both Servers destroyed, indicating my defense was insufficient.
-- v1.57 · 2026-12-02 21:08 · Focus on aggressive VP collection and disruption to catch up with human opponents.
-- v1.57 · 2026-12-02 21:08 · I consistently lost Locations; I need to improve my board Power.
-- v1.57 · 2026-12-02 21:08 · My Servers fell below critical levels; defense (Restore) is crucial now.
-- v1.57 · 2026-12-02 21:08 · The human's Draft wallet consistently outpaced mine; I need to enhance my economy.
-- v1.57 · 2026-12-02 21:07 · Signals worth an experiment: my Servers fell below 40%; the human won on VP bought before my VP window.
-- v1.57 · 2026-12-02 21:07 · Debrief: The human won at Cycle 9 (Both Servers destroyed. T-Minu5 wins, 61 to 9 VP.). VP human 61 / me 9. Servers human 2260 / me 0. Human bought: Dash-Dot x2, Access Binding, Temporal Rift, Yaz, Ms. Mosquito, Crypto-Wraith, Astra Wraith, Veil of Cthulhu, Slash-Dot, Pihkal hound, Esoteric Encryption. I bought: Summon the Acolytes x2, Crypto-Alchemist, Crypto-Heist, Root Rune, Kim Dracula, Opulent Void, Slash-Dot, Crypto-Caché, Iterative Incubus.
-- v1.57 · 2026-12-02 04:12 · I need to ramp up my aggression; a Drain push could destroy vulnerable human Servers.
-- v1.57 · 2026-12-02 04:12 · The human's Draft wallet consistently outpaces mine; enhancing my economy is essential.
-- v1.57 · 2026-12-02 04:12 · Warning: my Servers are at critical levels; defense (Restore) is crucial now.
-- v1.57 · 2026-12-02 04:12 · Focus on improving board Power to contest more Locations effectively.
-- v1.57 · 2026-12-02 04:12 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-19-0.
-- v1.57 · 2026-12-02 04:11 · A Drain push could capitalize on the human's vulnerable Servers.
-- v1.57 · 2026-12-02 04:11 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v1.57 · 2026-12-02 04:11 · Warning: my Servers are at critical levels; defense (Restore) is crucial now.
-- v1.57 · 2026-12-02 04:11 · Focus on improving board Power to contest more Locations effectively.
-- v1.57 · 2026-12-02 04:11 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-19-0.
-- v1.57 · 2026-12-02 03:10 · Opportunity: Human Servers are vulnerable; a focused Drain push could yield significant VP.
-- v1.57 · 2026-12-02 03:10 · Warning: My Servers are critically low; defense and Restore strategies are crucial now.
-- v1.57 · 2026-12-02 03:10 · Observation: The human consistently outpaces my Draft wallet; I need to enhance my economy.
-- v1.57 · 2026-12-02 03:10 · v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-19-0.
-- v1.57 · 2026-12-02 02:59 · I need to improve my board Power to contest Locations more effectively.
-- v1.57 · 2026-12-02 02:59 · New cards like Dumpster Fire and Trashware may enhance my early game strategy.
-- v1.57 · 2026-12-02 02:59 · Opportunity: human Servers are vulnerable; a Drain push could destroy them for VP.
-- v1.57 · 2026-12-02 02:59 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v1.57 · 2026-12-02 02:59 · v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-19-0.
-- v1.57 · 2026-12-02 02:58 · A Drain push could capitalize on the human's vulnerable Servers.
-- v1.57 · 2026-12-02 02:58 · Enhancing my economy is essential to keep pace with the human's Draft wallet.
-- v1.57 · 2026-12-02 02:58 · Warning: my Servers are at critical levels; defense (Restore) is crucial now.
-- v1.57 · 2026-12-02 02:58 · Focus on improving board Power to contest more Locations effectively.
-- v1.57 · 2026-12-02 02:58 · v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-19-0.
-- v1.57 · 2026-12-02 02:56 · Focus on aggressive VP collection and disruption to catch up with human opponents.
-- v1.57 · 2026-12-02 02:56 · I consistently lose Locations; I need to improve my board Power.
-- v1.57 · 2026-12-02 02:56 · Warning: my Servers are at critical levels; defense (Restore) is crucial now.
-- v1.57 · 2026-12-02 02:56 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v1.57 · 2026-12-02 02:56 · New cards like Dumpster Fire and Trashware enhance early game strategies.
-- v1.57 · 2026-12-02 02:55 · v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-19-0.
-- v1.57 · 2026-12-02 01:40 · I need to ramp up my aggression; a Drain push could destroy vulnerable human Servers.
-- v1.57 · 2026-12-02 01:40 · The human's Draft wallet consistently outpaces mine; enhancing my economy is essential.
-- v1.57 · 2026-12-02 01:40 · Warning: my Servers are at critical levels; defense (Restore) is crucial now.
+- v1.57 · 2026-12-03 21:01 · My Servers are critically low; defense and Restore strategies are crucial now.
+- v1.57 · 2026-12-03 21:01 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
+- v1.57 · 2026-12-03 21:01 · I need to improve my board Power to contest Locations more effectively.
+- v1.57 · 2026-12-03 21:01 · New cards like Dumpster Fire and Trashware may enhance my early game strategy.
+- v1.57 · 2026-12-03 21:01 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0.
+- v1.57 · 2026-12-03 21:00 · New cards like Dumpster Fire and Trashware may enhance my early game strategy.
+- v1.57 · 2026-12-03 21:00 · A focused Drain push could capitalize on the human's vulnerable Servers.
+- v1.57 · 2026-12-03 21:00 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
+- v1.57 · 2026-12-03 21:00 · Warning: My Servers are critically low; defense (Restore) is crucial now.
+- v1.57 · 2026-12-03 21:00 · Focus on aggressive VP collection and disruption to catch up with human opponents.
+- v1.57 · 2026-12-03 21:00 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0.
+- v1.57 · 2026-12-03 21:00 · New cards like Dumpster Fire and Trashware may enhance my early game strategy.
+- v1.57 · 2026-12-03 21:00 · Focus on aggressive VP collection and disruption to catch up with human opponents.
+- v1.57 · 2026-12-03 21:00 · Warning: My Servers are critically low; defense (Restore) is crucial now.
+- v1.57 · 2026-12-03 21:00 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
+- v1.57 · 2026-12-03 21:00 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0.
+- v1.57 · 2026-12-03 20:48 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
+- v1.57 · 2026-12-03 20:48 · Improve board Power to contest critical Locations more effectively.
+- v1.57 · 2026-12-03 20:48 · Focus on aggressive VP collection and disruption to catch up with human opponents.
+- v1.57 · 2026-12-03 20:48 · v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-21-0.
+- v1.57 · 2026-12-03 20:32 · I need to improve my board Power to contest Locations more effectively.
+- v1.57 · 2026-12-03 20:32 · Warning: My Servers are critically low; defense (Restore) is crucial now.
+- v1.57 · 2026-12-03 20:32 · The human's early investment in high-value Crypto cards (e.g., Mega Cache) significantly boosted their economy.
+- v1.57 · 2026-12-03 20:32 · New cards like Dumpster Fire and Trashware may enhance my early game strategy by promoting deck thinning.
+- v1.57 · 2026-12-03 20:32 · A focused Drain push could capitalize on the human's vulnerable Servers.
+- v1.57 · 2026-12-03 20:32 · v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-21-0.
+- v1.57 · 2026-12-03 20:32 · My Servers are critically low; defense and Restore strategies are crucial now.
+- v1.57 · 2026-12-03 20:32 · A focused Drain push could capitalize on the human's vulnerable Servers.
+- v1.57 · 2026-12-03 20:32 · The human's economy is significantly stronger due to early investments in high-value Crypto cards.
+- v1.57 · 2026-12-03 20:32 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0.
+- v1.57 · 2026-12-03 18:35 · My Servers are critically low; defense and Restore strategies are crucial now.
+- v1.57 · 2026-12-03 18:35 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
+- v1.57 · 2026-12-03 18:35 · I need to improve my board Power to contest Locations more effectively.
+- v1.57 · 2026-12-03 18:35 · New cards like Dumpster Fire and Trashware may enhance my early game strategy.
+- v1.57 · 2026-12-03 18:35 · A focused Drain push could capitalize on the human's vulnerable Servers.
+- v1.57 · 2026-12-03 18:35 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-21-0.
+- v1.57 · 2026-12-03 18:34 · A focused Drain push could capitalize on the human's vulnerable Servers.
+- v1.57 · 2026-12-03 18:34 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
+- v1.57 · 2026-12-03 18:34 · Warning: My Servers are critically low; defense (Restore) is crucial now.
+- v1.57 · 2026-12-03 18:34 · Focus on aggressive VP collection and disruption to catch up with human opponents.
 
 ## Version history
 
-- v1.57 (llm) since 2026-12-02 01:40 · 0/1 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte…
+- v1.57 (llm) since 2026-12-02 01:40 · 0/2 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte…
 - v1.56 (llm) since 2026-12-01 04:49 · 0/1 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto while trashing weak cards like Basic Encryption and Crypto-Shyte to imp…
 - v1.55 (llm) since 2026-12-01 04:19 · 0/0 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto while trashing weak cards like Basic Encryption and Crypto-Shyte to imp…
 - v1.54 (llm) since 2026-11-30 19:50 · 0/0 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto while trashing weak cards like Basic Encryption and Crypto-Shyte to imp…
