@@ -29,6 +29,7 @@ export function replayGame(replay: ReplayRecord, content: CompiledContent, strat
     middleNodesOnly: replay.settings.middleNodesOnly,
     tenCardDraft: replay.settings.tenCardDraft,
     draftSeconds: replay.settings.draftSeconds > 0 ? replay.settings.draftSeconds : null,
+    choiceSeconds: replay.settings.choiceSeconds,
     mostCircuitsBonusVP: 0,
     nodeWinVP: replay.settings.nodeWinVP,
     nodePowerVPTiers: replay.settings.nodePowerVPTiers ?? [],

@@ -6,6 +6,7 @@ import { DEFAULT_STRATEGY, sanitizeProfile, versionLabel, type StrategyProfile }
 import { opponentBaseline } from '@0uroboros/engine/ai/opponents';
 import type { ContentDocument } from '@0uroboros/engine/authoring/contentModel';
 import type { MatchReport } from '@0uroboros/engine/runtime';
+import { DEFAULT_LAST_CYCLE } from '@0uroboros/engine/game';
 import { createStrategist, type StratGGameRecord } from '../aiStrategist';
 import { isLocalRequest } from '../contentApi';
 import { sanitizeSelfPlayRules, selfPlayRulesHash } from '@0uroboros/engine/ai/selfPlay';
@@ -49,7 +50,7 @@ export type AgentSystemOptions = {
 
 const completeEnding = (report: MatchReport) => {
   const reason = report.endedReason ?? '';
-  return reason.startsWith(`Cycle ${report.lastCycle ?? 16} final Draft complete.`) || reason.startsWith('Both Servers destroyed');
+  return reason.startsWith(`Cycle ${report.lastCycle ?? DEFAULT_LAST_CYCLE} final Draft complete.`) || reason.startsWith('Both Servers destroyed');
 };
 
 export function createAgentSystem(options: AgentSystemOptions) {

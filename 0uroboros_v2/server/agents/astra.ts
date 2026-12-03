@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
+import { DEFAULT_LAST_CYCLE } from '@0uroboros/engine/game';
 import { createGuardedWriter } from './ecoJournal';
 
 export const ASTRA_SNAPSHOT_SCHEMA = 1;
@@ -282,7 +283,7 @@ export function summarizeHumanGames(records: Awaited<ReturnType<typeof readHuman
       ? (report.finalScore as { totalVP?: number }[]).map(item => item.totalVP ?? 0) : [0, 0];
     const reportedWinner = report.winner === 0 || report.winner === 1 ? report.winner : null;
     const winner = reportedWinner ?? (score[0] === score[1] ? null : score[0] > score[1] ? 0 : 1);
-    const lastCycle = typeof report.lastCycle === 'number' ? report.lastCycle : 16;
+    const lastCycle = typeof report.lastCycle === 'number' ? report.lastCycle : DEFAULT_LAST_CYCLE;
     const cycles = typeof report.cycle === 'number' ? report.cycle : Array.isArray(report.cycles) ? report.cycles.length : 0;
     const telemetry = report.telemetry && typeof report.telemetry === 'object' ? report.telemetry as Record<string, unknown> : {};
     const source = Array.isArray(report.destructions) ? report.destructions : telemetry.destructions;

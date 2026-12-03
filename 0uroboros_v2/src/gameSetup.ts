@@ -1,4 +1,4 @@
-import { defaultNodeWinVP, defaultServerVP, serverMaximums, type Servers } from '@0uroboros/engine/game';
+import { DEFAULT_LAST_CYCLE, defaultNodeWinVP, defaultServerVP, serverMaximums, type Servers } from '@0uroboros/engine/game';
 import {
   DEFAULT_END_GAME_AWARDS,
   END_GAME_AWARD_LABELS,
@@ -137,7 +137,7 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
       primary: clampInt(value.serverPower?.primary, 1, SERVER_POWER_MAX, serverMaximums.primary),
       backup: clampInt(value.serverPower?.backup, 1, SERVER_POWER_MAX, serverMaximums.backup),
     },
-    lastCycle: clampInt(value.lastCycle, 1, LAST_CYCLE_MAX, 16),
+    lastCycle: clampInt(value.lastCycle, 1, LAST_CYCLE_MAX, DEFAULT_LAST_CYCLE),
     turnSeconds: typeof value.turnSeconds === 'number' && TURN_TIMER_CHOICES.includes(value.turnSeconds) ? value.turnSeconds : null,
     draftSeconds: typeof value.draftSeconds === 'number' && DRAFT_TIMER_CHOICES.includes(value.draftSeconds)
       ? value.draftSeconds

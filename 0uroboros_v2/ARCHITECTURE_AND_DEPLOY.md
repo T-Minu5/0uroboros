@@ -242,6 +242,30 @@ Not a database: Obsidian (your notes), MongoDB (installed by Hostinger's MERN te
 Old and new versions stay compatible: the server keeps the current and previous content pack, so players on an older
 client keep playing through an update.
 
+### Keeping content, rules and tests in sync
+
+Card content is the designer's; tests never decide what a card does. These rules keep it that way:
+
+- **The Content Studio is the only writer of card content.** Every Studio save writes `content/authored-content.json`
+  and regenerates `content/content-lock.json` (a per-field fingerprint of every card, Location, Circuit reward, Mod,
+  Runtime Hack and the active starting deck). Art and story text are not locked.
+- **Any other change to content fails the lock.** `npm run content:check` (also the first gate of
+  `npm run release:build`, and `tests/content-lock.test.ts`) lists each changed card and field. If the change is
+  intended, run `npm run content:approve`; never edit tests or the lock by hand to make it pass.
+- **Engine rule tests use fixture cards** (`fixtureCard` in `tests/fixtures/liveContent.ts`), not live cards, so a
+  Studio edit cannot break or silently re-tune a rule test.
+- **Card-specific tests live in `tests/content/`** and read the live pack through `liveCard` / `liveContent`. They
+  check what the card currently says; when a card is re-designed in the Studio, these are the only tests that should
+  need updating.
+- **No copied numbers.** Server Power, Server VP and the final Cycle come from the engine (`serverMaximums`,
+  `defaultServerVP`, `DEFAULT_LAST_CYCLE`) or from the Epoch rules in `content/client-rules.json`; the UI scales every
+  Server bar to the game's `view.serverPower`. Tests derive expected values from those constants.
+- **AI outcome tests sum over several seeds** instead of pinning one seed's result, so a content change that shifts
+  one game's market does not flip them.
+- **Every session builder forwards the same rules.** The local game (`src/App.tsx`), online rooms
+  (`packages/server/src/room.ts`), replays (`replay.ts`) and self-play (`selfPlay.ts`) pass Server Power, Server VP,
+  last Cycle, Draft policy and timers the same way; the release smoke checks a non-default Server Power reaches the view.
+
 ### Launch commands (on your Mac)
 
 Run these from the `0uroboros_v2` folder. In zsh, don't put `# comments` after a command on the same line: zsh hands

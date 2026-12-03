@@ -3,6 +3,7 @@
  * Pure functions over match reports: no I/O, no game code, no randomness.
  */
 import type { DecisionRecord, MatchReport, PurchaseRecord } from '@0uroboros/engine/runtime';
+import { DEFAULT_LAST_CYCLE, serverMaximums } from '@0uroboros/engine/game';
 
 type Pair = [number, number];
 type Seat = 0 | 1;
@@ -227,7 +228,7 @@ export type GameMetrics = {
 export function endedBy(report: MatchReport): EndedBy {
   const reason = report.endedReason ?? '';
   if (/Servers destroyed/i.test(reason)) return 'destruction';
-  if (reason.startsWith(`Cycle ${report.lastCycle ?? 16} final Draft complete.`) || /^Cycle \d+ final Draft complete\./.test(reason)) return 'cycleLimit';
+  if (reason.startsWith(`Cycle ${report.lastCycle ?? DEFAULT_LAST_CYCLE} final Draft complete.`) || /^Cycle \d+ final Draft complete\./.test(reason)) return 'cycleLimit';
   return 'other';
 }
 
@@ -858,10 +859,9 @@ export function isGameEnder(definitionId: string, name = ''): boolean {
 
 export type StallDiagnosis = 'drain-short' | 'repair-and-vp' | 'missing-enders' | 'mixed' | 'unclear';
 /**
- * Both Servers' full integrity (Primary 1500 + Backup 1000). Matches `serverMaximums` in the engine.
- * This is a code constant, not a League / Configure knob; Server VP is separate.
+ * Both Servers' full integrity at the engine default; an Epoch's rules.serverPower overrides it per league.
  */
-export const SERVER_INTEGRITY = 2500;
+export const SERVER_INTEGRITY = serverMaximums.primary + serverMaximums.backup;
 /** Alias kept for callers that only need a fallback when facts are unavailable. */
 export const FALLBACK_SERVER_INTEGRITY = SERVER_INTEGRITY;
 

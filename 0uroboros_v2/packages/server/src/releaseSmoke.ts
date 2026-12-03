@@ -1,18 +1,39 @@
 import type { CompiledContent } from "@0uroboros/engine/authoring/contentModel";
-import { starterCards, type Card } from "@0uroboros/engine/game";
+import { serverMaximums, starterCards, type Card, type Servers } from "@0uroboros/engine/game";
 import { createSession, seededRandom, type RuntimeSession } from "@0uroboros/engine/runtime";
 
 const ENTROPIC = "card-ofxi9tfh";
-const ALPHA = "card-uaj2a23p";
-const BRAVO = "card-wwvja4dh";
 
 /**
  * Deterministic semantic smoke run inside the exact bundled server artifact.
- * It guards the production regression where Entropic entered Alpha but failed to advance to Bravo at cleanup.
+ * It guards the production regression where Entropic entered its first form but failed to advance at cleanup, and
+ * the one where an Epoch's Server Power never reached the view (Servers drawn against the engine default).
+ * Forms are read from the published card, so a Studio edit to Entropic's forms does not block a release.
  */
-export function runReleaseSmoke(content: CompiledContent): { entropicAfterFirstCycle: string } {
+export function runReleaseSmoke(content: CompiledContent): { entropicAfterFirstCycle: string; serverPower: Servers } {
+  return { entropicAfterFirstCycle: entropicSmoke(content), serverPower: serverPowerSmoke(content) };
+}
+
+function serverPowerSmoke(content: CompiledContent): Servers {
+  const serverPower = { primary: serverMaximums.primary + 137, backup: serverMaximums.backup + 211 };
+  const view = createSession({
+    content, carryover: true, priorityPreference: "higher", strategicMarket: true, evaluationContent: true,
+    random: seededRandom(17), aiSeats: [1], serverPower,
+  }).view();
+  const servers = view.players.map(player => player.servers);
+  if (view.serverPower?.primary !== serverPower.primary || view.serverPower?.backup !== serverPower.backup
+    || servers.some(entry => entry.primary !== serverPower.primary || entry.backup !== serverPower.backup)) {
+    throw new Error(`Release smoke: configured Server Power ${serverPower.primary}/${serverPower.backup} did not reach the view (got ${JSON.stringify({ serverPower: view.serverPower, servers })}).`);
+  }
+  return view.serverPower;
+}
+
+function entropicSmoke(content: CompiledContent): string {
   const definition = content.cards.find(card => (card.definitionId ?? card.id) === ENTROPIC);
   if (!definition) throw new Error("Release smoke: Entropic Infantry is missing from the published pack.");
+  const morph = (definition.onReveal ?? []).find(step => "action" in step && step.action === "morph" && (step.formIds?.length ?? 0) >= 2);
+  if (!morph || !("formIds" in morph) || !morph.formIds) throw new Error("Release smoke: Entropic Infantry no longer morphs through two or more forms.");
+  const [ALPHA, BRAVO] = morph.formIds;
   const game = createSession({
     content,
     carryover: true,
@@ -37,15 +58,15 @@ export function runReleaseSmoke(content: CompiledContent): { entropicAfterFirstC
   game.endTurn();
   finish(game);
   const live = game.state.nodes[0].cards[0][0]?.card;
-  if ((live?.definitionId ?? live?.id) !== ALPHA) throw new Error("Release smoke: Entropic did not become Alpha on reveal.");
+  if ((live?.definitionId ?? live?.id) !== ALPHA) throw new Error("Release smoke: Entropic did not enter its first form (${ALPHA}) on reveal.");
   game.endTurn(); finish(game);
   game.endTurn(); finish(game);
   const after = findPhysical(game, physical.id);
   const afterDefinition = after?.definitionId ?? after?.id;
   if (afterDefinition !== BRAVO) {
-    throw new Error(`Release smoke: Entropic did not advance after its first Cycle (expected Bravo, received ${afterDefinition ?? "missing"}).`);
+    throw new Error(`Release smoke: Entropic did not advance after its first Cycle (expected ${BRAVO}, received ${afterDefinition ?? "missing"}).`);
   }
-  return { entropicAfterFirstCycle: afterDefinition };
+  return afterDefinition;
 }
 
 function finish(game: RuntimeSession) {

@@ -6,7 +6,7 @@ import { migrateCard } from '@0uroboros/engine/effects/migrate';
 import type { SelfPlayResult } from '@0uroboros/engine/ai/selfPlay';
 import { cardEffectsFact } from '@0uroboros/engine/ai/systemFacts';
 import { DRAFT_COPIES_PER_PLAYER, DRAFT_OFFER_COUNT, DRAFT_PHASE_SUMMARY, DRAFT_SOLAR_MONK_COUNT } from '@0uroboros/engine/evaluationMarket';
-import { defaultServerVP, serverMaximums, type Card, type Servers } from '@0uroboros/engine/game';
+import { DEFAULT_LAST_CYCLE, defaultServerVP, serverMaximums, type Card, type Servers } from '@0uroboros/engine/game';
 import type { MatchReport } from '@0uroboros/engine/runtime';
 import { isLocalRequest } from './contentApi';
 import { DECKBUILDING_BASICS, DECKBUILDING_PROFILE_NOTE, EARLY_ECONOMY_PLAYBOOK, EFFECTS_SYNERGY_PRACTICE, RUNTIME_PLAY_PLAYBOOK } from './agents/deckbuilding';
@@ -188,7 +188,7 @@ const FIELD_GAMES_PER_ARM = 8;
 /** Only scheduled final-Draft and Server-destruction endings are complete games. */
 const completeGame = (report: MatchReport) => {
   const reason = report.endedReason ?? '';
-  return reason.startsWith(`Cycle ${report.lastCycle ?? 16} final Draft complete.`) || reason.startsWith('Both Servers destroyed');
+  return reason.startsWith(`Cycle ${report.lastCycle ?? DEFAULT_LAST_CYCLE} final Draft complete.`) || reason.startsWith('Both Servers destroyed');
 };
 
 const BASELINE_PLAYBOOK = [
@@ -417,8 +417,9 @@ function cycleNote(report: MatchReport, catalog: Catalog, previous: number): str
   const humanChaos = report.purchases.filter(item => item.owner === 0 && item.category === 'Chaos').length;
   if (latest.cycle <= 6 && humanChaos >= 2) notes.push(`Observation: the human already owns ${humanChaos} Chaos cards by Cycle ${latest.cycle} - an early-aggression line. Watch my Servers.`);
   if (latest.wallet[0] >= latest.wallet[1] + 4) notes.push(`Observation: the human's Draft wallet (${latest.wallet[0]}) outpaces mine (${latest.wallet[1]}). Their economy is ahead.`);
-  if (latest.servers[1] < 1500) notes.push(`Warning: my Servers are at ${latest.servers[1]}. Defense (Restore) matters now.`);
-  if (latest.servers[0] < 1300) notes.push(`Opportunity: human Servers at ${latest.servers[0]}. A Drain push could destroy them for VP.`);
+  const power = report.serverPower ?? serverMaximums, integrity = power.primary + power.backup;
+  if (latest.servers[1] < integrity * 0.6) notes.push(`Warning: my Servers are at ${latest.servers[1]}. Defense (Restore) matters now.`);
+  if (latest.servers[0] < integrity * 0.52) notes.push(`Opportunity: human Servers at ${latest.servers[0]}. A Drain push could destroy them for VP.`);
   const lostAll = latest.locations.filter(location => location.winner === 0).map(location => location.name);
   if (lostAll.length >= 4) notes.push(`I lost most Locations this Cycle (${lostAll.join(', ')}); my board Power is too low.`);
   return notes;

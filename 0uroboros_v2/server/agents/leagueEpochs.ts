@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { diffSelfPlayRules, sanitizeSelfPlayRules, selfPlayRulesHash, type RuleChange, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
 import type { MatchReport } from '@0uroboros/engine/runtime';
+import { DEFAULT_LAST_CYCLE } from '@0uroboros/engine/game';
 import {
   BLOWOUT_MARGIN, CLOSE_MARGIN, diagnoseCycle16Stall, gameMetrics, isGameEnder, SERVER_INTEGRITY, stallRates, TARGET_BOTH_DESTROYED_RATE, TARGET_CYCLE16_MAX_RATE,
   TARGET_DESTRUCTION_END_RATE_MAX, TARGET_DESTRUCTION_END_RATE_MIN, type StallBucket, type StallDiagnosis, type StallRates, type TopDrainer,
@@ -313,7 +314,7 @@ export type StallSummary = {
  * Compact Cycle-16 stall summary from an epoch tally (for Eco epoch reports). Older tallies lack the per-Cycle sums: a
  * Cycle-16 game always lasts 16 Cycles, and destruction games get the remaining Cycles when every game ended one of the two ways.
  */
-export function stallFromTally(tally: EpochTally, integrity = SERVER_INTEGRITY, lastCycle = 16): {
+export function stallFromTally(tally: EpochTally, integrity = SERVER_INTEGRITY, lastCycle = DEFAULT_LAST_CYCLE): {
   cycle16: StallSummary; destruction: StallSummary; integrity: number; diagnosis: StallDiagnosis; note: string;
 } {
   const legacyDestructionCycles = tally.destructionEnds + tally.cycle16Ends === tally.games ? tally.cycles - lastCycle * tally.cycle16Ends : null;

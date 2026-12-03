@@ -4,7 +4,7 @@
  */
 import { compileContent, type CompiledContent, type ContentDocument } from "../authoring/contentModel";
 import { DEFAULT_DRAFT_POLICY_ID, isDraftPolicyId, type DraftPolicyId } from "../evaluationMarket";
-import { defaultNodeWinVP, defaultServerVP, serverMaximums, type Servers } from "../game";
+import { DEFAULT_LAST_CYCLE, defaultNodeWinVP, defaultServerVP, serverMaximums, type Servers } from "../game";
 import { createSession, DEFAULT_END_GAME_AWARDS, seededRandom, type EndGameAwardId, type EndGameAwards, type MatchReport, type RuntimeSession } from "../runtime";
 import type { SkillPolicy, StrategyProfile } from "./strategy";
 
@@ -94,7 +94,7 @@ function retiredEndGameAwards(raw: unknown): EndGameAwards {
 
 /** Circuit and Trailing rewards default off, matching the Configure defaults. */
 export const DEFAULT_SELF_PLAY_RULES: SelfPlayRules = {
-  serverVP: { ...defaultServerVP }, serverPower: { ...serverMaximums }, lastCycle: 16,
+  serverVP: { ...defaultServerVP }, serverPower: { ...serverMaximums }, lastCycle: DEFAULT_LAST_CYCLE,
   noLocations: false, middleNodesOnly: false, noCircuitRewards: true, noTrailingRewards: true,
   mostCircuitsBonusVP: 0, nodeWinVP: defaultNodeWinVP, nodePowerVPTiers: [], nodeWinMarginVP: null,
   endGameAwards: retiredEndGameAwards(DEFAULT_END_GAME_AWARDS),
@@ -114,7 +114,7 @@ export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
       primary: clampRuleInt(power.primary, 1, SERVER_POWER_MAX, serverMaximums.primary),
       backup: clampRuleInt(power.backup, 1, SERVER_POWER_MAX, serverMaximums.backup),
     },
-    lastCycle: clampRuleInt(value.lastCycle, 1, LAST_CYCLE_MAX, 16),
+    lastCycle: clampRuleInt(value.lastCycle, 1, LAST_CYCLE_MAX, DEFAULT_LAST_CYCLE),
     noLocations: flag("noLocations"), middleNodesOnly: flag("middleNodesOnly"),
     // Trailing rewards are a subset of Circuit rewards, so they cannot be on while Circuits are off.
     noCircuitRewards, noTrailingRewards: noCircuitRewards || flag("noTrailingRewards"),
@@ -137,7 +137,7 @@ const HASH_OPTIONAL: Record<string, number | boolean | string> = {
   draftPolicy: false,
   "serverPower.primary": serverMaximums.primary,
   "serverPower.backup": serverMaximums.backup,
-  lastCycle: 16,
+  lastCycle: DEFAULT_LAST_CYCLE,
 };
 
 /** Session always plays with end-game awards off and Most Circuits bonus 0. */
@@ -241,7 +241,7 @@ export function playSelfPlayGame(options: { content: CompiledContent; seed: numb
     runToEnd(session);
     const report = session.matchReport();
     const reason = session.state.endedReason ?? "";
-    const valid = report.phase === "gameover" && completeEnding(reason, report.lastCycle ?? rules?.lastCycle ?? 16);
+    const valid = report.phase === "gameover" && completeEnding(reason, report.lastCycle ?? rules?.lastCycle ?? DEFAULT_LAST_CYCLE);
     return { seed: options.seed, valid, ...(valid ? {} : { invalidReason: report.phase !== "gameover" ? `stopped in ${report.phase} at Cycle ${report.cycle}` : `ended by: ${reason}` }), report, durationMs: Date.now() - started };
   } catch (error) {
     return { seed: options.seed, valid: false, invalidReason: `crashed: ${error instanceof Error ? error.message : String(error)}`, report: safeReport(session), durationMs: Date.now() - started };
