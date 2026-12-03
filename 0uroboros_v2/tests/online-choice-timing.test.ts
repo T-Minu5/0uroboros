@@ -63,10 +63,26 @@ describe("online choice timing", () => {
     });
     receive(client, { type: "timers", timers: timers(101_000, 151_000) });
 
-    const urgent = client.takeUrgentChoice();
+    const urgent = client.takeUrgentChoice(() => 40_000, 96_000);
     expect(urgent?.choice?.id).toBe(42);
     expect(urgent?.choice?.endsAt).toBe(146_000);
     expect(client.pendingCount).toBe(0);
+  });
+
+  it("keeps queued presentations that fit in the choice clock", () => {
+    const client = new OnlineClient("ws://example.invalid");
+    receive(client, { type: "snapshot", view: baseView(), log: [], cycles: [], timers: timers(100_000, null) });
+    for (const id of [1, 2, 3]) {
+      receive(client, { type: "event", event: { id, kind: "reveal", text: `Reveal ${id}` } as RuntimeEvent, view: baseView(), timers: timers(100_000, null) });
+    }
+    receive(client, { type: "event", event: { id: 4, kind: "choice", text: "Choose now" } as RuntimeEvent, view: choiceView(baseView(), 43, 0), timers: timers(100_000, null) });
+    receive(client, { type: "timers", timers: timers(100_000, 150_000) });
+
+    expect(client.takeUrgentChoice(() => 5_000, 100_000)).toBeNull();
+    expect(client.pendingCount).toBe(4);
+    // 30s of clock left for presentation: one 12s reveal goes, two still play before the choice.
+    expect(client.takeUrgentChoice(() => 12_000, 100_000)).toBeNull();
+    expect(client.pendingCount).toBe(3);
   });
 });
 

@@ -336,12 +336,12 @@ export function App(){
   next.subscribe(change=>{
    if(change.kind==='pending'){kick();return;}
    if(change.kind==='timers'){
-    const urgent=next.takeUrgentChoice();
+    const urgent=next.takeUrgentChoice(event=>quiet(event)?0:eventTime(event,fastRef.current));
     if(urgent){
      timers.current.forEach(clearTimeout);timers.current=[];
      resolvingRef.current=false;isDragging.current=false;setBusy(false);setActive(null);setView(urgent);
      setDealing(false);setArrivals([]);setCashFlight(null);setBankArrivals([]);setBoardScan(false);setRuntimeHack(null);
-    }else if(next.view())setView(next.view());
+    }else if(next.view()&&!resolvingRef.current)setView(next.view());
     return;
    }
    if(change.kind==='gameOver'){const {result,seat,mode}=next.lobby;if(result&&seat!==null)awardAchievements(platform(),result,seat,mode);return;}

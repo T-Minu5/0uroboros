@@ -3071,7 +3071,8 @@ export class RuntimeSession {
       this.refreshScores();
       return this.event("trash", `${placement.card.name}: ${removed.name} enters ${trash ? "shared Trash" : "Discard"}.`, { owner, cardId: placement.card.id, source: "card", sourceName: placement.card.name, targetOwner: victim, target: trash ? "trash" : "discard", amount: 1 });
     };
-    const max = Math.min(maximum, eligible.length), min = Math.min(minimum, max);
+    // Optional with no follow-up: `min` bounds a selection the player may still decline outright.
+    const max = Math.min(maximum, eligible.length), min = step.optional && !step.then?.length ? 0 : Math.min(minimum, max);
     if (step.pick?.mode === "random") {
       const pool = [...eligible];
       const ids = Array.from({ length: max }, () => pool.splice(Math.floor(this.config.random() * pool.length), 1)[0].id);

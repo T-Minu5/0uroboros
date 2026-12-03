@@ -34,6 +34,8 @@ export type LobbyState = {
 type QueueItem = Presented;
 type Pending = { resolve: (event: RuntimeEvent | null) => void; reject: (error: Error) => void };
 
+/** The share of a mandatory choice's clock kept for deciding; queued presentations may spend the rest. */
+const CHOICE_DECISION_MS = 20_000;
 const SEAT_KEY = 'ouroboros.onlineSeat';
 export type SavedSeat = { url: string; code: string; seatToken: string; seat: 0 | 1; name: string };
 export const savedSeat = (): SavedSeat | null => { try { return JSON.parse(sessionStorage.getItem(SEAT_KEY) ?? 'null'); } catch { return null; } };
@@ -276,13 +278,27 @@ export class OnlineClient implements GameClient {
   cycleHistory() { return this.cycles; }
   matchReport() { return null; }
   timers() { return this.serverTimers; }
-  /** Skips queued cosmetic presentations once the server arms a mandatory choice owned by this client. */
-  takeUrgentChoice(): SessionView | null {
+  /**
+   * Once the server arms a mandatory choice owned by this client, skips only as many of the queued presentations
+   * ahead of it (oldest first) as needed to leave `CHOICE_DECISION_MS` of the choice clock for deciding. Returns the
+   * choice's view when everything ahead of it was skipped; null while presentations remain to play.
+   */
+  takeUrgentChoice(presentMs: (event: RuntimeEvent) => number, now = Date.now()): SessionView | null {
     let target = -1;
     for (let index = this.queue.length - 1; index >= 0; index--) {
       if (this.queue[index].view.choice?.owner === 0) { target = index; break; }
     }
     if (target < 0) return this.current?.choice?.owner === 0 ? this.current : null;
+    const endsAt = this.serverTimers?.choiceEndsAt ?? null;
+    const budget = endsAt === null ? 0 : endsAt - now - CHOICE_DECISION_MS;
+    let ahead = 0;
+    for (let index = 0; index < target; index++) ahead += presentMs(this.queue[index].event);
+    let drop = 0;
+    while (drop < target && ahead > budget) ahead -= presentMs(this.queue[drop++].event);
+    if (drop < target) {
+      if (drop) { this.current = this.queue[drop - 1].view; this.queue.splice(0, drop); }
+      return null;
+    }
     const entry = this.queue[target];
     this.queue.splice(0, target + 1);
     this.current = entry.view;

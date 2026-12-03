@@ -40,7 +40,8 @@ export function warmCardVideos(card: VideoCard) {
  if (typeof window === 'undefined' || typeof fetch !== 'function') return;
  for (const clips of [effectClips, inspectClips]) for (const key of keys(card)) {
   const url = clips.get(key);
-  if (!url || held.has(url)) continue;
+  // A held clip's entry already points at its blob; a new object URL would change `src` and restart any player.
+  if (!url || held.has(url) || url.startsWith('blob:')) continue;
   held.add(url);
   void fetch(url).then(response => response.ok ? response.blob() : Promise.reject())
    .then(blob => { if (clips.get(key) === url) clips.set(key, URL.createObjectURL(blob)); })
