@@ -10,7 +10,7 @@ Style envelope (every profile is clamped into it): economyUntilCycle 4-4, chaosF
 
 ## Current agent: v1.57 (model-assisted)
 
-Record against the human (complete games only): 4 wins, 19 losses, 0 ties over 23 games. Ignored 28 sessions that were not complete games.
+Record against the human (complete games only): 4 wins, 20 losses, 0 ties over 24 games. Ignored 28 sessions that were not complete games.
 
 League snapshots (newest first): strat-g@v1.57, strat-g@v1.56, strat-g@v1.55, strat-g@v1.54, strat-g@v1.53
 
@@ -18,7 +18,7 @@ League snapshots (newest first): strat-g@v1.57, strat-g@v1.56, strat-g@v1.55, st
 
 _Documentary only: the numeric profile below governs what is actually played. The plan must not invent settings the profile does not have._
 
-In Cycles 1-4, I will focus on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte. The goal is to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I will balance aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I will ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasizes a handCryptoTarget of 11.82 and a minimum buy score of 1 (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
+In Cycles 1-4, I focused on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Crypto-Shyte. The goal was to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I balanced aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I aimed to ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasized a handCryptoTarget of 11.82 and a minimum buy score of 1. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
 
 ### Profile in play (current best — executable)
 
@@ -191,7 +191,7 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - Jump ship: 2/2 wins (me 0/0, human 2/2)
 - The Trash Man: 2/2 wins (me 0/0, human 2/2)
 - Slash-ØN1: 4/4 wins (me 0/0, human 4/4)
-- Astra Wraith: 4/4 wins (me 0/0, human 4/4)
+- Astra Wraith: 5/5 wins (me 0/0, human 5/5)
 - Dolly DoS: 6/6 wins (me 0/0, human 6/6)
 - Koppy-Kat: 4/4 wins (me 0/0, human 4/4)
 - Sun Scythe: 2/2 wins (me 0/0, human 2/2)
@@ -200,7 +200,7 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 
 ## Locations (from my side, complete games)
 
-- No Man's Land: seen 498, I won 148, human won 261
+- No Man's Land: seen 538, I won 156, human won 283
 - Quantum commons: seen 33, I won 12, human won 17
 - The Hangout: seen 31, I won 11, human won 15
 - FX Bumper: seen 30, I won 10, human won 16
@@ -218,6 +218,13 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 
 ## Recent notes
 
+- v1.57 · 2026-12-02 21:08 · The human won at Cycle 9 with both Servers destroyed, indicating my defense was insufficient.
+- v1.57 · 2026-12-02 21:08 · Focus on aggressive VP collection and disruption to catch up with human opponents.
+- v1.57 · 2026-12-02 21:08 · I consistently lost Locations; I need to improve my board Power.
+- v1.57 · 2026-12-02 21:08 · My Servers fell below critical levels; defense (Restore) is crucial now.
+- v1.57 · 2026-12-02 21:08 · The human's Draft wallet consistently outpaced mine; I need to enhance my economy.
+- v1.57 · 2026-12-02 21:07 · Signals worth an experiment: my Servers fell below 40%; the human won on VP bought before my VP window.
+- v1.57 · 2026-12-02 21:07 · Debrief: The human won at Cycle 9 (Both Servers destroyed. T-Minu5 wins, 61 to 9 VP.). VP human 61 / me 9. Servers human 2260 / me 0. Human bought: Dash-Dot x2, Access Binding, Temporal Rift, Yaz, Ms. Mosquito, Crypto-Wraith, Astra Wraith, Veil of Cthulhu, Slash-Dot, Pihkal hound, Esoteric Encryption. I bought: Summon the Acolytes x2, Crypto-Alchemist, Crypto-Heist, Root Rune, Kim Dracula, Opulent Void, Slash-Dot, Crypto-Caché, Iterative Incubus.
 - v1.57 · 2026-12-02 04:12 · I need to ramp up my aggression; a Drain push could destroy vulnerable human Servers.
 - v1.57 · 2026-12-02 04:12 · The human's Draft wallet consistently outpaces mine; enhancing my economy is essential.
 - v1.57 · 2026-12-02 04:12 · Warning: my Servers are at critical levels; defense (Restore) is crucial now.
@@ -251,17 +258,10 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - v1.57 · 2026-12-02 01:40 · I need to ramp up my aggression; a Drain push could destroy vulnerable human Servers.
 - v1.57 · 2026-12-02 01:40 · The human's Draft wallet consistently outpaces mine; enhancing my economy is essential.
 - v1.57 · 2026-12-02 01:40 · Warning: my Servers are at critical levels; defense (Restore) is crucial now.
-- v1.57 · 2026-12-02 01:40 · Focus on improving board Power to contest more Locations effectively.
-- v1.57 · 2026-12-02 01:40 · v1.57 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-19-0.
-- v1.57 · 2026-12-02 01:40 · Now v1.57: the designer changed the baseline or style this profile is built on.
-- v1.56 · 2026-12-02 01:40 · The designer updated my baseline and playbook. New baseline plan: Build for a 12-Cycle game. Shared early economy through Cycle 4; balanced midgame in Cycles 5-8; from Cycle 9 convert into VP, Server pressure and lane-winning Power. Read the full effects bus: Power boosts, auras and multipliers that flip Nodes are as important as direct attacks. Most VP wins; Server destruction can end early. It now includes 11 designer hand-offs (mentor tips or coaching). Adopted changes stay layered on top, clamped to my style.
-- v1.56 · 2026-12-02 01:40 · Opportunity: human Servers are vulnerable; a Drain push could destroy them for VP.
-- v1.56 · 2026-12-02 01:40 · The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v1.56 · 2026-12-02 01:40 · I need to improve my board Power to contest Locations more effectively.
 
 ## Version history
 
-- v1.57 (llm) since 2026-12-02 01:40 · 0/0 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte…
+- v1.57 (llm) since 2026-12-02 01:40 · 0/1 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte…
 - v1.56 (llm) since 2026-12-01 04:49 · 0/1 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto while trashing weak cards like Basic Encryption and Crypto-Shyte to imp…
 - v1.55 (llm) since 2026-12-01 04:19 · 0/0 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto while trashing weak cards like Basic Encryption and Crypto-Shyte to imp…
 - v1.54 (llm) since 2026-11-30 19:50 · 0/0 wins · In Cycles 1-4, I will maximize Wallet income by drafting Characters that generate Crypto while trashing weak cards like Basic Encryption and Crypto-Shyte to imp…

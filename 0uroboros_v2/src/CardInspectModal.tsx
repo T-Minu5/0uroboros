@@ -69,14 +69,14 @@ export function CardInspectModal({
                     <CardFace
                       card={member}
                       context={context}
-                      video={memberIndex === index && clip ? { src: clip, loop: true, sound: videoSound } : undefined}
+                      video={memberIndex === index && clip ? { src: clip, loop: true, loopDelayMs: 2000, sound: videoSound } : undefined}
                     />
                   </div>
                 );
               })}
             </div>
           ) : (
-            <CardFace card={shown} context={context} video={clip ? { src: clip, loop: true, sound: videoSound } : undefined} />
+            <CardFace card={shown} context={context} video={clip ? { src: clip, loop: true, loopDelayMs: 2000, sound: videoSound } : undefined} />
           )}
           {clip && (
             <button className="inspect-sound" aria-pressed={videoSound} onClick={() => onVideoSound(on => !on)}>

@@ -483,6 +483,33 @@ describe('merge + absorbPower', () => {
     expect(survivor.card.effect).toMatch(/Drain/);
   });
 
+  it('SUN•SP0T absorbs Solar • Flare Power regardless of which card was played first', () => {
+    const cards = compileContent((authored as unknown as { document: ContentDocument }).document).cards;
+    const printedSun = cards.find(card => card.name === 'SUN•SP0T')!;
+    const printedFlare = cards.find(card => card.name === 'Solar • Flare')!;
+
+    for (const first of ['sun', 'flare'] as const) {
+      const game = session();
+      const sun = { ...structuredClone(printedSun), id: `sun-${first}` };
+      const flare = { ...structuredClone(printedFlare), id: `flare-${first}` };
+      const alreadyHere = first === 'sun' ? sun : flare;
+      const arriving = first === 'sun' ? flare : sun;
+      game.state.nodes[0].cards[0].push({ card: alreadyHere, owner: 0, node: 0, order: 1, revealed: true });
+      game.state.players[0].hand = [arriving];
+
+      game.deploy(arriving.id, 0, 0);
+      game.endTurn(0);
+      try { game.endTurn(1); } catch { /* */ }
+      finish(game);
+
+      const lane = game.state.nodes[0].cards[0];
+      expect(lane.some(entry => entry.card.id === flare.id)).toBe(false);
+      const survivor = lane.find(entry => entry.card.id === sun.id);
+      expect(survivor).toBeTruthy();
+      expect(survivor!.card.powerDelta ?? 0).toBeGreaterThanOrEqual(printedFlare.power ?? 0);
+    }
+  });
+
   it('describes a merge that absorbs Power and Drain', () => {
     expect(describeStep({
       action: 'merge', absorbPower: true, absorbDrain: true,

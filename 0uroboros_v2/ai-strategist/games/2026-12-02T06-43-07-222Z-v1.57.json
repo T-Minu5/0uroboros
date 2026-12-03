@@ -1,0 +1,3973 @@
+{
+  "gameId": "game-mx5rcghd",
+  "version": 57,
+  "startedAt": "2026-12-02T06:43:07.222Z",
+  "finished": false,
+  "notes": [
+    "Cycle 1: VP 17-19 (human-me), Servers 2500/2500, Locations won 1-3, Draft wallets 6/6. Human bought 501.AR; I bought Crypto-Wraith, Crypto-Wraith."
+  ],
+  "report": {
+    "strategyVersion": 57,
+    "strategyExperiment": null,
+    "cycle": 2,
+    "phase": "runtime",
+    "draftPolicy": "classic-v1",
+    "winner": null,
+    "endedReason": null,
+    "serverPower": {
+      "primary": 1500,
+      "backup": 1000
+    },
+    "lastCycle": 14,
+    "finalVP": [
+      18,
+      19
+    ],
+    "servers": [
+      2500,
+      2500
+    ],
+    "finalScore": [
+      {
+        "total": 18,
+        "vpCards": [
+          {
+            "id": "0:card-guf9sth0-1",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-5",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:card-0nmbx3bt-1",
+            "definitionId": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 4,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/depth/0a28c609ffe1c0eab0c3-v2.color.webp",
+            "effect": "When this is destroyed, +1 Power to all your revealed cards.",
+            "onReveal": [],
+            "deathrattle": {
+              "cause": "destroy",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "all"
+                  }
+                }
+              ]
+            },
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:card-x22vgok9-1",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ],
+            "powerDelta": 2
+          },
+          {
+            "id": "0:acquired-11",
+            "definitionId": "card-93h8cciw",
+            "name": "501.AR",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 3,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/501-ar-2.png",
+            "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "durationPeriod": "runtime",
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-6",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-8",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-7",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:card-guf9sth0-2",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "0:jinx-001-1",
+            "definitionId": "jinx-001",
+            "name": "Ghetto Blaster",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "art": "/assets/card_art/uploads/ghetto-blaster.png",
+            "effect": "Destroy your next revealed card, then +2 Cards. +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "next"
+                },
+                "then": [
+                  {
+                    "action": "draw",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 3,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:card-guf9sth0-1",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:cowl-obscyra-2",
+            "definitionId": "cowl-obscyra",
+            "name": "Cowl Obscyra",
+            "type": "Character",
+            "cost": 5,
+            "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
+            "effect": "+2 Cards. +1 Crypto.",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "draw",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Action",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-5",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:card-0nmbx3bt-1",
+            "definitionId": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 4,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/depth/0a28c609ffe1c0eab0c3-v2.color.webp",
+            "effect": "When this is destroyed, +1 Power to all your revealed cards.",
+            "onReveal": [],
+            "deathrattle": {
+              "cause": "destroy",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "all"
+                  }
+                }
+              ]
+            },
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:card-x22vgok9-1",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 4,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ],
+            "powerDelta": 2,
+            "basePower": 2
+          },
+          {
+            "id": "0:cowl-obscyra-1",
+            "definitionId": "cowl-obscyra",
+            "name": "Cowl Obscyra",
+            "type": "Character",
+            "cost": 5,
+            "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
+            "effect": "+2 Cards. +1 Crypto.",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "draw",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Action",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:acquired-11",
+            "definitionId": "card-93h8cciw",
+            "name": "501.AR",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 3,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/uploads/501-ar-2.png",
+            "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
+            "onReveal": [
+              {
+                "action": "changePower",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "durationPeriod": "runtime",
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-6",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-8",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:generated-7",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "0:card-guf9sth0-2",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          }
+        ],
+        "cardVP": 16,
+        "locationVP": 1,
+        "circuitVP": 0,
+        "effectVP": 1,
+        "destructionVP": 0,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 9,
+              "vp": 0
+            },
+            {
+              "exceedsPower": 14,
+              "vp": 0
+            }
+          ]
+        }
+      },
+      {
+        "total": 19,
+        "vpCards": [
+          {
+            "id": "1:card-guf9sth0-2",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-x22vgok9-1",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-0nmbx3bt-1",
+            "definitionId": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 4,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/depth/0a28c609ffe1c0eab0c3-v2.color.webp",
+            "effect": "When this is destroyed, +1 Power to all your revealed cards.",
+            "onReveal": [],
+            "deathrattle": {
+              "cause": "destroy",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "all"
+                  }
+                }
+              ]
+            },
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-2",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-1",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-3",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-4",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-guf9sth0-1",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-q51cig53-1",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          }
+        ],
+        "ownedDeck": [
+          {
+            "id": "1:card-guf9sth0-2",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-x22vgok9-1",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:jinx-001-1",
+            "definitionId": "jinx-001",
+            "name": "Ghetto Blaster",
+            "type": "Character",
+            "cardClass": "Hacker",
+            "generated": false,
+            "cost": 5,
+            "power": 1,
+            "art": "/assets/card_art/uploads/ghetto-blaster.png",
+            "effect": "Destroy your next revealed card, then +2 Cards. +3 Crypto.",
+            "onReveal": [
+              {
+                "action": "destroyCard",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "board",
+                  "relation": "next"
+                },
+                "then": [
+                  {
+                    "action": "draw",
+                    "amount": 2,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  },
+                  {
+                    "action": "gainCrypto",
+                    "amount": 3,
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    }
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-0nmbx3bt-1",
+            "definitionId": "card-0nmbx3bt",
+            "name": "Solar Power Pack",
+            "type": "VP",
+            "cardClass": "Volume",
+            "generated": false,
+            "cost": 4,
+            "power": 1,
+            "vp": 2,
+            "art": "/assets/card_art/depth/0a28c609ffe1c0eab0c3-v2.color.webp",
+            "effect": "When this is destroyed, +1 Power to all your revealed cards.",
+            "onReveal": [],
+            "deathrattle": {
+              "cause": "destroy",
+              "effects": [
+                {
+                  "action": "changePower",
+                  "target": {
+                    "type": "card",
+                    "who": "self",
+                    "where": "board"
+                  },
+                  "amount": 1,
+                  "pick": {
+                    "mode": "all"
+                  }
+                }
+              ]
+            },
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:cowl-obscyra-1",
+            "definitionId": "cowl-obscyra",
+            "name": "Cowl Obscyra",
+            "type": "Character",
+            "cost": 5,
+            "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
+            "effect": "+2 Cards. +1 Crypto.",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "draw",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Action",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-2",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-1",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-3",
+            "definitionId": "card-x22vgok9",
+            "name": "Solar • Flare",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-q51cig53"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-q51cig53"
+                      }
+                    },
+                    "pick": {
+                      "mode": "random"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "repairServer",
+                        "target": {
+                          "type": "server",
+                          "who": "self",
+                          "server": "auto"
+                        },
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:generated-4",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:acquired-10",
+            "definitionId": "card-txgs0kml",
+            "name": "Crypto-Wraith",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 2,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/crypto-wraith.png",
+            "effect": "+1 Crypto. Bump 1 Crypto from enemy wallet (neither player receives it).",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              },
+              {
+                "action": "bump",
+                "target": {
+                  "type": "zone",
+                  "who": "opponent",
+                  "zone": "wallet"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "power": 1,
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:acquired-9",
+            "definitionId": "card-txgs0kml",
+            "name": "Crypto-Wraith",
+            "type": "Crypto",
+            "generated": false,
+            "cost": 2,
+            "cryptoValue": 0,
+            "art": "/assets/card_art/uploads/crypto-wraith.png",
+            "effect": "+1 Crypto. Bump 1 Crypto from enemy wallet (neither player receives it).",
+            "onReveal": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              },
+              {
+                "action": "bump",
+                "target": {
+                  "type": "zone",
+                  "who": "opponent",
+                  "zone": "wallet"
+                },
+                "amount": 1,
+                "pick": {
+                  "mode": "random"
+                }
+              }
+            ],
+            "power": 1,
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-guf9sth0-1",
+            "definitionId": "card-guf9sth0",
+            "name": "Queen Quasar",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": false,
+            "cost": 12,
+            "power": 2,
+            "vp": 4,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+            "onReveal": [
+              {
+                "action": "repairServer",
+                "target": {
+                  "type": "server",
+                  "who": "self",
+                  "server": "both"
+                },
+                "amount": 75
+              },
+              {
+                "action": "placeCard",
+                "placeNode": "this",
+                "placeSide": "self",
+                "cardId": "card-x22vgok9"
+              },
+              {
+                "action": "gainCard",
+                "target": {
+                  "type": "zone",
+                  "who": "self",
+                  "zone": "discard"
+                },
+                "amount": 1,
+                "cardIds": [
+                  "card-q51cig53"
+                ]
+              }
+            ],
+            "onCollapse": [
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:card-q51cig53-1",
+            "definitionId": "card-q51cig53",
+            "name": "SUN•SP0T",
+            "type": "VP",
+            "cardClass": "Solar-monk",
+            "generated": true,
+            "cost": 0,
+            "power": 2,
+            "vp": 1,
+            "art": "/assets/card_art/image_placeHolder.png",
+            "effect": "+1 Card. If: you play Solar • Flare, absorbing its Power, then +3 Crypto, +1 VP.",
+            "onReveal": [
+              {
+                "action": "draw",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "ifs": [
+              {
+                "kind": "cardPlayedHere",
+                "match": {
+                  "definitionId": "card-x22vgok9"
+                },
+                "then": [
+                  {
+                    "action": "merge",
+                    "target": {
+                      "type": "card",
+                      "who": "self",
+                      "where": "thisNode",
+                      "filter": {
+                        "definitionId": "card-x22vgok9"
+                      }
+                    },
+                    "pick": {
+                      "mode": "choose"
+                    },
+                    "absorbPower": true,
+                    "then": [
+                      {
+                        "action": "gainVP",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 1
+                      },
+                      {
+                        "action": "gainCrypto",
+                        "target": {
+                          "type": "player",
+                          "who": "self"
+                        },
+                        "amount": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftRoles": [
+              "balanced-conversion",
+              "immediate"
+            ]
+          },
+          {
+            "id": "1:cowl-obscyra-2",
+            "definitionId": "cowl-obscyra",
+            "name": "Cowl Obscyra",
+            "type": "Character",
+            "cost": 5,
+            "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
+            "effect": "+2 Cards. +1 Crypto.",
+            "power": 2,
+            "onReveal": [
+              {
+                "action": "draw",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              },
+              {
+                "action": "gainCrypto",
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "cardClass": "Action",
+            "draftRoles": [
+              "development",
+              "immediate"
+            ]
+          }
+        ],
+        "cardVP": 16,
+        "locationVP": 3,
+        "circuitVP": 0,
+        "effectVP": 0,
+        "destructionVP": 0,
+        "achievements": {
+          "margin": 0,
+          "powerTiers": [
+            {
+              "exceedsPower": 9,
+              "vp": 0
+            },
+            {
+              "exceedsPower": 14,
+              "vp": 0
+            }
+          ]
+        }
+      }
+    ],
+    "marketVp": [
+      1,
+      0
+    ],
+    "purchases": [
+      {
+        "cycle": 1,
+        "owner": 1,
+        "instanceId": "1:acquired-9",
+        "definitionId": "card-txgs0kml",
+        "name": "Crypto-Wraith",
+        "category": "Crypto",
+        "cost": 2,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 1,
+        "instanceId": "1:acquired-10",
+        "definitionId": "card-txgs0kml",
+        "name": "Crypto-Wraith",
+        "category": "Crypto",
+        "cost": 2,
+        "vp": 0
+      },
+      {
+        "cycle": 1,
+        "owner": 0,
+        "instanceId": "0:acquired-11",
+        "definitionId": "card-93h8cciw",
+        "name": "501.AR",
+        "category": "VP",
+        "cost": 3,
+        "vp": 1
+      }
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "vp": [
+          17,
+          19
+        ],
+        "servers": [
+          2500,
+          2500
+        ],
+        "wallet": [
+          6,
+          6
+        ],
+        "locationsWon": [
+          1,
+          3
+        ],
+        "locations": [
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": null
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 0
+          },
+          {
+            "id": "location-f83zsdwl",
+            "name": "No Man's Land",
+            "winner": 1
+          }
+        ],
+        "circuit": null,
+        "particleNode": 1,
+        "particleWinner": null,
+        "deckSize": [
+          11,
+          12
+        ],
+        "market": [
+          {
+            "id": "expo-net",
+            "name": "Expo-Net",
+            "category": "Base",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "ghost-key",
+            "name": "Grey Key",
+            "category": "Base",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-k78ew0ce",
+            "name": "Not a Total Loss",
+            "category": "Chaos",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-txgs0kml",
+            "name": "Crypto-Wraith",
+            "category": "Crypto",
+            "cost": 2,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "category": "Chaos",
+            "cost": 6,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "category": "Chaos",
+            "cost": 4,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "card-93h8cciw",
+            "name": "501.AR",
+            "category": "VP",
+            "cost": 3,
+            "stock": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "bios-archive",
+            "name": "BIOS Archive",
+            "category": "VP",
+            "cost": 5,
+            "stock": [
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "decks": [
+      {
+        "jinx-001": 1,
+        "card-guf9sth0": 2,
+        "cowl-obscyra": 2,
+        "card-x22vgok9": 3,
+        "card-0nmbx3bt": 1,
+        "card-93h8cciw": 1,
+        "card-q51cig53": 2
+      },
+      {
+        "card-guf9sth0": 2,
+        "card-x22vgok9": 3,
+        "jinx-001": 1,
+        "card-0nmbx3bt": 1,
+        "cowl-obscyra": 2,
+        "card-q51cig53": 3,
+        "card-txgs0kml": 2
+      }
+    ],
+    "aiSeats": [
+      1
+    ],
+    "telemetry": {
+      "schemaVersion": 2,
+      "events": 259,
+      "drainDealt": [
+        0,
+        0
+      ],
+      "restoreDone": [
+        0,
+        0
+      ],
+      "drainBySource": {
+        "card": [
+          0,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "restoreBySource": {
+        "card": [
+          0,
+          0
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "circuit": [
+          0,
+          0
+        ],
+        "runtimeHack": [
+          0,
+          0
+        ]
+      },
+      "wastedRestores": [
+        5,
+        4
+      ],
+      "restoreEvents": [
+        5,
+        4
+      ],
+      "drainEvents": [
+        0,
+        0
+      ],
+      "drawn": [
+        6,
+        7
+      ],
+      "actionsGained": [
+        0,
+        0
+      ],
+      "cryptoGained": [
+        6,
+        6
+      ],
+      "vpGained": [
+        2,
+        3
+      ],
+      "powerIncreased": [
+        0,
+        0
+      ],
+      "cardPowerDrained": [
+        0,
+        0
+      ],
+      "cardPowerRestored": [
+        0,
+        0
+      ],
+      "cardsTrashed": [
+        0,
+        0
+      ],
+      "cardsDestroyed": [
+        0,
+        0
+      ],
+      "cryptoStolenBumped": [
+        0,
+        0
+      ],
+      "enemyAccesses": [
+        0,
+        0
+      ],
+      "destructions": [],
+      "cards": {
+        "cowl-obscyra": {
+          "definitionId": "cowl-obscyra",
+          "name": "Cowl Obscyra",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Action",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            3,
+            2
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            2,
+            2
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "card-x22vgok9": {
+          "definitionId": "card-x22vgok9",
+          "name": "Solar • Flare",
+          "cost": 0,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            1,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            1,
+            2
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            1,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "card-0nmbx3bt": {
+          "definitionId": "card-0nmbx3bt",
+          "name": "Solar Power Pack",
+          "cost": 4,
+          "type": "VP",
+          "cardClass": "Volume",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "card-q51cig53": {
+          "definitionId": "card-q51cig53",
+          "name": "SUN•SP0T",
+          "cost": 0,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            1,
+            3
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "card-guf9sth0": {
+          "definitionId": "card-guf9sth0",
+          "name": "Queen Quasar",
+          "cost": 12,
+          "type": "VP",
+          "cardClass": "Solar-monk",
+          "plays": [
+            2,
+            2
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            2,
+            2
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            4,
+            4
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            2,
+            2
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            2,
+            2
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        },
+        "jinx-001": {
+          "definitionId": "jinx-001",
+          "name": "Ghetto Blaster",
+          "cost": 5,
+          "type": "Character",
+          "cardClass": "Hacker",
+          "plays": [
+            0,
+            1
+          ],
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "draw": [
+            0,
+            0
+          ],
+          "actions": [
+            0,
+            0
+          ],
+          "crypto": [
+            0,
+            0
+          ],
+          "vp": [
+            0,
+            0
+          ],
+          "power": [
+            0,
+            0
+          ],
+          "powerDrain": [
+            0,
+            0
+          ],
+          "powerRestore": [
+            0,
+            0
+          ],
+          "moved": [
+            0,
+            0
+          ],
+          "trashed": [
+            0,
+            0
+          ],
+          "destroyed": [
+            0,
+            0
+          ],
+          "generated": [
+            0,
+            0
+          ],
+          "nodeWins": [
+            0,
+            0
+          ]
+        }
+      },
+      "locations": {},
+      "circuit": {},
+      "perCycle": [
+        {
+          "cycle": 1,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 258
+        },
+        {
+          "cycle": 2,
+          "drain": [
+            0,
+            0
+          ],
+          "restore": [
+            0,
+            0
+          ],
+          "events": 1
+        }
+      ],
+      "failedOutcomes": [
+        0,
+        6
+      ],
+      "randomResults": 0,
+      "choices": [
+        0,
+        1
+      ],
+      "cardLifecycle": [
+        {
+          "instanceId": "1:acquired-9",
+          "definitionId": "card-txgs0kml",
+          "name": "Crypto-Wraith",
+          "owner": 1,
+          "purchasedCycle": 1,
+          "destination": "drawTop",
+          "firstDrawCycle": 2,
+          "firstPlayCycle": null,
+          "reshuffles": 1,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": null,
+          "drawToPlayCycles": null,
+          "neverDrawn": false,
+          "neverPlayed": true
+        },
+        {
+          "instanceId": "1:acquired-10",
+          "definitionId": "card-txgs0kml",
+          "name": "Crypto-Wraith",
+          "owner": 1,
+          "purchasedCycle": 1,
+          "destination": "drawTop",
+          "firstDrawCycle": 2,
+          "firstPlayCycle": null,
+          "reshuffles": 1,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": null,
+          "drawToPlayCycles": null,
+          "neverDrawn": false,
+          "neverPlayed": true
+        },
+        {
+          "instanceId": "0:acquired-11",
+          "definitionId": "card-93h8cciw",
+          "name": "501.AR",
+          "owner": 0,
+          "purchasedCycle": 1,
+          "destination": "drawTop",
+          "firstDrawCycle": 2,
+          "firstPlayCycle": null,
+          "reshuffles": 1,
+          "purchaseToDrawCycles": 1,
+          "purchaseToPlayCycles": null,
+          "drawToPlayCycles": null,
+          "neverDrawn": false,
+          "neverPlayed": true
+        }
+      ],
+      "triggers": {
+        "card-x22vgok9:if:cardPlayedHere:0": {
+          "opportunities": 7,
+          "fired": 1,
+          "missed": 6
+        },
+        "card-q51cig53:if:cardPlayedHere:0": {
+          "opportunities": 8,
+          "fired": 3,
+          "missed": 5
+        }
+      },
+      "serverEffects": {
+        "drain": {
+          "requested": [
+            0,
+            0
+          ],
+          "applied": [
+            0,
+            0
+          ],
+          "lost": [
+            0,
+            0
+          ]
+        },
+        "restore": {
+          "requested": [
+            400,
+            300
+          ],
+          "applied": [
+            0,
+            0
+          ],
+          "lost": [
+            400,
+            300
+          ]
+        }
+      }
+    },
+    "decisions": [
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 0,
+        "card": "Cowl Obscyra",
+        "definitionId": "cowl-obscyra",
+        "node": 2,
+        "legalNodes": [
+          4,
+          0,
+          2
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 0,
+        "card": "Cowl Obscyra",
+        "definitionId": "cowl-obscyra",
+        "node": 0,
+        "legalNodes": [
+          4,
+          0,
+          2
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 0,
+        "card": "Solar • Flare",
+        "definitionId": "card-x22vgok9",
+        "node": 4,
+        "legalNodes": [
+          4,
+          0,
+          2
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Solar • Flare",
+        "definitionId": "card-x22vgok9",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 17,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Solar Power Pack",
+        "definitionId": "card-0nmbx3bt",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 10.5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Cowl Obscyra",
+        "definitionId": "cowl-obscyra",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 5,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 1,
+        "owner": 1,
+        "card": "Cowl Obscyra",
+        "definitionId": "cowl-obscyra",
+        "node": 0,
+        "location": "No Man's Land",
+        "priority": 5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 3
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 0,
+        "card": "SUN•SP0T",
+        "definitionId": "card-q51cig53",
+        "node": 4,
+        "legalNodes": [
+          4,
+          0,
+          2,
+          3
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "SUN•SP0T",
+        "definitionId": "card-q51cig53",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 17,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 4
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Queen Quasar",
+        "definitionId": "card-guf9sth0",
+        "node": 2,
+        "location": "No Man's Land",
+        "priority": 11,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 2
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 2,
+        "owner": 1,
+        "card": "Queen Quasar",
+        "definitionId": "card-guf9sth0",
+        "node": 4,
+        "location": "No Man's Land",
+        "priority": 11,
+        "nodeScore": 57,
+        "locationStake": 0,
+        "options": 1
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Queen Quasar",
+        "definitionId": "card-guf9sth0",
+        "node": 3,
+        "legalNodes": [
+          4,
+          0,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "human-deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 0,
+        "card": "Queen Quasar",
+        "definitionId": "card-guf9sth0",
+        "node": 1,
+        "legalNodes": [
+          4,
+          0,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "SUN•SP0T",
+        "definitionId": "card-q51cig53",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 17,
+        "nodeScore": 60,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "SUN•SP0T",
+        "definitionId": "card-q51cig53",
+        "node": 1,
+        "location": "No Man's Land",
+        "priority": 17,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "deploy",
+        "cycle": 1,
+        "turn": 3,
+        "owner": 1,
+        "card": "Ghetto Blaster",
+        "definitionId": "jinx-001",
+        "node": 3,
+        "location": "No Man's Land",
+        "priority": 0.5,
+        "nodeScore": 2,
+        "locationStake": 0,
+        "options": 5
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 6,
+        "phase": "economy",
+        "bought": "Crypto-Wraith",
+        "cost": 2,
+        "plan": [
+          "Crypto-Wraith",
+          "Crypto-Wraith"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Wraith",
+            "cost": 2,
+            "score": 5.27
+          },
+          {
+            "name": "Grey Key",
+            "cost": 3,
+            "score": 1.73
+          },
+          {
+            "name": "Expo-Net",
+            "cost": 4,
+            "score": -5.67
+          }
+        ],
+        "offered": [
+          {
+            "id": "expo-net",
+            "score": -5.67
+          },
+          {
+            "id": "ghost-key",
+            "score": 1.73
+          },
+          {
+            "id": "card-k78ew0ce",
+            "score": null
+          },
+          {
+            "id": "card-txgs0kml",
+            "score": 5.27
+          },
+          {
+            "id": "card-b4fjznmc",
+            "score": null
+          },
+          {
+            "id": "card-bsg56g48",
+            "score": null
+          },
+          {
+            "id": "card-93h8cciw",
+            "score": null
+          },
+          {
+            "id": "bios-archive",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft",
+        "cycle": 1,
+        "owner": 1,
+        "wallet": 4,
+        "phase": "economy",
+        "bought": "Crypto-Wraith",
+        "cost": 2,
+        "plan": [
+          "Crypto-Wraith"
+        ],
+        "alternatives": [
+          {
+            "name": "Crypto-Wraith",
+            "cost": 2,
+            "score": 5.13
+          },
+          {
+            "name": "Grey Key",
+            "cost": 3,
+            "score": 1.99
+          },
+          {
+            "name": "Expo-Net",
+            "cost": 4,
+            "score": -5.4
+          }
+        ],
+        "offered": [
+          {
+            "id": "expo-net",
+            "score": -5.4
+          },
+          {
+            "id": "ghost-key",
+            "score": 1.99
+          },
+          {
+            "id": "card-k78ew0ce",
+            "score": null
+          },
+          {
+            "id": "card-txgs0kml",
+            "score": 5.13
+          },
+          {
+            "id": "card-bsg56g48",
+            "score": null
+          },
+          {
+            "id": "card-93h8cciw",
+            "score": null
+          }
+        ]
+      },
+      {
+        "kind": "draft-end",
+        "cycle": 1,
+        "owner": 1,
+        "walletLeft": 2,
+        "phase": "economy"
+      },
+      {
+        "kind": "human-draft",
+        "cycle": 1,
+        "owner": 0,
+        "wallet": 6,
+        "bought": "501.AR",
+        "definitionId": "card-93h8cciw",
+        "cost": 3,
+        "offers": [
+          {
+            "id": "expo-net",
+            "name": "Expo-Net",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "ghost-key",
+            "name": "Grey Key",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-k78ew0ce",
+            "name": "Not a Total Loss",
+            "cost": 2,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-txgs0kml",
+            "name": "Crypto-Wraith",
+            "cost": 2,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "cost": 6,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "cost": 4,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-93h8cciw",
+            "name": "501.AR",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "bios-archive",
+            "name": "BIOS Archive",
+            "cost": 5,
+            "stock": 2,
+            "affordable": true
+          }
+        ],
+        "affordable": [
+          {
+            "id": "expo-net",
+            "name": "Expo-Net",
+            "cost": 4
+          },
+          {
+            "id": "ghost-key",
+            "name": "Grey Key",
+            "cost": 3
+          },
+          {
+            "id": "card-k78ew0ce",
+            "name": "Not a Total Loss",
+            "cost": 2
+          },
+          {
+            "id": "card-txgs0kml",
+            "name": "Crypto-Wraith",
+            "cost": 2
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "cost": 6
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "cost": 4
+          },
+          {
+            "id": "card-93h8cciw",
+            "name": "501.AR",
+            "cost": 3
+          },
+          {
+            "id": "bios-archive",
+            "name": "BIOS Archive",
+            "cost": 5
+          }
+        ]
+      },
+      {
+        "kind": "human-draft-end",
+        "cycle": 1,
+        "owner": 0,
+        "walletLeft": 3,
+        "reason": "pass",
+        "offers": [
+          {
+            "id": "expo-net",
+            "name": "Expo-Net",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "ghost-key",
+            "name": "Grey Key",
+            "cost": 3,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-k78ew0ce",
+            "name": "Not a Total Loss",
+            "cost": 2,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-txgs0kml",
+            "name": "Crypto-Wraith",
+            "cost": 2,
+            "stock": 2,
+            "affordable": true
+          },
+          {
+            "id": "card-b4fjznmc",
+            "name": "Bloody Mary",
+            "cost": 6,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-bsg56g48",
+            "name": "Hack-ØN1",
+            "cost": 4,
+            "stock": 2,
+            "affordable": false
+          },
+          {
+            "id": "card-93h8cciw",
+            "name": "501.AR",
+            "cost": 3,
+            "stock": 1,
+            "affordable": true
+          },
+          {
+            "id": "bios-archive",
+            "name": "BIOS Archive",
+            "cost": 5,
+            "stock": 2,
+            "affordable": false
+          }
+        ]
+      }
+    ]
+  }
+}

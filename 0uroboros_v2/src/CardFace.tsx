@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { builtinMod } from '@0uroboros/engine/builtinMods';
 import { CARD_ART_PLACEHOLDER, cardArtworkPath } from '@0uroboros/engine/cardArtwork';
 import { cardPresentation, type CardWithPresentation } from './cardPresentation';
@@ -9,25 +9,50 @@ import './card-face.css';
  * A clip laid over the art window. Without `loop`, `onEnd` fires when it finishes or fails to play.
  * `playing: false` keeps the clip loaded but hidden on its first frame, so a later start has no load delay.
  */
-export type CardArtVideo = { src: string; loop?: boolean; sound?: boolean; playing?: boolean; rate?: number; onEnd?: () => void };
+export type CardArtVideo = { src: string; loop?: boolean; loopDelayMs?: number; sound?: boolean; playing?: boolean; rate?: number; onEnd?: () => void };
 export type CardFaceProps = { card: CardWithPresentation; context?: 'runtime' | 'draft' | 'preview'; compact?: boolean; remainingDuration?: number; /** In the Effect Bank: effect steps left to resolve (null = unending); replaces Power. */ bankEffects?: number | null; powerChanging?: boolean; className?: string; movableCue?: boolean; /** Stolen / foreign copy — pink mono like enemy Effect Bank. */ foreign?: boolean; video?: CardArtVideo };
 
-function ArtVideo({src,loop=false,sound=false,playing=true,rate=1,onEnd}:CardArtVideo){
+function ArtVideoInner({src,loop=false,loopDelayMs=0,sound=false,playing=true,rate=1,onEnd}:CardArtVideo){
   const ref=useRef<HTMLVideoElement>(null);
+  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const endRef=useRef(onEnd);endRef.current=onEnd;
+  const stateRef=useRef({sound,playing,rate});stateRef.current={sound,playing,rate};
+  const clearTimer=()=>{if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}};
+  const playVideo=(video:HTMLVideoElement)=>{
+    const state=stateRef.current;
+    video.muted=!state.sound;
+    video.playbackRate=state.rate;
+    void video.play().catch(()=>{video.muted=true;return video.play();}).catch(()=>endRef.current?.());
+  };
   // `muted` is set on the element directly: React does not reliably reflect it, and autoplay depends on it.
   useEffect(()=>{const video=ref.current;if(video)video.muted=!sound;},[sound]);
   useEffect(()=>{
+    clearTimer();
     const video=ref.current;if(!video)return;
     if(!playing){video.pause();if(video.currentTime)video.currentTime=0;return;}
-    video.muted=!sound;
-    video.playbackRate=rate;
     // Sound can be refused without a recent tap; the clip then plays silently rather than not at all.
-    void video.play().catch(()=>{video.muted=true;return video.play();}).catch(()=>endRef.current?.());
+    playVideo(video);
+    return clearTimer;
   },[src,playing,rate]);
-  const end=()=>{if(playing)endRef.current?.();};
-  return <video ref={ref} className="cf-art cf-art-video" data-idle={playing?undefined:''} src={src} loop={loop} playsInline preload="auto" aria-hidden="true" onEnded={end} onError={end}/>;
+  const end=()=>{
+    if(!stateRef.current.playing)return;
+    if(loop&&loopDelayMs>0){
+      clearTimer();
+      timer.current=setTimeout(()=>{
+        timer.current=null;
+        const video=ref.current;
+        if(!video||!stateRef.current.playing)return;
+        video.currentTime=0;
+        playVideo(video);
+      },loopDelayMs);
+      return;
+    }
+    endRef.current?.();
+  };
+  const error=()=>{clearTimer();if(stateRef.current.playing)endRef.current?.();};
+  return <video ref={ref} className="cf-art cf-art-video" data-idle={playing?undefined:''} src={src} loop={loop&&loopDelayMs<=0} playsInline preload="auto" aria-hidden="true" onEnded={end} onError={error}/>;
 }
+const ArtVideo=memo(ArtVideoInner,(before,after)=>before.src===after.src&&before.loop===after.loop&&before.loopDelayMs===after.loopDelayMs&&before.sound===after.sound&&before.playing===after.playing&&before.rate===after.rate&&before.onEnd===after.onEnd);
 type TitleFit = { scale: number; truncated: boolean };
 
 /** The name is set at 14px against the template and shrunk to 9px before it ellipsizes. */

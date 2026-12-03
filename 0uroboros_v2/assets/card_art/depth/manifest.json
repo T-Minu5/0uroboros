@@ -1783,6 +1783,15 @@
       "height": 300,
       "focus": 0.7132
     },
+    "/assets/card_art/uploads/queen-quasar.png": {
+      "sha": "40928afe8d9fa9b2426a11988dc62eb6b3ebf10d3137bb3b9158877c373b990c",
+      "v": 2,
+      "color": "/assets/card_art/depth/40928afe8d9fa9b2426a-v2.color.webp",
+      "depth": "/assets/card_art/depth/40928afe8d9fa9b2426a-v2.depth.webp",
+      "width": 1600,
+      "height": 1205,
+      "focus": 0.615
+    },
     "/assets/card_art/uploads/r-0-1-matrix.png": {
       "sha": "a21014674ce9018e7535612c5aaf0a6a1b65e1d05df2a81fdfd03a72188694eb",
       "v": 2,
@@ -1918,6 +1927,15 @@
       "height": 300,
       "focus": 0.3857
     },
+    "/assets/card_art/uploads/solar-flare.png": {
+      "sha": "e368077f2b1bf175b3dc87e644071d47190b8b9ffa4ab7e4013bf79893ab2eed",
+      "v": 2,
+      "color": "/assets/card_art/depth/e368077f2b1bf175b3dc-v2.color.webp",
+      "depth": "/assets/card_art/depth/e368077f2b1bf175b3dc-v2.depth.webp",
+      "width": 1600,
+      "height": 1205,
+      "focus": 0.6523
+    },
     "/assets/card_art/uploads/spit-jackal.png": {
       "sha": "07db77c215fa820d3730a261ab5af5300e4bd97aaa6f94574a28e937f118fe88",
       "v": 2,
@@ -1935,6 +1953,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.6855
+    },
+    "/assets/card_art/uploads/sun-spot.png": {
+      "sha": "cf0d7ff1ff4ef84755d6692160266b0c8d7594c8ea3f2c7bf156a4a8ccabf307",
+      "v": 2,
+      "color": "/assets/card_art/depth/cf0d7ff1ff4ef84755d6-v2.color.webp",
+      "depth": "/assets/card_art/depth/cf0d7ff1ff4ef84755d6-v2.depth.webp",
+      "width": 1600,
+      "height": 1205,
+      "focus": 0.5135
     },
     "/assets/card_art/uploads/surge-splitter.png": {
       "sha": "b849475ead862b389b3a4ad24c6caeeca54469b39316d67a076f1e2793c7b8e2",

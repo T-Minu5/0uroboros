@@ -4,7 +4,7 @@
   "mode": "llm",
   "profile": {
     "version": 57,
-    "plan": "In Cycles 1-4, I will focus on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte. The goal is to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I will balance aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I will ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasizes a handCryptoTarget of 11.82 and a minimum buy score of 1 (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+    "plan": "In Cycles 1-4, I focused on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Crypto-Shyte. The goal was to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I balanced aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I aimed to ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasized a handCryptoTarget of 11.82 and a minimum buy score of 1. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
     "economyUntilCycle": 4,
     "chaosFromCycle": 9,
     "vpFromCycle": 9,
@@ -33,7 +33,7 @@
       "card-55s9aexv": 0.21
     }
   },
-  "plan": "In Cycles 1-4, I will focus on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte. The goal is to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I will balance aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I will ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasizes a handCryptoTarget of 11.82 and a minimum buy score of 1 (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+  "plan": "In Cycles 1-4, I focused on maximizing Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Crypto-Shyte. The goal was to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I balanced aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I aimed to ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasized a handCryptoTarget of 11.82 and a minimum buy score of 1. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
   "baseline": {
     "profile": {
       "version": 0,
@@ -5806,41 +5806,6 @@
   ],
   "notes": [
     {
-      "version": 54,
-      "at": "2026-12-01T04:04:33.272Z",
-      "text": "New experiment x538-leaner: A stricter purchase bar (fewer, better cards) keeps the deck sharp. Change: min buy score 1.83→2.33, dilution 0.89→1.09. Prediction: More wins with a smaller deck than the current best."
-    },
-    {
-      "version": 55,
-      "at": "2026-12-01T04:19:05.538Z",
-      "text": "Now v1.55: adopted x538-leaner (min buy score 1.83→2.33, dilution 0.89→1.09)."
-    },
-    {
-      "version": 55,
-      "at": "2026-12-01T04:19:05.538Z",
-      "text": "Experiment x538-leaner adopted: league 16/48 for the experiment vs 10.5/48 for the current best against t-5@v1.23, strat-g@v1.51, t-5@v1.20 (margin +4.8/game) → promising. Adopted into the current best."
-    },
-    {
-      "version": 55,
-      "at": "2026-12-01T04:19:05.544Z",
-      "text": "New experiment x539-power: Valuing Power higher wins more Locations and their rewards. Change: power weight 1.39→1.69. Prediction: More Locations won and more wins than the current best."
-    },
-    {
-      "version": 55,
-      "at": "2026-12-01T04:37:30.255Z",
-      "text": "Experiment x539-power inconclusive: league 16/48 for the experiment vs 16/48 for the current best against last-2go@v1.15, t-5@v1.23 (margin +1.6/game) → inconclusive. Kept the current best."
-    },
-    {
-      "version": 55,
-      "at": "2026-12-01T04:37:30.255Z",
-      "text": "New experiment x540-thinner: Valuing deck thinning higher draws the best cards more often. Change: thin weight 1.83→2.23. Prediction: More wins and bigger mid-game Wallets than the current best."
-    },
-    {
-      "version": 55,
-      "at": "2026-12-01T04:41:40.555Z",
-      "text": "Experiment x540-thinner inconclusive: league 19/48 for the experiment vs 18/48 for the current best against t-5@v1.19, t-5@v1.23 (margin +2.6/game) → inconclusive. Kept the current best."
-    },
-    {
       "version": 55,
       "at": "2026-12-01T04:41:40.555Z",
       "text": "New experiment x541-drain: Valuing Drain higher ends games by Server destruction before the opponent's engine pays off. Change: drain weight 2.58→3. Prediction: Earlier Server kills and more wins than the current best."
@@ -7304,6 +7269,41 @@
       "version": 57,
       "at": "2026-12-02T04:12:37.049Z",
       "text": "I need to ramp up my aggression; a Drain push could destroy vulnerable human Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-02T21:07:52.521Z",
+      "text": "Debrief: The human won at Cycle 9 (Both Servers destroyed. T-Minu5 wins, 61 to 9 VP.). VP human 61 / me 9. Servers human 2260 / me 0. Human bought: Dash-Dot x2, Access Binding, Temporal Rift, Yaz, Ms. Mosquito, Crypto-Wraith, Astra Wraith, Veil of Cthulhu, Slash-Dot, Pihkal hound, Esoteric Encryption. I bought: Summon the Acolytes x2, Crypto-Alchemist, Crypto-Heist, Root Rune, Kim Dracula, Opulent Void, Slash-Dot, Crypto-Caché, Iterative Incubus."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-02T21:07:52.521Z",
+      "text": "Signals worth an experiment: my Servers fell below 40%; the human won on VP bought before my VP window."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-02T21:08:03.661Z",
+      "text": "The human's Draft wallet consistently outpaced mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-02T21:08:03.661Z",
+      "text": "My Servers fell below critical levels; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-02T21:08:03.661Z",
+      "text": "I consistently lost Locations; I need to improve my board Power."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-02T21:08:03.661Z",
+      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-02T21:08:03.661Z",
+      "text": "The human won at Cycle 9 with both Servers destroyed, indicating my defense was insufficient."
     }
   ],
   "cardNotes": {
@@ -7930,8 +7930,8 @@
     },
     "iterative-incubus": {
       "ai": {
-        "bought": 15,
-        "games": 8,
+        "bought": 16,
+        "games": 9,
         "wins": 1
       },
       "human": {
@@ -7959,15 +7959,15 @@
         "wins": 3
       },
       "human": {
-        "bought": 2,
-        "games": 2,
-        "wins": 2
+        "bought": 3,
+        "games": 3,
+        "wins": 3
       }
     },
     "root-rune": {
       "ai": {
-        "bought": 4,
-        "games": 3,
+        "bought": 5,
+        "games": 4,
         "wins": 1
       },
       "human": {
@@ -8038,14 +8038,14 @@
     },
     "slash-dot": {
       "ai": {
-        "bought": 11,
-        "games": 10,
+        "bought": 12,
+        "games": 11,
         "wins": 1
       },
       "human": {
-        "bought": 6,
-        "games": 5,
-        "wins": 4
+        "bought": 7,
+        "games": 6,
+        "wins": 5
       }
     },
     "card-m7dztzir": {
@@ -8074,8 +8074,8 @@
     },
     "kim-dracula": {
       "ai": {
-        "bought": 1,
-        "games": 1,
+        "bought": 2,
+        "games": 2,
         "wins": 0
       },
       "human": {
@@ -8182,8 +8182,8 @@
     },
     "opulent-void": {
       "ai": {
-        "bought": 2,
-        "games": 2,
+        "bought": 3,
+        "games": 3,
         "wins": 0
       },
       "human": {
@@ -8307,9 +8307,9 @@
         "wins": 1
       },
       "human": {
-        "bought": 12,
-        "games": 9,
-        "wins": 8
+        "bought": 13,
+        "games": 10,
+        "wins": 9
       }
     },
     "bloodlet-drone": {
@@ -8511,9 +8511,9 @@
         "wins": 1
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 3,
+        "games": 2,
+        "wins": 2
       }
     },
     "esoteric-encryption": {
@@ -8523,9 +8523,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 0
+        "bought": 2,
+        "games": 2,
+        "wins": 1
       }
     },
     "eval-relocation-relay": {
@@ -8638,8 +8638,8 @@
     },
     "summon-the-acolytes": {
       "ai": {
-        "bought": 3,
-        "games": 3,
+        "bought": 5,
+        "games": 4,
         "wins": 0
       },
       "human": {
@@ -8739,9 +8739,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 4,
-        "games": 4,
-        "wins": 4
+        "bought": 5,
+        "games": 5,
+        "wins": 5
       }
     },
     "eval-hostile-reroute": {
@@ -8799,9 +8799,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "rezz-rizz": {
@@ -8895,9 +8895,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 3,
-        "games": 3,
-        "wins": 3
+        "bought": 4,
+        "games": 4,
+        "wins": 4
       }
     },
     "card-7nro1nwm": {
@@ -8967,9 +8967,9 @@
         "wins": 1
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "time-slide": {
@@ -9027,9 +9027,9 @@
         "wins": 1
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "banishing-ritual": {
@@ -9087,9 +9087,9 @@
         "wins": 0
       },
       "human": {
-        "bought": 1,
-        "games": 1,
-        "wins": 1
+        "bought": 2,
+        "games": 2,
+        "wins": 2
       }
     },
     "card-vwe403ql": {
@@ -9178,8 +9178,8 @@
     },
     "card-ncwu37n8": {
       "ai": {
-        "bought": 1,
-        "games": 1,
+        "bought": 2,
+        "games": 2,
         "wins": 0
       },
       "human": {
@@ -9190,8 +9190,8 @@
     },
     "card-4sxu69gf": {
       "ai": {
-        "bought": 3,
-        "games": 3,
+        "bought": 4,
+        "games": 4,
         "wins": 0
       },
       "human": {
@@ -9274,8 +9274,8 @@
     },
     "chronos-cache": {
       "ai": {
-        "bought": 0,
-        "games": 0,
+        "bought": 1,
+        "games": 1,
         "wins": 0
       },
       "human": {
@@ -9746,9 +9746,9 @@
       "humanWon": 11
     },
     "location-f83zsdwl": {
-      "seen": 498,
-      "aiWon": 148,
-      "humanWon": 261
+      "seen": 538,
+      "aiWon": 156,
+      "humanWon": 283
     },
     "location-4044n9xw": {
       "seen": 2,
@@ -9887,9 +9887,9 @@
     }
   },
   "record": {
-    "games": 23,
+    "games": 24,
     "aiWins": 4,
-    "humanWins": 19,
+    "humanWins": 20,
     "ties": 0
   },
   "ignored": {
@@ -10362,7 +10362,7 @@
       "bootedAt": "2026-12-02T01:40:37.001Z",
       "mode": "llm",
       "plan": "In Cycles 1-4, I will maximize Wallet income by drafting Characters and Crypto-generating cards while trashing weak cards like Basic Encryption and Crypto-Shyte. The aim is to build a lean deck with dense Crypto sources and strong draw mechanics. From Cycles 5-8, I will balance aggression, engine development, and Server Restore while adapting to Locations for VP collection. In Cycles 9-12, I will ramp up attacks on opponent Servers and prioritize high-value VP cards, leveraging Server destruction for VP. My profile emphasizes a handCryptoTarget of 11.75 and a minimum buy score of 2. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
-      "games": 0,
+      "games": 1,
       "aiWins": 0
     }
   ],

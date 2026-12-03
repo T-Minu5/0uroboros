@@ -1,5 +1,5 @@
 {
-  "revision": 1860,
+  "revision": 1894,
   "document": {
     "version": 3,
     "cards": [
@@ -594,7 +594,7 @@
         "definitionId": "the-tesseract-magi",
         "name": "The Tesseract Magi",
         "type": "Character",
-        "cost": 6,
+        "cost": 7,
         "art": "/assets/card_art/base cards/action/the-tesseract-magi.png",
         "effect": "+1 Card, for the next 8 turns.",
         "power": 3,
@@ -2820,15 +2820,24 @@
         "power": 4,
         "vp": 3,
         "art": "/assets/card_art/solar_monks/Apollo-Ascii.png",
-        "effect": "Reset the power of all revealed cards here, on both sides. +2 Crypto. Repair +100.",
+        "effect": "+2 Crypto. Repair +100. +1 Power to ally cards here.    Reset the Power of all enemy cards here. ",
         "onReveal": [
           {
-            "action": "restoreCard",
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 2
+          },
+          {
+            "action": "changePower",
             "target": {
               "type": "card",
               "who": "self",
               "where": "thisNode"
             },
+            "amount": 1,
             "pick": {
               "mode": "all"
             }
@@ -2852,14 +2861,6 @@
               "server": "auto"
             },
             "amount": 100
-          },
-          {
-            "action": "gainCrypto",
-            "target": {
-              "type": "player",
-              "who": "self"
-            },
-            "amount": 2
           }
         ],
         "pool": "VP",
@@ -7774,6 +7775,203 @@
             "kind": "blockPlays"
           }
         ]
+      },
+      {
+        "id": "card-q51cig53",
+        "definitionId": "card-q51cig53",
+        "name": "SUN•SP0T",
+        "pool": "VP",
+        "type": "VP",
+        "cardClass": "Solar-monk",
+        "generated": true,
+        "enabled": true,
+        "cost": 0,
+        "power": 2,
+        "vp": 1,
+        "art": "/assets/card_art/uploads/sun-spot.png",
+        "effect": "+1 Card. Absorb any Solar • Flare, gaining its Power, then repair +100, +1 VP.",
+        "onReveal": [
+          {
+            "action": "draw",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          }
+        ],
+        "ifs": [
+          {
+            "kind": "cardPlayedHere",
+            "match": {
+              "definitionId": "card-x22vgok9"
+            },
+            "then": [
+              {
+                "action": "merge",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "thisNode",
+                  "filter": {
+                    "definitionId": "card-x22vgok9"
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                },
+                "absorbPower": true,
+                "then": [
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 100
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-x22vgok9",
+        "definitionId": "card-x22vgok9",
+        "name": "Solar • Flare",
+        "pool": "VP",
+        "type": "VP",
+        "cardClass": "Solar-monk",
+        "generated": true,
+        "enabled": true,
+        "cost": 0,
+        "power": 2,
+        "vp": 1,
+        "art": "/assets/card_art/uploads/solar-flare.png",
+        "effect": "+1 Power to an ally. ",
+        "onReveal": [
+          {
+            "action": "changePower",
+            "target": {
+              "type": "card",
+              "who": "self",
+              "where": "board"
+            },
+            "amount": 1,
+            "pick": {
+              "mode": "random"
+            }
+          }
+        ],
+        "ifs": [
+          {
+            "kind": "cardPlayedHere",
+            "match": {
+              "definitionId": "card-q51cig53"
+            },
+            "then": [
+              {
+                "action": "merge",
+                "target": {
+                  "type": "card",
+                  "who": "self",
+                  "where": "thisNode",
+                  "filter": {
+                    "definitionId": "card-q51cig53"
+                  }
+                },
+                "pick": {
+                  "mode": "random"
+                },
+                "absorbPower": true,
+                "then": [
+                  {
+                    "action": "gainVP",
+                    "target": {
+                      "type": "player",
+                      "who": "self"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "action": "repairServer",
+                    "target": {
+                      "type": "server",
+                      "who": "self",
+                      "server": "auto"
+                    },
+                    "amount": 100
+                  }
+                ],
+                "intoTarget": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "card-guf9sth0",
+        "definitionId": "card-guf9sth0",
+        "name": "Queen Quasar",
+        "pool": "VP",
+        "type": "VP",
+        "cardClass": "Solar-monk",
+        "generated": false,
+        "enabled": true,
+        "cost": 12,
+        "power": 2,
+        "vp": 4,
+        "art": "/assets/card_art/uploads/queen-quasar.png",
+        "effect": "Repair both servers +75.  Create a Solar • Flare here. Gain a 5UN•5P0T in your Discard. On collapse: +2 Crypto.",
+        "onReveal": [
+          {
+            "action": "repairServer",
+            "target": {
+              "type": "server",
+              "who": "self",
+              "server": "both"
+            },
+            "amount": 75
+          },
+          {
+            "action": "placeCard",
+            "placeNode": "this",
+            "placeSide": "self",
+            "cardId": "card-x22vgok9"
+          },
+          {
+            "action": "gainCard",
+            "target": {
+              "type": "zone",
+              "who": "self",
+              "zone": "discard"
+            },
+            "amount": 1,
+            "cardIds": [
+              "card-q51cig53"
+            ]
+          }
+        ],
+        "onCollapse": [
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 2
+          }
+        ]
       }
     ],
     "locations": [
@@ -10151,24 +10349,32 @@
         "name": "NewCardz",
         "cards": [
           {
-            "cardId": "card-ofxi9tfh",
+            "cardId": "card-guf9sth0",
+            "count": 2
+          },
+          {
+            "cardId": "card-q51cig53",
             "count": 1
           },
           {
-            "cardId": "card-5dex4abw",
-            "count": 3
+            "cardId": "card-x22vgok9",
+            "count": 1
+          },
+          {
+            "cardId": "card-0nmbx3bt",
+            "count": 1
+          },
+          {
+            "cardId": "jinx-001",
+            "count": 1
+          },
+          {
+            "cardId": "cowl-obscyra",
+            "count": 2
           },
           {
             "cardId": "delta-wave",
-            "count": 1
-          },
-          {
-            "cardId": "card-l13tqu63",
-            "count": 1
-          },
-          {
-            "cardId": "crypto-shyte",
-            "count": 4
+            "count": 3
           }
         ]
       },
