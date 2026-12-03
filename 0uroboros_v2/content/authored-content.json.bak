@@ -1,5 +1,5 @@
 {
-  "revision": 1893,
+  "revision": 1952,
   "document": {
     "version": 3,
     "cards": [
@@ -526,7 +526,7 @@
         "type": "Character",
         "cost": 5,
         "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
-        "effect": "+2 Cards. +1 Crypto.",
+        "effect": "+2 Cards. +1 Crypto. If this card reveals last this Cycle, +2 Crypto.",
         "power": 2,
         "onReveal": [
           {
@@ -548,25 +548,43 @@
         ],
         "pool": "Base",
         "enabled": true,
-        "cardClass": "Action"
+        "cardClass": "Action",
+        "ifs": [
+          {
+            "kind": "lastRevealed",
+            "scope": "cycle",
+            "then": [
+              {
+                "action": "gainCrypto",
+                "amount": 2,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "infernal-kernel",
         "definitionId": "infernal-kernel",
         "name": "Infernal Kernel",
         "type": "Character",
-        "cost": 5,
+        "cost": 6,
         "art": "/assets/card_art/base cards/action/infernal-kernel.png",
-        "effect": "Push or pull 1 power. +1 Card. +2 Crypto.",
-        "power": 3,
+        "effect": "Push 1 power left and 1 right. +1 Card. +2 Crypto.",
+        "power": 4,
         "onReveal": [
           {
             "action": "transferPower",
-            "amount": 1,
+            "amount": 2,
             "target": {
               "type": "node",
               "which": "neighbours"
-            }
+            },
+            "flow": "push",
+            "direction": "split"
           },
           {
             "action": "draw",
@@ -1266,14 +1284,14 @@
         "type": "Character",
         "power": 3,
         "cost": 6,
-        "effect": "Leech: Drain -150 on collapse. Last 3 cycles",
+        "effect": "Leech: Drain -100 on collapse. Last 3 cycles",
         "art": "/assets/card_art/uploads/v-0-d-nyc.png",
         "duration": 2,
         "durationPeriod": "cycle",
         "onCollapse": [
           {
             "action": "damageServer",
-            "amount": 150,
+            "amount": 100,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1364,7 +1382,7 @@
         "type": "Character",
         "cost": 4,
         "art": "/assets/card_art/chaos cards/attack/rezz-blade.png",
-        "effect": "Drain -100. +2 Cards.",
+        "effect": "Drain -100. +1 Card.",
         "power": 3,
         "onReveal": [
           {
@@ -1378,7 +1396,7 @@
           },
           {
             "action": "draw",
-            "amount": 2,
+            "amount": 1,
             "target": {
               "type": "player",
               "who": "self"
@@ -1433,12 +1451,12 @@
         "type": "Character",
         "cost": 5,
         "art": "/assets/card_art/chaos cards/attack/bushido-io.png",
-        "effect": "Drain -100. Drain -75 for 3 cycles, +2 Crypto.",
+        "effect": "Drain -75. Drain -75 for 3 cycles, then +2 Crypto.",
         "power": 2,
         "onReveal": [
           {
             "action": "damageServer",
-            "amount": 100,
+            "amount": 75,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1518,7 +1536,7 @@
         "definitionId": "bloodlet-drone",
         "name": "Bloodlet Drone",
         "type": "Character",
-        "cost": 4,
+        "cost": 3,
         "art": "/assets/card_art/chaos cards/attack/bloodlet-drone.png",
         "effect": "Leech: Drain -75, for the next 4 Cycles.",
         "power": 4,
@@ -1611,12 +1629,20 @@
         "definitionId": "qubit-kid",
         "name": "The Qubit Kid",
         "type": "Character",
-        "cost": 6,
+        "cost": 4,
         "art": "/assets/card_art/chaos cards/attack/qubit-kid.png",
-        "effect": "Choose a card from the enemy's hand to discard.",
+        "effect": "+1 Card. Choose a card from the enemy's hand to discard.",
         "power": 3,
         "durationPeriod": "runtime",
         "onReveal": [
+          {
+            "action": "draw",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 1
+          },
           {
             "action": "discardCards",
             "target": {
@@ -1829,7 +1855,7 @@
         "type": "Character",
         "cost": 6,
         "art": "/assets/card_art/chaos cards/horrors/subroutine-succubus.png",
-        "effect": "Remove 2 Power from the next revealed enemy card.\nDrain -150. Repair +150.",
+        "effect": "Drain -150. Repair +150. Remove -1 Power from the next revealed enemy card.",
         "power": 3,
         "onReveal": [
           {
@@ -1840,7 +1866,7 @@
               "where": "board",
               "relation": "next"
             },
-            "amount": -2,
+            "amount": -1,
             "pick": {
               "mode": "choose"
             },
@@ -1848,7 +1874,7 @@
           },
           {
             "action": "damageServer",
-            "amount": 150,
+            "amount": 125,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -1857,7 +1883,7 @@
           },
           {
             "action": "repairServer",
-            "amount": 150,
+            "amount": 125,
             "target": {
               "type": "server",
               "who": "self",
@@ -1876,7 +1902,7 @@
         "type": "Character",
         "cost": 7,
         "art": "/assets/card_art/chaos cards/horrors/iterative-incubus.png",
-        "effect": "Repair server +100. Then, and Drain -100 for 4 cycles, + 2 Crypto on 4th.",
+        "effect": "Drain -100. Repair +100.  Drain -100 for 3 cycles, then + 2 Crypto.",
         "power": 3,
         "duration": 4,
         "durationPeriod": "cycle",
@@ -1999,12 +2025,12 @@
         "type": "Character",
         "cost": 8,
         "art": "/assets/card_art/chaos cards/horrors/the-azimuthal-kill.png",
-        "effect": "Drain -175 on reveal.  Drain -25 for 2 Cycles.  Drain -400 from Backup server on cycle 4's end . ",
+        "effect": "Drain -75 on reveal.  Drain -25 for 2 Cycles.  Drain -350 from Backup server on cycle 4's end . ",
         "power": 2,
         "onReveal": [
           {
             "action": "damageServer",
-            "amount": 175,
+            "amount": 75,
             "target": {
               "type": "server",
               "who": "opponent",
@@ -2056,7 +2082,7 @@
                   "who": "opponent",
                   "server": "backup"
                 },
-                "amount": 400
+                "amount": 350
               }
             ]
           }
@@ -2073,7 +2099,7 @@
         "type": "Character",
         "cost": 9,
         "art": "/assets/card_art/chaos cards/horrors/tihkal-hound.png",
-        "effect": "Drain -250. Drain -100, for the next 3 Cycles.",
+        "effect": "Drain -250. Drain -100 at the end of the next 3 Cycles.",
         "power": 4,
         "onReveal": [
           {
@@ -2095,7 +2121,7 @@
         "schedule": [
           {
             "at": 2,
-            "timing": "start",
+            "timing": "end",
             "effects": [
               {
                 "action": "damageServer",
@@ -2110,7 +2136,7 @@
           },
           {
             "at": 3,
-            "timing": "start",
+            "timing": "end",
             "effects": [
               {
                 "action": "damageServer",
@@ -2125,7 +2151,7 @@
           },
           {
             "at": 4,
-            "timing": "start",
+            "timing": "end",
             "effects": [
               {
                 "action": "damageServer",
@@ -2606,7 +2632,7 @@
         "definitionId": "trash-collector",
         "name": "The Trash Man",
         "power": 0,
-        "cost": 7,
+        "cost": 6,
         "effect": "+2 Crypto. Ongoing: When a card is trashed, +1 Card, +1 Power to this card.",
         "pool": "Base",
         "cardClass": "Utility",
@@ -2731,7 +2757,7 @@
         "cost": 5,
         "power": 1,
         "art": "/assets/card_art/uploads/ghetto-blaster.png",
-        "effect": "Destroy your next revealed card, then +2 Cards. +3 Crypto.",
+        "effect": "Destroy your next revealed card, then +1 Card. +3 Crypto.",
         "onReveal": [
           {
             "action": "destroyCard",
@@ -2744,7 +2770,7 @@
             "then": [
               {
                 "action": "draw",
-                "amount": 2,
+                "amount": 1,
                 "target": {
                   "type": "player",
                   "who": "self"
@@ -2820,7 +2846,7 @@
         "power": 4,
         "vp": 3,
         "art": "/assets/card_art/solar_monks/Apollo-Ascii.png",
-        "effect": "+2 Crypto. Repair +100. +1 Power to ally cards here.    Reset the Power of all enemy cards here. ",
+        "effect": "+2 Crypto. Repair +100. +1 Power to other ally cards here.    Reset the Power of all enemy cards here. ",
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -2835,7 +2861,10 @@
             "target": {
               "type": "card",
               "who": "self",
-              "where": "thisNode"
+              "where": "thisNode",
+              "filter": {
+                "others": true
+              }
             },
             "amount": 1,
             "pick": {
@@ -2977,7 +3006,7 @@
         "generated": false,
         "enabled": true,
         "cost": 2,
-        "power": -9,
+        "power": -8,
         "art": "/assets/card_art/uploads/not-a-total-loss-3.png",
         "effect": "Steal 2 Power from a revealed enemy card here. If you win this Node, +5 Crypto.",
         "onReveal": [
@@ -3101,7 +3130,7 @@
         "cardClass": "Horror",
         "generated": false,
         "enabled": true,
-        "cost": 9,
+        "cost": 10,
         "power": 1,
         "art": "/assets/card_art/uploads/the-shoggoth.png",
         "effect": "Drain -350. Aura +2. You may move this card once each Cycle",
@@ -3516,7 +3545,7 @@
         "cardClass": "Solar-monk",
         "generated": false,
         "enabled": true,
-        "cost": 5,
+        "cost": 4,
         "power": 2,
         "vp": 1,
         "art": "/assets/card_art/uploads/sun-scythe.png",
@@ -3617,7 +3646,7 @@
         "cardClass": "Attack",
         "generated": false,
         "enabled": true,
-        "cost": 10,
+        "cost": 9,
         "power": 2,
         "art": "/assets/card_art/uploads/mary-mallon-1.png",
         "effect": "Mary evolves after each play: -75, then -150, -300, and finally -600.",
@@ -4868,7 +4897,7 @@
         "cardClass": "Hacker",
         "generated": false,
         "enabled": true,
-        "cost": 4,
+        "cost": 5,
         "power": 2,
         "art": "/assets/card_art/uploads/agent-bateman.png",
         "effect": "Look at the Top Card of the enemy deck, if you steal it, your enemy gains Agent Bateman's Business Card.",
@@ -5022,7 +5051,7 @@
             "then": [
               {
                 "action": "draw",
-                "amount": 2,
+                "amount": 1,
                 "target": {
                   "type": "player",
                   "who": "self"
@@ -5052,7 +5081,7 @@
         "type": "Character",
         "cardClass": "Utility",
         "power": 1,
-        "cost": 8,
+        "cost": 7,
         "art": "/assets/card_art/uploads/holly-hedge.png",
         "effect": "+1 Crypto every time your enemy draws a card.",
         "pool": "Base",
@@ -5081,8 +5110,8 @@
         "name": "Luz-del-501",
         "type": "VP",
         "cardClass": "Solar-monk",
-        "power": 0,
-        "cost": 7,
+        "power": 1,
+        "cost": 8,
         "vp": 2,
         "art": "/assets/card_art/uploads/luz-del-501.png",
         "effect": "Ongoing: +1 Power to your weakest revealed card, when the enemy Drains your Server.",
@@ -5489,7 +5518,7 @@
         "cardClass": "Hacker",
         "generated": false,
         "enabled": true,
-        "cost": 5,
+        "cost": 4,
         "power": 2,
         "art": "/assets/card_art/chaos cards/hackers/tulpa-polymer.png",
         "effect": "Copy previous enemy On Reveal text.",
@@ -5517,7 +5546,7 @@
         "cardClass": "Action",
         "generated": false,
         "enabled": true,
-        "cost": 6,
+        "cost": 5,
         "power": 1,
         "art": "/assets/card_art/uploads/dot-slash.png",
         "effect": "Ongoing: When the enemy draws a card, +1 Card. When Slash-Dot is played at this Location, +3 Crypto.",
@@ -5708,7 +5737,7 @@
         "cardClass": "Horror",
         "generated": false,
         "enabled": true,
-        "cost": 11,
+        "cost": 10,
         "power": 3,
         "art": "/assets/card_art/uploads/0ni-exe.png",
         "effect": "Ongoing: Reflect 35% of enemy Drain back",
@@ -5772,7 +5801,7 @@
         "power": 1,
         "vp": 1,
         "art": "/assets/card_art/uploads/pu1sar.png",
-        "effect": "Ongoing: Your cards cannot lose Power .When the enemy Drains your Backup Server, +1 VP.",
+        "effect": "Ongoing: Your cards cannot lose Power. When the enemy Drains your Backup Server, +1 VP.",
         "onReveal": [],
         "triggers": [
           {
@@ -5804,7 +5833,7 @@
         "cardClass": "Attack",
         "generated": false,
         "enabled": true,
-        "cost": 5,
+        "cost": 4,
         "power": 0,
         "art": "/assets/card_art/uploads/bitten-brittin.png",
         "effect": "Gain 2 Batz on top of your deck. Absorb any Batz played here, gaining its Power and Attack, then +1 Crypto.",
@@ -5956,7 +5985,7 @@
         "cardClass": "Hacker",
         "generated": false,
         "enabled": true,
-        "cost": 6,
+        "cost": 5,
         "power": 2,
         "art": "/assets/card_art/uploads/mel-anoma.png",
         "effect": "Enemy gains a Lesion on top of their deck. If you win this Node, +2 Crypto.",
@@ -6095,7 +6124,7 @@
         "cost": 7,
         "power": 3,
         "art": "/assets/card_art/uploads/the-tuathal-kill.png",
-        "effect": "If you win this Node = Drain -150.\nTie = +3 Crypto.\nLoose = Drain -300",
+        "effect": "If you win this Node = Drain -150.\nTie = +3 Crypto.\nLoose = Drain -250",
         "onReveal": [],
         "ifs": [
           {
@@ -6109,7 +6138,7 @@
                   "who": "opponent",
                   "server": "auto"
                 },
-                "amount": 300
+                "amount": 250
               }
             ]
           },
@@ -6300,10 +6329,10 @@
         "type": "Crypto",
         "generated": false,
         "enabled": true,
-        "cost": 5,
+        "cost": 6,
         "cryptoValue": 0,
         "art": "/assets/card_art/uploads/3r41n-34n6.png",
-        "effect": "+1 Crypto. Ongoing: When enemy card attacks your crypto, destroy that card and +2 Cards",
+        "effect": "+2 Crypto. Ongoing: When enemy card attacks your crypto, destroy that card and +2 Cards",
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -6311,7 +6340,7 @@
               "type": "player",
               "who": "self"
             },
-            "amount": 1
+            "amount": 2
           }
         ],
         "power": 1,
@@ -6350,7 +6379,7 @@
         "cardClass": "Hacker",
         "generated": false,
         "enabled": true,
-        "cost": 6,
+        "cost": 5,
         "power": 1,
         "art": "/assets/card_art/uploads/t-minu5.png",
         "effect": "+1 Card. Ongoing: When an enemy card moves, or an enemy causes a card to move, destroy that enemy card, then +2 Crypto.",
@@ -6481,7 +6510,7 @@
         "enabled": true,
         "cost": 6,
         "power": 2,
-        "vp": 2,
+        "vp": 1,
         "art": "/assets/card_art/uploads/calavera-dorada.png",
         "effect": "+1 Power to the top 2 cards of your deck. Repair backup server +25, for the next 3 Cycles.",
         "onReveal": [],
@@ -6682,7 +6711,7 @@
         "cost": 8,
         "power": 3,
         "art": "/assets/card_art/uploads/spit-jackal.png",
-        "effect": "If: First card revealed at this Location, Drain -300, Draw 2, +2 Crypto; else Drain -350.",
+        "effect": "If: First card revealed at this Location, Drain -275, Draw 2, +2 Crypto; else Drain -325.",
         "onReveal": [],
         "ifs": [
           {
@@ -6696,7 +6725,7 @@
                   "who": "opponent",
                   "server": "auto"
                 },
-                "amount": 300
+                "amount": 275
               },
               {
                 "action": "draw",
@@ -6723,7 +6752,7 @@
                   "who": "opponent",
                   "server": "auto"
                 },
-                "amount": 350
+                "amount": 325
               }
             ]
           }
@@ -6738,7 +6767,7 @@
         "cardClass": "Action",
         "generated": false,
         "enabled": true,
-        "cost": 6,
+        "cost": 5,
         "power": 1,
         "art": "/assets/card_art/uploads/the-pitt-boss-2.png",
         "effect": "If your enemy does not play a card here this turn, +2 Cards. +1 Crypto.",
@@ -6819,7 +6848,7 @@
         "cardClass": "Attack",
         "generated": false,
         "enabled": true,
-        "cost": 9,
+        "cost": 10,
         "power": 1,
         "art": "/assets/card_art/uploads/m4n-0-w4r.png",
         "effect": "Aura +1.\nOngoing: When enemy draws a card, Drain -125 and +1 Crypto. \n",
@@ -6860,7 +6889,7 @@
         "cardClass": "Hacker",
         "generated": false,
         "enabled": true,
-        "cost": 6,
+        "cost": 5,
         "power": 0,
         "art": "/assets/card_art/uploads/arachnid.png",
         "effect": "Place a Widow Maker on the enemy's side on this node.",
@@ -6882,7 +6911,7 @@
         "cardClass": "Horror",
         "generated": false,
         "enabled": true,
-        "cost": 6,
+        "cost": 7,
         "power": 1,
         "art": "/assets/card_art/uploads/cerberus-4.png",
         "effect": "Drain -100. Summon Cerberus' Bark & Bite to random Nodes on your side. ",
@@ -6947,7 +6976,7 @@
         "cost": 0,
         "power": 1,
         "art": "/assets/card_art/uploads/cerberus-3-2.png",
-        "effect": "Drain -150.",
+        "effect": "Drain -100.",
         "onReveal": [
           {
             "action": "damageServer",
@@ -6956,7 +6985,7 @@
               "who": "opponent",
               "server": "auto"
             },
-            "amount": 150
+            "amount": 100
           }
         ],
         "ephemeral": true
@@ -7674,7 +7703,7 @@
         "cost": 9,
         "power": 3,
         "art": "/assets/card_art/uploads/nightmare.png",
-        "effect": "Drain -250. When destroyed, gain a Night Terror in your Discard.",
+        "effect": "Drain -250. When destroyed, gain Night Terror in your Discard.",
         "onReveal": [
           {
             "action": "damageServer",
@@ -7928,7 +7957,7 @@
         "cardClass": "Solar-monk",
         "generated": false,
         "enabled": true,
-        "cost": 12,
+        "cost": 11,
         "power": 2,
         "vp": 4,
         "art": "/assets/card_art/uploads/queen-quasar.png",
@@ -10401,7 +10430,7 @@
         ]
       }
     ],
-    "activeStartingDeckId": "deck-nvah411g",
+    "activeStartingDeckId": "deck-nz9sfb0h",
     "mods": [
       {
         "id": "mod-r3emmf8z",

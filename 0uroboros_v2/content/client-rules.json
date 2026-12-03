@@ -1,14 +1,14 @@
 {
-  "appliedAt": "2026-12-02T18:06:28.750Z",
-  "epochId": 42,
+  "appliedAt": "2026-12-03T20:31:32.998Z",
+  "epochId": 46,
   "rules": {
     "serverVP": {
       "primary": 12,
       "backup": 20
     },
     "serverPower": {
-      "primary": 1500,
-      "backup": 1000
+      "primary": 1600,
+      "backup": 1200
     },
     "lastCycle": 14,
     "nodeWinVP": 1,
