@@ -56,14 +56,17 @@ function response() {
 }
 
 describe("mentor tips", () => {
-  it("moves the recipient part of the way toward the mentor and keeps it inside its style", () => {
+  it("moves only the recipient's tunable fields, part of the way, and keeps it inside its style", () => {
     const t5 = designed(T_5);
-    const step = translateTip(t5, { handCryptoTarget: 16, economyUntilCycle: 7, weights: { crypto: 1.9, vp: 3.8 } }, T_5.envelope);
-    expect(step.change.handCryptoTarget).toBe(t5.handCryptoTarget + 2);
-    // T-5's economy is locked at Cycle 4 for the shared early opener; the tip cannot move it.
+    const step = translateTip(t5, { handCryptoTarget: 16, economyUntilCycle: 7, minBuyScore: 2, weights: { crypto: 1.9, vp: 3.8, power: 3 }, cardBias: { "crypto-cycle": 4 } }, T_5.envelope, T_5.tunable);
+    // An economy deck's Crypto target, VP weight and card biases are not T-5's to take.
+    expect(step.change.handCryptoTarget).toBeUndefined();
     expect(step.change.economyUntilCycle).toBeUndefined();
-    expect(step.change.weights?.crypto).toBeCloseTo(t5.weights.crypto * 1.4, 2);
-    expect(step.change.weights?.vp).toBeLessThanOrEqual(2);
+    expect(step.change.weights?.crypto).toBeUndefined();
+    expect(step.change.weights?.vp).toBeUndefined();
+    expect(step.change.cardBias).toBeUndefined();
+    expect(step.change.minBuyScore).toBeCloseTo(t5.minBuyScore + 0.2, 2);
+    expect(step.change.weights?.power).toBeCloseTo(t5.weights.power * 1.25, 2);
     expect(step.limited).toBe(false);
     inside(step.profile, T_5.envelope);
     expect(step.profile.chaosFromCycle).toBeGreaterThan(step.profile.economyUntilCycle);
@@ -71,7 +74,7 @@ describe("mentor tips", () => {
 
   it("marks a tip the style envelope blocks entirely", () => {
     const atEdge = { ...designed(T_5), vpFromCycle: 9 };
-    const step = translateTip(atEdge, { vpFromCycle: 6 }, T_5.envelope);
+    const step = translateTip(atEdge, { vpFromCycle: 6, weights: { vp: 4 } }, T_5.envelope, T_5.tunable);
     expect(step.limited).toBe(true);
     expect(step.change).toEqual({});
   });
@@ -88,19 +91,22 @@ describe("mentor tips", () => {
     const mentors = mentorsFrom();
     expect(assignedTips(mentors, "t-5").map(item => `${item.from}#${item.tip.rank}`)).toEqual(["vp-dog#1", "dv-8#1", "vp-dog#2", "dv-8#2", "vp-dog#3", "dv-8#3"]);
     expect(assignedTips(mentors, "strat-g").map(item => `${item.from}#${item.tip.rank}`)).toEqual(["vp-dog#1", "dv-8#1", "vp-dog#2", "dv-8#2"]);
-    const store = handOff(mentors, { "t-5": { profile: designed(T_5), envelope: T_5.envelope }, "strat-g": { profile: designed(STRAT_G), envelope: STRAT_G.envelope } });
+    const store = handOff(mentors, { "t-5": { profile: designed(T_5), envelope: T_5.envelope, tunable: T_5.tunable }, "strat-g": { profile: designed(STRAT_G), envelope: STRAT_G.envelope, tunable: STRAT_G.tunable } });
     expect(store.recipients["t-5"].tips).toHaveLength(6);
     expect(store.recipients["strat-g"].tips).toHaveLength(4);
 
-    const tips = baselineTips(store, "t-5")!;
-    expect(tips.lines[0]).toMatch(/^Tip from VP-Dog \(#1\): /);
-    const baseline = baselineOf(T_5, tips);
-    expect(baseline.playbook).toEqual(expect.arrayContaining([...T_5.playbook!, ...tips.lines]));
-    expect(baseline.playbook[0]).toMatch(/Cycles 1-4/);
-    inside(baseline.profile, T_5.envelope);
-    expect(baseline.profile.handCryptoTarget).toBeGreaterThan(designed(T_5).handCryptoTarget);
-    expect(baseline.profile.weights.drain).toBe(designed(T_5).weights.drain);
-    inside(baselineOf(STRAT_G, baselineTips(store, "strat-g")).profile, STRAT_G.envelope);
+    for (const [identity, id] of [[T_5, "t-5"], [STRAT_G, "strat-g"]] as const) {
+      const tips = baselineTips(store, id, identity.tunable);
+      const baseline = baselineOf(identity, tips);
+      expect(baseline.playbook[0]).toMatch(/Cycles 1-4/);
+      expect(baseline.playbook).toEqual(expect.arrayContaining([...(tips?.lines ?? [])]));
+      for (const line of tips?.lines ?? []) expect(line).toMatch(/^Tip from (VP-Dog|DV-8) \(#\d\): /);
+      inside(baseline.profile, identity.envelope);
+      const before = designed(identity);
+      for (const field of ["economyUntilCycle", "chaosFromCycle", "vpFromCycle", "handCryptoTarget", "minBuyScore", "dilution"] as const) if (!identity.tunable.scalars.includes(field)) expect(baseline.profile[field]).toBe(before[field]);
+      for (const key of Object.keys(before.weights) as (keyof StrategyProfile["weights"])[]) if (!identity.tunable.weights.includes(key)) expect(baseline.profile.weights[key]).toBe(before.weights[key]);
+      expect(baseline.profile.cardBias).toEqual({});
+    }
   });
 });
 
@@ -110,7 +116,7 @@ describe("mentoring in the strategist", () => {
     try {
       const mentor = agentFor(root, VP_DOG);
       const shared = await mentor.shareTips(3);
-      expect(shared).toMatchObject({ mode: "heuristic", label: "vp-dog@v1.0" });
+      expect(shared).toMatchObject({ mode: "heuristic", label: "vp-dog@v2.0" });
       expect(shared.tips).toHaveLength(3);
       expect(mentor.memory().sharedTips?.tips).toEqual(shared.tips);
       expect(await readFile(join(root, "vp-dog", "NOTEBOOK.md"), "utf8")).toContain("## Tips I shared");
@@ -121,21 +127,24 @@ describe("mentoring in the strategist", () => {
       const before = t5.memory().snapshots!.at(-1)!.label;
       const memoryFile = join(root, "t-5", "memory.json");
       const saved = JSON.parse(await readFile(memoryFile, "utf8"));
-      await writeFile(memoryFile, JSON.stringify({ ...saved, adopted: { weights: { crypto: 0.7, power: 1.5 } } }));
+      await writeFile(memoryFile, JSON.stringify({ ...saved, adopted: { weights: { draw: 0.7, power: 1.5 } } }));
 
-      const store = handOff({ "vp-dog": { name: "VP-Dog", ...shared }, "dv-8": mentorsFrom()["dv-8"] }, { "t-5": { profile: t5.memory().profile, envelope: T_5.envelope }, "strat-g": { profile: designed(STRAT_G), envelope: STRAT_G.envelope } });
-      received = baselineTips(store, "t-5");
-      expect(received!.change.weights?.crypto).toBeDefined();
+      const drawTip: MentorTips = { name: "VP-Dog", label: "vp-dog@v1.0", mode: "heuristic", tips: [{ rank: 1, text: "Draw deeper so the key cards arrive every Cycle.", change: { weights: { draw: 2.4, vp: 5 } } }] };
+      const store = handOff({ "vp-dog": drawTip, "dv-8": { ...mentorsFrom()["dv-8"], tips: [] } }, { "t-5": { profile: t5.memory().profile, envelope: T_5.envelope, tunable: T_5.tunable }, "strat-g": { profile: designed(STRAT_G), envelope: STRAT_G.envelope, tunable: STRAT_G.tunable } });
+      received = baselineTips(store, "t-5", T_5.tunable);
+      expect(received!.change.weights?.draw).toBeDefined();
+      expect(received!.change.weights?.vp).toBeUndefined();
       await t5.reboot();
 
       const memory = t5.memory();
-      expect(memory.baseline.playbook.slice(-6)).toEqual(received!.lines);
-      expect(memory.adopted.weights?.crypto).toBeUndefined();
+      expect(memory.baseline.playbook.slice(-1)).toEqual(received!.lines);
+      expect(memory.adopted.weights?.draw).toBeUndefined();
       expect(memory.adopted.weights?.power).toBe(1.5);
-      expect(memory.profile.weights.crypto).toBe(received!.change.weights!.crypto);
+      expect(memory.profile.weights.draw).toBe(received!.change.weights!.draw);
       expect(memory.profile.weights.power).toBe(1.5);
+      expect(memory.profile.weights.vp).toBe(designed(T_5).weights.vp);
       inside(memory.profile, T_5.envelope);
-      expect(memory.notes.some(note => /6 designer hand-offs \(mentor tips or coaching\), which replace my adopted crypto weight/.test(note.text))).toBe(true);
+      expect(memory.notes.some(note => /1 designer hand-off \(mentor tips or coaching\), which replace my adopted draw weight/.test(note.text))).toBe(true);
       expect(memory.snapshots!.at(-1)!.label).not.toBe(before);
     } finally { await rm(root, { recursive: true, force: true }); }
   }, 60_000);

@@ -2,17 +2,17 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { StrategyProfile, StrategyWeights } from '@0uroboros/engine/ai/strategy';
 import type { ProfileChange } from '../aiStrategist';
-import { diffProfiles, type BaselineTips } from './mentoring';
-import { clampToEnvelope, type LeagueAgentId, type StyleEnvelope } from './roster';
+import { diffProfiles, emptyChange, type BaselineTips } from './mentoring';
+import { clampToEnvelope, restrictChange, type LeagueAgentId, type StyleEnvelope, type Tunable } from './roster';
 
 /**
  * Coaching: the designer has Strat-G play a set share closer to its competitors. Like mentoring, it runs through the
  * designer and lands in Strat-G's protected baseline; the competitors never see Strat-G and learn nothing from it.
- * Weights, the Crypto target, the buy bar, dilution and card biases move `share` of the way to the competitors'
- * average current best. Phase timing is not mirrored: Strat-G's three phases stay the designer's.
+ * Strat-G's tunable fields (weights, the Crypto target, the buy bar, dilution) move `share` of the way to the
+ * competitors' average current best. Phase timing and card biases are not mirrored.
  */
 
-export const MIRROR_SHARE = 0.25;
+export const MIRROR_SHARE = 0.15;
 const MIRRORED = ['handCryptoTarget', 'minBuyScore', 'dilution'] as const;
 const LABEL: Record<(typeof MIRRORED)[number], string> = { handCryptoTarget: 'Crypto target', minBuyScore: 'min buy score', dilution: 'dilution' };
 
@@ -31,15 +31,14 @@ const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0)
 const toward = (from: number, to: number, share: number) => round(from + share * (to - from));
 
 /** Moves `start` `share` of the way to the competitors' average, clamped to Strat-G's style. */
-export function mirrorProfile(start: StrategyProfile, competitors: readonly StrategyProfile[], share: number, envelope: StyleEnvelope): { profile: StrategyProfile; change: ProfileChange } {
+export function mirrorProfile(start: StrategyProfile, competitors: readonly StrategyProfile[], share: number, envelope: StyleEnvelope, tunable: Tunable): { profile: StrategyProfile; change: ProfileChange } {
   const base = clampToEnvelope(start, envelope);
   if (!competitors.length) return { profile: base, change: {} };
   const target: StrategyProfile = { ...base, weights: { ...base.weights }, cardBias: { ...base.cardBias } };
-  for (const field of MIRRORED) target[field] = toward(base[field], mean(competitors.map(profile => profile[field])), share);
-  for (const key of Object.keys(base.weights) as (keyof StrategyWeights)[]) target.weights[key] = toward(base.weights[key], mean(competitors.map(profile => profile.weights[key])), share);
-  for (const id of new Set(competitors.flatMap(profile => Object.keys(profile.cardBias)))) target.cardBias[id] = toward(base.cardBias[id] ?? 0, mean(competitors.map(profile => profile.cardBias[id] ?? 0)), share);
+  for (const field of MIRRORED) if (tunable.scalars.includes(field)) target[field] = toward(base[field], mean(competitors.map(profile => profile[field])), share);
+  for (const key of tunable.weights) target.weights[key] = toward(base.weights[key], mean(competitors.map(profile => profile.weights[key])), share);
   const profile = clampToEnvelope(target, envelope);
-  return { profile, change: diffProfiles(base, profile) };
+  return { profile, change: restrictChange(diffProfiles(base, profile), tunable) };
 }
 
 /** Strat-G's current best with an earlier coaching taken back out, so a fresh mirror starts from its own play. */
@@ -62,9 +61,9 @@ function describe(from: StrategyProfile, change: ProfileChange): string {
   return parts.join(', ') || 'no change (already that close)';
 }
 
-export function coach(start: StrategyProfile, competitors: readonly Competitor[], envelope: StyleEnvelope, share = MIRROR_SHARE, appliedAt = new Date().toISOString()): CoachingStore {
+export function coach(start: StrategyProfile, competitors: readonly Competitor[], envelope: StyleEnvelope, tunable: Tunable, share = MIRROR_SHARE, appliedAt = new Date().toISOString()): CoachingStore {
   const base = clampToEnvelope(start, envelope);
-  const { change } = mirrorProfile(base, competitors.map(entry => entry.profile), share, envelope);
+  const { change } = mirrorProfile(base, competitors.map(entry => entry.profile), share, envelope, tunable);
   const names = competitors.map(entry => `${entry.name} ${entry.version}`).join(', ');
   return {
     schema: 1, appliedAt, share,
@@ -75,6 +74,13 @@ export function coach(start: StrategyProfile, competitors: readonly Competitor[]
 }
 
 export const coachingTips = (store: CoachingStore | null): BaselineTips | null => store ? { change: store.change, lines: store.lines } : null;
+
+/** A hand-off cut to the receiving agent's tunable fields; dropped entirely when nothing it moves is left. */
+export function restrictTips(tips: BaselineTips | null, tunable: Tunable): BaselineTips | null {
+  if (!tips) return null;
+  const change = restrictChange(tips.change, tunable);
+  return emptyChange(change) ? null : { change, lines: tips.lines };
+}
 
 /** Folds several designer hand-offs into one; later ones win on the fields they share. */
 export function combineTips(...tips: (BaselineTips | null)[]): BaselineTips | null {

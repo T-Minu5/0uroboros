@@ -299,12 +299,12 @@ describe("strategist agent", () => {
       await second.ready;
       expect(second.brief().version).toBe(0);
       expect(second.memory().record.games).toBe(1);
-      expect(second.memory().notes.filter(note => note.text.startsWith("v1.0 online (server start). Read the notebook"))).toHaveLength(2);
+      expect(second.memory().notes.filter(note => note.text.startsWith("v2.0 online (server start). Read the notebook"))).toHaveLength(2);
       expect(second.memory().history.map(entry => entry.version)).toEqual([0]);
       const notebook = await readFile(join(root, "NOTEBOOK.md"), "utf8");
-      expect(notebook).toContain("Current agent: v1.0");
+      expect(notebook).toContain("Current agent: v2.0");
       expect(notebook).toContain("no-shyte");
-      expect(await readdir(join(root, "versions"))).toEqual(["v1.0.json"]);
+      expect(await readdir(join(root, "versions"))).toEqual(["v2.0.json"]);
       const [game] = await readdir(join(root, "games"));
       const saved = JSON.parse(await readFile(join(root, "games", game), "utf8"));
       expect(saved.finished).toBe(true);
@@ -410,7 +410,7 @@ describe("strategist agent", () => {
       expect(memory.experiment?.id).not.toBe(experiment.id);
       expect(memory.version).toBe(1);
       expect(memory.history.map(entry => entry.version)).toEqual([0, 1]);
-      expect(await readFile(join(root, "NOTEBOOK.md"), "utf8")).toContain(`**${experiment.id}** (v1.1)`);
+      expect(await readFile(join(root, "NOTEBOOK.md"), "utf8")).toContain(`**${experiment.id}** (v2.1)`);
     } finally { await done(); }
   });
 

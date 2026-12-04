@@ -99,7 +99,7 @@ describe("coaching mirror", () => {
   const competitors = [T_5, DV_8, VP_DOG].map(identity => ({ id: identity.id, name: identity.name, version: "v1.0", profile: designed(identity) }));
 
   it("moves a quarter of the way toward the competitors' average and never mirrors timing", () => {
-    const { profile, change } = mirrorProfile(start, competitors.map(entry => entry.profile), 0.25, STRAT_G.envelope);
+    const { profile, change } = mirrorProfile(start, competitors.map(entry => entry.profile), 0.25, STRAT_G.envelope, STRAT_G.tunable);
     const average = (pick: (value: StrategyProfile) => number) => competitors.reduce((sum, entry) => sum + pick(entry.profile), 0) / competitors.length;
     expect(profile.minBuyScore).toBeCloseTo(start.minBuyScore + 0.25 * (average(value => value.minBuyScore) - start.minBuyScore), 1);
     expect(profile.weights.chaos).toBeCloseTo(start.weights.chaos + 0.25 * (average(value => value.weights.chaos) - start.weights.chaos), 1);
@@ -110,9 +110,9 @@ describe("coaching mirror", () => {
   });
 
   it("re-applying starts from the uncoached profile, so the share never compounds", () => {
-    const first = coach(start, competitors, STRAT_G.envelope, 0.25, "2026-10-07T00:00:00Z");
+    const first = coach(start, competitors, STRAT_G.envelope, STRAT_G.tunable, 0.25, "2026-10-07T00:00:00Z");
     const coached = baselineOf(STRAT_G, coachingTips(first)).profile;
-    const second = coach(withoutCoaching(coached, first), competitors, STRAT_G.envelope, 0.25, "2026-10-07T01:00:00Z");
+    const second = coach(withoutCoaching(coached, first), competitors, STRAT_G.envelope, STRAT_G.tunable, 0.25, "2026-10-07T01:00:00Z");
     expect(second.change).toEqual(first.change);
     expect(first.lines[0]).toMatch(/25% closer/);
   });

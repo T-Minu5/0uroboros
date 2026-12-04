@@ -53,5 +53,21 @@ export const EFFECTS_SYNERGY_PRACTICE = [
   'Draft synergy check: before buying a card, ask what it pairs with that you already own or will buy — hosts need payoffs, firstRevealed wants empty Nodes, Merge wants a second copy, destroy-when needs a destroy payoff. A strong solo card can still be worse than a weaker card that completes a package in your deck.',
 ] as const;
 
+/** The shared opening as one playbook line; the playing code enforces it, so the agents only need to know it. */
+export const EARLY_ECONOMY_LINE = `Cycles 1-${EARLY_ECONOMY_THROUGH} (enforced by the playing code for every agent): raise Crypto per hand with dense payers and Characters that print Crypto, trash Basic Encryption then Crypto-Shyte, skip Shyte, Chaos and VP. Your own route to VP or a Server kill starts in Cycle ${EARLY_ECONOMY_THROUGH + 1}.`;
+
+/**
+ * Card interaction knowledge for the player agents, condensed from the basics, Runtime and practice lines above.
+ * Every line ends in what it buys toward VP or a Server kill.
+ */
+export const CARD_SYNERGY_ESSENTIALS = `CARD SYNERGY ESSENTIALS (read each card's structured effects, not just its name):
+- Deck: every buy dilutes; buy only cards that raise the average hand or complete a package you own. Trashing junk (Shyte, Glitch, spent starters) is an upgrade; polluting the enemy deck with junk is an attack. Thinning pays early, VP pays late.
+- Order: cards reveal in the order you deploy them. Host before payoff on the same Node (whenPlayed payoffs), second Merge copy onto the first, Hag → Schrödinger Box → Ghetto Blaster for destroy-when chains.
+- If/Then/Else: firstRevealed cards want an empty Node so Then fires (Spit Jackal); Else branches are real effects, not blanks.
+- Card Ongoing works only while the host stays revealed: reveal reflectDrain / protect hosts before enemy Drain lands; Banishing silences enemy Ongoing at its Node.
+- Lanes: one card that flips a Node beats three that pad a won one. Count Power boosts, auras, multiplyNode and enemy Power cuts, not only printed Power.
+- Runtime: draw and Ongoing hosts early; hold plain Power, Drain and VP until they take a lane; empty the hand on turn 3.
+- Value test: a combo is worth its slot only if it adds VP, wins Nodes that pay VP, or brings an enemy Server closer to destruction.`;
+
 /** What the playing heuristic does with these ideas; for the agents that tune its profile. */
 export const DECKBUILDING_PROFILE_NOTE = `Deck-building technique (what you buy, what you trash, how lean you run) is strategy, and yours to change through experiments after Cycle ${EARLY_ECONOMY_THROUGH}. Your goal is not: how you win and by which Cycle stay as your style states. How the playing code applies these basics through your profile: Cycles 1-${EARLY_ECONOMY_THROUGH} force the shared early economy (Characters that print Crypto, plus Crypto cards ranked by what they pay per draw when they appear in Hacker/Crypto Draft slots; trash Basic Encryption first, then Shyte once the deck's Crypto per hand holds without it, and buys add consolidation value for the Shyte a dense payer replaces); after that a purchase must beat dilution x the deck's average card, and trash picks follow your bar. weights.crypto values Wallet income from Crypto cards (reveal payouts and Ongoing) and from Character Crypto effects, weights.thin values trash and Scry effects when Drafting, weights.draw values card draw, and cardBias can favour specific thinning or draw cards. The playing code also scores card Ongoing (triggers) and card If/Then/Else (ifs) from the structured effects — not only On Reveal — and boosts deploy priority for Ongoing hosts and firstRevealed If cards.`;

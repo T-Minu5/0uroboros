@@ -17,7 +17,7 @@ import { createOnlineEvidence } from './onlineEvidence';
 import { createLeague, type LeagueMember } from './league';
 import { compareTallies, contentBetween, contentFingerprint, createEpochStore } from './leagueEpochs';
 import { clientRulesFor, createClientRulesStore } from './clientRules';
-import { coach, coachingTips, combineTips, createCoachingStore, withoutCoaching, type CoachingStore } from './coaching';
+import { coach, coachingTips, combineTips, createCoachingStore, restrictTips, withoutCoaching, type CoachingStore } from './coaching';
 import {
   appendWatchedGame, buildHumanTempoStore, createHumanTempoStore, humanTempoNotebookSection, humanTempoStatus, humanTempoTips,
   isWatchedHumanVsVpDog, tallyHumanPurchases, withoutHumanTempo, type HumanTempoStore, type WatchedGame,
@@ -103,11 +103,12 @@ export function createAgentSystem(options: AgentSystemOptions) {
   };
   /** Mentoring → coaching → human tempo last so watched Draft tempo wins contested fields. */
   const stratGMentorTips = async () => combineTips(
-    baselineTips(await mentoringStore.read(), 'strat-g'),
-    coachingTips(await coachingStore.read()),
-    humanTempoTips(await humanTempoStore.read()),
+    baselineTips(await mentoringStore.read(), 'strat-g', STRAT_G.tunable),
+    restrictTips(coachingTips(await coachingStore.read()), STRAT_G.tunable),
+    restrictTips(humanTempoTips(await humanTempoStore.read()), STRAT_G.tunable),
   );
   const strategist = createStrategist({
+    rules: leagueRules,
     root: stratGRoot, contentFile, identity: STRAT_G, league: true,
     mentorTips: stratGMentorTips,
     notebookExtra: async () => humanTempoNotebookSection(await humanTempoStore.read()),
@@ -116,11 +117,11 @@ export function createAgentSystem(options: AgentSystemOptions) {
     loadSelfPlay, recordDecisions, onGameRecorded: publishHumanGame('strat-g'),
   });
   const t5Root = resolve(cwd, 'ai-agents/t-5'), dv8Root = resolve(cwd, 'ai-agents/dv-8'), vpDogRoot = resolve(cwd, 'ai-agents/vp-dog'), last2goRoot = resolve(cwd, 'ai-agents/last-2go');
-  const t5 = createStrategist({ root: t5Root, contentFile, identity: T_5, league: true, mentorTips: async () => baselineTips(await mentoringStore.read(), 't-5'), apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => t5Active(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('t-5'), log: message => log(`T-5 ${message}`) });
+  const t5 = createStrategist({ rules: leagueRules, root: t5Root, contentFile, identity: T_5, league: true, mentorTips: async () => baselineTips(await mentoringStore.read(), 't-5', T_5.tunable), apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => t5Active(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('t-5'), log: message => log(`T-5 ${message}`) });
   // Novice human opponent only: still publishes games and receives content/rules updates, but does not rate in Elo trials.
-  const dv8 = createStrategist({ root: dv8Root, contentFile, identity: DV_8, league: false, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => dv8Active(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('dv-8'), log: message => log(`DV-8 ${message}`) });
-  const vpDog = createStrategist({ root: vpDogRoot, contentFile, identity: VP_DOG, league: true, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => vpDogActive(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('vp-dog'), log: message => log(`VP-Dog ${message}`) });
-  const last2go = createStrategist({ root: last2goRoot, contentFile, identity: LAST_2GO, league: true, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => last2goActive(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('last-2go'), log: message => log(`Last2Go ${message}`) });
+  const dv8 = createStrategist({ rules: leagueRules, root: dv8Root, contentFile, identity: DV_8, league: false, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => dv8Active(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('dv-8'), log: message => log(`DV-8 ${message}`) });
+  const vpDog = createStrategist({ rules: leagueRules, root: vpDogRoot, contentFile, identity: VP_DOG, league: true, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => vpDogActive(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('vp-dog'), log: message => log(`VP-Dog ${message}`) });
+  const last2go = createStrategist({ rules: leagueRules, root: last2goRoot, contentFile, identity: LAST_2GO, league: true, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => last2goActive(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('last-2go'), log: message => log(`Last2Go ${message}`) });
 
   const learners: Record<string, { agent: typeof strategist; root: string }> = {
     'strat-g': { agent: strategist, root: stratGRoot }, 't-5': { agent: t5, root: t5Root }, 'dv-8': { agent: dv8, root: dv8Root }, 'vp-dog': { agent: vpDog, root: vpDogRoot }, 'last-2go': { agent: last2go, root: last2goRoot },
@@ -449,7 +450,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
       await Promise.all([t5.start(), strategist.start()]);
       const store = handOff(
         { 'vp-dog': { name: VP_DOG.name, ...vp }, 'dv-8': { name: DV_8.name, ...dv } },
-        { 't-5': { profile: t5.memory().profile, envelope: T_5.envelope }, 'strat-g': { profile: strategist.memory().profile, envelope: STRAT_G.envelope } },
+        { 't-5': { profile: t5.memory().profile, envelope: T_5.envelope, tunable: T_5.tunable }, 'strat-g': { profile: strategist.memory().profile, envelope: STRAT_G.envelope, tunable: STRAT_G.tunable } },
       );
       await mentoringStore.write(store);
       mentoring.store = store;
@@ -472,7 +473,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
       const competitors = ([[T_5, t5], [DV_8, dv8], [VP_DOG, vpDog]] as const).map(([identity, agent]) => ({ id: identity.id, name: identity.name, version: versionLabel(agent.memory().version), profile: agent.memory().profile }));
       // Undo soft layers first so coaching never compounds with itself or human-tempo tips.
       const start = withoutHumanTempo(withoutCoaching(strategist.memory().profile, await coachingStore.read()), await humanTempoStore.read());
-      const store = coach(start, competitors, STRAT_G.envelope);
+      const store = coach(start, competitors, STRAT_G.envelope, STRAT_G.tunable);
       await coachingStore.write(store);
       coaching.store = store;
       await strategist.reboot();

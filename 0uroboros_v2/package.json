@@ -13,6 +13,7 @@
     "release:build": "node scripts/build-release.mjs",
     "build:client": "npm run assets:check && tsc --noEmit && npm run lint:boundaries && OUROBOROS_TARGET=client vite build && node scripts/check-client-bundle.mjs dist/client",
     "lint:boundaries": "node scripts/check-boundaries.mjs",
+    "agents:reset": "esbuild scripts/reset-agents.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/reset-agents.mjs && node node_modules/.cache/reset-agents.mjs",
     "content:approve": "node scripts/content-lock.ts",
     "content:check": "node scripts/content-lock.ts --check",
     "assets:manifest": "node scripts/build-art-manifest.mjs",

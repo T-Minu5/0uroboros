@@ -6,7 +6,7 @@ import type { AnyEffect, ChoiceOption, EffectStep, Who } from '../effects/types'
 const FULL_SERVERS = serverMaximums.primary + serverMaximums.backup;
 
 /** Agent versions read `v{release}.{revision}`; the revision counts changes to the playing profile since the release began. */
-export const STRATEGY_RELEASE = 1;
+export const STRATEGY_RELEASE = 2;
 export const versionLabel = (revision: number) => revision < 0 ? `before v${STRATEGY_RELEASE}.0` : `v${STRATEGY_RELEASE}.${Math.round(revision)}`;
 
 export type SkillTier = 'hardest' | 'hard';

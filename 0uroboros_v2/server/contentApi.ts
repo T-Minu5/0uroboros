@@ -64,7 +64,8 @@ async function readBody(request: IncomingMessage, maxBytes: number): Promise<unk
   catch { throw Object.assign(new Error('Request body must be valid JSON.'), { status: 400 }); }
 }
 
-async function atomicSave(filePath: string, value: StoredContent) {
+/** Writes the pack (keeping a .bak) and refreshes its content lock, as every Studio save does. */
+export async function atomicSave(filePath: string, value: StoredContent) {
   await mkdir(dirname(filePath), { recursive: true });
   const tempPath = `${filePath}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
   const backupTempPath = `${tempPath}.bak`;

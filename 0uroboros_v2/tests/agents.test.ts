@@ -618,7 +618,7 @@ describe("evaluation cohorts", () => {
       });
       expect(result).toMatchObject({ valid: 2, invalid: 0, status: "complete" });
       const cohort = eco.journal().cohorts[0];
-      expect(cohort).toMatchObject({ status: "complete", seeds: [500, 501], strategyVersion: "v1.4" });
+      expect(cohort).toMatchObject({ status: "complete", seeds: [500, 501], strategyVersion: "v2.4" });
       expect(eco.journal().reports[0].kind).toBe("baseline");
       expect(profile).toEqual(DEFAULT_STRATEGY);
     } finally { await rm(root, { recursive: true, force: true }); }

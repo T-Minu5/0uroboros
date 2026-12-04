@@ -103,9 +103,9 @@ describe("league agents", () => {
         inside(asked.arms.control, identity.envelope);
         inside(asked.arms.experiment, identity.envelope);
         expect(asked.arms.control.plan).toBe("");
-        expect(asked.arms.label).toBe(`${identity.id}@v1.0`);
-        expect(agent.leagueSnapshots().map(item => item.label)).toEqual([`${identity.id}@v1.0`]);
-        expect(await readdir(join(root, identity.id, "snapshots"))).toEqual([`${identity.id}@v1.0.json`]);
+        expect(asked.arms.label).toBe(`${identity.id}@v2.0`);
+        expect(agent.leagueSnapshots().map(item => item.label)).toEqual([`${identity.id}@v2.0`]);
+        expect(await readdir(join(root, identity.id, "snapshots"))).toEqual([`${identity.id}@v2.0.json`]);
       }
       expect(agentFor(root, T_5).memory().profile.economyUntilCycle).toBeLessThan(agentFor(root, DV_8).memory().profile.economyUntilCycle);
       expect(agentFor(root, VP_DOG).memory().profile.vpFromCycle).toBeLessThan(agentFor(root, DV_8).memory().profile.vpFromCycle);
@@ -146,12 +146,12 @@ describe("league agents", () => {
       const memory = agent.memory();
       expect(memory.experiments.at(-1)).toMatchObject({ id: first.arms.experimentId, stage: "adopted" });
       expect(memory.profile).toMatchObject(first.arms.experiment.weights ? { weights: first.arms.experiment.weights } : {});
-      expect(agent.leagueSnapshots().map(item => item.label)).toEqual(["t-5@v1.0", "t-5@v1.1"]);
-      expect(agent.status().snapshot).toBe("t-5@v1.1");
+      expect(agent.leagueSnapshots().map(item => item.label)).toEqual(["t-5@v2.0", "t-5@v2.1"]);
+      expect(agent.status().snapshot).toBe("t-5@v2.1");
 
       const second = await agent.leagueTrialArms();
       if (!second.ok) throw new Error(second.reason);
-      expect(second.arms.label).toBe("t-5@v1.1");
+      expect(second.arms.label).toBe("t-5@v2.1");
       expect(await agent.concludeLeagueTrial(second.arms.experimentId, outcome(2, 6, -3))).toMatch(/rejected/);
       expect(agent.memory().experiments.at(-1)).toMatchObject({ id: second.arms.experimentId, stage: "rejected" });
       expect(agent.leagueSnapshots()).toHaveLength(2);
@@ -175,9 +175,10 @@ describe("league agents", () => {
       for (const prompt of prompts) {
         expect(prompt).toContain("You are T-5");
         expect(prompt).toContain(T_5.persona);
-        expect(prompt).toContain("Your goal is Server destruction");
-        expect(prompt).toContain(`currently Primary ${serverMaximums.primary}, Backup ${serverMaximums.backup}`);
-        expect(prompt).toContain("rather than a fixed damage number");
+        expect(prompt).toContain("you win by destroying both enemy Servers");
+        expect(prompt.indexOf("HOW YOU WIN")).toBeGreaterThan(prompt.indexOf("You are T-5"));
+        expect(prompt).toContain(`Primary (${serverMaximums.primary} integrity)`);
+        expect(prompt).toContain(`Backup (${serverMaximums.backup})`);
         expect(prompt).not.toMatch(/3,500/);
         for (const foreign of [DV_8.persona, DV_8.playbook![0], VP_DOG.persona, "DV-8", "VP-Dog", "Strat-G"]) expect(prompt).not.toContain(foreign);
       }
@@ -198,11 +199,10 @@ describe("league agents", () => {
       for (const prompt of prompts) {
         expect(prompt).toContain("You are VP-Dog");
         expect(prompt).toContain(VP_DOG.persona);
-        expect(prompt).toMatch(/16 Cycles/);
+        expect(prompt).toMatch(/Most VP after the Cycle \d+ Draft wins/);
         expect(prompt).toMatch(/most VP still wins/);
-        expect(prompt).toMatch(/Hacker\/Crypto|no persistent Crypto shelf|Crypto cards are offered/);
-        expect(prompt).toMatch(/weaker than older builds/);
-        expect(prompt).toMatch(/1 rotating Solar-monk|Solar-monk/);
+        expect(prompt).toMatch(/you win on market VP/);
+        expect(prompt).toMatch(/Solar Monk VP slot/);
         for (const foreign of [T_5.persona, DV_8.persona, "T-5", "DV-8", "Strat-G"]) expect(prompt).not.toContain(foreign);
       }
       expect(await readFile(join(root, "vp-dog/NOTEBOOK.md"), "utf8")).toContain("pure economy");
@@ -273,12 +273,12 @@ describe("league runs", () => {
       await mkdir(join(root, "league"), { recursive: true });
       await writeFile(join(root, "league/ratings.json"), JSON.stringify({ schema: 1, nextSeed: 50_000, games: 0, runs: [], headToHead: {}, ratings: {
         "t-5@v88": { agent: "t-5", elo: 900, games: 50, wins: 10, losses: 40, ties: 0 },
-        "t-5@v1.1": { agent: "t-5", elo: 1300, games: 50, wins: 40, losses: 10, ties: 0, since: "2026-10-08T00:00:00.000Z" },
+        "t-5@v2.1": { agent: "t-5", elo: 1300, games: 50, wins: 40, losses: 10, ties: 0, since: "2026-10-08T00:00:00.000Z" },
       } }));
-      const member: LeagueMember = { id: "t-5", name: "T-5", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [{ label: "t-5@v1.2", savedAt: "", profile: DEFAULT_STRATEGY }], trialArms: async () => ({ ok: false, reason: "unused" }), concludeTrial: async () => "" };
+      const member: LeagueMember = { id: "t-5", name: "T-5", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [{ label: "t-5@v2.2", savedAt: "", profile: DEFAULT_STRATEGY }], trialArms: async () => ({ ok: false, reason: "unused" }), concludeTrial: async () => "" };
       const league = createLeague({ root: join(root, "league"), members: [member], log: () => undefined, autoResume: false, harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never, document: async () => null, settings: () => ({ rounds: 1, seedsPerBlock: 1, ecoObserves: false }) });
       await new Promise(done => setTimeout(done, 20));
-      expect(league.status().table[0]).toMatchObject({ agent: "t-5", label: "t-5@v1.2", elo: 1300 });
+      expect(league.status().table[0]).toMatchObject({ agent: "t-5", label: "t-5@v2.2", elo: 1300 });
       const cleared = await league.resetRatings();
       expect(cleared).toEqual({ ok: true });
       expect(league.status().table[0]).toMatchObject({ agent: "t-5", elo: null, wins: 0, losses: 0, ties: 0 });

@@ -2,14 +2,14 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { sanitizeProfile, type StrategyProfile, type StrategyWeights } from '@0uroboros/engine/ai/strategy';
 import type { ProfileChange } from '../aiStrategist';
-import { clampToEnvelope, type LeagueAgentId, type StyleEnvelope } from './roster';
+import { clampToEnvelope, restrictChange, type LeagueAgentId, type StyleEnvelope, type Tunable } from './roster';
 
 /**
  * Mentoring: the designer asks VP-Dog and DV-8 for their top tips on engines and economy, and hands them to
  * T-5 and Strat-G. This is the one deliberate channel between agents, and it runs through the designer: tips
  * become part of the recipient's protected baseline (playbook line plus profile change), never its learning.
  * Each change moves the recipient only part of the way toward the mentor's value and is clamped into the
- * recipient's style envelope, so T-5 stays an aggression deck and Strat-G stays balanced.
+ * recipient's style envelope, and only the recipient's tunable fields move, so T-5 stays an aggression deck and Strat-G stays balanced.
  */
 
 export type Tip = { rank: number; text: string; change: ProfileChange };
@@ -32,8 +32,8 @@ export const TIPS_PER_MENTOR = 3;
 export const ASSIGNMENTS: Record<RecipientId, number> = { 't-5': 3, 'strat-g': 2 };
 
 const SCALARS = ['economyUntilCycle', 'chaosFromCycle', 'vpFromCycle', 'handCryptoTarget', 'minBuyScore', 'dilution'] as const;
-const STEP: Record<(typeof SCALARS)[number], number> = { economyUntilCycle: 2, chaosFromCycle: 2, vpFromCycle: 2, handCryptoTarget: 2, minBuyScore: 0.3, dilution: 0.2 };
-const WEIGHT_SHARE = 0.4, BIAS_STEP = 3;
+const STEP: Record<(typeof SCALARS)[number], number> = { economyUntilCycle: 1, chaosFromCycle: 1, vpFromCycle: 1, handCryptoTarget: 1, minBuyScore: 0.2, dilution: 0.1 };
+export const WEIGHT_SHARE = 0.25;
 const round = (value: number) => Math.round(value * 100) / 100;
 const nudge = (current: number, target: number, step: number) => current + Math.max(-step, Math.min(step, target - current));
 
@@ -54,11 +54,12 @@ export function withChange(base: StrategyProfile, change: ProfileChange): Strate
 }
 
 /**
- * Moves `profile` toward a mentor's values: timing and the Crypto target by at most 2, the buy bar by 0.3,
- * dilution by 0.2, weights by 40% and card biases by 3 points, then clamps into the recipient's envelope.
+ * Moves `profile` toward a mentor's values on the recipient's tunable fields only: timing and the Crypto target by
+ * at most 1, the buy bar by 0.2, dilution by 0.1 and weights by 25%, then clamps into the recipient's envelope.
  */
-export function translateTip(profile: StrategyProfile, change: ProfileChange, envelope: StyleEnvelope): { profile: StrategyProfile; change: ProfileChange; limited: boolean } {
+export function translateTip(profile: StrategyProfile, tipChange: ProfileChange, envelope: StyleEnvelope, tunable: Tunable): { profile: StrategyProfile; change: ProfileChange; limited: boolean } {
   const start = clampToEnvelope(profile, envelope);
+  const change = restrictChange(tipChange, tunable);
   const target = { ...start, weights: { ...start.weights }, cardBias: { ...start.cardBias } };
   for (const field of SCALARS) {
     const value = change[field];
@@ -69,12 +70,26 @@ export function translateTip(profile: StrategyProfile, change: ProfileChange, en
     const weight = start.weights[key as keyof StrategyWeights];
     target.weights[key as keyof StrategyWeights] = round(nudge(weight, value, Math.max(0.2, weight * WEIGHT_SHARE)));
   }
-  for (const [id, value] of Object.entries(change.cardBias ?? {})) {
-    if (typeof value === 'number' && Number.isFinite(value)) target.cardBias[id] = round(nudge(start.cardBias[id] ?? 0, value, BIAS_STEP));
-  }
   const shaped = clampToEnvelope(target, envelope);
   const applied = diffProfiles(start, shaped);
   return { profile: shaped, change: applied, limited: emptyChange(applied) };
+}
+
+/**
+ * Caps a designer hand-off at one mentoring step from the designed baseline (timing and the Crypto target 1, the buy
+ * bar 0.2, dilution 0.1, weights 25%), whichever source wrote it, so stored hand-offs from looser rules stay small.
+ */
+export function limitChange(base: StrategyProfile, change: ProfileChange): ProfileChange {
+  const limited: ProfileChange = {};
+  for (const field of SCALARS) {
+    const value = change[field];
+    if (typeof value === 'number') limited[field] = round(nudge(base[field], value, STEP[field]));
+  }
+  for (const [key, value] of Object.entries(change.weights ?? {}) as [keyof StrategyWeights, number][]) {
+    if (typeof value === 'number') (limited.weights ??= {})[key] = round(nudge(base.weights[key], value, Math.max(0.2, base.weights[key] * WEIGHT_SHARE)));
+  }
+  if (change.cardBias) limited.cardBias = { ...change.cardBias };
+  return limited;
 }
 
 /** Which tips each recipient gets, best first and alternating mentors: VP-Dog #1, DV-8 #1, VP-Dog #2, ... */
@@ -88,14 +103,15 @@ export function assignedTips(mentors: Record<MentorId, MentorTips>, recipient: R
 }
 
 /** Translates each recipient's tips against its current best, once, so the stored result is stable across boots. */
-export function handOff(mentors: Record<MentorId, MentorTips>, recipients: Record<RecipientId, { profile: StrategyProfile; envelope: StyleEnvelope }>, askedAt = new Date().toISOString()): MentoringStore {
+type Recipient = { profile: StrategyProfile; envelope: StyleEnvelope; tunable: Tunable };
+export function handOff(mentors: Record<MentorId, MentorTips>, recipients: Record<RecipientId, Recipient>, askedAt = new Date().toISOString()): MentoringStore {
   const translated = {} as Record<RecipientId, RecipientTips>;
-  for (const [id, { profile, envelope }] of Object.entries(recipients) as [RecipientId, { profile: StrategyProfile; envelope: StyleEnvelope }][]) {
+  for (const [id, { profile, envelope, tunable }] of Object.entries(recipients) as [RecipientId, Recipient][]) {
     const start = clampToEnvelope(profile, envelope);
     let current = start;
     const tips: AppliedTip[] = [];
     for (const { from, tip } of assignedTips(mentors, id)) {
-      const step = translateTip(current, tip.change, envelope);
+      const step = translateTip(current, tip.change, envelope, tunable);
       current = step.profile;
       tips.push({ from, fromName: mentors[from].name, rank: tip.rank, text: tip.text, change: step.change, limited: step.limited });
     }
@@ -104,13 +120,13 @@ export function handOff(mentors: Record<MentorId, MentorTips>, recipients: Recor
   return { schema: 1, askedAt, mentors, recipients: translated };
 }
 
-export function baselineTips(store: MentoringStore | null, recipient: RecipientId): BaselineTips | null {
+/** A recipient's tips as its baseline takes them: only tunable fields, and only the lines of tips that still move one. */
+export function baselineTips(store: MentoringStore | null, recipient: RecipientId, tunable: Tunable): BaselineTips | null {
   const entry = store?.recipients[recipient];
   if (!entry?.tips.length) return null;
-  return {
-    change: entry.change,
-    lines: entry.tips.map(tip => `Tip from ${tip.fromName} (#${tip.rank}): ${tip.text}${tip.limited ? ' (limited by my style: no change to my profile)' : ''}`),
-  };
+  const change = restrictChange(entry.change, tunable);
+  const lines = entry.tips.filter(tip => !emptyChange(restrictChange(tip.change, tunable))).map(tip => `Tip from ${tip.fromName} (#${tip.rank}): ${tip.text}`);
+  return emptyChange(change) ? null : { change, lines };
 }
 
 export function createMentoringStore(file: string) {

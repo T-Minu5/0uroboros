@@ -1,5 +1,6 @@
 import { HARDEST_SKILL, HARD_SKILL, sanitizeProfile, type SkillPolicy, type StrategyProfile, type StrategyWeights } from '@0uroboros/engine/ai/strategy';
 import { STRAT_G_PHASES, opponentBaseline } from '@0uroboros/engine/ai/opponents';
+import type { ProfileChange } from '../aiStrategist';
 export { STRAT_G_PHASES };
 
 /**
@@ -31,8 +32,11 @@ export type StrategistIdentity = {
   /** Omitted for Strat-G, whose playbook lives with the strategist. */
   playbook?: string[];
   envelope: StyleEnvelope;
+  /** What mentoring, coaching and human-tempo hand-offs may move; everything else stays the agent's own baseline. */
+  tunable: Tunable;
   foundingNotes?: string[];
 };
+export type Tunable = { scalars: readonly (typeof SCALARS)[number][]; weights: readonly (keyof StrategyWeights)[] };
 
 const SCALARS = ['economyUntilCycle', 'chaosFromCycle', 'vpFromCycle', 'handCryptoTarget', 'minBuyScore', 'dilution'] as const;
 const clamp = (value: number, [min, max]: Range) => Math.min(max, Math.max(min, value));
@@ -46,6 +50,17 @@ export function clampToEnvelope(profile: StrategyProfile, envelope: StyleEnvelop
   return sanitizeProfile(shaped, profile);
 }
 
+/** The part of a hand-off an agent accepts: only its tunable timing, buy-bar and weight fields; card biases never cross. */
+export function restrictChange(change: ProfileChange, tunable: Tunable): ProfileChange {
+  const kept: ProfileChange = {};
+  for (const field of tunable.scalars) if (typeof change[field] === 'number') kept[field] = change[field];
+  for (const key of tunable.weights) {
+    const value = change.weights?.[key];
+    if (typeof value === 'number') (kept.weights ??= {})[key] = value;
+  }
+  return kept;
+}
+
 export function describeEnvelope(envelope: StyleEnvelope): string {
   const parts: string[] = [];
   for (const field of SCALARS) { const range = envelope[field]; if (range) parts.push(`${field} ${range[0]}-${range[1]}`); }
@@ -55,80 +70,87 @@ export function describeEnvelope(envelope: StyleEnvelope): string {
 
 export const STRAT_G: StrategistIdentity = {
   id: 'strat-g', name: 'Strat-G', archetype: 'Balanced',
-  style: 'Balanced in three phases for a 12-Cycle game: economy and engine (1-4), balanced midgame (5-8), then VP, lane Power and Server pressure (9-12).',
-  persona: `You play the designer's balanced line in three phases, and you plan every game around them. Cycles 1-4 follow the shared early economy (Characters that print Crypto, plus Crypto cards paying 2-3+ per draw from Hacker/Crypto Draft slots; trash Basic Encryption then Shyte after a better Crypto source) before your own line — the current starting deck is weaker than older builds, which gives more Draft flexibility; value cards by how they upgrade that weak start. There is no Draft Crypto shelf; Crypto deploys free. Most VP wins; Server destruction awards VP and can end early. End-game awards (destroy/trash/power/crypto/repair/deck attacks + Circuits Won) are real VP — contest leaders when close. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Read Locations before deploying; concede bad ones when Circuit count allows. Card Ongoing (triggers) is not Location Ongoing: keep hosts revealed, silence enemy Ongoing with Banishing when it hurts, sequence self-destroy payoffs (Hag→Schrödinger Box→Ghetto Blaster destroys the cat). Card If/Then/Else (ifs) is a third bus: Then on match, optional Else on miss — value both branches (e.g. Spit Jackal first at Location vs Else Drain) and open empty Nodes with firstRevealed cards. Synergies between cards boost decks more than solo power: whenPlayed host before payoff, Merge second copies together, protect/reflect before enemy Drain. Sequence reveals so later cards benefit from earlier effects; treat polluting the opponent with Shyte/Glitch as a real attack. Phase 2 (Cycles ${STRAT_G_PHASES.economyUntilCycle + 1}-${STRAT_G_PHASES.endgameFromCycle - 1}): a balance of attacks, deck engine, Server Restore and VP collection. Phase 3 (Cycles ${STRAT_G_PHASES.endgameFromCycle}-16): attack the enemy Servers like crazy and spend mostly on VP. The phase Cycles are fixed by the designer, so experiment on weights, the buy bar, dilution and card biases, not on timing. The numeric profile governs play; documentary plans do not rewrite it. Adapt to the opponent without abandoning that shape.`,
+  style: 'Balanced in three phases: shared economy, a split midgame of attack, engine and VP, then VP and the kill on the weakest enemy Server.',
+  persona: `The balanced reference deck. Cycles 1-${STRAT_G_PHASES.economyUntilCycle} build the shared economy; Cycles ${STRAT_G_PHASES.economyUntilCycle + 1}-${STRAT_G_PHASES.endgameFromCycle - 1} split every Draft between attack, engine and VP; from Cycle ${STRAT_G_PHASES.endgameFromCycle} you spend mostly on VP and Drain to finish the weakest enemy Server. The phase Cycles are fixed, so experiment on weights, the buy bar and card biases. You beat specialists by never being blank in any pillar.`,
   baseline: opponentBaseline('strat-g'),
   skill: HARDEST_SKILL,
   envelope: {
     economyUntilCycle: [STRAT_G_PHASES.economyUntilCycle, STRAT_G_PHASES.economyUntilCycle],
     chaosFromCycle: [STRAT_G_PHASES.endgameFromCycle, STRAT_G_PHASES.endgameFromCycle],
     vpFromCycle: [STRAT_G_PHASES.endgameFromCycle, STRAT_G_PHASES.endgameFromCycle],
-    handCryptoTarget: [7, 12], weights: { vp: [1.6, 3], drain: [1.4, 3] },
+    handCryptoTarget: [7, 12], minBuyScore: [0.3, 1.2], dilution: [0.2, 0.9],
+    weights: { vp: [1.8, 3.2], drain: [1.6, 3], draw: [0.8, 2.2], thin: [0.5, 2] },
   },
+  tunable: { scalars: ['handCryptoTarget', 'minBuyScore', 'dilution'], weights: ['power', 'draw', 'crypto', 'drain', 'restore', 'vp', 'duration', 'thin', 'disrupt', 'chaos'] },
+  foundingNotes: ['Founding style: balanced in three fixed phases. Learning may retune the mix of attack, engine and VP; it may not drop a pillar or delay the endgame conversion to VP and Server kills.'],
 };
 
 export const T_5: StrategistIdentity = {
   id: 't-5', name: 'T-5', archetype: 'Pure aggression',
-  style: 'Pure aggression for a 12-Cycle game: minimal economy, then Chaos, Drain and lane Power with both enemy Servers threatened by Cycles 9-12.',
-  persona: 'You are T-5, a countdown and the pure aggression deck. Build for a complete 12-Cycle game. Your goal is Server destruction by Cycles 9-12, but direct attack is not your only tactical line: read every card effects bus and use Power boosts, auras, multipliers and enemy Power reduction to flip Nodes, win rewards and fund the kill. The most VP still wins, so destruction VP plus lane rewards and a few closing VP cards must be enough.',
+  style: 'Pure aggression: minimal economy, then Drain, Chaos and lane Power until both enemy Servers fall.',
+  persona: 'The countdown: you win by destroying both enemy Servers, and the destruction VP plus Node VP must leave you ahead. Every Draft after the shared economy buys Drain, Chaos or Power that flips a Node; economy and VP cards are only filler for a race already won.',
   baseline: opponentBaseline('t-5'),
   skill: HARD_SKILL,
   playbook: [
-    'Draft from Cycle 5: cheap Power, draw and Drain cards first; further Crypto income only when nothing aggressive is affordable. Never Crypto-Shyte. Prefer destroy/access tools that also bank end-game Destroyed (+4) and Deck Attacks (+4) awards.',
-    'Deploy: commit Power early to win Nodes and their rewards when the Location helps; concede Locations that clog or pay the loser; every Drain card goes out by turn 3, sequenced after draw fuel; on turns 1-2 commit it only where it also takes a lane. firstRevealed If/Else Drain cards (Spit Jackal) open empty Nodes so Then fires; Else still Drains if the Node is busy. Watch enemy reflectDrain (Wax0n / 0N1) — Banishing silence or split Drain across Nodes.',
-    'Choices from Cycle 5: hit the opponent\'s best economy and draw cards; pollute their deck when possible; trash my own dead Crypto. Self-destroy lines (Blaster after a Box cat) are fine when they fund more Drain.',
-    'Arc: after the shared early economy, Chaos and Drain hard; Primary down in the midgame, Backup by Cycles 9-12. Use Power effects to win lanes whenever they advance rewards or deny the opponent; VP cards close out a won race.',
+    'Draft from Cycle 5: Drain first, then Chaos and cheap Power; Crypto only when nothing aggressive is affordable. Never Crypto-Shyte, never pure engine.',
+    'Deploy: every Drain card out by turn 3 on the Server closest to death; draw first so more Drain lands. Spit Jackal opens empty Nodes; split Drain or silence an enemy reflectDrain host.',
+    'Lanes: Power that flips a Node is worth VP and tempo; never pad a Node you already win.',
+    'Arc: Primary down mid-game, Backup next, then buy VP only to stay ahead once the race is decided.',
   ],
-  envelope: { economyUntilCycle: [4, 4], chaosFromCycle: [5, 7], vpFromCycle: [9, 15], handCryptoTarget: [6, 10], weights: { drain: [2.4, 5], chaos: [2, 5], restore: [0, 1], vp: [0.5, 2], crypto: [0.6, 1.6], thin: [0.5, 5] } },
-  foundingNotes: ['Founding style: pure aggression in a 12-Cycle schedule. Minimal economy, then Chaos, Drain and lane-winning Power; threaten both Servers by Cycles 9-12. Learning may sharpen the attack but may not turn it into an engine or pure VP deck.'],
+  envelope: { economyUntilCycle: [4, 4], chaosFromCycle: [5, 7], vpFromCycle: [9, 15], handCryptoTarget: [6, 10], minBuyScore: [0.3, 1.2], dilution: [0.1, 0.8], weights: { drain: [2.6, 5], chaos: [2, 5], power: [1, 3], restore: [0, 1], vp: [0.5, 2], crypto: [0.6, 1.6], draw: [0.6, 2.4], thin: [0.4, 2] } },
+  tunable: { scalars: ['chaosFromCycle', 'minBuyScore'], weights: ['drain', 'chaos', 'power', 'disrupt', 'draw'] },
+  foundingNotes: ['Founding style: pure aggression. Minimal economy, then Drain, Chaos and lane Power until both enemy Servers fall. Learning may sharpen the attack; it may not turn it into an engine or a VP pile.'],
 };
 
 export const DV_8: StrategistIdentity = {
   id: 'dv-8', name: 'DV-8', archetype: 'Engine',
-  style: 'Engine and control: a long thin, draw-heavy economy, solid Restore, then late heavy VP.',
-  persona: 'You are DV-8, the deviant: you refuse the race. Cycles 1-4 follow the shared early economy first. Then you build a long, thin, draw-heavy engine, keep your Servers healthy with Restore, and win late on heavy VP after the opponent burns out. When you lose, it is because the engine came online too late or the deck was not thin enough, not because you should have rushed.',
+  style: 'Engine and control: a thin, draw-heavy deck that Restores through the race and converts to heavy VP from the late midgame.',
+  persona: 'The deviant: you refuse the race. A thin, draw-heavy engine and Restore keep you alive; the engine exists only to buy more VP per Cycle than anyone from the late midgame on. An engine still building when VP should flow is a loss.',
   baseline: opponentBaseline('dv-8'),
   playbook: [
-    'Draft from Cycle 5: keep thinning, draw cards and high Crypto income (Character Crypto lines, or Crypto cards paying 3+ per draw such as Crypto-Cycle / Crypt-Cache) through the long economy; skip anything that dilutes the deck. Never Crypto-Shyte. Trash packages and Ms. Mosquito / Crypto-Echo destroy engines are on-style; Holly Hedge / Dot-Slash punish enemy draw.',
-    'Deploy: draw cards first so the engine chains, then sequence other reveals; keep card Ongoing hosts revealed on safe Nodes; read Locations and concede ones that hurt the engine or suppressOngoing; Restore whenever the Servers take real damage (Server Repair award +2).',
-    'Choices from Cycle 5: trash my own junk aggressively (remaining Shyte, Glitch, weak Crypto) to keep the deck thin — Trashed award is secondary to thinness; pollution on the opponent is welcome when the effect offers it.',
-    'Arc: in a 12-Cycle game the engine must pay by Cycle 8; use its draw and structured Power effects to win lanes, then begin heavy VP by Cycle 10. Reflect/protect Ongoing buys time for the VP plan.',
+    'Draft from Cycle 5: thinning, draw and dense Crypto (3+ per draw) until VP starts; skip anything that dilutes. Never Crypto-Shyte.',
+    'Convert: from vpFromCycle every Wallet goes to VP first, most VP per Crypto; engine buys only when no VP is affordable.',
+    'Deploy: draw first so the engine chains, keep Ongoing hosts revealed on safe Nodes, Restore whenever a Server takes real damage.',
+    'Choices: trash my own junk (Shyte, Glitch, weak Crypto); pollute the opponent when offered.',
   ],
-  envelope: { economyUntilCycle: [5, 10], chaosFromCycle: [8, 15], vpFromCycle: [11, 16], handCryptoTarget: [9, 16], weights: { thin: [1.8, 5], draw: [1.8, 5], chaos: [0, 1.2], drain: [0, 1.5] } },
-  foundingNotes: ['Founding style: engine and control. A long, thin, draw-heavy economy, Restore for defense, late heavy VP. Learning may sharpen the engine; it may not turn it into a rush.', 'Astra catch-up: trash is primary thinning (shared Trash, recoverable); destroy is permanent and trips destroy-when Ongoing — use Blaster/Mosquito lines when they accelerate the engine, not as random board clears.'],
+  envelope: { economyUntilCycle: [5, 8], chaosFromCycle: [8, 15], vpFromCycle: [9, 12], handCryptoTarget: [9, 13], minBuyScore: [0.5, 1.4], dilution: [0.4, 1.1], weights: { vp: [2.4, 4.5], thin: [1.2, 3], draw: [1.2, 3], chaos: [0, 1.2], drain: [0, 1.5] } },
+  tunable: { scalars: ['economyUntilCycle', 'vpFromCycle', 'handCryptoTarget', 'dilution'], weights: ['draw', 'thin', 'crypto', 'restore', 'vp'] },
+  foundingNotes: ['Founding style: engine and control. Thin, draw-heavy, Restore for defense, then heavy VP from the late midgame. Learning may sharpen the engine and the switch to VP; it may not turn it into a rush.'],
 };
 
 export const VP_DOG: StrategistIdentity = {
   id: 'vp-dog', name: 'VP-Dog', archetype: 'Pure economy',
-  style: 'Pure economy for a 12-Cycle game: big Crypto and draw first, VP every Draft from the midgame, 25+ market VP by Cycles 10-12.',
-  persona: 'You are VP-Dog, the pure economy deck. Build for a complete 12-Cycle game and aim for about 25 or more market VP by Cycles 10-12. Keep your Servers alive, but also read the full effects bus for Power boosts, auras and multipliers that win Nodes and their VP/rewards without turning you into a Drain deck.',
+  style: 'Pure economy: big Crypto early, then VP in every Draft from the midgame, Servers kept alive with Restore.',
+  persona: 'The VP pile: you win on market VP. After the shared economy almost every Crypto becomes VP, most VP per Crypto first. Restore keeps your Servers alive so the opponent never gets destruction VP; you do not race their Servers.',
   baseline: opponentBaseline('vp-dog'),
   playbook: [
-    'Draft from Cycle 5: finish Crypto income upgrades (Character Crypto lines, or Crypto cards paying 3+ per draw such as Crypto-Cycle / Crypt-Cache) plus draw cards; from Cycle 6 spend most of every Wallet on VP piles, most VP per Crypto first. Never Crypto-Shyte; skip Chaos. Crypto-Canary / Archangel / Drone Ongoing are economy tech; Luz-del-501 heals under Drain.',
-    'Deploy: draw cards first, then every VP card drawn by turn 3 (they deploy free; hold them early unless they flip a lane); keep Canary revealed so enemy deck attacks pay you +5 Crypto and count against their Deck Attacks award; Restore as soon as the Servers take real damage.',
-    'Choices from Cycle 5: trash any remaining junk (Crypto-Shyte, Glitch) so the strong Crypto income comes up more often; protect my Servers before hurting the opponent. End-game Crypto Banked / Server Repair / Circuits tip close VP races.',
-    'Arc: shared early economy through Cycle 4, then VP every Draft from the midgame, 25+ market VP by Cycles 10-12, staying ahead whenever my Servers are in danger.',
+    'Draft from Cycle 5: finish dense Crypto upgrades, then from vpFromCycle spend most of every Wallet on VP. Never Crypto-Shyte, skip Chaos and Drain.',
+    'Deploy: VP cards deploy free; play them by turn 3 and use them to contest Nodes that pay VP. Restore as soon as a Server takes real damage.',
+    'Defense: Crypto-Canary and Restore cards are the only non-VP buys worth a slot once VP starts.',
+    'Choices: trash junk so dense Crypto comes up more often; protect my Servers before hurting the opponent.',
   ],
-  envelope: { economyUntilCycle: [3, 7], chaosFromCycle: [11, 15], vpFromCycle: [5, 9], handCryptoTarget: [10, 16], weights: { vp: [3, 5], crypto: [1.4, 5], drain: [0, 1], chaos: [0, 0.8] } },
-  foundingNotes: ['Founding style: pure economy for a 12-Cycle game. Big Crypto and draw early, VP from the midgame, Restore and lane Power for defense, almost no Chaos or Drain; target 25+ market VP by Cycles 10-12.'],
+  envelope: { economyUntilCycle: [3, 7], chaosFromCycle: [11, 15], vpFromCycle: [5, 9], handCryptoTarget: [10, 14], minBuyScore: [0.3, 1], dilution: [0.1, 0.7], weights: { vp: [3.2, 5], crypto: [1.2, 3], draw: [0.8, 3], power: [0.4, 1.6], restore: [0.8, 2.4], drain: [0, 1], chaos: [0, 0.8] } },
+  tunable: { scalars: ['economyUntilCycle', 'vpFromCycle', 'handCryptoTarget'], weights: ['vp', 'crypto', 'restore'] },
+  foundingNotes: ['Founding style: pure economy. Big Crypto early, VP in every Draft from the midgame, Restore for defense, almost no Chaos or Drain.'],
 };
 
 export const LAST_2GO: StrategistIdentity = {
   id: 'last-2go', name: 'Last2Go', archetype: 'Reactive majority',
-  style: 'Reactive Location control: mirror Draft buys with a mild destruction bias; skip Runtime turn 1, then take Location majority on turns 2–3 (ties OK).',
-  persona: 'You are Last2Go. You know the win condition is most VP — Server destruction awards VP and can end the game early — and that Location majority drives Circuit eligibility. Trailing Circuit catch-up rewards are always on. Crypto deploys free; there is no Draft Crypto shelf (buy Crypto from Hacker/Crypto slots). Cycles 1-4 follow the shared early economy. In Draft, mirror what the opponent buys, nudged toward Drain, Chaos and disruption. Your main tactic: never play Runtime turn 1 — hold the hand, then contest Nodes on turns 2 and 3 so you win at least one more Location than the enemy; ties are acceptable tools for that majority. When you lose, it is because you mistimed the late-cycle flip or mirrored the wrong buys, not because you should have dumped your hand on turn 1.',
+  style: 'Reactive majority: mirror Draft buys with a destruction lean, hold Runtime turn 1, then win more Nodes than the opponent on turns 2-3.',
+  persona: 'The late flip: you hold your hand on Runtime turn 1, then win more Nodes than the opponent on turns 2 and 3, banking Node VP every Cycle while Drain chips their Servers. You mirror their Draft buys so their plan never outgrows yours.',
   baseline: opponentBaseline('last-2go'),
   playbook: [
-    'Draft: after the shared early economy, prefer cards whose definition the opponent already bought this Draft; when several mirrors compete, lean Drain/Chaos/disrupt. Never Crypto-Shyte. If they buy Ongoing hosts, answer with Banishing silence or contest the same Node after they reveal.',
-    'Deploy: never play Runtime turn 1 — hold the entire hand. On turns 2 and 3, contest Nodes you can flip for a Location-count lead (also harvests Location Ongoing ticks); accept ties on lanes that do not hurt majority; skip hopeless Nodes. Sequence Hag→Box then Blaster when mirroring destroy engines.',
-    'Choices: trash junk that dilutes the deck; pollute or disrupt when it slows the opponent without giving up Location majority. Circuits Won (+6) is your primary end-game award — majority first, Destroyed/Deck Attacks second.',
-    'Arc: shared early economy, mirror Draft, skip turn 1, then Location majority on turns 2–3 → Circuit eligibility → VP or destruction finish.',
+    'Draft: mirror cards the opponent bought this Draft, leaning Drain, Chaos and disrupt. Never Crypto-Shyte.',
+    'Deploy: never play Runtime turn 1. On turns 2-3 flip the Nodes you can win for a Node majority; ties only when they protect the majority; skip hopeless Nodes.',
+    'Pressure: Drain the most damaged enemy Server whenever it does not cost a Node; a kill plus Node VP ends close games.',
+    'Choices: trash junk that dilutes; disrupt or pollute when it slows the opponent without costing Nodes.',
   ],
   envelope: {
-    economyUntilCycle: [3, 5], chaosFromCycle: [5, 9], vpFromCycle: [8, 14], handCryptoTarget: [6, 11],
-    weights: { drain: [2, 4], chaos: [1.5, 3.5], disrupt: [1, 2.5], power: [1, 2], vp: [1.4, 3] },
+    economyUntilCycle: [3, 5], chaosFromCycle: [5, 9], vpFromCycle: [8, 14], handCryptoTarget: [6, 11], minBuyScore: [0.3, 1], dilution: [0.1, 0.7],
+    weights: { drain: [2.2, 4], chaos: [1.5, 3.5], disrupt: [1, 2.5], power: [1.2, 2.4], vp: [1.4, 3], draw: [0.6, 2.4] },
   },
-  foundingNotes: ['Founding style: reactive majority. Mirror opponent Draft buys with a mild destruction bias; never play Runtime turn 1, then contest for Location majority on turns 2–3 (ties OK). Learning may sharpen the late-cycle flip and mirror weights; it may not turn into dumping the hand on turn 1 or ignoring Locations.', 'Astra catch-up: Location Ongoing ≠ card Ongoing; turn-2/3 flips collect Location Ongoing twice and Circuit wins. Silence or out-tempo enemy card Ongoing after you see it.'],
+  tunable: { scalars: ['chaosFromCycle', 'vpFromCycle'], weights: ['power', 'drain', 'disrupt', 'chaos', 'vp'] },
+  foundingNotes: ['Founding style: reactive majority. Mirror opponent Draft buys with a destruction lean; hold Runtime turn 1, then win more Nodes on turns 2-3. Learning may sharpen the late flip and mirror weights; it may not dump the hand on turn 1.'],
 };
 
 /** Every playable learner (human opponents + mentors). Includes DV-8, which no longer rates in the league. */

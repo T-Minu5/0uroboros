@@ -3,15 +3,16 @@ import { join, resolve } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CRYPTO_UPGRADE_PAYOUT, cryptoPayout, DEFAULT_STRATEGY, effectTotal, handValue, hasAction, isJunkCrypto, locationRead, sanitizeProfile, versionLabel, type LocationRules, type StrategyProfile, type StrategyWeights } from '@0uroboros/engine/ai/strategy';
 import { migrateCard } from '@0uroboros/engine/effects/migrate';
-import type { SelfPlayResult } from '@0uroboros/engine/ai/selfPlay';
-import { cardEffectsFact } from '@0uroboros/engine/ai/systemFacts';
-import { DRAFT_COPIES_PER_PLAYER, DRAFT_OFFER_COUNT, DRAFT_PHASE_SUMMARY, DRAFT_SOLAR_MONK_COUNT } from '@0uroboros/engine/evaluationMarket';
+import { sanitizeSelfPlayRules, type SelfPlayResult, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
+import { DRAFT_COPIES_PER_PLAYER, DRAFT_OFFER_COUNT, DRAFT_SOLAR_MONK_COUNT } from '@0uroboros/engine/evaluationMarket';
 import { DEFAULT_LAST_CYCLE, defaultServerVP, serverMaximums, type Card, type Servers } from '@0uroboros/engine/game';
 import type { MatchReport } from '@0uroboros/engine/runtime';
 import { isLocalRequest } from './contentApi';
-import { DECKBUILDING_BASICS, DECKBUILDING_PROFILE_NOTE, EARLY_ECONOMY_PLAYBOOK, EFFECTS_SYNERGY_PRACTICE, RUNTIME_PLAY_PLAYBOOK } from './agents/deckbuilding';
-import { withChange, type BaselineTips, type Tip } from './agents/mentoring';
-import { clampToEnvelope, describeEnvelope, type StrategistIdentity } from './agents/roster';
+import { CARD_SYNERGY_ESSENTIALS, EARLY_ECONOMY_LINE } from './agents/deckbuilding';
+import { winBrief } from './agents/winBrief';
+import { limitChange, withChange, type BaselineTips, type Tip } from './agents/mentoring';
+import { restrictTips } from './agents/coaching';
+import { STRAT_G, clampToEnvelope, describeEnvelope, type StrategistIdentity } from './agents/roster';
 import type { HumanStudyTag } from './agents/evidence';
 
 /**
@@ -171,6 +172,8 @@ export type StrategistOptions = {
   mentorTips?: () => Promise<BaselineTips | null>;
   /** Extra markdown lines inserted into the notebook (e.g. Strat-G human-tempo soft coaching). */
   notebookExtra?: () => Promise<string[] | null>;
+  /** The ruleset this agent is rated on; read on every model call so the win brief never goes stale. */
+  rules?: () => SelfPlayRules;
 };
 
 type CatalogCard = Card & { pool?: string; enabled?: boolean };
@@ -192,15 +195,16 @@ const completeGame = (report: MatchReport) => {
 };
 
 const BASELINE_PLAYBOOK = [
-  'Designer direction: accelerate the complete game to a 12-Cycle schedule. Plan engines, pivots and payoff timing to matter by Cycle 12, while still reading the authoritative session Last Cycle.',
-  'Phase 2, midgame (Cycles 5-8): balance four things every Draft: attacks (Chaos and Drain), the deck engine, Server Restore and VP collection. No single pillar takes the whole Wallet.',
-  'Phase 3, endgame (Cycles 9-12): convert the engine into VP and pressure. Server Drain is one route; Power boosts, auras and multipliers that flip Nodes are equally real ways to win Locations, node VP and Circuit eligibility. The final Draft buys only VP.',
-  'Draft after Cycle 4: score every card from its actual effects (no fixed table) and by how much it improves the weak starting deck; buy the best set the whole Wallet affords; skip cards that would only dilute the deck.',
-  'Deploy: draw and engine cards first so they fuel later turns; then sequence other reveals so later cards benefit from earlier effects. Contest Nodes whose Location pays the winner; concede Locations that pay the loser or clog my deck when Circuit count allows.',
-  'Choices after Cycle 4: trash, discard and Scry are picked deliberately: trash my own junk (Crypto-Shyte, Glitch), pollute the opponent when the effect puts junk in their deck, and hit their best cards.',
+  'Cycles 5-8: split every Draft between attack (Drain, Chaos), engine (draw, thinning) and VP; no single pillar takes the whole Wallet. Restore only when a Server is genuinely threatened.',
+  'Cycles 9 to the end: convert. Spend mostly on VP and Drain, push the most damaged enemy Server until it dies, and buy only VP in the final Draft.',
+  'Deploy: draw and Ongoing hosts first, then cards that flip a Node; Drain lands on the Server closest to death. Concede a Node only to win two others.',
+  'Choices: trash my own junk, pollute the opponent, and hit their best Crypto or draw card.',
 ];
 
-const RULES_SUMMARY = `0uroboros is a two-player deckbuilder over 16 Cycles. Both players start with the same starting deck (listed under STARTING DECK; current Standard is weaker than older builds — mostly Crypto-Shyte plus a thin Character/VP core — so early hands are softer and Draft flexibility is higher). Each Cycle draws a fresh hand of 5 and has three Runtime turns (each player also draws 1 at the start of turns 2 and 3): players deploy Character and VP cards face-down onto five Nodes (some open on turn 1, more on later turns, up to 4 cards per side per Node). Characters, VP and Crypto cards deploy free; there is no Action resource. Undeployed Crypto still auto-resolves at Draft. Revealed cards fire effects (draw, Crypto, Drain, Restore, Power shifts, thinning, ...). At Wave Collapse the higher Power wins each Node and its Location reward; whoever won more Locations is eligible for a random Circuit Reward (a tie makes both eligible); rewards marked "trailing" instead go to the player behind on VP counting Server damage dealt as that share of the Server's destruction VP. Then the Draft: spendable Crypto (from Character effects — many cards now print Crypto — and any held Crypto cards that resolve by printed value) is used to buy cards into Discard. Crypto resets every Cycle. Crypto cards are offered in rotating Hacker/Crypto Draft slots (no persistent shelf); Wallet also comes from Character Crypto effects. Drain damages the enemy Servers (currently Primary ${serverMaximums.primary}, Backup ${serverMaximums.backup}, ${serverMaximums.primary + serverMaximums.backup} in all; the designer may rebalance these, so plan around destroying both Servers rather than a fixed damage number): destroying a Primary gives the destroyer +${defaultServerVP.primary} VP, a Backup +${defaultServerVP.backup} VP, and the game ends when a player loses both Servers (most VP still wins). Otherwise the most VP after the Cycle 16 Draft wins. VP cards score while owned. There are no fixed game piles. Each Draft offers ${DRAFT_OFFER_COUNT} rotating cards (${DRAFT_COPIES_PER_PLAYER} copies per player): ${DRAFT_PHASE_SUMMARY}. One slot is a Solar-monk when any is enabled (${DRAFT_SOLAR_MONK_COUNT} per offer; free-deploy VP Character). Cards bought in the Cycle 16 Draft are only worth their VP. Trailing Circuit Rewards (awardTrailing catch-up rewards) enter the pool from Cycle 8 when Configure Trailing rewards is on; who trails counts current VP, unfinished Server damage, and strict end-game award leads. End-game VP also includes Configure awards (default slate): Circuits Won (+6 mostCircuitsBonusVP), Cards Destroyed (+4), Cards Trashed (+2), Power Removed (+4), Power Boosted (+2), Crypto Banked (+2), Crypto Stolen (+4), Server Repair (+2), Attacks on Enemy Deck (+4). Ties on an award (0–0 included) grant no VP to either seat. Deck attacks count only card-sourced enemy deck/hand access (peek/scry/mill/steal/poison/forced discard) — Location/Circuit/hack sources do not. Zones: Trash is shared and recoverable when text allows; Destroyed is permanent (no recover unless a card explicitly reads the destroyed pile). Runtime-class cards that are destroyed/trashed leave play without entering those piles, but a destroy still fires anyCardDestroyed (Ms. Mosquito, Crypto-Echo, Location cardDestroyed). Destroying your own next reveal (Ghetto Blaster) can be a payoff engine — e.g. Heisenberg Hag gains a Schrödinger Box into hand; reveal Blaster before the Box so Blaster destroys the morphing Runtime cat, pays +2 Cards/+3 Crypto, and wakes destroy-when Ongoing. Card Ongoing (card.triggers) is separate from Location Ongoing: while a card is revealed on the board and its Location does not suppressOngoing (and has not been Cycle-silenced), reactive rules fire — mirrorCrypto, reflectDrain, protectPower, multiplyNode, when/whenPlayed, listenAccess (Crypto-Canary). Banishing-3R14N silences enemy Ongoing at that Location for the Cycle; Wax0n-Wax0ff / 0N1.exe reflect Drain. Card If/Then/Else (card.ifs) is a parallel bus: on reveal (or Node Collapse for nodeOutcome) the runtime checks firstRevealed / lastRevealed / twoAtLocation / enemyPlayedHere / nodeOutcome — Then runs on match, optional Else on miss. Effects under If are real (Drain, Draw, Crypto, Merge); value both branches and sequence firstRevealed cards onto empty Nodes early. Synergies matter: whenPlayed host before payoff on the same Node, Merge second copy together, Hag→Blaster→Box destroy-when chains, protect/reflect before enemy Drain. Sequence reveals so later cards benefit from earlier effects. Other setup toggles include noLocations.`;
+/** Game flow the win brief does not cover; the Cycle count comes from the live rules. */
+export function gameFlow(rules: SelfPlayRules): string {
+  return `GAME FLOW: a ${rules.lastCycle}-Cycle two-player deckbuilder. Each Cycle: draw 5; three Runtime turns (draw 1 more at the start of turns 2 and 3); deploy face-down onto five Nodes (up to 4 cards per side per Node, more Nodes open each turn); every card deploys free and reveals in deploy order, firing its effects (Crypto, draw, Drain on Servers, Restore, Power shifts, trash). At Wave Collapse the higher Power wins each Node. Then the Draft: that Cycle's Crypto (from revealed cards, plus held Crypto cards at printed value) buys from ${DRAFT_OFFER_COUNT} rotating offers (${DRAFT_COPIES_PER_PLAYER} copies per player, offer costs rise with the Cycle, ${DRAFT_SOLAR_MONK_COUNT} Solar Monk VP slot). Crypto resets every Cycle. Buys go ${rules.draftToDrawTop ? 'on top of the draw pile' : 'to the Discard'}. Trash is shared and recoverable; Destroyed is permanent.`;
+}
 const LOCATION_GUIDE = `LOCATIONS: Locations are not passive spaces. Every open Node carries a Location whose rule changes play there; read each one before deciding where to play a card. A Location may benefit a player, hurt a player's deck, change the value of winning or losing that Node, or create a reason to intentionally concede it — winning every Location is not automatically optimal. First read the trigger: "On collapse:" fires once at Wave Collapse at the end of the Cycle, for that Node's winner or loser; Location "Ongoing:" fires at the start of turns 2 and 3 for whoever leads the Node at that moment, so committing Power early collects it twice — this is NOT the same as card Ongoing (card.triggers), which reacts to game events while the host card stays revealed; "Start of turn 2:"/"Start of turn 3:" fire once then; "On reveal:" fires for each card revealed there, for that card's owner, whoever wins. Locations may also suppressOngoing (card Ongoing does not resolve here) or immuneDestroy. Then read who it helps. "The winning player" rewards contesting the Node. "The losing player" (Login the calvary, Loser's luck, Backup failure's Ongoing draw) means winning it hands the opponent the bonus, so commit only what the Circuit count needs or concede it and win elsewhere. Effects on "both sides"/"each side" are even and matter only through the cards each side has there. Gaining a Glitch or Crypto-Shyte clogs the deck (deck pollution), so those rewards hurt their receiver and can be used as an attack when you force them onto the opponent. Every Location won also counts toward the Circuit Reward. In play, the runtime prices each open Location with your own weights and phase when it picks Nodes (Drain-heavy profiles fight for Data breach and Sludge core, draw-heavy ones for Signal tower and Wind fall), so Location play follows from your weights and timing; the catalog's "read" column shows how a Location plays.`;
 const PROFILE_GUIDE = `Profile fields (the runtime clamps them): economyUntilCycle [1-12] cycles that favour Crypto/draw/thinning; chaosFromCycle [3-15] first cycle Chaos and Drain are valued fully; vpFromCycle [4-16] first cycle VP cards are valued fully; handCryptoTarget [4-16] Crypto per 5-card hand the economy aims for; minBuyScore [0-4] minimum points for a purchase; dilution [0-1.5] how much a card must beat the deck average; weights [0-5] for power, draw, crypto, drain, restore, vp, duration, thin, disrupt, chaos; cardBias per card definition id [-6..6] points. minCryptoValue stays at the baseline's 2 (never Shyte) and cannot be experimented on. One experiment moves timing by at most 2 Cycles, a weight by about 30%, and a card bias by 1 point.`;
 
@@ -219,8 +223,6 @@ const FOUNDING_THEORIES: Omit<Theory, 'createdBy' | 'updatedBy'>[] = [
     observation: 'Winner vs loser share of VP buys from Cycle 12.', interpretation: 'Late VP share associates with winning on points.', hypothesis: 'Opening the VP window two Cycles earlier banks points before the race ends.', proposedTest: 'Experiment: earlier vpFromCycle; measure final VP margin.' },
   { id: 'drain-race', text: 'Most games are decided by Server destruction before Cycle 12, so Drain matters from the start and Restore is real defense.', status: 'proposed', confidence: 0.6, support: 0, against: 0, test: 'drain-race',
     observation: 'Whether Servers were destroyed before Cycle 12.', interpretation: 'Early destruction endings associate with Drain-forward play.', hypothesis: 'Higher Drain weight ends games by destruction before engines pay off.', proposedTest: 'Experiment: raise drain weight; measure destruction rate and wins.' },
-  { id: 'endgame-awards', text: 'Configure end-game awards (Destroyed/Trashed/Stolen/Deck Attacks/Circuits/…) decide close games, so play that banks those metrics is worth weight even when Server kill VP looks decided.', status: 'proposed', confidence: 0.45, support: 0, against: 0, test: 'endgame-awards',
-    observation: 'Winner vs loser share of end-game award VP and which award rows they led.', interpretation: 'Award leaders associating with wins means the slate is skill-relevant, not noise.', hypothesis: 'Valuing destroy/access/Circuit edges slightly higher raises win rate in close VP finishes.', proposedTest: 'Experiment: mild disrupt/drain/thin bumps; measure award VP share and wins vs current best.' },
   { id: 'ongoing-hosts', text: 'Revealed card Ongoing hosts (reflect, mirror, destroy-when, listenAccess) change node priority; silencing or sequencing around them beats ignoring them.', status: 'proposed', confidence: 0.45, support: 0, against: 0, test: 'ongoing-hosts',
     observation: 'Games where Banishing/reflect/Canary/Mosquito were bought and whether the buyer won.', interpretation: 'Ongoing packages associating with wins means hosts are real tempo, not flavor text.', hypothesis: 'Card bias toward key Ongoing definitions (or against enemy reflect) improves results.', proposedTest: 'Experiment: +1 cardBias on Banishing / Mosquito / Canary; measure wins and Drain efficiency.' },
   { id: 'if-else-packages', text: 'Card If/Then/Else packages (firstRevealed, Merge twoAtLocation, enemyPlayedHere) are real effect value; sequencing them and buying their pair cards beats treating them as On Reveal only.', status: 'proposed', confidence: 0.45, support: 0, against: 0, test: 'ongoing-hosts',
@@ -273,9 +275,10 @@ export function serverVPNote(known: Servers | undefined, current: Servers, first
 /** The designer's baseline, with any mentor tips folded in (their change is already translated and clamped). */
 export function baselineOf(identity?: StrategistIdentity, tips?: BaselineTips | null): StrategistMemory['baseline'] {
   const designed = identity ? clampToEnvelope({ ...identity.baseline, cardBias: {} }, identity.envelope) : { ...DEFAULT_STRATEGY, cardBias: {} };
-  const tipped = tips ? withChange(designed, tips.change) : designed;
+  const handed = tips && identity ? restrictTips(tips, identity.tunable) : tips ?? null;
+  const tipped = handed ? withChange(designed, identity ? limitChange(designed, handed.change) : handed.change) : designed;
   const profile = identity ? clampToEnvelope(tipped, identity.envelope) : tipped;
-  return { profile, plan: profile.plan, playbook: [...EARLY_ECONOMY_PLAYBOOK, ...RUNTIME_PLAY_PLAYBOOK, ...EFFECTS_SYNERGY_PRACTICE, ...(identity?.playbook ?? BASELINE_PLAYBOOK), ...(tips?.lines ?? [])], since: now() };
+  return { profile, plan: profile.plan, playbook: [EARLY_ECONOMY_LINE, ...(identity?.playbook ?? BASELINE_PLAYBOOK), ...(handed?.lines ?? [])], since: now() };
 }
 
 type TipTheme = { score: (p: StrategyProfile) => number; change: (p: StrategyProfile) => ProfileChange; text: (p: StrategyProfile) => string };
@@ -699,10 +702,13 @@ type ModelAdvice = {
 const ADVICE_REPLY = `Reply with a single JSON object: {"plan": string (<= 600 chars: documentary description of how the numeric profile plays; never invent settings the profile lacks), "notes": string[] (0-6 short notebook entries; notes may nominate tests but cannot adopt changes), "theories": [{"id": kebab-case string, "text": string, "status": "proposed"|"retired", "observation"?: string, "interpretation"?: string, "hypothesis"?: string, "proposedTest"?: string}] (only new or retired theories; status supported/refuted is set by code from association counts), "experiment": null or {"theoryId": string, "observation": string (what you saw), "hypothesis": string, "prediction": string (falsifiable: wins/margin vs current best), "change": {new absolute values for any of economyUntilCycle, chaosFromCycle, vpFromCycle, handCryptoTarget, minBuyScore, dilution, "weights": {...}, "cardBias": {definitionId: points}}}, "cardNotes": {card or location id: string}}. Propose an experiment only when the task says none is running, and only with observation + hypothesis + prediction + a bounded change.`;
 const TIPS_REPLY = 'Reply with a single JSON object: {"tips": [{"text": string (<= 200 chars, specific: name cards, Cycles and numbers), "change": {the values in YOUR OWN profile that embody this tip, as absolute values for any of economyUntilCycle, chaosFromCycle, vpFromCycle, handCryptoTarget, minBuyScore, dilution, "weights": {...}, "cardBias": {definitionId: points}}}]}, best tip first.';
 
-function compactCatalog(catalog: Catalog, profile: StrategyProfile): string {
-  const cards = [...catalog.cards.values()].map(card => `${card.definitionId ?? card.id} | ${card.name} | ${card.pool ?? card.type} | cost ${card.cost} | power ${card.power ?? 0}${card.vp ? ` | ${card.vp} VP` : ''}${card.cryptoValue ? ` | Crypto ${card.cryptoValue}` : ''} | ${card.effect} | effects ${JSON.stringify(cardEffectsFact(card))}`);
-  const locations = [...catalog.locations.values()].map(location => `${location.id} | ${location.name} | ${location.rule} | read (my weights, Cycle 8): ${locationRead(location, profile)}`);
-  return `CARDS (id | name | pool | cost | power | effect):\n${cards.join('\n')}\n\nLOCATIONS (id | name | rule | read):\n${locations.join('\n')}`;
+/** Enabled cards as the model reads them: id, name, type, cost, Power, VP and effect text. Locations only when they are in play. */
+export function compactCatalog(catalog: Catalog, profile: StrategyProfile, rules: SelfPlayRules): string {
+  const cards = [...catalog.cards.values()].filter(card => card.enabled !== false)
+    .map(card => `${card.definitionId ?? card.id} | ${card.name} | ${card.type} | ${card.cost} | ${card.power ?? 0}${card.vp ? ` | ${card.vp} VP` : ''} | ${card.effect}`);
+  const locations = rules.noLocations ? [] : [...catalog.locations.values()].filter(location => location.enabled !== false)
+    .map(location => `${location.id} | ${location.name} | ${location.rule} | read: ${locationRead(location, profile)}`);
+  return `CARDS (id | name | type | cost | power | effect):\n${cards.join('\n')}${locations.length ? `\n\nLOCATIONS (id | name | rule | read):\n${locations.join('\n')}` : ''}`;
 }
 
 /** Compact decision evidence for debriefs: counts and a few notable choices, not the full raw log. */
@@ -732,25 +738,104 @@ function reportForModel(report: MatchReport) {
   return { ...rest, telemetry: totals, decisionSummary };
 }
 
-function memoryForModel(memory: StrategistMemory) {
-  const experiment = (item: Experiment) => ({ id: item.id, stage: item.stage, theoryId: item.theoryId, hypothesis: item.hypothesis, change: item.changeSummary, lab: item.lab ? labLine(item.lab) : null, field: fieldLine(item), verdict: item.verdict });
+/** Model payload budgets: enough memory to reason from, not so much that the archetype drowns in it. */
+export const MODEL_MEMORY_BUDGET = { notes: 10, theories: 5, cardNotes: 12, cardStats: 15, experiments: 3 } as const;
+
+/** What the model sees of its memory. `known` keeps card notes to cards still in the pack. */
+export function memoryForModel(memory: StrategistMemory, known: (id: string) => boolean = () => true) {
+  const experiment = (item: Experiment) => ({ id: item.id, stage: item.stage, hypothesis: item.hypothesis, change: item.changeSummary, verdict: item.verdict });
+  const games = (id: string) => { const stat = memory.cardStats[id]; return stat ? stat.ai.games + stat.human.games : 0; };
   return {
-    version: memory.version, record: memory.record, plan: memory.plan,
-    baseline: { playbook: memory.baseline.playbook, profile: memory.baseline.profile },
+    version: memory.version, record: memory.record,
     currentBest: memory.profile,
-    adoptedChanges: memory.experiments.filter(item => item.stage === 'adopted').map(experiment),
     runningExperiment: memory.experiment ? experiment(memory.experiment) : null,
-    recentExperiments: memory.experiments.slice(-8).map(experiment),
-    theories: memory.theories.filter(theory => theory.status !== 'retired').map(({ id, text, status, confidence, support, against, observation, interpretation, hypothesis, proposedTest }) => ({
-      id, text, status, confidence: round(confidence), support, against,
-      associationOnly: true, adoptionReady: false,
-      ...(observation ? { observation } : {}), ...(interpretation ? { interpretation } : {}),
-      ...(hypothesis ? { hypothesis } : {}), ...(proposedTest ? { proposedTest } : {}),
-    })),
-    recentNotes: memory.notes.slice(-30).map(note => `${versionLabel(note.version)}: ${note.text}`),
-    cardNotes: memory.cardNotes,
-    cardStats: memory.cardStats, locationStats: memory.locationStats,
+    recentExperiments: memory.experiments.slice(-MODEL_MEMORY_BUDGET.experiments).map(experiment),
+    theories: memory.theories.filter(theory => theory.status === 'proposed' || theory.status === 'supported')
+      .sort((a, b) => b.confidence - a.confidence).slice(0, MODEL_MEMORY_BUDGET.theories)
+      .map(({ id, text, status, confidence }) => ({ id, text, status, confidence: round(confidence) })),
+    recentNotes: memory.notes.slice(-MODEL_MEMORY_BUDGET.notes).map(note => note.text),
+    cardNotes: Object.fromEntries(Object.entries(memory.cardNotes).filter(([id]) => known(id)).slice(-MODEL_MEMORY_BUDGET.cardNotes)),
+    cardStats: Object.fromEntries(Object.keys(memory.cardStats).filter(known).sort((a, b) => games(b) - games(a)).slice(0, MODEL_MEMORY_BUDGET.cardStats).map(id => [id, memory.cardStats[id]])),
   };
+}
+
+/**
+ * The player agent's system prompt: identity, how the game is won, its own plan, card synergy, then how it learns.
+ * Kept short on purpose: the archetype and the win condition must dominate what the model reads.
+ */
+export function buildSystemPrompt(input: { name: string; identity?: StrategistIdentity; leagueMode: boolean; playbook: readonly string[]; rules: SelfPlayRules; startingDeck?: { name: string; count: number }[]; replyFormat: string }): string {
+  const { name, identity, leagueMode, rules } = input;
+  const role = !identity || identity.id === 'strat-g' ? 'the strategy agent behind the AI opponent in the card game 0uroboros' : 'a league player in the card game 0uroboros';
+  const persona = (identity ?? STRAT_G).persona;
+  const trial = leagueMode ? 'paired league games against the same sampled opponents' : `seeded self-play, then games against the human (${FIELD_GAMES_PER_ARM} per arm)`;
+  return [
+    `You are ${name}, ${role}. ${persona}`,
+    winBrief(rules),
+    `YOUR PLAN (protected baseline):\n- ${input.playbook.join('\n- ')}`,
+    CARD_SYNERGY_ESSENTIALS,
+    `${gameFlow(rules)} Starting deck: ${input.startingDeck?.map(entry => `${entry.count}x ${entry.name}`).join(', ') ?? 'see the catalog'}.`,
+    rules.noLocations ? '' : LOCATION_GUIDE,
+    `HOW YOU LEARN: the numeric profile plays every turn; you cannot edit it. Code tests one bounded change at a time (${trial}) and adopts only measured wins; theory scores are associations, not proof. Propose small, falsifiable experiments that sharpen your own route to VP or a Server kill, never ones that turn you into another deck${identity ? ` (your profile is clamped to: ${describeEnvelope(identity.envelope)})` : ''}. One game is an anecdote. Notes name cards, Cycles and numbers; plan text must match the profile numbers.`,
+    PROFILE_GUIDE,
+    input.replyFormat,
+  ].filter(Boolean).join('\n\n');
+}
+
+function notebookVoice(identity: StrategistIdentity | undefined, league: boolean): NotebookVoice {
+  return { name: identity?.name ?? 'Strat-G', style: identity?.style ?? null, envelope: identity ? describeEnvelope(identity.envelope) : null, league, human: true, defaultOpponent: !identity || identity.id === 'strat-g' };
+}
+
+/** What a reset keeps: at most this many notes (founding ones first) and card notes. */
+export const RESET_KEEP = { notes: 5, cardNotes: 12 } as const;
+
+/**
+ * Archives an agent's memory, notebook and snapshots to `archive/reset-<stamp>/`, then writes a fresh memory on the
+ * designer's current baseline: version 0 of the current strategy release, no theories or experiments, the founding
+ * notes and a short set of its own card notes. The record, card statistics and game files stay. Run it with the agent
+ * stopped; the next boot reads the fresh memory as any server start would.
+ */
+export async function resetStrategistMemory(input: { root: string; contentFile: string; identity?: StrategistIdentity; league: boolean; tips?: BaselineTips | null; at?: string }): Promise<{ archive: string; memory: StrategistMemory }> {
+  const at = input.at ?? now();
+  const archive = join(input.root, 'archive', `reset-${at.replace(/[:.]/g, '-')}`);
+  const saved = await readJson<StrategistMemory>(join(input.root, 'memory.json'));
+  const catalog = await loadCatalog(input.contentFile);
+  await mkdir(archive, { recursive: true });
+  for (const entry of ['memory.json', 'NOTEBOOK.md', 'snapshots']) await rename(join(input.root, entry), join(archive, entry)).catch(error => { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; });
+
+  const memory = seedMemory(input.identity, input.tips);
+  const stats = saved?.cardStats ?? {};
+  const games = (id: string) => (stats[id]?.ai.games ?? 0) + (stats[id]?.human.games ?? 0);
+  const cardNotes = Object.entries(saved?.cardNotes ?? {})
+    .filter(([id, text]) => catalog.cards.get(id)?.enabled !== false && catalog.cards.has(id) && !/\b(award|Circuit)/i.test(text))
+    .sort((a, b) => games(b[0]) - games(a[0])).slice(0, RESET_KEEP.cardNotes)
+    .map(([id, text]) => [id, text.slice(0, 300)] as const);
+  const founding = memory.notes.map(item => item.text).slice(0, RESET_KEEP.notes - 1);
+  const resetNote = `Reset to ${versionLabel(0)} on ${at.slice(0, 10)}: earlier memory, theories and experiments are archived in archive/${archive.split('/').pop()}. Back to my refined archetype baseline; the league's live rules decide what scores.`;
+  const cardNames = [...catalog.cards.values()].filter(card => card.enabled !== false).map(card => card.name.toLowerCase());
+  const namesSynergy = (text: string) => !/\b(award|Circuit)/i.test(text) && cardNames.filter(cardName => text.toLowerCase().includes(cardName)).length >= 2;
+  const room = RESET_KEEP.notes - 1 - founding.length;
+  const synergy = room > 0 ? (saved?.notes ?? []).map(item => item.text.slice(0, 600)).filter(namesSynergy).slice(-room) : [];
+  const notes = [...founding, ...synergy, resetNote];
+  Object.assign(memory, {
+    theories: [], notes: notes.map(text => ({ version: 0, at, text })),
+    cardNotes: Object.fromEntries(cardNotes),
+    knownCards: [...catalog.cards.keys()], knownLocations: [...catalog.locations.keys()],
+    ...(saved?.knownServerVP ? { knownServerVP: saved.knownServerVP } : {}),
+    cardStats: stats, locationStats: saved?.locationStats ?? {},
+    record: saved?.record ?? memory.record, ignored: saved?.ignored ?? memory.ignored,
+    history: [], snapshots: [],
+  });
+  memory.profile = { ...memory.baseline.profile, version: 0, plan: memory.plan };
+  if (input.league) {
+    const label = `${input.identity?.id ?? 'strat-g'}@${versionLabel(0)}`;
+    const snapshot: Snapshot = { label, savedAt: at, profile: { ...memory.profile, plan: '' } };
+    memory.snapshots = [snapshot];
+    await mkdir(join(input.root, 'snapshots'), { recursive: true });
+    await writeAtomic(join(input.root, 'snapshots', `${label.replace(/[^\w.@-]/g, '-')}.json`), `${JSON.stringify(snapshot, null, 2)}\n`);
+  }
+  await writeAtomic(join(input.root, 'memory.json'), `${JSON.stringify(memory, null, 2)}\n`);
+  await writeAtomic(join(input.root, 'NOTEBOOK.md'), renderNotebook(memory, catalog, notebookVoice(input.identity, input.league)));
+  return { archive, memory };
 }
 
 export function createStrategist(options: StrategistOptions = {}) {
@@ -759,15 +844,15 @@ export function createStrategist(options: StrategistOptions = {}) {
   const identity = options.identity;
   const name = identity?.name ?? 'Strat-G';
   const agentId = identity?.id ?? 'strat-g';
-  /** Strat-G is the default opponent; the human can pick any league agent instead. */
-  const defaultOpponent = !identity || identity.id === 'strat-g';
   const leagueMode = !!options.league;
-  const voice: NotebookVoice = { name, style: identity?.style ?? null, envelope: identity ? describeEnvelope(identity.envelope) : null, league: leagueMode, human: true, defaultOpponent };
+  const voice = notebookVoice(identity, leagueMode);
   const log = options.log ?? ((message: string) => console.log(`[${name}] ${message}`));
   const enabled = options.enabled ?? (() => true);
   const fetchImpl = options.fetchImpl ?? fetch;
   const model = options.model || 'gpt-4o-mini';
   const memoryFile = join(root, 'memory.json');
+  const liveRules = () => sanitizeSelfPlayRules(options.rules?.() ?? null);
+  const known = (id: string) => catalog.cards.get(id)?.enabled !== false && (catalog.cards.has(id) || catalog.locations.has(id));
   const labSeedCount = () => Math.max(1, Math.round((typeof options.labSeeds === 'function' ? options.labSeeds() : options.labSeeds) ?? LAB_SEEDS) || LAB_SEEDS);
   /** Keeps every profile this agent plays inside its style. */
   const shape = (profile: StrategyProfile) => identity ? clampToEnvelope(profile, identity.envelope) : profile;
@@ -855,7 +940,7 @@ export function createStrategist(options: StrategistOptions = {}) {
           temperature: 0.6,
           response_format: { type: 'json_object' },
           messages: [
-            { role: 'system', content: `You are ${name}, ${!identity || identity.id === 'strat-g' ? 'the strategy agent that plays the AI opponent in the card game 0uroboros' : 'a league adversary in the card game 0uroboros: you play AI-vs-AI league games against other agents whose profiles, plans and notes you never see, and sometimes games against the human'}. ${identity && identity.id !== 'strat-g' || leagueMode ? `YOUR STYLE: ${identity?.persona ?? 'balanced'} Every profile you play is clamped into your style envelope (${identity ? describeEnvelope(identity.envelope) : 'none'}), so propose experiments that sharpen this style rather than abandon it. ` : ''}You play from a protected BASELINE (the designer's playbook below) plus the changes your experiments have earned, and you improve it the way a scientist would: observe games, form hypotheses (theories), test one change at a time as an experiment, and document what you learn. You cannot edit the profile directly and you cannot declare a theory supported or refuted: code runs each experiment (${leagueMode ? 'paired league games: the experiment and your current best face the same sampled opponents, past and present, on the same seeds' : `a seeded self-play trial against your current best, then alternating games against the human (${FIELD_GAMES_PER_ARM} per arm)`}) and records the measured result. Theory confidence from winner/loser tests is an association score, not causal proof; "supported" means the association held often enough — it is not adoption-ready. Adoption happens only through measured experiments. Notes may nominate tests but cannot bypass experiment gates. The numeric profile governs play; plan text is documentary and must agree with the profile numbers — never invent settings the profile lacks. Prefer asking why a strategy works (mechanism) over memorising isolated situations. Think about strategies and archetypes, deck-building and deck size, thinning, deck pollution as attack, tempo, resource efficiency (Crypto, Actions, cards), what to Draft and when, Location concede vs contest, card-order sequencing, Node control, the probability of drawing what you need, damage, healing, VP, Circuit Rewards, card synergies, economic trade-offs, short- versus long-term value, and how to adapt to this opponent. Propose experiments that are small, specific and falsifiable, each with an observation, a hypothesis, a prediction the code can check (wins or VP/Server margin against the current best), and a bounded numeric change. Do not re-propose a change that was already rejected unless something changed (new cards, new evidence). One game is an anecdote; say so rather than over-generalising. Notes must be specific (name cards, Locations, Cycles, numbers) and must not restate the plan.\n\nBASELINE PLAYBOOK:\n- ${memory.baseline.playbook.join('\n- ')}\n\nRULES: ${RULES_SUMMARY}\n\nSTARTING DECK: ${catalog.startingDeck?.map(entry => `${entry.count}x ${entry.name}`).join(', ') ?? 'see the catalog'}.\n\n${DECKBUILDING_BASICS}\n\n${LOCATION_GUIDE}\n\n${PROFILE_GUIDE}\n${DECKBUILDING_PROFILE_NOTE}\n\n${replyFormat}` },
+            { role: 'system', content: buildSystemPrompt({ name, identity, leagueMode, playbook: memory.baseline.playbook, rules: liveRules(), startingDeck: catalog.startingDeck, replyFormat }) },
             { role: 'user', content: `${task}\n\n${JSON.stringify(payload)}` },
           ],
         }),
@@ -1265,7 +1350,7 @@ export function createStrategist(options: StrategistOptions = {}) {
     const newCards = firstBoot ? [] : cardIds.filter(id => !memory.knownCards.includes(id));
     const newLocations = firstBoot ? [] : locationIds.filter(id => !memory.knownLocations.includes(id));
     const removed = firstBoot ? [] : memory.knownCards.filter(id => !catalog.cards.has(id));
-    for (const id of firstBoot ? cardIds : newCards) memory.cardNotes[id] ??= describeCard(catalog.cards.get(id)!, memory.profile);
+    for (const id of newCards) memory.cardNotes[id] ??= describeCard(catalog.cards.get(id)!, memory.profile);
     for (const id of newLocations) memory.cardNotes[id] ??= `New Location: "${catalog.locations.get(id)!.rule}" Read: ${locationRead(catalog.locations.get(id)!, memory.profile)}. Untested; watch who wins it and how it shifts the economy.`;
     memory.knownCards = cardIds; memory.knownLocations = locationIds;
     const serverVPChange = serverVPNote(memory.knownServerVP, defaultServerVP, firstBoot);
@@ -1278,7 +1363,7 @@ export function createStrategist(options: StrategistOptions = {}) {
     const running = memory.experiment;
     const advice = await askModel(
       `You are ${name} ${versionLabel(memory.version)}, starting up. Read the memory (baseline, adopted changes, experiment log, theories, notes), the recent complete games and what changed in the card pool. Write your plan, add or retire theories, and theorize about any new cards or Locations. ${running ? `Experiment ${running.id} is still running (${running.stage}); do not propose another.` : 'No experiment is running: propose the next one.'}`,
-      { memory: memoryForModel(memory), recentGames: await recentReports(5), newCards, newLocations, removedCards: removed, catalog: compactCatalog(catalog, memory.profile) },
+      { memory: memoryForModel(memory, known), recentGames: await recentReports(5), newCards, newLocations, removedCards: removed, catalog: compactCatalog(catalog, memory.profile, liveRules()) },
     );
     memory.mode = advice ? 'llm' : 'heuristic';
     if (advice) applyAdvice(advice);
@@ -1345,7 +1430,7 @@ export function createStrategist(options: StrategistOptions = {}) {
     return serialize(async () => {
       const reply = await askModel<{ tips?: { text?: unknown; change?: unknown }[] }>(
         `The designer asks you, ${name} ${versionLabel(memory.version)}, to mentor another league agent whose style differs from yours. It needs to understand how engine and economy decks work so it can play more balanced while keeping its own style. From what your own games, adopted changes and theories have shown, give your top ${count} tips, ranked best first. Each tip names one idea and the values in your own profile that embody it.`,
-        { memory: memoryForModel(memory) },
+        { memory: memoryForModel(memory, known) },
         TIPS_REPLY,
       );
       const fromModel = (reply?.tips ?? [])
@@ -1506,7 +1591,7 @@ export function createStrategist(options: StrategistOptions = {}) {
       const running = memory.experiment;
       const advice = await askModel(
         `A complete game finished. You are ${name} ${versionLabel(memory.version)}. Debrief it: write notes about what mattered (cards, Locations, Cycles, numbers) and add or retire theories. ${running ? `Experiment ${running.id} is running (${running.stage}); do not propose another.` : 'No experiment is running: propose the next one.'}`,
-        { memory: memoryForModel(memory), game: { summary: summarizeReport(report, catalog), inGameNotes: entry.notes, report: reportForModel(report), experimentArm: report.strategyExperiment ?? null }, catalog: compactCatalog(catalog, memory.profile) },
+        { memory: memoryForModel(memory, known), game: { summary: summarizeReport(report, catalog), inGameNotes: entry.notes, report: reportForModel(report), experimentArm: report.strategyExperiment ?? null }, catalog: compactCatalog(catalog, memory.profile, liveRules()) },
       );
       if (advice) applyAdvice(advice);
       continueExperiments(advice);
