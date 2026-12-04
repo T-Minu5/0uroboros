@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASTRA_CLOSING_DRAFT_SLOTS, ASTRA_LATE_DRAFT_SLOTS, ASTRA_MIDDLE_DRAFT_SLOTS, ASTRA_MIDDLE_DRAFT_SLOTS_V2, EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_CRYPTO_CARDS, EVALUATION_VP_CARDS, CURRENCY_CARD_IDS, DEFAULT_DRAFT_POLICY_ID, DRAFT_AVOID_ROUNDS, DRAFT_COPIES_PER_PLAYER, DRAFT_POLICIES, DRAFT_SLOTS, DRAFT_SLOTS_TEN, acceptsDraftSlot, chaosClassOf, createStrategicMarket, draftCostBand, draftOffer, draftPolicyPhase, draftSlots, fitsDraftCost, isSolarMonk } from "@0uroboros/engine/evaluationMarket";
+import { ASTRA_CLOSING_DRAFT_SLOTS, ASTRA_LATE_DRAFT_SLOTS, ASTRA_MIDDLE_DRAFT_SLOTS, ASTRA_MIDDLE_DRAFT_SLOTS_V2, EVALUATION_BASE_CARDS, EVALUATION_CHAOS_CARDS, EVALUATION_CRYPTO_CARDS, EVALUATION_VP_CARDS, CURRENCY_CARD_IDS, DEFAULT_DRAFT_POLICY_ID, DRAFT_AVOID_ROUNDS, DRAFT_COPIES_PER_PLAYER, DRAFT_OFFER_WEIGHT_BANDS, DRAFT_POLICIES, DRAFT_SLOTS, DRAFT_SLOTS_TEN, acceptsDraftSlot, chaosClassOf, createStrategicMarket, draftCostBand, draftOffer, draftOfferWeight, draftPolicyPhase, draftSlots, fitsDraftCost, isSolarMonk } from "@0uroboros/engine/evaluationMarket";
 import { createSession, DEFAULT_END_GAME_AWARDS, firstLegalSelection, seededRandom, type RuntimeSession, type RuntimeEvent, type SessionConfig } from "@0uroboros/engine/runtime";
 import { legalNodes, canDeploy, defaultServerVP, type Card } from "@0uroboros/engine/game";
 import { bundledContent } from "../src/contentPack/contentStore";
@@ -186,6 +186,28 @@ describe("Strategic evaluation Draft", () => {
     expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 5 } as Card, 11, "Chaos", bottom)).toBe(false);
     expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 7 } as Card, 12, "Chaos", bottom)).toBe(true);
     expect(fitsDraftCost({ type: "Character", cardClass: "Attack", cost: 6 } as Card, 12, "Chaos", bottom)).toBe(false);
+
+    expect(DRAFT_OFFER_WEIGHT_BANDS).toEqual([
+      { from: 9, to: 9, attackHorrorCostMin: 10, attackHorrorBoost: 0.35, vpCostMin: 8, vpBoost: 0.35 },
+      { from: 10, to: 10, attackHorrorCostMin: 10, attackHorrorBoost: 0.60, vpCostMin: 8, vpBoost: 0.60 },
+      { from: 11, to: 11, attackHorrorCostMin: 10, attackHorrorBoost: 0.85, vpCostMin: 8, vpBoost: 0.85 },
+      { from: 12, to: 12, attackHorrorCostMin: 10, attackHorrorBoost: 0.90, vpCostMin: 8, vpBoost: 0.90 },
+      { from: 13, to: 13, attackHorrorCostMin: 10, attackHorrorBoost: 0.20, vpCostMin: 8, vpBoost: 0.50 },
+    ]);
+    expect(draftOfferWeight({ type: "Character", cardClass: "Attack", cost: 10 } as Card, 9, "Chaos")).toBeCloseTo(1.35);
+    expect(draftOfferWeight({ type: "Character", cardClass: "Horror", cost: 9 } as Card, 9, "Chaos")).toBe(1);
+    expect(draftOfferWeight({ type: "VP", cardClass: "Volume", cost: 8 } as Card, 9, "VP")).toBeCloseTo(1.35);
+    expect(draftOfferWeight({ type: "VP", cardClass: "Solar-monk", cost: 7 } as Card, 9, "VP")).toBe(1);
+    expect(draftOfferWeight({ type: "Character", cardClass: "Attack", cost: 10 } as Card, 10, "Chaos")).toBeCloseTo(1.60);
+    expect(draftOfferWeight({ type: "VP", cardClass: "Volume", cost: 8 } as Card, 10, "VP")).toBeCloseTo(1.60);
+    expect(draftOfferWeight({ type: "Character", cardClass: "Horror", cost: 12 } as Card, 11, "Chaos")).toBeCloseTo(1.85);
+    expect(draftOfferWeight({ type: "VP", cardClass: "Solar-monk", cost: 8 } as Card, 11, "VP")).toBeCloseTo(1.85);
+    expect(draftOfferWeight({ type: "Character", cardClass: "Attack", cost: 10 } as Card, 12, "Chaos")).toBeCloseTo(1.90);
+    expect(draftOfferWeight({ type: "VP", cardClass: "Volume", cost: 8 } as Card, 12, "VP")).toBeCloseTo(1.90);
+    expect(draftOfferWeight({ type: "Character", cardClass: "Attack", cost: 10 } as Card, 13, "Chaos")).toBeCloseTo(1.20);
+    expect(draftOfferWeight({ type: "VP", cardClass: "Volume", cost: 8 } as Card, 13, "VP")).toBeCloseTo(1.50);
+    expect(draftOfferWeight({ type: "Character", cardClass: "Attack", cost: 10 } as Card, 14, "Chaos")).toBe(1);
+    expect(draftOfferWeight({ type: "VP", cardClass: "Volume", cost: 8 } as Card, 14, "VP")).toBe(1);
 
     for (const policy of ["classic-v1", "astra-three-act-v1", "astra-three-act-v2"] as const) {
       for (const cycle of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16]) {

@@ -155,9 +155,10 @@ describe("setup and look defaults", () => {
     expect(JSON.parse(store.get("ouroboros.gameSetup")!)).not.toHaveProperty("lastCycle");
   });
 
-  it("saves only the player's Circuit mode and timers; VP comes from the applied epoch", () => {
-    saveGameSetup({ ...sanitizeGameSetup(null), turnSeconds: 45, draftSeconds: null, noLocations: true, nodeWinVP: 9, serverVP: { primary: 1, backup: 1 } });
-    expect(JSON.parse(store.get("ouroboros.gameSetup")!)).toEqual({ turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false });
+  it("saves only the player's Circuit mode, timers and Runtime Hacks; VP comes from the applied epoch", () => {
+    saveGameSetup({ ...sanitizeGameSetup(null), turnSeconds: 45, draftSeconds: null, noLocations: true, runtimeHacks: false, nodeWinVP: 9, serverVP: { primary: 1, backup: 1 } });
+    expect(JSON.parse(store.get("ouroboros.gameSetup")!)).toEqual({ turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false, runtimeHacks: false });
+    expect(loadGameSetup().runtimeHacks).toBe(false);
     store.set("ouroboros.gameSetup", JSON.stringify({ turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false, nodeWinVP: 9, circuitRewards: true }));
     const loaded = loadGameSetup();
     expect(loaded).toMatchObject({ turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false });

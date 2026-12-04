@@ -10,15 +10,16 @@ type Props = {
   disabled?: boolean;
 };
 
-/** Landing Configure control beside the Circuit mode tabs: timers. VP rules come from the applied League epoch. */
+/** Landing Configure control beside the Circuit mode tabs: timers and Runtime Hacks. VP rules come from the applied League epoch. */
 export function GameConfigure({ setup, onChange, opponent, disabled }: Props) {
   const [open, setOpen] = useState(false);
-  const { turnSeconds, draftSeconds } = setup;
+  const { turnSeconds, draftSeconds, runtimeHacks } = setup;
   const summary = [
     `vs ${faceNameFor(opponent)}`,
     `${circuitModeLabel(circuitModeOf(setup))} Circuit`,
     turnSeconds ? `${turnSeconds}s turns` : 'No turn timer',
     draftSeconds ? `${draftSeconds}s Draft` : 'No Draft timer',
+    runtimeHacks ? 'Runtime Hacks on' : 'Runtime Hacks off',
   ].join(' · ');
   return <div className='game-configure settings-cluster'>
     <button
@@ -56,6 +57,12 @@ export function GameConfigure({ setup, onChange, opponent, disabled }: Props) {
               {DRAFT_TIMER_CHOICES.map(seconds => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
             </select>
           </label>
+          <div className='game-configure-row'>
+            <span>Runtime Hacks <small>Reveal combos that unlock bonus effects</small></span>
+            <button type='button' role='switch' aria-label='Runtime Hacks' aria-checked={runtimeHacks} className='game-configure-switch' disabled={disabled} onClick={() => onChange({ ...setup, runtimeHacks: !runtimeHacks })}>
+              {runtimeHacks ? 'On' : 'Off'}
+            </button>
+          </div>
         </div>
       </div>
     </>}

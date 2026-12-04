@@ -18,7 +18,7 @@ import {
   type RevealRecord,
   type RuntimeHackDefinition,
 } from '@0uroboros/engine/runtimeHacks';
-import { createSession, seededRandom, type RuntimeEvent, type RuntimeSession } from '@0uroboros/engine/runtime';
+import { createSession, seededRandom, type RuntimeEvent, type RuntimeSession, type SessionConfig } from '@0uroboros/engine/runtime';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -46,11 +46,11 @@ function finish(session: RuntimeSession) {
   return events;
 }
 
-function quietSession(document: ContentDocument) {
+function quietSession(document: ContentDocument, rules: Partial<SessionConfig> = {}) {
   const content = compileContent(document);
   const session = createSession({
     carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true,
-    random: seededRandom(11), aiSeats: [], midCycleDraw: false, content,
+    random: seededRandom(11), aiSeats: [], midCycleDraw: false, content, ...rules,
   });
   session.state.nodeOrder = [0, 1, 2, 3, 4];
   session.state.priority = 0;
@@ -241,6 +241,19 @@ describe('Runtime Hack awards', () => {
     session.deploy(againB.id, 1);
     const secondPass = playOut(session);
     expect(secondPass.filter(event => event.kind === 'runtimeHack')).toEqual([]);
+  });
+
+  it('never awards when the table turns Runtime Hacks off', () => {
+    const document = createDefaultContent();
+    document.runtimeHacks = [{
+      id: 'hack-dots', name: '2 Dots and a Dash', enabled: true, window: 'cycle',
+      cards: ['slash-dot', 'dash-dot'], formula: 'Reveal both.', effects: gain('basic-encryption'),
+    }];
+    const session = quietSession(document, { noRuntimeHacks: true });
+    session.deploy(placeInHand(session, 0, card('slash-dot')).id, 0);
+    session.deploy(placeInHand(session, 0, card('dash-dot')).id, 1);
+    expect(playOut(session).filter(event => event.kind === 'runtimeHack')).toEqual([]);
+    expect(session.state.players[0].hand.some(entry => (entry.definitionId ?? entry.id) === 'basic-encryption')).toBe(false);
   });
 
   it('does not award a locationCycle-window hack across different Nodes', () => {

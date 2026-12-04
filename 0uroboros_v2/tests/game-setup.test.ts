@@ -63,11 +63,18 @@ describe('withClientRules', () => {
 });
 
 describe('sanitizeGameSetup', () => {
+  it('keeps Runtime Hacks on unless the player turned them off, and Epoch rules do not override the choice', () => {
+    expect(sanitizeGameSetup({}).runtimeHacks).toBe(true);
+    const off = sanitizeGameSetup({ runtimeHacks: false });
+    expect(off.runtimeHacks).toBe(false);
+    expect(withClientRules(off, { appliedAt: null, epochId: 1, rules: { serverVP: { primary: 12, backup: 20 }, nodeWinVP: 1, mostCircuitsBonusVP: 0, endGameAwards: DEFAULT_END_GAME_AWARDS, noCircuitRewards: true, noTrailingRewards: true } }).runtimeHacks).toBe(false);
+  });
+
   it('defaults Open Circuit mode, 300s Draft, Circuit and trailing rewards off, and Server VP 16/24', () => {
     expect(sanitizeGameSetup(null)).toEqual({
       serverVP: { primary: 16, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: null, draftSeconds: 300,
-      noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
+      noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, runtimeHacks: true,
       mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [], nodeWinMarginVP: null,
       endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false, draftPolicy: 'classic-v1',
     });
@@ -78,7 +85,7 @@ describe('sanitizeGameSetup', () => {
     expect(sanitizeGameSetup({ serverVP: { primary: 6.4, backup: -3 }, turnSeconds: 2, cryptoSwap: { enabled: true, cycle: 40 }, midCycleDraw: false })).toEqual({
       serverVP: { primary: 6, backup: 0 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: null, draftSeconds: 300,
-      noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false,
+      noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, runtimeHacks: true,
       mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [], nodeWinMarginVP: null,
       endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false, draftPolicy: 'classic-v1',
     });
@@ -91,7 +98,7 @@ describe('sanitizeGameSetup', () => {
     })).toEqual({
       serverVP: { primary: 10, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: 45, draftSeconds: 90,
-      noLocations: false, middleNodesOnly: true, circuitRewards: true, trailingRewards: false,
+      noLocations: false, middleNodesOnly: true, circuitRewards: true, trailingRewards: false, runtimeHacks: true,
       mostCircuitsBonusVP: 0, nodeWinVP: 50, nodePowerVPTiers: [{ exceedsPower: 12, vp: 3 }, { exceedsPower: 20, vp: 5 }],
       nodeWinMarginVP: { minMargin: 4, vp: 2 },
       endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: true, draftPolicy: 'classic-v1',

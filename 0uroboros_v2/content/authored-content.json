@@ -1,5 +1,5 @@
 {
-  "revision": 1953,
+  "revision": 1968,
   "document": {
     "version": 3,
     "cards": [
@@ -641,7 +641,7 @@
         "cost": 9,
         "art": "/assets/card_art/base cards/action/root-rune.png",
         "effect": "+3 Cards. +2 Crypto.",
-        "power": 2,
+        "power": 3,
         "onReveal": [
           {
             "action": "draw",
@@ -886,7 +886,7 @@
         "definitionId": "temporal-rift",
         "name": "Temporal Rift",
         "type": "Character",
-        "cost": 4,
+        "cost": 5,
         "art": "/assets/card_art/base cards/utility/temporal-rift.png",
         "effect": "Goes into storage. Draw 4 cards on the start of your 4th turn.",
         "power": 3,
@@ -2964,7 +2964,7 @@
         "cardClass": "Solar-monk",
         "generated": false,
         "enabled": true,
-        "cost": 3,
+        "cost": 4,
         "power": 2,
         "vp": 1,
         "art": "/assets/card_art/uploads/501-ar-2.png",
@@ -3544,11 +3544,11 @@
         "cardClass": "Solar-monk",
         "generated": false,
         "enabled": true,
-        "cost": 4,
-        "power": 2,
+        "cost": 3,
+        "power": 1,
         "vp": 1,
         "art": "/assets/card_art/uploads/sun-scythe.png",
-        "effect": "You may destroy 2 cards in your discard pile. If you do +2 Crypto. On collapse: Repair +50.",
+        "effect": "You may destroy a card in your discard pile. If you do +2 Crypto. On collapse: Repair +50.",
         "onReveal": [
           {
             "action": "destroyCard",
@@ -3558,8 +3558,7 @@
               "where": "discard"
             },
             "pick": {
-              "mode": "choose",
-              "count": 2
+              "mode": "choose"
             },
             "optional": true,
             "then": [
@@ -5661,7 +5660,7 @@
         ],
         "cost": 7,
         "power": 1,
-        "vp": 2,
+        "vp": 1,
         "art": "/assets/card_art/uploads/r-0-1-matrix.png",
         "effect": "Ongoing: When a Volume card is played this Cycle, +1 VP. Repair +25.",
         "onReveal": [
@@ -7286,7 +7285,7 @@
         "cardClass": "Volume",
         "generated": false,
         "enabled": true,
-        "cost": 4,
+        "cost": 5,
         "power": 1,
         "vp": 2,
         "art": "/assets/card_art/depth/0a28c609ffe1c0eab0c3-v2.color.webp",
@@ -7406,7 +7405,7 @@
         "generated": true,
         "enabled": true,
         "cost": 0,
-        "power": 5,
+        "power": 1,
         "art": "/assets/card_art/uploads/dama-de-fe-nix.png",
         "effect": "+3 Cards. +1 Crypto.",
         "onReveal": [
@@ -7442,7 +7441,7 @@
         "power": 1,
         "vp": 1,
         "art": "/assets/card_art/uploads/dama-de-i-caro.png",
-        "effect": "+1 Crypto. When this card reaches 6 Power, it self-destructs for +5 Cards and +5 VP.",
+        "effect": "+1 Crypto. When this card reaches 5 Power, it self-destructs for +5 Cards and +5 VP.",
         "onReveal": [
           {
             "action": "gainCrypto",
@@ -7456,7 +7455,7 @@
         "triggers": [
           {
             "kind": "powerReached",
-            "power": 6,
+            "power": 5,
             "then": [
               {
                 "action": "destroyCard",

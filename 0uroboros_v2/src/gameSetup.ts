@@ -42,6 +42,8 @@ export type GameSetup = {
    * Maps to session `noTrailingRewards: !trailingRewards`. Default off.
    */
   trailingRewards: boolean;
+  /** The player's Configure choice: Runtime Hacks unlock in play. Maps to session `noRuntimeHacks: !runtimeHacks`. Default on. */
+  runtimeHacks: boolean;
   /** Legacy; End-game Most Circuits VP is retired and always 0. */
   mostCircuitsBonusVP: number;
   /**
@@ -115,7 +117,7 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
     serverVP?: Partial<Servers>; serverPower?: Partial<Servers>; lastCycle?: unknown;
     turnSeconds?: unknown; draftSeconds?: unknown; noLocations?: unknown;
     middleNodesOnly?: unknown; circuitRewards?: unknown; noCircuitRewards?: unknown;
-    trailingRewards?: unknown; noTrailingRewards?: unknown;
+    trailingRewards?: unknown; noTrailingRewards?: unknown; runtimeHacks?: unknown;
     mostCircuitsBonusVP?: unknown; nodeWinVP?: unknown; endGameAwards?: unknown;
     endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown; draftToDrawTop?: unknown; draftPolicy?: unknown;
     nodePowerVPTiers?: unknown; nodeWinMarginVP?: unknown;
@@ -148,6 +150,7 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
     middleNodesOnly: value.middleNodesOnly === true,
     circuitRewards,
     trailingRewards,
+    runtimeHacks: value.runtimeHacks !== false,
     mostCircuitsBonusVP: 0,
     nodeWinVP: clampInt(value.nodeWinVP, 0, NODE_WIN_VP_MAX, defaultNodeWinVP),
     nodePowerVPTiers: sanitizeNodePowerVPTiers(value.nodePowerVPTiers),
@@ -235,11 +238,12 @@ export function loadGameSetup(): GameSetup {
   const own = sanitizeGameSetup({
     turnSeconds: value.turnSeconds, draftSeconds: value.draftSeconds,
     noLocations: value.noLocations, middleNodesOnly: value.middleNodesOnly,
+    runtimeHacks: value.runtimeHacks,
   });
   return withClientRules(own, file);
 }
 
 export function saveGameSetup(setup: GameSetup) {
-  const { turnSeconds, draftSeconds, noLocations, middleNodesOnly } = setup;
-  localStorage.setItem(SETUP_KEY, JSON.stringify({ turnSeconds, draftSeconds, noLocations, middleNodesOnly }));
+  const { turnSeconds, draftSeconds, noLocations, middleNodesOnly, runtimeHacks } = setup;
+  localStorage.setItem(SETUP_KEY, JSON.stringify({ turnSeconds, draftSeconds, noLocations, middleNodesOnly, runtimeHacks }));
 }

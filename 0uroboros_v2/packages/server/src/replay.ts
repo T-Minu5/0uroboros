@@ -25,6 +25,7 @@ export function replayGame(replay: ReplayRecord, content: CompiledContent, strat
     lastCycle: replay.settings.lastCycle,
     noLocations: replay.settings.noLocations,
     noCircuitRewards: replay.settings.noCircuitRewards, noTrailingRewards: replay.settings.noTrailingRewards,
+    noRuntimeHacks: replay.settings.noRuntimeHacks === true,
     midCycleDraw: replay.settings.midCycleDraw,
     middleNodesOnly: replay.settings.middleNodesOnly,
     tenCardDraft: replay.settings.tenCardDraft,

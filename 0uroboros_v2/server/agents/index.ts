@@ -71,8 +71,8 @@ export function createAgentSystem(options: AgentSystemOptions) {
   const readLeagueDocument = async () => {
     const { revision, document } = await readStored();
     try {
-      const market = await options.loadModule('/packages/engine/src/evaluationMarket.ts') as { DRAFT_COST_SUMMARY?: string; DRAFT_POLICY_SUMMARY?: string };
-      epochs.noteContent(contentFingerprint(revision, document, `${market.DRAFT_COST_SUMMARY ?? ''}; ${market.DRAFT_POLICY_SUMMARY ?? ''}`));
+      const market = await options.loadModule('/packages/engine/src/evaluationMarket.ts') as { DRAFT_COST_SUMMARY?: string; DRAFT_OFFER_WEIGHT_SUMMARY?: string; DRAFT_POLICY_SUMMARY?: string };
+      epochs.noteContent(contentFingerprint(revision, document, `${market.DRAFT_COST_SUMMARY ?? ''}; ${market.DRAFT_OFFER_WEIGHT_SUMMARY ?? ''}; ${market.DRAFT_POLICY_SUMMARY ?? ''}`));
     } catch (error) { log(`content fingerprint failed (ignored): ${error instanceof Error ? error.message : String(error)}`); }
     return document;
   };
@@ -294,6 +294,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
           slots: market.DRAFT_SLOTS,
           tenSlots: market.DRAFT_SLOTS_TEN,
           costBands: market.DRAFT_COST_BANDS,
+          offerWeightBands: market.DRAFT_OFFER_WEIGHT_BANDS,
           summary: market.DRAFT_PHASE_SUMMARY,
         },
         cardBudget: {

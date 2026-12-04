@@ -63,6 +63,8 @@ export const RoomSettingsSchema = z.object({
   noCircuitRewards: z.boolean().default(true),
   /** When true, Circuit Rewards that go to the trailing player are never drawn. Configure maps Trailing rewards off → true (default). */
   noTrailingRewards: z.boolean().default(true),
+  /** When true, the pack's Runtime Hacks never unlock. Configure maps Runtime Hacks off → true; default on. */
+  noRuntimeHacks: z.boolean().default(false),
   /** Fixed rule: each player draws 1 at the start of Runtime turns 2 and 3. Kept for replay compat; always treated as on. */
   midCycleDraw: z.boolean().default(true),
   /** @deprecated Crypto shelf removed; ignored if present on old clients/replays. */

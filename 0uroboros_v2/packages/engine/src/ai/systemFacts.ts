@@ -3,7 +3,7 @@
  * the runtime actually uses. Evaluators read this instead of importing the engine.
  */
 import type { ContentDocument } from "../authoring/contentModel";
-import { DRAFT_COPIES_PER_PLAYER, DRAFT_COST_SUMMARY, DRAFT_OFFER_COUNT, DRAFT_PHASE_SUMMARY, DRAFT_SLOT_SUMMARY, DRAFT_SOLAR_MONK_COUNT } from "../evaluationMarket";
+import { DRAFT_COPIES_PER_PLAYER, DRAFT_COST_SUMMARY, DRAFT_OFFER_COUNT, DRAFT_OFFER_WEIGHT_SUMMARY, DRAFT_PHASE_SUMMARY, DRAFT_SLOT_SUMMARY, DRAFT_SOLAR_MONK_COUNT } from "../evaluationMarket";
 import { DEFAULT_BUILTIN_MODS } from "../builtinMods";
 import { defaultNodeWinVP, defaultServerVP, initialWeights, serverMaximums, type Card } from "../game";
 import { compileForSelfPlay } from "./selfPlay";
@@ -80,6 +80,11 @@ export function configurableFacts(): ConfigurableFact[] {
       id: "trailingRewards", surface: "configure", label: "Trailing rewards",
       default: false, cohortDefault: false,
       notes: "Only applies when Circuit rewards are on. When on, Circuit Rewards with awardTrailing stay in the pool from Cycle 8 onward (Cycles 1–7 never draw catch-up). Off maps to noTrailingRewards and strips catch-up rewards from the draw. Default off.",
+    },
+    {
+      id: "runtimeHacks", surface: "configure", label: "Runtime Hacks",
+      default: true, cohortDefault: true,
+      notes: "Player's Configure toggle. When on, the pack's Runtime Hacks unlock when their reveal pattern is met and award their effect. Off maps to noRuntimeHacks and no Hack ever unlocks. League and self-play games keep Hacks on. Default on.",
     },
     {
       id: "tenCardDraft", surface: "code-constant", label: "10-card Draft (engine)",
@@ -219,7 +224,7 @@ export function systemFacts(document: ContentDocument): SystemFacts {
       effectSynergies: "Packages beat solo cards when sequenced: whenPlayed host before matching payoff on the same Node; multiplyNode/aura before stacking Power there; firstRevealed If before other reveals at that Location; Merge If with a second copy on the same Node; Hag → Blaster → Schrödinger Box destroy-when chain; reflect/protect Ongoing before enemy Drain. Draft toward completing packages already in the deck.",
       circuit: "When Configure Circuit rewards is on: whoever won more Locations in the Cycle is eligible for one random Circuit Reward; a Locations-won tie makes both eligible for a normal (non-trailing) Circuit Reward — awardTrailing catch-up rewards are excluded from that draw. When Location counts differ, a reward with awardTrailing goes instead to the trailing player: lower projected score = current VP + unfinished enemy Server damage (share of destruction VP matching health lost); both eligible when level. Catch-up stays in the pool only when Trailing rewards is on and only from Cycle 8 onward; noTrailingRewards strips them always. Configure defaults both Circuit rewards and Trailing rewards off (noCircuitRewards / noTrailingRewards). End-game achievement and Most Circuits VP bonuses are retired.",
       runtimeHacks: "Secret authored reveal combos. After a card's reveal effects (and Location on-play / opening schedule queued with that reveal) finish, if that seat has revealed every required card inside the hack's window (game, Cycle, Runtime turn, same Node across the game, or same Node within one Cycle), both seats see the award modal; only the unlocking seat gets the reward (usually a card into hand). Each hack fires at most once per seat per game. Face-down deploys do not count.",
-      draft: `Spendable Crypto comes from Character effects, Crypto cards bought from the rotating Hacker/Crypto slots, and any held Crypto that auto-resolves at Draft. Default Draft is 8 fixed slots (Action/Utility ×2, Hacker/Crypto ×2, Attack, Horror, Solar Monk, VP); engine tenCardDraft expands to 10 with two Chaos fills (Configure no longer exposes it). Offers prefer identities not seen in the last 3 Drafts. Cycle cost guidance: ${DRAFT_COST_SUMMARY}. There is no persistent Crypto shelf. Crypto/Wallet resets each Cycle; unspent Crypto is lost. Bought cards go to the Discard by default; League SelfPlayRules.draftToDrawTop puts them on top of the draw pile instead. Draft timer is Off by default; Configure can set a Draft-phase countdown separately from the Runtime turn timer.`,
+      draft: `Spendable Crypto comes from Character effects, Crypto cards bought from the rotating Hacker/Crypto slots, and any held Crypto that auto-resolves at Draft. Default Draft is 8 fixed slots (Action/Utility ×2, Hacker/Crypto ×2, Attack, Horror, Solar Monk, VP); engine tenCardDraft expands to 10 with two Chaos fills (Configure no longer exposes it). Offers prefer identities not seen in the last 3 Drafts. Cycle cost guidance: ${DRAFT_COST_SUMMARY}. Late closer weighting: ${DRAFT_OFFER_WEIGHT_SUMMARY}. There is no persistent Crypto shelf. Crypto/Wallet resets each Cycle; unspent Crypto is lost. Bought cards go to the Discard by default; League SelfPlayRules.draftToDrawTop puts them on top of the draw pile instead. Draft timer is Off by default; Configure can set a Draft-phase countdown separately from the Runtime turn timer.`,
       zones: "Draw, Hand, Discard, Nodes (board), Effect Bank (duration cards), Trash (shared, recoverable when text allows), Destroyed (permanent — usually no recover). Trash thins without permanent loss; destroy fills Destroyed for non-Runtime cards, trips destroy-when Ongoing (Ms. Mosquito, Crypto-Echo), and end-game Cards Destroyed. Runtime-class cards that are destroyed/trashed leave play without entering those piles, but a destroy still fires anyCardDestroyed — Schrödinger Box cats are Runtime, so Hag→Blaster pays Blaster's then and wakes Mosquito/Echo. End-of-Cycle: remaining hand to Discard; new Cycle draws 5.",
       mods: "Mods attach to host cards (Circuit/collection awards often choose between two hosts, prefer unmodded). Built-ins include double printed effects, Power aura to allies at the Location, and movable-each-turn. Authored mods (Aura Farming, Lefty, etc.) add hooks such as onReveal / recurring. Holograms: a card can create a hologram at the mirrored Node (1↔5, 2↔4; center does nothing); holograms occupy a slot, add Power, cannot be targeted, and clear after that Node's Collapse.",
       vpSources: "Final VP = destruction VP (Server kills) + printed VP on owned cards in active zones (Draw/Hand/Discard/Nodes; Destroyed excluded) + Location/Circuit/effect VP tracked as reward VP. When nodeWinVP > 0, controlling a Node on Collapse (strict Power lead) adds that many location VP; ties award nothing. End-game achievement and Most Circuits bonuses are retired; their counters remain zero-VP standings and season statistics. Market VP is the printed VP on bought VP-category cards.",
@@ -234,6 +239,7 @@ export function systemFacts(document: ContentDocument): SystemFacts {
       rotatingOfferSlots: DRAFT_SLOT_SUMMARY,
       rotatingOfferRules: DRAFT_PHASE_SUMMARY,
       cycleCostGuidance: DRAFT_COST_SUMMARY,
+      lateOfferWeights: DRAFT_OFFER_WEIGHT_SUMMARY,
     },
     startingDeck: [...deck].map(([name, count]) => ({ name, count })),
     // Include generated cards too: agents need to understand cards created by the effects bus even when they are not Draft offers.

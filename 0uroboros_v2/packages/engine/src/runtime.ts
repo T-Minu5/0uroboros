@@ -108,6 +108,8 @@ export type SessionConfig = {
   noCircuitRewards?: boolean;
   /** When true, Circuit Rewards that go to the trailing player are never drawn. Configure defaults this on. */
   noTrailingRewards?: boolean;
+  /** When true, the pack's Runtime Hacks never unlock or award. Configure defaults this off (Hacks on). */
+  noRuntimeHacks?: boolean;
   /** Each player draws 1 at the start of Runtime turns 2 and 3. Fixed rule (defaults on; tests may opt out). */
   midCycleDraw?: boolean;
   /** @deprecated Crypto shelf removed; ignored. Crypto is offered in rotating Hacker/Crypto slots. */
@@ -1995,7 +1997,7 @@ export class RuntimeSession {
   }
 
   private runtimeHacks(): readonly RuntimeHackDefinition[] {
-    return this.config.content?.runtimeHacks ?? [];
+    return this.config.noRuntimeHacks ? [] : this.config.content?.runtimeHacks ?? [];
   }
 
   /** After a card's reveal chain finishes, record it and award any newly unlocked Runtime Hacks. */

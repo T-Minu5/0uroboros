@@ -120,6 +120,64 @@ const describeBand=(band:DraftCostBand)=>{
  return `${cycles}: ${rules.length?rules.join(', '):'any cost'}`;
 };
 export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Shared by classic and Astra policies`;
+/**
+ * Late-cycle offer bias shared by classic and Astra policies. Matching cards get weight `1 + boost`
+ * (e.g. boost 0.35 → 35% more likely). Cycles after the last band are unweighted.
+ */
+export type DraftOfferWeightBand={
+ from:number;
+ to:number;
+ attackHorrorCostMin?:number;
+ /** Extra likelihood for Attack/Horror at or above `attackHorrorCostMin` (0.35 = +35%). */
+ attackHorrorBoost?:number;
+ vpCostMin?:number;
+ /** Extra likelihood for Solar Monk / Volume at or above `vpCostMin`. */
+ vpBoost?:number;
+};
+export const DRAFT_OFFER_WEIGHT_BANDS:readonly DraftOfferWeightBand[]=[
+ {from:9,to:9,attackHorrorCostMin:10,attackHorrorBoost:0.35,vpCostMin:8,vpBoost:0.35},
+ {from:10,to:10,attackHorrorCostMin:10,attackHorrorBoost:0.60,vpCostMin:8,vpBoost:0.60},
+ {from:11,to:11,attackHorrorCostMin:10,attackHorrorBoost:0.85,vpCostMin:8,vpBoost:0.85},
+ {from:12,to:12,attackHorrorCostMin:10,attackHorrorBoost:0.90,vpCostMin:8,vpBoost:0.90},
+ {from:13,to:13,attackHorrorCostMin:10,attackHorrorBoost:0.20,vpCostMin:8,vpBoost:0.50},
+];
+export function draftOfferWeightBand(cycle:number):DraftOfferWeightBand|undefined{
+ return DRAFT_OFFER_WEIGHT_BANDS.find(band=>cycle>=band.from&&cycle<=band.to);
+}
+/** Relative pick weight for a card this Cycle. Baseline is 1; boosted closers are `1 + boost`. */
+export function draftOfferWeight(card:Card,cycle?:number,category?:MarketCategory):number{
+ if(cycle===undefined)return 1;
+ const band=draftOfferWeightBand(cycle);
+ if(!band)return 1;
+ const cost=Math.max(0,card.cost);
+ const chaosClass=category==='Chaos'?chaosClassOf(card):card.cardClass;
+ if(
+  band.attackHorrorBoost!==undefined
+  &&band.attackHorrorCostMin!==undefined
+  &&(chaosClass==='Attack'||chaosClass==='Horror')
+  &&cost>=band.attackHorrorCostMin
+ )return 1+band.attackHorrorBoost;
+ if(
+  band.vpBoost!==undefined
+  &&band.vpCostMin!==undefined
+  &&card.type==='VP'
+  &&cost>=band.vpCostMin
+ )return 1+band.vpBoost;
+ return 1;
+}
+const describeWeightBand=(band:DraftOfferWeightBand)=>{
+ const rules=[
+  band.attackHorrorBoost!==undefined&&band.attackHorrorCostMin!==undefined
+   ?`Attack/Horror ${band.attackHorrorCostMin}+ +${Math.round(band.attackHorrorBoost*100)}%`
+   :'',
+  band.vpBoost!==undefined&&band.vpCostMin!==undefined
+   ?`Solar Monk/Volume ${band.vpCostMin}+ +${Math.round(band.vpBoost*100)}%`
+   :'',
+ ].filter(Boolean);
+ const cycles=band.from===band.to?`Cycle ${band.from}`:`Cycles ${band.from}–${band.to}`;
+ return `${cycles}: ${rules.join(', ')}`;
+};
+export const DRAFT_OFFER_WEIGHT_SUMMARY=`${DRAFT_OFFER_WEIGHT_BANDS.map(describeWeightBand).join('; ') || 'none'}. Shared by classic and Astra policies`;
 /** @deprecated Soft crypto floor removed; kept for older imports that still check Crypto income. */
 export const DRAFT_CRYPTO_GAIN_MIN=2;
 
@@ -137,6 +195,20 @@ export function createCryptoPiles(_content?:MarketContent):MarketPile[]{
 
 function pick<T>(items:readonly T[],count:number,random:RandomSource):T[]{
  const shuffled=[...items];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled.slice(0,Math.max(0,count));
+}
+
+/** Weighted single draw; non-positive total weight falls back to a uniform pick. */
+function pickWeighted<T>(items:readonly T[],weightOf:(item:T)=>number,random:RandomSource):T|undefined{
+ if(!items.length)return undefined;
+ const weights=items.map(item=>Math.max(0,weightOf(item)));
+ const total=weights.reduce((sum,weight)=>sum+weight,0);
+ if(!(total>0))return pick(items,1,random)[0];
+ let roll=random()*total;
+ for(let index=0;index<items.length;index++){
+  roll-=weights[index]!;
+  if(roll<0)return items[index];
+ }
+ return items[items.length-1];
 }
 
 function characterPool(content?:MarketContent){
@@ -341,7 +413,7 @@ export const DRAFT_SLOT_SUMMARY_TEN=DRAFT_SLOTS_TEN.map(slot=>slot.label).join('
 export type DraftPhase={from:number;to:number;favours:string;share:number;matches:(entry:PoolEntry)=>boolean};
 export const DRAFT_PHASES:readonly DraftPhase[]=[];
 export const draftPhase=(_cycle:number):DraftPhase=>({from:1,to:16,favours:'slot rules',share:1,matches:()=>true});
-export const DRAFT_PHASE_SUMMARY=`Default ${DRAFT_OFFER_COUNT} slots: ${DRAFT_SLOT_SUMMARY}. Optional ${DRAFT_OFFER_COUNT_TEN}: ${DRAFT_SLOT_SUMMARY_TEN}. Prefer identities not offered in the last ${DRAFT_AVOID_ROUNDS} Drafts. Cost guidance — ${DRAFT_COST_SUMMARY}.`;
+export const DRAFT_PHASE_SUMMARY=`Default ${DRAFT_OFFER_COUNT} slots: ${DRAFT_SLOT_SUMMARY}. Optional ${DRAFT_OFFER_COUNT_TEN}: ${DRAFT_SLOT_SUMMARY_TEN}. Prefer identities not offered in the last ${DRAFT_AVOID_ROUNDS} Drafts. Cost guidance — ${DRAFT_COST_SUMMARY}. Late closer weighting — ${DRAFT_OFFER_WEIGHT_SUMMARY}.`;
 /** Stable, serializable digest input for Epoch/content provenance. */
 export const DRAFT_POLICY_SUMMARY=Object.values(DRAFT_POLICIES).map(policy=>
  `${policy.id}:${policy.phases.map(phase=>`${phase.id}[${phase.from}-${phase.to}]=${phase.slots.map(slot=>`${slot.id}:${slot.role??slot.label}:${(slot.fallbacks??[]).map(item=>item.label).join('|')}`).join(',')}`).join(';')}`
@@ -377,7 +449,8 @@ function pickForSlot(
   const withCost=unused.filter(({card,category})=>fitsDraftCost(card,cycle,category,context));
   const prefer=withCost.length?withCost:unused;
   const fresh=prefer.filter(({card})=>!previousIds.has(cardId(card)));
-  return pick(fresh.length?fresh:prefer,1,random)[0];
+  const candidates=fresh.length?fresh:prefer;
+  return pickWeighted(candidates,({card,category})=>draftOfferWeight(card,cycle,category),random);
  }
  return undefined;
 }

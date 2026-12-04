@@ -198,6 +198,7 @@ export class Room {
       carryover: this.settings.carryover, priorityPreference: this.settings.priorityPreference,
       noLocations: this.settings.noLocations,
       noCircuitRewards: this.settings.noCircuitRewards, noTrailingRewards: this.settings.noTrailingRewards,
+      noRuntimeHacks: this.settings.noRuntimeHacks,
       midCycleDraw: true, middleNodesOnly: this.settings.middleNodesOnly,
       tenCardDraft: this.settings.tenCardDraft,
       draftSeconds: this.settings.draftSeconds > 0 ? this.settings.draftSeconds : null,

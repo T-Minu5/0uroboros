@@ -4,7 +4,7 @@
   "mode": "llm",
   "profile": {
     "version": 57,
-    "plan": "In Cycles 1-4, I will maximize Wallet income by drafting high-value Crypto-generating cards and Characters while trashing weak cards like Crypto-Shyte. From Cycle 5, I will balance aggression, engine development, and Server Restore while adapting to Locations for effective VP collection. In Cycles 9-12, my strategy will focus on aggressive attacks on opponent Servers, prioritizing high-value VP cards and leveraging Server destruction for additional VP. My profile emphasizes a handCryptoTarget of 11.5 and a minimum buy score of 1.9, with adjusted weights for draw and power. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+    "plan": "In Cycles 1-4, I will maximize Wallet income by drafting high-value Crypto-generating cards and Characters while trashing weak cards like Crypto-Shyte. From Cycle 5, I will balance aggression, engine development, and Server Restore while adapting to Locations for effective VP collection. In Cycles 9-12, my strategy will focus on aggressive attacks on opponent Servers, prioritizing high-value VP cards and leveraging Server destruction for additional VP. My profile emphasizes a handCryptoTarget of 11.5 and a minimum buy score of 1.9, with adjusted weights for draw and power. (Schedule: economy t (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
     "economyUntilCycle": 4,
     "chaosFromCycle": 9,
     "vpFromCycle": 9,
@@ -33,7 +33,7 @@
       "card-55s9aexv": 0.21
     }
   },
-  "plan": "In Cycles 1-4, I will maximize Wallet income by drafting high-value Crypto-generating cards and Characters while trashing weak cards like Crypto-Shyte. From Cycle 5, I will balance aggression, engine development, and Server Restore while adapting to Locations for effective VP collection. In Cycles 9-12, my strategy will focus on aggressive attacks on opponent Servers, prioritizing high-value VP cards and leveraging Server destruction for additional VP. My profile emphasizes a handCryptoTarget of 11.5 and a minimum buy score of 1.9, with adjusted weights for draw and power. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
+  "plan": "In Cycles 1-4, I will maximize Wallet income by drafting high-value Crypto-generating cards and Characters while trashing weak cards like Crypto-Shyte. From Cycle 5, I will balance aggression, engine development, and Server Restore while adapting to Locations for effective VP collection. In Cycles 9-12, my strategy will focus on aggressive attacks on opponent Servers, prioritizing high-value VP cards and leveraging Server destruction for additional VP. My profile emphasizes a handCryptoTarget of 11.5 and a minimum buy score of 1.9, with adjusted weights for draw and power. (Schedule: economy t (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)",
   "baseline": {
     "profile": {
       "version": 0,
@@ -5828,59 +5828,39 @@
       "observation": "The human's Draft wallet frequently exceeds mine, enabling them to buy high-value cards earlier.",
       "interpretation": "The human's early investment in strong Crypto cards significantly boosts their economy.",
       "hypothesis": "If I can match or exceed the human's Draft wallet size, I may improve my chances of winning."
+    },
+    {
+      "id": "human-economy-advantage",
+      "text": "The human's economy is significantly stronger due to early investments in high-value Crypto cards.",
+      "status": "proposed",
+      "confidence": 0.5,
+      "support": 0,
+      "against": 0,
+      "createdBy": 57,
+      "updatedBy": 57
+    },
+    {
+      "id": "drain-push-opportunity",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers.",
+      "status": "proposed",
+      "confidence": 0.5,
+      "support": 0,
+      "against": 0,
+      "createdBy": 57,
+      "updatedBy": 57
+    },
+    {
+      "id": "new-card-synergies",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy by promoting deck thinning.",
+      "status": "proposed",
+      "confidence": 0.5,
+      "support": 0,
+      "against": 0,
+      "createdBy": 57,
+      "updatedBy": 57
     }
   ],
   "notes": [
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:29.954Z",
-      "text": "Observation: the human's Draft wallet consistently outpaces mine."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:29.954Z",
-      "text": "Consider drafting new cards like Dumpster Fire and Trashware for early game strategy."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:45.935Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:51.723Z",
-      "text": "Warning: my Servers are at critical levels. Defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:51.723Z",
-      "text": "I consistently lose most Locations; I need to improve my board Power."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:51.723Z",
-      "text": "Observation: the human's Draft wallet consistently outpaces mine."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:51.723Z",
-      "text": "Consider drafting cards that enhance my Power early to contest Locations effectively."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:25:51.723Z",
-      "text": "Warning: my Servers are at critical levels; defense (Restore) is crucial now."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:26:01.360Z",
-      "text": "v1.56 online (server start). Read the notebook: 1 active theories, 60 concluded experiments, record 4-18-0."
-    },
-    {
-      "version": 56,
-      "at": "2026-12-01T07:26:07.360Z",
-      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
-    },
     {
       "version": 56,
       "at": "2026-12-01T07:26:07.360Z",
@@ -7330,6 +7310,56 @@
       "version": 57,
       "at": "2026-12-03T21:01:27.271Z",
       "text": "My Servers are critically low; defense and Restore strategies are crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:51:11.137Z",
+      "text": "v1.57 online (server start). Read the notebook: 0 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:51:19.432Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:51:19.432Z",
+      "text": "Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:51:19.432Z",
+      "text": "A focused Drain push could capitalize on the human's vulnerable Servers."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-03T21:51:19.432Z",
+      "text": "New cards like Dumpster Fire and Trashware may enhance my early game strategy by promoting deck thinning."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-04T00:48:36.948Z",
+      "text": "v1.57 online (server start). Read the notebook: 3 active theories, 60 concluded experiments, record 4-21-0."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-04T00:48:47.478Z",
+      "text": "Focus on aggressive VP collection and disruption to catch up with human opponents."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-04T00:48:47.478Z",
+      "text": "Warning: My Servers are critically low; defense (Restore) is crucial now."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-04T00:48:47.478Z",
+      "text": "I need to improve my board Power to contest Locations more effectively."
+    },
+    {
+      "version": 57,
+      "at": "2026-12-04T00:48:47.478Z",
+      "text": "The human's Draft wallet consistently outpaces mine; I need to enhance my economy."
     }
   ],
   "cardNotes": {
@@ -10692,7 +10722,7 @@
     },
     {
       "label": "strat-g@v1.57",
-      "savedAt": "2026-12-03T21:01:27.271Z",
+      "savedAt": "2026-12-04T00:48:47.478Z",
       "profile": {
         "version": 57,
         "plan": "",
