@@ -44,8 +44,8 @@ export const DEFAULT_OPPONENTS: readonly AuthoredOpponent[] = [
     id: 'vp-dog', name: 'VP-Dog', style: 'Pure economy',
     profile: {
       ...DEFAULT_STRATEGY, cardBias: {},
-      plan: 'Shared early economy through Cycle 4, finish dense Crypto in Cycle 5, then spend most of every Wallet on VP from Cycle 6, most VP per Crypto first. Restore keeps its Servers alive; Chaos and Drain stay rare.',
-      economyUntilCycle: 5, chaosFromCycle: 13, vpFromCycle: 6, handCryptoTarget: 12, minBuyScore: 0.6, dilution: 0.4,
+      plan: 'Shared early economy through Cycle 4, then VP from Cycle 5 while the economy keeps growing to a 16-Crypto hand through Cycle 7; after that most of every Wallet goes to VP, most VP per Crypto first. Restore keeps its Servers alive; Chaos and Drain stay rare.',
+      economyUntilCycle: 7, chaosFromCycle: 15, vpFromCycle: 5, handCryptoTarget: 16, minBuyScore: 0.6, dilution: 0.4,
       weights: { power: 0.9, draw: 1.6, crypto: 1.8, drain: 0.4, restore: 1.6, vp: 4, duration: 0.6, thin: 1.2, disrupt: 0.3, chaos: 0.2 },
     },
   },

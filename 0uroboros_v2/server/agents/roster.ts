@@ -129,7 +129,7 @@ export const VP_DOG: StrategistIdentity = {
     'Defense: Crypto-Canary and Restore cards are the only non-VP buys worth a slot once VP starts.',
     'Choices: trash junk so dense Crypto comes up more often; protect my Servers before hurting the opponent.',
   ],
-  envelope: { economyUntilCycle: [3, 7], chaosFromCycle: [11, 15], vpFromCycle: [5, 9], handCryptoTarget: [10, 14], minBuyScore: [0.3, 1], dilution: [0.1, 0.7], weights: { vp: [3.2, 5], crypto: [1.2, 3], draw: [0.8, 3], power: [0.4, 1.6], restore: [0.8, 2.4], drain: [0, 1], chaos: [0, 0.8] } },
+  envelope: { economyUntilCycle: [3, 7], chaosFromCycle: [11, 15], vpFromCycle: [5, 9], handCryptoTarget: [10, 16], minBuyScore: [0.3, 1], dilution: [0.1, 0.7], weights: { vp: [3.2, 5], crypto: [1.2, 3], draw: [0.8, 3], power: [0.4, 1.6], restore: [0.8, 2.4], drain: [0, 1], chaos: [0, 0.8] } },
   tunable: { scalars: ['economyUntilCycle', 'vpFromCycle', 'handCryptoTarget'], weights: ['vp', 'crypto', 'restore'] },
   foundingNotes: ['Founding style: pure economy. Big Crypto early, VP in every Draft from the midgame, Restore for defense, almost no Chaos or Drain.'],
 };
