@@ -1,5 +1,5 @@
 {
-  "revision": 1968,
+  "revision": 1987,
   "document": {
     "version": 3,
     "cards": [
@@ -526,7 +526,7 @@
         "type": "Character",
         "cost": 5,
         "art": "/assets/card_art/base cards/action/cowl-obscyra.png",
-        "effect": "+2 Cards. +1 Crypto. If this card reveals last this Cycle, +2 Crypto.",
+        "effect": "+2 Cards. +1 Crypto. If this card reveals last this Cycle, +1 Crypto.",
         "power": 2,
         "onReveal": [
           {
@@ -556,7 +556,7 @@
             "then": [
               {
                 "action": "gainCrypto",
-                "amount": 2,
+                "amount": 1,
                 "target": {
                   "type": "player",
                   "who": "self"
@@ -2964,8 +2964,8 @@
         "cardClass": "Solar-monk",
         "generated": false,
         "enabled": true,
-        "cost": 4,
-        "power": 2,
+        "cost": 3,
+        "power": 1,
         "vp": 1,
         "art": "/assets/card_art/uploads/501-ar-2.png",
         "effect": "+1 Power to a revealed card of yours. On collapse: +1 Crypto.",
@@ -3544,11 +3544,11 @@
         "cardClass": "Solar-monk",
         "generated": false,
         "enabled": true,
-        "cost": 3,
+        "cost": 4,
         "power": 1,
         "vp": 1,
         "art": "/assets/card_art/uploads/sun-scythe.png",
-        "effect": "You may destroy a card in your discard pile. If you do +2 Crypto. On collapse: Repair +50.",
+        "effect": "You may destroy a card in your discard pile. If you do +2 Crypto. On collapse: Repair +25.",
         "onReveal": [
           {
             "action": "destroyCard",
@@ -3581,7 +3581,7 @@
               "who": "self",
               "server": "auto"
             },
-            "amount": 50
+            "amount": 25
           }
         ]
       },
@@ -6086,7 +6086,7 @@
         "cost": 3,
         "power": 1,
         "art": "/assets/card_art/uploads/access-binding.png",
-        "effect": "Ongoing: Your enemy cannot access your deck.\nIf this is the last card revealed this Cycle, +3 Crypto.",
+        "effect": "Ongoing: Your enemy cannot access your deck.\nIf this card reveals last this Cycle, +2 Crypto. ",
         "onReveal": [],
         "ifs": [
           {
@@ -6095,7 +6095,7 @@
             "then": [
               {
                 "action": "gainCrypto",
-                "amount": 3,
+                "amount": 2,
                 "target": {
                   "type": "player",
                   "who": "self"
@@ -6327,7 +6327,7 @@
         "type": "Crypto",
         "generated": false,
         "enabled": true,
-        "cost": 6,
+        "cost": 5,
         "cryptoValue": 0,
         "art": "/assets/card_art/uploads/3r41n-34n6.png",
         "effect": "+2 Crypto. Ongoing: When enemy card attacks your crypto, destroy that card and +2 Cards",
@@ -7997,6 +7997,63 @@
               "who": "self"
             },
             "amount": 2
+          }
+        ]
+      },
+      {
+        "id": "card-42c9sm1i",
+        "definitionId": "card-42c9sm1i",
+        "name": "Crypto-Quant",
+        "pool": "Crypto",
+        "type": "Crypto",
+        "generated": false,
+        "enabled": true,
+        "cost": 7,
+        "cryptoValue": 1,
+        "art": "/assets/card_art/uploads/crypto-quant-2.png",
+        "effect": "+4 Crypto.",
+        "onReveal": [
+          {
+            "action": "gainCrypto",
+            "target": {
+              "type": "player",
+              "who": "self"
+            },
+            "amount": 4
+          }
+        ],
+        "power": 2
+      },
+      {
+        "id": "card-tt87tnj7",
+        "definitionId": "card-tt87tnj7",
+        "name": "Crypto-Tic 138",
+        "pool": "Chaos",
+        "type": "Character",
+        "cardClass": "Hacker",
+        "generated": false,
+        "enabled": true,
+        "cost": 2,
+        "power": 0,
+        "art": "/assets/card_art/uploads/fiend-bot-2.png",
+        "effect": "When enemy plays a Crypto-shyte here +1 Crypto.",
+        "onReveal": [],
+        "ifs": [
+          {
+            "kind": "enemyPlayedHereThisTurn",
+            "match": {
+              "definitionId": "crypto-shyte"
+            },
+            "then": [
+              {
+                "action": "gainCrypto",
+                "amount": 1,
+                "target": {
+                  "type": "player",
+                  "who": "self"
+                }
+              }
+            ]
           }
         ]
       }
@@ -10380,28 +10437,20 @@
             "count": 2
           },
           {
-            "cardId": "card-q51cig53",
-            "count": 1
-          },
-          {
-            "cardId": "card-x22vgok9",
-            "count": 1
-          },
-          {
             "cardId": "card-0nmbx3bt",
             "count": 1
           },
           {
-            "cardId": "jinx-001",
+            "cardId": "cowl-obscyra",
             "count": 1
           },
           {
-            "cardId": "cowl-obscyra",
+            "cardId": "card-tt87tnj7",
             "count": 2
           },
           {
-            "cardId": "delta-wave",
-            "count": 3
+            "cardId": "crypto-shyte",
+            "count": 6
           }
         ]
       },

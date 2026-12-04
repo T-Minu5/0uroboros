@@ -1225,6 +1225,15 @@
       "height": 300,
       "focus": 0.5111
     },
+    "/assets/card_art/uploads/crypto-quant-2.png": {
+      "sha": "59f431856513033511071c0f21780bb054f54d82735d48a7134da44698fc4fa8",
+      "v": 2,
+      "color": "/assets/card_art/depth/59f43185651303351107-v2.color.webp",
+      "depth": "/assets/card_art/depth/59f43185651303351107-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.4624
+    },
     "/assets/card_art/uploads/crypto-theif.png": {
       "sha": "f69f34b33277e8ba9dadce5b52ddc62232e2968d69a82596bca7d27d2f6f01be",
       "v": 2,
@@ -1413,6 +1422,15 @@
       "width": 400,
       "height": 300,
       "focus": 0.3595
+    },
+    "/assets/card_art/uploads/fiend-bot-2.png": {
+      "sha": "4c69e28e547af209412f362e8bce6e55ec6d4abd1f65220b55bcd55992f2d2a5",
+      "v": 2,
+      "color": "/assets/card_art/depth/4c69e28e547af209412f-v2.color.webp",
+      "depth": "/assets/card_art/depth/4c69e28e547af209412f-v2.depth.webp",
+      "width": 400,
+      "height": 300,
+      "focus": 0.5628
     },
     "/assets/card_art/uploads/foder-fox.png": {
       "sha": "d2568e347872e7dd510a80a4e2fef0c5976adb2d905390105547530c0fb9b7d2",
