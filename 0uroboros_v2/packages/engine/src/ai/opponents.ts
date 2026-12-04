@@ -56,7 +56,7 @@ export const DEFAULT_OPPONENTS: readonly AuthoredOpponent[] = [
       holdUntilTurn: 2,
       mirrorBuys: true,
       plan: 'Shared early economy through Cycle 4, then mirror the opponent\'s Draft buys with a Drain, Chaos and disrupt lean. Hold the hand on Runtime turn 1, then win more Nodes than the opponent on turns 2 and 3 for Node VP, while Drain chips the most damaged enemy Server.',
-      economyUntilCycle: 4, chaosFromCycle: 6, vpFromCycle: 10, handCryptoTarget: 8, minBuyScore: 0.6, dilution: 0.4,
+      economyUntilCycle: 4, chaosFromCycle: 6, vpFromCycle: 10, handCryptoTarget: 8, minBuyScore: 1, dilution: 0.4,
       weights: { power: 1.6, draw: 1.4, crypto: 1, drain: 2.8, restore: 0.8, vp: 2, duration: 0.6, thin: 1, disrupt: 1.4, chaos: 2.2 },
     },
   },
