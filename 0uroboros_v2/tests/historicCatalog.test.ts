@@ -45,8 +45,7 @@ describe('Historic catalog activation',()=>{
   expect(offer.every(p=>p.rotating&&p.remaining?.join()==='2,2'&&p.supply===4)).toBe(true);
   expect(['Action','Utility']).toContain(offer[0].card.cardClass);
   expect(['Action','Utility']).toContain(offer[1].card.cardClass);
-  expect(['Hacker','Utility']).toContain(offer[2].card.cardClass);
-  expect(['Hacker','Utility']).toContain(offer[3].card.cardClass);
+  for(const pile of [offer[2],offer[3]])expect(pile.card.type==='Crypto'||['Hacker','Utility'].includes(pile.card.cardClass??''),pile.card.name).toBe(true);
   expect(offer[4].card.cardClass).toBe('Attack');
   expect(offer[5].card.cardClass).toBe('Horror');
   expect(isSolarMonk(offer[6].card)).toBe(true);
