@@ -85,14 +85,17 @@ describe("No Circuit rewards", () => {
 
 describe("online tables", () => {
   it("defaults Circuit and trailing rewards off and hands options to the room's session", () => {
-    expect(RoomSettingsSchema.parse({})).toMatchObject({ noLocations: false, noCircuitRewards: true, noTrailingRewards: true, draftSeconds: 0, midCycleDraw: true, draftCrypto: false, middleNodesOnly: false, mostCircuitsBonusVP: 0, nodeWinVP: 1 });
+    expect(RoomSettingsSchema.parse({})).toMatchObject({ noLocations: false, noCircuitRewards: true, noTrailingRewards: true, draftSeconds: 0, midCycleDraw: true, draftCrypto: false, mostCircuitsBonusVP: 0, nodeWinVP: 1 });
+    expect(RoomSettingsSchema.parse({})).not.toHaveProperty("middleNodesOnly");
+    expect(RoomSettingsSchema.parse({})).not.toHaveProperty("nodeWinMarginVP");
+    expect(RoomSettingsSchema.parse({})).not.toHaveProperty("draftPolicy");
     const lobby = new Lobby({ content: publishedContent(), contentRevision: PACK_REVISION, scheduler: new ManualScheduler(), store: new MemoryStore() });
-    const room = lobby.createRoom("pvp", { seed: 5, noLocations: true, noCircuitRewards: false, noTrailingRewards: false, draftSeconds: 90, draftCrypto: true, middleNodesOnly: true, mostCircuitsBonusVP: 4, nodeWinVP: 2 });
-    expect(room.settings).toMatchObject({ noLocations: true, noCircuitRewards: false, noTrailingRewards: false, draftSeconds: 90, midCycleDraw: true, middleNodesOnly: true, mostCircuitsBonusVP: 4, nodeWinVP: 2 });
+    const room = lobby.createRoom("pvp", { seed: 5, noLocations: true, noCircuitRewards: false, noTrailingRewards: false, draftSeconds: 90, draftCrypto: true, mostCircuitsBonusVP: 4, nodeWinVP: 2 });
+    expect(room.settings).toMatchObject({ noLocations: true, noCircuitRewards: false, noTrailingRewards: false, draftSeconds: 90, midCycleDraw: true, mostCircuitsBonusVP: 4, nodeWinVP: 2 });
     room.join("Ada", { send: () => undefined, close: () => undefined } as never);
     room.join("Bo", { send: () => undefined, close: () => undefined } as never);
-    expect(room.session!.state.nodes.map(node => node.location?.name ?? null)).toEqual([null, "No Man's Land", "No Man's Land", "No Man's Land", null]);
-    expect(room.session!.view().playableNodes).toEqual([1, 2, 3]);
+    expect(room.session!.state.nodes.map(node => node.location?.name ?? null)).toEqual(["No Man's Land", "No Man's Land", "No Man's Land", "No Man's Land", "No Man's Land"]);
+    expect(room.session!.view().playableNodes).toEqual([0, 1, 2, 3, 4]);
   });
 
   it("keeps retired end-game awards as zero-VP standings stats on pvp tables", () => {
@@ -131,8 +134,9 @@ describe("setup and look defaults", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("keeps game options through a save; Draft Crypto shelf is not a Configure field", () => {
-    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 0, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16 });
-    expect(sanitizeGameSetup({ noLocations: true, noTrailingRewards: true, midCycleDraw: false, draftCrypto: true, middleNodesOnly: true, noActions: true, mostCircuitsBonusVP: 0, nodeWinVP: 0 })).toMatchObject({ noLocations: true, middleNodesOnly: true, circuitRewards: false, trailingRewards: false, mostCircuitsBonusVP: 0, nodeWinVP: 0 });
+    expect(sanitizeGameSetup(null)).toMatchObject({ noLocations: false, circuitRewards: false, trailingRewards: false, draftSeconds: 300, mostCircuitsBonusVP: 0, nodeWinVP: 1, serverVP: { primary: 16, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16 });
+    expect(sanitizeGameSetup({ noLocations: true, noTrailingRewards: true, midCycleDraw: false, draftCrypto: true, middleNodesOnly: true, noActions: true, mostCircuitsBonusVP: 0, nodeWinVP: 0 })).toMatchObject({ noLocations: true, circuitRewards: false, trailingRewards: false, mostCircuitsBonusVP: 0, nodeWinVP: 0 });
+    expect(sanitizeGameSetup({ middleNodesOnly: true })).not.toHaveProperty("middleNodesOnly");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noTrailingRewards");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("noCircuitRewards");
     expect(sanitizeGameSetup(null)).not.toHaveProperty("draftCrypto");
@@ -157,11 +161,11 @@ describe("setup and look defaults", () => {
 
   it("saves only the player's Circuit mode, timers and Runtime Hacks; VP comes from the applied epoch", () => {
     saveGameSetup({ ...sanitizeGameSetup(null), turnSeconds: 45, draftSeconds: null, noLocations: true, runtimeHacks: false, nodeWinVP: 9, serverVP: { primary: 1, backup: 1 } });
-    expect(JSON.parse(store.get("ouroboros.gameSetup")!)).toEqual({ turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false, runtimeHacks: false });
+    expect(JSON.parse(store.get("ouroboros.gameSetup")!)).toEqual({ turnSeconds: 45, draftSeconds: null, noLocations: true, runtimeHacks: false });
     expect(loadGameSetup().runtimeHacks).toBe(false);
     store.set("ouroboros.gameSetup", JSON.stringify({ turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false, nodeWinVP: 9, circuitRewards: true }));
     const loaded = loadGameSetup();
-    expect(loaded).toMatchObject({ turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false });
+    expect(loaded).toMatchObject({ turnSeconds: 45, draftSeconds: null, noLocations: true });
     expect(loaded).toEqual(withClientRules(sanitizeGameSetup({ turnSeconds: 45, draftSeconds: null, noLocations: true }), clientRules as ClientRulesFile));
     store.clear();
     expect(loadGameSetup().draftSeconds).toBe(300);

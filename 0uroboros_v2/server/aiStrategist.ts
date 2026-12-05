@@ -12,7 +12,7 @@ import { CARD_SYNERGY_ESSENTIALS, EARLY_ECONOMY_LINE } from './agents/deckbuildi
 import { winBrief } from './agents/winBrief';
 import { limitChange, withChange, type BaselineTips, type Tip } from './agents/mentoring';
 import { restrictTips } from './agents/coaching';
-import { STRAT_G, clampToEnvelope, describeEnvelope, type StrategistIdentity } from './agents/roster';
+import { STRAT_G, clampToEnvelope, describeEnvelope, forbiddenRetunerKeys, type StrategistIdentity } from './agents/roster';
 import type { HumanStudyTag } from './agents/evidence';
 
 /**
@@ -49,10 +49,14 @@ type SideStat = { bought: number; games: number; wins: number };
 type LocationStat = { seen: number; aiWon: number; humanWon: number };
 type Note = { version: number; at: string; text: string };
 
-/** New absolute values for the tunable profile fields; `minCryptoValue` is fixed by the baseline (never Shyte). */
+/**
+ * New absolute values for style fields the between-game retuner may change (SPEC Section 10). Difficulty knobs and the
+ * synergy realization table are never accepted here; `minCryptoValue` is fixed by the baseline (never Shyte).
+ */
 export type ProfileChange = {
   economyUntilCycle?: number; chaosFromCycle?: number; vpFromCycle?: number; handCryptoTarget?: number;
   minBuyScore?: number; dilution?: number; weights?: Partial<StrategyWeights>; cardBias?: Record<string, number>;
+  pivotFrom?: number; pivotUntil?: number; pivotMargin?: number;
 };
 type ArmStats = { games: number; wins: number; losses: number; ties: number; margin: number };
 export type ExperimentStage = 'lab' | 'field' | 'adopted' | 'rejected' | 'inconclusive';
@@ -206,7 +210,7 @@ export function gameFlow(rules: SelfPlayRules): string {
   return `GAME FLOW: a ${rules.lastCycle}-Cycle two-player deckbuilder. Each Cycle: draw 5; three Runtime turns (draw 1 more at the start of turns 2 and 3); deploy face-down onto five Nodes (up to 4 cards per side per Node, more Nodes open each turn); every card deploys free and reveals in deploy order, firing its effects (Crypto, draw, Drain on Servers, Restore, Power shifts, trash). At Wave Collapse the higher Power wins each Node. Then the Draft: that Cycle's Crypto (from revealed cards, plus held Crypto cards at printed value) buys from ${DRAFT_OFFER_COUNT} rotating offers (${DRAFT_COPIES_PER_PLAYER} copies per player, offer costs rise with the Cycle, ${DRAFT_SOLAR_MONK_COUNT} Solar Monk VP slot). Crypto resets every Cycle. Buys go ${rules.draftToDrawTop ? 'on top of the draw pile' : 'to the Discard'}. Trash is shared and recoverable; Destroyed is permanent.`;
 }
 const LOCATION_GUIDE = `LOCATIONS: Locations are not passive spaces. Every open Node carries a Location whose rule changes play there; read each one before deciding where to play a card. A Location may benefit a player, hurt a player's deck, change the value of winning or losing that Node, or create a reason to intentionally concede it — winning every Location is not automatically optimal. First read the trigger: "On collapse:" fires once at Wave Collapse at the end of the Cycle, for that Node's winner or loser; Location "Ongoing:" fires at the start of turns 2 and 3 for whoever leads the Node at that moment, so committing Power early collects it twice — this is NOT the same as card Ongoing (card.triggers), which reacts to game events while the host card stays revealed; "Start of turn 2:"/"Start of turn 3:" fire once then; "On reveal:" fires for each card revealed there, for that card's owner, whoever wins. Locations may also suppressOngoing (card Ongoing does not resolve here) or immuneDestroy. Then read who it helps. "The winning player" rewards contesting the Node. "The losing player" (Login the calvary, Loser's luck, Backup failure's Ongoing draw) means winning it hands the opponent the bonus, so commit only what the Circuit count needs or concede it and win elsewhere. Effects on "both sides"/"each side" are even and matter only through the cards each side has there. Gaining a Glitch or Crypto-Shyte clogs the deck (deck pollution), so those rewards hurt their receiver and can be used as an attack when you force them onto the opponent. Every Location won also counts toward the Circuit Reward. In play, the runtime prices each open Location with your own weights and phase when it picks Nodes (Drain-heavy profiles fight for Data breach and Sludge core, draw-heavy ones for Signal tower and Wind fall), so Location play follows from your weights and timing; the catalog's "read" column shows how a Location plays.`;
-const PROFILE_GUIDE = `Profile fields (the runtime clamps them): economyUntilCycle [1-12] cycles that favour Crypto/draw/thinning; chaosFromCycle [3-15] first cycle Chaos and Drain are valued fully; vpFromCycle [4-16] first cycle VP cards are valued fully; handCryptoTarget [4-16] Crypto per 5-card hand the economy aims for; minBuyScore [0-4] minimum points for a purchase; dilution [0-1.5] how much a card must beat the deck average; weights [0-5] for power, draw, crypto, drain, restore, vp, duration, thin, disrupt, chaos; cardBias per card definition id [-6..6] points. minCryptoValue stays at the baseline's 2 (never Shyte) and cannot be experimented on. One experiment moves timing by at most 2 Cycles, a weight by about 30%, and a card bias by 1 point.`;
+const PROFILE_GUIDE = `Profile fields (the runtime clamps them): economyUntilCycle [1-12] cycles that favour Crypto/draw/thinning; chaosFromCycle [3-15] first cycle Chaos and Drain are valued fully; vpFromCycle [4-16] first cycle VP cards are valued fully; handCryptoTarget [4-16] Crypto per 5-card hand the economy aims for; minBuyScore [0-4] minimum points for a purchase; dilution [0-1.5] how much a card must beat the deck average; weights [0-5] for power, draw, crypto, drain, restore, vp, duration, thin, disrupt, chaos; cardBias per card definition id [-6..6] points. minCryptoValue stays at the baseline's 2 (never Shyte) and cannot be experimented on. Never propose difficulty knobs (lookahead, mistakeRate, nearBestChance, blindSpots, opponentModel, determinizations, beamWidth, temperature, synergy realization) — those are fixed per tier. One experiment moves timing by at most 2 Cycles, a weight by about 30%, and a card bias by 1 point.`;
 
 const FOUNDING_THEORIES: Omit<Theory, 'createdBy' | 'updatedBy'>[] = [
   { id: 'no-shyte', text: 'Crypto-Shyte is not worth a deck slot: it dilutes draws. Characters that print Crypto or draw cards (and Crypto cards paying 3+ per draw, such as Crypto-Cycle and Crypt-Cache) are better buys.', status: 'proposed', confidence: 0.6, support: 0, against: 0, test: 'no-shyte',
@@ -990,9 +994,11 @@ export function createStrategist(options: StrategistOptions = {}) {
     if (typeof advice.plan === 'string' && advice.plan.trim()) memory.plan = advice.plan.trim().slice(0, 600);
   }
 
-  /** Bounds a proposed change against the current best; null when nothing would change. */
+  /** Bounds a proposed change against the current best; null when nothing would change. Difficulty knobs are refused. */
   function boundChange(change: ProfileChange | undefined): ProfileChange | null {
     if (!change || typeof change !== 'object') return null;
+    const refused = forbiddenRetunerKeys(change);
+    if (refused.length) note(`Experiment change refused difficulty or synergy keys (${refused.join(', ')}); only style numbers move.`);
     const current = memory.profile;
     const target = { ...current, weights: { ...current.weights }, cardBias: { ...current.cardBias } };
     for (const field of SCALAR_FIELDS) {
@@ -1412,9 +1418,12 @@ export function createStrategist(options: StrategistOptions = {}) {
     });
   }
 
-  /** Only the fields experiments use, with values the runtime can read; card biases must name a known card. */
+  /** Only style fields experiments use, with values the runtime can read; card biases must name a known card. */
   function cleanChange(value: unknown): ProfileChange {
     const source = (value && typeof value === 'object' ? value : {}) as ProfileChange;
+    if (value && typeof value === 'object' && forbiddenRetunerKeys(value).length) {
+      note(`Tip or experiment change dropped difficulty or synergy keys (${forbiddenRetunerKeys(value).join(', ')}).`);
+    }
     const change: ProfileChange = {};
     const finite = (item: unknown): item is number => typeof item === 'number' && Number.isFinite(item);
     for (const field of SCALAR_FIELDS) if (finite(source[field])) change[field] = source[field];

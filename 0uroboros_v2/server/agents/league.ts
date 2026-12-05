@@ -2,13 +2,14 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ELO_START, expectedScore, kFactor, eloUpdate } from '@0uroboros/engine/elo';
 import type { SelfPlayResult, SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
-import { HARDEST_SKILL, HARD_SKILL, type SkillPolicy, type StrategyProfile } from '@0uroboros/engine/ai/strategy';
+import type { StrategyProfile } from '@0uroboros/engine/ai/strategy';
+import { LEAGUE_DETERMINIZATIONS, type Tier } from '@0uroboros/engine/ai/brain/skill';
 import type { MatchReport } from '@0uroboros/engine/runtime';
 import type { LeagueArms, LeagueOutcome, Snapshot } from '../aiStrategist';
 import type { GameEvidence } from './evidence';
 
 /**
- * The AI league: a neutral referee for adversarial self-play between Strat-G, T-5, VP-Dog and Last2Go, following the
+ * The AI league: a neutral referee for adversarial self-play between Strat-G, T-5, DV-8, VP-Dog and Last2Go (all at Expert), following the
  * self-play practice of ML-Agents / the Hugging Face Deep RL course:
  * - one agent learns at a time while the others are frozen snapshots ("team change");
  * - opponents come from a pool of each agent's last `WINDOW` snapshots; with probability `LATEST_RATIO` the
@@ -56,7 +57,7 @@ export type LeagueMember = {
 };
 type Harness = {
   compileForSelfPlay: (document: never) => unknown;
-  playSelfPlayGame: (options: { content: never; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; seatSkills?: [SkillPolicy, SkillPolicy]; recordDecisions?: boolean; rules?: SelfPlayRules }) => SelfPlayResult;
+  playSelfPlayGame: (options: { content: never; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; seatTiers?: [Tier | null, Tier | null]; lookaheadBudget?: { determinizations?: number }; recordDecisions?: boolean; rules?: SelfPlayRules }) => SelfPlayResult;
 };
 export type LeagueTableRow = { agent: string; label: string | null; elo: number | null; games: number; wins: number; losses: number; ties: number };
 /** `learning: false` plays rating rounds only; checkpoints saved before the switch existed lack it and mean on. */
@@ -83,6 +84,8 @@ export type LeagueOptions = {
   blocksPerTrial?: number;
   /** When false, boot does not auto-resume an incomplete checkpoint (tests). Default true. */
   autoResume?: boolean;
+  /** Expert look-ahead budget over the league default (12 samples). Tests pass a tiny budget so runs stay fast. */
+  lookaheadBudget?: { determinizations?: number; planCandidates?: number; capMs?: number };
 };
 
 /** `since` is when the snapshot was first rated; it, not the label, orders an agent's snapshots. */
@@ -247,10 +250,11 @@ export function createLeague(options: LeagueOptions) {
       const play = async (seed: number, seats: [StrategyProfile, StrategyProfile], agents: [string, string]): Promise<SelfPlayResult> => {
         await tick();
         try {
-          const skill = (agent: string) => agent === 'strat-g' ? HARDEST_SKILL : agent === 't-5' ? HARD_SKILL : HARDEST_SKILL;
           const result = harness.playSelfPlayGame({
             content: content as never, seed, strategy: seats[0], seatStrategies: seats,
-            seatSkills: [skill(agents[0]), skill(agents[1])], recordDecisions: false, ...(rules ? { rules } : {}),
+            seatTiers: ['expert', 'expert'],
+            lookaheadBudget: { determinizations: LEAGUE_DETERMINIZATIONS, ...options.lookaheadBudget },
+            recordDecisions: false, ...(rules ? { rules } : {}),
           });
           state.games++; run.games++; checkpoint.games = state.games;
           if (result.valid && result.report && options.onGame) {

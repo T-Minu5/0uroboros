@@ -383,7 +383,24 @@ function CardEditor({ item: card, cards, update, applyAdvanced, onPendingChange 
         {card.type === 'Character' && <SelectField field="cardClass" label="Card class" value={cardClassOf(card)} options={cardClasses} onChange={changeClass} />}
         {card.type === 'VP' && <SelectField field="cardClass" label="VP subtype" value={cardClassOf(card)} options={vpClasses} onChange={changeClass} hint={isSolarMonk(card) ? 'Also a Character: deploys free and counts for effects that target Characters.' : 'Deploys free.'} />}
       </div>
-      <div className="au-toggle-row"><Toggle field="generated" label="Generated" checked={isGeneratedCard(card)} onChange={generated => patch({ generated: generated || undefined })} hint="Created only by card effects. Never offered in Draft." /></div>
+      <div className="au-toggle-row">
+        <Toggle field="generated" label="Generated" checked={isGeneratedCard(card)} onChange={generated => patch({ generated: generated || undefined, ...(generated ? { availableDraftCycles: undefined } : {}) })} hint="Created only by card effects. Never offered in Draft." />
+        {!isGeneratedCard(card) && (() => {
+          const ALL = Array.from({ length: 16 }, (_, i) => i + 1);
+          const selected = card.availableDraftCycles?.length ? [...card.availableDraftCycles].sort((a, b) => a - b) : ALL;
+          const allOn = selected.length === 16;
+          const setCycles = (cycles: number[] | undefined) => patch({ availableDraftCycles: cycles });
+          return <div className="au-draft-cycles" role="group" aria-label="Available draft cycles">
+            <span className="au-draft-cycles-label">Available draft cycle:</span>
+            <label className="au-draft-cycle"><input type="checkbox" checked={allOn} onChange={() => setCycles(allOn ? [1] : undefined)} /> All</label>
+            {ALL.map(cycle => <label key={cycle} className="au-draft-cycle"><input type="checkbox" checked={selected.includes(cycle)} onChange={() => {
+              if (allOn) { setCycles(ALL.filter(n => n !== cycle)); return; }
+              const next = selected.includes(cycle) ? selected.filter(n => n !== cycle) : [...selected, cycle].sort((a, b) => a - b);
+              setCycles(next.length === 0 || next.length === 16 ? undefined : next);
+            }} /> {cycle}</label>)}
+          </div>;
+        })()}
+      </div>
       <div className="au-toggle-row"><Toggle field="ephemeral" label="Remove at cleanup" checked={!!card.ephemeral} onChange={ephemeral => patch({ ephemeral: ephemeral || undefined })} hint="Cycle token: at end of Cycle the card is removed from the game instead of Discard, Trash, Destroyed, or Effect Bank. Same fate if it is destroyed or trashed mid-Cycle. Runtime-class cards already do this." /></div>
       <div className="au-printed-field">
         <TextField field="effect" label="Printed text" value={card.effect} onChange={effect => patch({ effect })} multiline hint="Printed on the card face. Keep it short; it sets as tags under the name." />

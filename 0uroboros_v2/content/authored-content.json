@@ -1,5 +1,5 @@
 {
-  "revision": 1987,
+  "revision": 1988,
   "document": {
     "version": 3,
     "cards": [
@@ -67,7 +67,8 @@
         ],
         "pool": "Base",
         "enabled": true,
-        "cardClass": "Runtime"
+        "cardClass": "Runtime",
+        "availableDraftCycles": []
       },
       {
         "id": "eval-forked-signal",
@@ -517,7 +518,24 @@
             "amount": 1
           }
         ],
-        "effect": "+1 Crypto, for the next 9 turns."
+        "effect": "+1 Crypto, for the next 9 turns.",
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "cowl-obscyra",
@@ -631,6 +649,23 @@
             },
             "amount": 1
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -662,7 +697,23 @@
         ],
         "pool": "Base",
         "enabled": true,
-        "cardClass": "Action"
+        "cardClass": "Action",
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "astra-ascii",
@@ -703,7 +754,22 @@
         ],
         "pool": "Base",
         "enabled": true,
-        "cardClass": "Action"
+        "cardClass": "Action",
+        "availableDraftCycles": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "shiva-of-cern",
@@ -734,7 +800,20 @@
         ],
         "pool": "Base",
         "enabled": true,
-        "cardClass": "Action"
+        "cardClass": "Action",
+        "availableDraftCycles": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "night-scythe",
@@ -836,7 +915,24 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Hacker",
-        "storyText": "Whatever you just did, it does again."
+        "storyText": "Whatever you just did, it does again.",
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "summon-the-acolytes",
@@ -1186,7 +1282,23 @@
         "durationPeriod": "cycle",
         "pool": "Crypto",
         "enabled": true,
-        "cryptoValue": 0
+        "cryptoValue": 0,
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "dit-bot",
@@ -1306,7 +1418,18 @@
           "immediate",
           "long-horizon"
         ],
-        "foreignBank": true
+        "foreignBank": true,
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
       },
       {
         "id": "nyx-luna",
@@ -1339,7 +1462,14 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "Slip through the night and strike opponent's backup server."
+        "storyText": "Slip through the night and strike opponent's backup server.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       {
         "id": "rezz-razor",
@@ -1372,7 +1502,14 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "Exploit a vulnerability in the opponent's server."
+        "storyText": "Exploit a vulnerability in the opponent's server.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       {
         "id": "rezz-blade",
@@ -1405,7 +1542,15 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "Advanced exploit that drains power and generates resources."
+        "storyText": "Advanced exploit that drains power and generates resources.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       {
         "id": "invocation-of-the-sword",
@@ -1528,7 +1673,16 @@
         ],
         "pool": "Chaos",
         "enabled": true,
-        "cardClass": "Attack"
+        "cardClass": "Attack",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       {
         "id": "bloodlet-drone",
@@ -1555,7 +1709,14 @@
             "amount": 75
           }
         ],
-        "foreignBank": true
+        "foreignBank": true,
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       {
         "id": "h3x1-d3x1",
@@ -1588,7 +1749,21 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "Force a critical system failure in the opponent's infrastructure."
+        "storyText": "Force a critical system failure in the opponent's infrastructure.",
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "1337_speaker",
@@ -1621,7 +1796,16 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "Leet speak the opponent's backup server."
+        "storyText": "Leet speak the opponent's backup server.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       {
         "id": "qubit-kid",
@@ -1702,7 +1886,19 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "Exploit quantum vulnerabilities in the opponent's infrastructure and drain 200 power from both servers."
+        "storyText": "Exploit quantum vulnerabilities in the opponent's infrastructure and drain 200 power from both servers.",
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "delta-wave",
@@ -1727,7 +1923,17 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "An electromagnetic pulse that severely damages opponent's servers."
+        "storyText": "An electromagnetic pulse that severely damages opponent's servers.",
+        "availableDraftCycles": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "system-seppuku",
@@ -1751,7 +1957,17 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Attack",
-        "storyText": "Destroy your backup server and rob your enemy of claiming its points"
+        "storyText": "Destroy your backup server and rob your enemy of claiming its points",
+        "availableDraftCycles": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "sudo-demiurge",
@@ -1798,7 +2014,16 @@
           "aggressive-conversion",
           "immediate"
         ],
-        "storyText": "Force a critical system failure in the opponent's infrastructure."
+        "storyText": "Force a critical system failure in the opponent's infrastructure.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       {
         "id": "cicada-3301",
@@ -1845,7 +2070,18 @@
         ],
         "pool": "Chaos",
         "enabled": true,
-        "cardClass": "Horror"
+        "cardClass": "Horror",
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
       },
       {
         "id": "subroutine_succubus",
@@ -1892,7 +2128,18 @@
         ],
         "pool": "Chaos",
         "enabled": true,
-        "cardClass": "Horror"
+        "cardClass": "Horror",
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
       },
       {
         "id": "iterative-incubus",
@@ -1982,7 +2229,21 @@
         ],
         "pool": "Chaos",
         "enabled": true,
-        "cardClass": "Horror"
+        "cardClass": "Horror",
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "node-feratu",
@@ -2015,7 +2276,21 @@
         ],
         "pool": "Chaos",
         "enabled": true,
-        "cardClass": "Horror"
+        "cardClass": "Horror",
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "the-azimuthal-kill",
@@ -2089,7 +2364,20 @@
         "pool": "Chaos",
         "enabled": true,
         "cardClass": "Horror",
-        "foreignBank": true
+        "foreignBank": true,
+        "availableDraftCycles": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "tihkal-hound",
@@ -2163,6 +2451,18 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -2197,7 +2497,17 @@
         ],
         "pool": "Chaos",
         "enabled": true,
-        "cardClass": "Horror"
+        "cardClass": "Horror",
+        "availableDraftCycles": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "razor-blade-jade",
@@ -2206,7 +2516,7 @@
         "type": "Character",
         "cost": 0,
         "art": "/assets/card_art/uploads/a-good-knife-2.png",
-        "effect": "Drain -1. Aura +1. Destroy Ching Dai if he is revealed at this Node.",
+        "effect": "+1 Card. Aura +1. Destroy Ching Dai if he is revealed at this Node.",
         "power": 0,
         "onReveal": [
           {
@@ -2261,7 +2571,19 @@
         ],
         "pool": "VP",
         "enabled": true,
-        "storyText": "Basic encryption."
+        "storyText": "Basic encryption.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "vault-encryption",
@@ -2286,7 +2608,21 @@
         ],
         "pool": "VP",
         "enabled": true,
-        "storyText": "Secure military-grade encryption."
+        "storyText": "Secure military-grade encryption.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "quantum-archive",
@@ -2312,6 +2648,22 @@
             },
             "amount": 75
           }
+        ],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -2339,7 +2691,23 @@
         ],
         "pool": "VP",
         "enabled": true,
-        "storyText": "Bio storage integration."
+        "storyText": "Bio storage integration.",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "esoteric-encryption",
@@ -2365,6 +2733,18 @@
             },
             "amount": 50
           }
+        ],
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -2392,7 +2772,19 @@
         ],
         "pool": "VP",
         "enabled": true,
-        "storyText": "A storage matrix integrated into your brain."
+        "storyText": "A storage matrix integrated into your brain.",
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "zenith-worx",
@@ -2418,6 +2810,16 @@
             },
             "amount": 60
           }
+        ],
+        "availableDraftCycles": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -2445,7 +2847,17 @@
         ],
         "pool": "VP",
         "enabled": true,
-        "storyText": "Quantum entangled cellular storage."
+        "storyText": "Quantum entangled cellular storage.",
+        "availableDraftCycles": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "eval-relocation-relay",
@@ -2571,7 +2983,8 @@
               "relation": "next"
             }
           }
-        ]
+        ],
+        "availableDraftCycles": []
       },
       {
         "id": "crypto-shyte",
@@ -2742,7 +3155,8 @@
         "cost": 0,
         "effect": "Trash the next revealed enemy card.\nThis vanishes after this cycle",
         "pool": "Base",
-        "cardClass": "Runtime"
+        "cardClass": "Runtime",
+        "availableDraftCycles": []
       },
       {
         "id": "jinx-001",
@@ -2892,7 +3306,19 @@
           }
         ],
         "pool": "VP",
-        "enabled": true
+        "enabled": true,
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-20fn3o2h",
@@ -2953,6 +3379,20 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -2993,7 +3433,19 @@
             "amount": 1
           }
         ],
-        "durationPeriod": "runtime"
+        "durationPeriod": "runtime",
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-k78ew0ce",
@@ -3086,6 +3538,22 @@
             },
             "amount": 1
           }
+        ],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3145,7 +3613,18 @@
           }
         ],
         "aura": 2,
-        "selfMove": "cycle"
+        "selfMove": "cycle",
+        "availableDraftCycles": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-q6u1qrf2",
@@ -3186,6 +3665,17 @@
             },
             "amount": 2
           }
+        ],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
         ]
       },
       {
@@ -3412,6 +3902,22 @@
             },
             "amount": 50
           }
+        ],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3448,6 +3954,22 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3482,6 +4004,20 @@
             },
             "amount": 2
           }
+        ],
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3533,6 +4069,19 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3583,6 +4132,20 @@
             },
             "amount": 25
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3633,6 +4196,22 @@
             },
             "amount": 50
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3667,6 +4246,18 @@
             ],
             "selection": "sequential"
           }
+        ],
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -3806,6 +4397,23 @@
             ],
             "selection": "random"
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -4200,6 +4808,19 @@
             "selection": "random",
             "resetAfterCycle": true
           }
+        ],
+        "availableDraftCycles": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -4413,6 +5034,23 @@
             "selection": "sequential",
             "cycleForms": true
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -4649,7 +5287,16 @@
             "flow": "push"
           }
         ],
-        "aura": 1
+        "aura": 1,
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       {
         "id": "card-jabbhu7e",
@@ -4823,6 +5470,14 @@
             ],
             "optional": true
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
         ]
       },
       {
@@ -4864,6 +5519,14 @@
             },
             "amount": 1
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
         ]
       },
       {
@@ -5029,7 +5692,7 @@
         "power": 1,
         "cost": 4,
         "art": "/assets/card_art/uploads/ms-mosquito.png",
-        "effect": "+1 Crypto. Ongoing: +1 Power, +2 Cards when any card is destroyed",
+        "effect": "+1 Crypto. Ongoing: +1 Power, +1 Card when any card is destroyed",
         "pool": "Chaos",
         "enabled": true,
         "onReveal": [
@@ -5100,6 +5763,23 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5135,6 +5815,19 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5231,6 +5924,23 @@
             "percent": 20,
             "random": false
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5251,7 +5961,19 @@
             "kind": "mirrorCrypto"
           }
         ],
-        "power": 0
+        "power": 0,
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-y7nje0x2",
@@ -5430,6 +6152,23 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5505,6 +6244,17 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
         ]
       },
       {
@@ -5643,6 +6393,19 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5692,6 +6455,20 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5724,6 +6501,13 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5
         ]
       },
       {
@@ -5746,6 +6530,17 @@
             "percent": 35,
             "random": false
           }
+        ],
+        "availableDraftCycles": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5784,6 +6579,20 @@
             },
             "amount": 100
           }
+        ],
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -5820,7 +6629,19 @@
             ]
           }
         ],
-        "schedule": []
+        "schedule": [],
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-t8s915o7",
@@ -5892,6 +6713,14 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
         ]
       },
       {
@@ -5972,6 +6801,23 @@
               "mode": "random"
             }
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6169,6 +7015,20 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6216,6 +7076,15 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
         ]
       },
       {
@@ -6317,6 +7186,23 @@
           {
             "kind": "blockPlays"
           }
+        ],
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6461,6 +7347,22 @@
             ],
             "serverWhose": "opponent"
           }
+        ],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6495,6 +7397,20 @@
             "serverWhose": "self",
             "actor": "self"
           }
+        ],
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6537,7 +7453,23 @@
             "amount": 25
           }
         ],
-        "schedule": []
+        "schedule": [],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-ln5eh8hf",
@@ -6580,6 +7512,14 @@
             },
             "amount": 2
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
         ]
       },
       {
@@ -6634,6 +7574,22 @@
             ],
             "optional": true
           }
+        ],
+        "availableDraftCycles": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6695,6 +7651,16 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6754,6 +7720,19 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6835,6 +7814,20 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6876,6 +7869,17 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -6934,6 +7938,20 @@
             "placeSide": "self",
             "cardId": "card-s7qigw3f"
           }
+        ],
+        "availableDraftCycles": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -7020,7 +8038,24 @@
             ]
           }
         ],
-        "power": 1
+        "power": 1,
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-qfsa1vey",
@@ -7089,7 +8124,8 @@
             },
             "transfer": true
           }
-        ]
+        ],
+        "availableDraftCycles": []
       },
       {
         "id": "card-0br7ayao",
@@ -7113,7 +8149,8 @@
             },
             "amount": 3
           }
-        ]
+        ],
+        "availableDraftCycles": []
       },
       {
         "id": "card-2342noax",
@@ -7145,7 +8182,8 @@
             },
             "amount": 1
           }
-        ]
+        ],
+        "availableDraftCycles": []
       },
       {
         "id": "card-ehyvaykh",
@@ -7175,7 +8213,8 @@
             }
           }
         ],
-        "aura": 1
+        "aura": 1,
+        "availableDraftCycles": []
       },
       {
         "id": "card-g9cls82n",
@@ -7199,7 +8238,8 @@
             },
             "amount": 2
           }
-        ]
+        ],
+        "availableDraftCycles": []
       },
       {
         "id": "card-jbl0nbsu",
@@ -7236,7 +8276,8 @@
               }
             ]
           }
-        ]
+        ],
+        "availableDraftCycles": []
       },
       {
         "id": "card-onop6y4d",
@@ -7274,7 +8315,8 @@
               }
             ]
           }
-        ]
+        ],
+        "availableDraftCycles": []
       },
       {
         "id": "card-0nmbx3bt",
@@ -7307,7 +8349,23 @@
               }
             }
           ]
-        }
+        },
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-b6g3cr8i",
@@ -7489,6 +8547,18 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -7632,6 +8702,17 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -7687,6 +8768,13 @@
               }
             ]
           }
+        ],
+        "availableDraftCycles": [
+          1,
+          2,
+          3,
+          4,
+          5
         ]
       },
       {
@@ -7729,7 +8817,19 @@
               ]
             }
           ]
-        }
+        },
+        "availableDraftCycles": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-a430zhrz",
@@ -7998,6 +9098,16 @@
             },
             "amount": 2
           }
+        ],
+        "availableDraftCycles": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -8022,7 +9132,24 @@
             "amount": 4
           }
         ],
-        "power": 2
+        "power": 2,
+        "availableDraftCycles": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
       },
       {
         "id": "card-tt87tnj7",
@@ -10916,7 +12043,7 @@
     ],
     "opponents": [
       {
-        "id": "strat-g",
+        "id": "strat-g-novice",
         "name": "Strat-G",
         "style": "Balanced",
         "profile": {
@@ -10942,18 +12069,96 @@
             "disrupt": 1.05,
             "chaos": 1.5
           },
-          "cardBias": {}
-        }
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "full",
+          "pivotFrom": 6,
+          "pivotUntil": 10
+        },
+        "personality": "strat-g",
+        "tier": "novice"
       },
       {
-        "id": "t-5",
+        "id": "strat-g-intermediate",
+        "name": "Strat-G",
+        "style": "Balanced",
+        "profile": {
+          "version": 12,
+          "plan": "v1.12 plays the designer's baseline plus 4 adopted changes (power weight 1.01→1.26; Crypto target 11.67→12, crypto weight 2.04→2.34; disrupt weight 0.8→1.05; restore weight 1.3→1.69). Through Cycle 4: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~12 Crypto per hand. Cycles 5-8: a balanced midgame of attacks, engine, Server Restore and VP. From Cycle 9: Chaos and Drain for the endgame push; VP cards from Cycle 9, and the last Draft buys only VP. Testing x120-draw: Valuing draw higher cycles back to the best cards faster than extra Crypto does. (Schedule: econ",
+          "economyUntilCycle": 4,
+          "chaosFromCycle": 9,
+          "vpFromCycle": 9,
+          "midgameMix": 0.5,
+          "handCryptoTarget": 12,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.75,
+          "dilution": 0.5,
+          "weights": {
+            "power": 1.26,
+            "draw": 1.6,
+            "crypto": 2.34,
+            "drain": 2.4,
+            "restore": 1.69,
+            "vp": 2.6,
+            "duration": 0.8,
+            "thin": 1.2,
+            "disrupt": 1.05,
+            "chaos": 1.5
+          },
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "full",
+          "pivotFrom": 6,
+          "pivotUntil": 10
+        },
+        "personality": "strat-g",
+        "tier": "intermediate"
+      },
+      {
+        "id": "strat-g-expert",
+        "name": "Strat-G",
+        "style": "Balanced",
+        "profile": {
+          "version": 12,
+          "plan": "v1.12 plays the designer's baseline plus 4 adopted changes (power weight 1.01→1.26; Crypto target 11.67→12, crypto weight 2.04→2.34; disrupt weight 0.8→1.05; restore weight 1.3→1.69). Through Cycle 4: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~12 Crypto per hand. Cycles 5-8: a balanced midgame of attacks, engine, Server Restore and VP. From Cycle 9: Chaos and Drain for the endgame push; VP cards from Cycle 9, and the last Draft buys only VP. Testing x120-draw: Valuing draw higher cycles back to the best cards faster than extra Crypto does. (Schedule: econ",
+          "economyUntilCycle": 4,
+          "chaosFromCycle": 9,
+          "vpFromCycle": 9,
+          "midgameMix": 0.5,
+          "handCryptoTarget": 12,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.75,
+          "dilution": 0.5,
+          "weights": {
+            "power": 1.26,
+            "draw": 1.6,
+            "crypto": 2.34,
+            "drain": 2.4,
+            "restore": 1.69,
+            "vp": 2.6,
+            "duration": 0.8,
+            "thin": 1.2,
+            "disrupt": 1.05,
+            "chaos": 1.5
+          },
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "full",
+          "pivotFrom": 6,
+          "pivotUntil": 10
+        },
+        "personality": "strat-g",
+        "tier": "expert"
+      },
+      {
+        "id": "t-5-novice",
         "name": "T-5",
         "style": "Pure aggression",
         "profile": {
           "version": 0,
-          "plan": "v1.0 plays the designer's baseline. Through Cycle 4: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~7 Crypto per hand. From Cycle 5: Chaos and Drain for the endgame push; VP cards from Cycle 11, and the last Draft buys only VP. Testing x001-chaos-later: Two more economy Cycles build an engine that out-drains an early Chaos pivot. (Schedule: economy through Cycle 4, Chaos from Cycle 5, VP from Cycle 11.)",
-          "economyUntilCycle": 4,
-          "chaosFromCycle": 5,
+          "plan": "v1.0 plays the designer's baseline. Cycle 1: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~7 Crypto per hand. From Cycle 2: attackers alongside Crypto; Chaos and Drain in full from Cycle 3 for the endgame push; VP cards from Cycle 11, and the last Draft buys only VP. Testing x001-chaos-later: Two more economy Cycles build an engine that out-drains an early Chaos pivot. (Schedule: economy through Cycle 1, Chaos from Cycle 3, VP from Cycle 11.)",
+          "economyUntilCycle": 1,
+          "chaosFromCycle": 3,
           "vpFromCycle": 11,
           "handCryptoTarget": 7,
           "minCryptoValue": 2,
@@ -10971,11 +12176,87 @@
             "disrupt": 1.4,
             "chaos": 2.8
           },
-          "cardBias": {}
-        }
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "attack",
+          "pivotFrom": 10,
+          "pivotUntil": 10
+        },
+        "personality": "t-5",
+        "tier": "novice"
       },
       {
-        "id": "dv-8",
+        "id": "t-5-intermediate",
+        "name": "T-5",
+        "style": "Pure aggression",
+        "profile": {
+          "version": 0,
+          "plan": "v1.0 plays the designer's baseline. Cycle 1: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~7 Crypto per hand. From Cycle 2: attackers alongside Crypto; Chaos and Drain in full from Cycle 3 for the endgame push; VP cards from Cycle 11, and the last Draft buys only VP. Testing x001-chaos-later: Two more economy Cycles build an engine that out-drains an early Chaos pivot. (Schedule: economy through Cycle 1, Chaos from Cycle 3, VP from Cycle 11.)",
+          "economyUntilCycle": 1,
+          "chaosFromCycle": 3,
+          "vpFromCycle": 11,
+          "handCryptoTarget": 7,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.5,
+          "dilution": 0.3,
+          "weights": {
+            "power": 1.4,
+            "draw": 1.2,
+            "crypto": 0.8,
+            "drain": 3.4,
+            "restore": 0.5,
+            "vp": 1.4,
+            "duration": 0.6,
+            "thin": 0.8,
+            "disrupt": 1.4,
+            "chaos": 2.8
+          },
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "attack",
+          "pivotFrom": 10,
+          "pivotUntil": 10
+        },
+        "personality": "t-5",
+        "tier": "intermediate"
+      },
+      {
+        "id": "t-5-expert",
+        "name": "T-5",
+        "style": "Pure aggression",
+        "profile": {
+          "version": 0,
+          "plan": "v1.0 plays the designer's baseline. Cycle 1: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~7 Crypto per hand. From Cycle 2: attackers alongside Crypto; Chaos and Drain in full from Cycle 3 for the endgame push; VP cards from Cycle 11, and the last Draft buys only VP. Testing x001-chaos-later: Two more economy Cycles build an engine that out-drains an early Chaos pivot. (Schedule: economy through Cycle 1, Chaos from Cycle 3, VP from Cycle 11.)",
+          "economyUntilCycle": 1,
+          "chaosFromCycle": 3,
+          "vpFromCycle": 11,
+          "handCryptoTarget": 7,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.5,
+          "dilution": 0.3,
+          "weights": {
+            "power": 1.4,
+            "draw": 1.2,
+            "crypto": 0.8,
+            "drain": 3.4,
+            "restore": 0.5,
+            "vp": 1.4,
+            "duration": 0.6,
+            "thin": 0.8,
+            "disrupt": 1.4,
+            "chaos": 2.8
+          },
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "attack",
+          "pivotFrom": 10,
+          "pivotUntil": 10
+        },
+        "personality": "t-5",
+        "tier": "expert"
+      },
+      {
+        "id": "dv-8-novice",
         "name": "DV-8",
         "style": "Engine",
         "profile": {
@@ -11000,11 +12281,81 @@
             "disrupt": 0.6,
             "chaos": 0.8
           },
-          "cardBias": {}
-        }
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "reverse"
+        },
+        "personality": "dv-8",
+        "tier": "novice"
       },
       {
-        "id": "vp-dog",
+        "id": "dv-8-intermediate",
+        "name": "DV-8",
+        "style": "Engine",
+        "profile": {
+          "version": 0,
+          "plan": "v1.0 plays the designer's baseline. Through Cycle 7: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~12 Crypto per hand. Cycles 8-9: high-Power and Duration Base cards to win Locations. From Cycle 10: Chaos and Drain for the endgame push; VP cards from Cycle 13, and the last Draft buys only VP. Testing x001-chaos-earlier: Starting Chaos one Cycle earlier wins the Server race more often. (Schedule: economy through Cycle 7, Chaos from Cycle 10, VP from Cycle 13.)",
+          "economyUntilCycle": 7,
+          "chaosFromCycle": 10,
+          "vpFromCycle": 13,
+          "handCryptoTarget": 12,
+          "minCryptoValue": 2,
+          "minBuyScore": 1.2,
+          "dilution": 0.9,
+          "weights": {
+            "power": 0.9,
+            "draw": 2.2,
+            "crypto": 1.3,
+            "drain": 1,
+            "restore": 1.8,
+            "vp": 2.8,
+            "duration": 1,
+            "thin": 2.4,
+            "disrupt": 0.6,
+            "chaos": 0.8
+          },
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "reverse"
+        },
+        "personality": "dv-8",
+        "tier": "intermediate"
+      },
+      {
+        "id": "dv-8-expert",
+        "name": "DV-8",
+        "style": "Engine",
+        "profile": {
+          "version": 0,
+          "plan": "v1.0 plays the designer's baseline. Through Cycle 7: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~12 Crypto per hand. Cycles 8-9: high-Power and Duration Base cards to win Locations. From Cycle 10: Chaos and Drain for the endgame push; VP cards from Cycle 13, and the last Draft buys only VP. Testing x001-chaos-earlier: Starting Chaos one Cycle earlier wins the Server race more often. (Schedule: economy through Cycle 7, Chaos from Cycle 10, VP from Cycle 13.)",
+          "economyUntilCycle": 7,
+          "chaosFromCycle": 10,
+          "vpFromCycle": 13,
+          "handCryptoTarget": 12,
+          "minCryptoValue": 2,
+          "minBuyScore": 1.2,
+          "dilution": 0.9,
+          "weights": {
+            "power": 0.9,
+            "draw": 2.2,
+            "crypto": 1.3,
+            "drain": 1,
+            "restore": 1.8,
+            "vp": 2.8,
+            "duration": 1,
+            "thin": 2.4,
+            "disrupt": 0.6,
+            "chaos": 0.8
+          },
+          "cardBias": {},
+          "laneFilter": false,
+          "pivotMode": "reverse"
+        },
+        "personality": "dv-8",
+        "tier": "expert"
+      },
+      {
+        "id": "vp-dog-novice",
         "name": "VP-Dog",
         "style": "Pure economy",
         "profile": {
@@ -11029,16 +12380,83 @@
             "disrupt": 0.4,
             "chaos": 0.3
           },
-          "cardBias": {}
-        }
+          "cardBias": {},
+          "pivotMode": "reverse"
+        },
+        "personality": "vp-dog",
+        "tier": "novice"
       },
       {
-        "id": "last-2go",
+        "id": "vp-dog-intermediate",
+        "name": "VP-Dog",
+        "style": "Pure economy",
+        "profile": {
+          "version": 0,
+          "plan": "v1.0 plays the designer's baseline. Through Cycle 5: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~13 Crypto per hand. Cycles 6-12: high-Power and Duration Base cards to win Locations. From Cycle 13: Chaos and Drain for the endgame push; VP cards from Cycle 6, and the last Draft buys only VP. Testing x001-chaos-earlier: Starting Chaos one Cycle earlier wins the Server race more often. (Schedule: economy through Cycle 5, Chaos from Cycle 13, VP from Cycle 6.)",
+          "economyUntilCycle": 5,
+          "chaosFromCycle": 13,
+          "vpFromCycle": 6,
+          "handCryptoTarget": 13,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.6,
+          "dilution": 0.4,
+          "weights": {
+            "power": 0.8,
+            "draw": 1.8,
+            "crypto": 1.8,
+            "drain": 0.5,
+            "restore": 1.6,
+            "vp": 3.8,
+            "duration": 0.8,
+            "thin": 1.4,
+            "disrupt": 0.4,
+            "chaos": 0.3
+          },
+          "cardBias": {},
+          "pivotMode": "reverse"
+        },
+        "personality": "vp-dog",
+        "tier": "intermediate"
+      },
+      {
+        "id": "vp-dog-expert",
+        "name": "VP-Dog",
+        "style": "Pure economy",
+        "profile": {
+          "version": 0,
+          "plan": "v1.0 plays the designer's baseline. Through Cycle 5: strong draw/Action Base cards and Crypto worth 2+ (never Shyte-Coin), aiming for ~13 Crypto per hand. Cycles 6-12: high-Power and Duration Base cards to win Locations. From Cycle 13: Chaos and Drain for the endgame push; VP cards from Cycle 6, and the last Draft buys only VP. Testing x001-chaos-earlier: Starting Chaos one Cycle earlier wins the Server race more often. (Schedule: economy through Cycle 5, Chaos from Cycle 13, VP from Cycle 6.)",
+          "economyUntilCycle": 5,
+          "chaosFromCycle": 13,
+          "vpFromCycle": 6,
+          "handCryptoTarget": 13,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.6,
+          "dilution": 0.4,
+          "weights": {
+            "power": 0.8,
+            "draw": 1.8,
+            "crypto": 1.8,
+            "drain": 0.5,
+            "restore": 1.6,
+            "vp": 3.8,
+            "duration": 0.8,
+            "thin": 1.4,
+            "disrupt": 0.4,
+            "chaos": 0.3
+          },
+          "cardBias": {},
+          "pivotMode": "reverse"
+        },
+        "personality": "vp-dog",
+        "tier": "expert"
+      },
+      {
+        "id": "last-2go-novice",
         "name": "Last2Go",
         "style": "Reactive majority",
         "profile": {
           "version": 0,
-          "plan": "Most VP wins; destroying Servers awards VP and can end the game early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free from hand; there is no Draft Crypto shelf (Hacker/Crypto slots only). Shared early economy through Cycle 4, then mirror the opponent's Draft buys with a mild Drain/Chaos/disrupt bias. Never play Runtime turn 1 — hold the hand, then contest Nodes on turns 2 and 3 for at least one more Location win than the enemy — ties are fine tools for that majority.",
+          "plan": "Most VP wins; destroying Servers awards VP and can end the game early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free from hand; there is no Draft Crypto shelf (Hacker/Crypto slots only). Shared early economy through Cycle 4, then deny the opponent's most-needed Draft buys with a mild Drain/Chaos/disrupt bias. Never play Runtime turn 1 — hold the hand, then contest Nodes on turns 2 and 3 for at least one more Location win than the enemy — ties are fine tools for that majority.",
           "economyUntilCycle": 4,
           "chaosFromCycle": 6,
           "vpFromCycle": 10,
@@ -11060,8 +12478,79 @@
           },
           "cardBias": {},
           "holdUntilTurn": 2,
-          "mirrorBuys": true
-        }
+          "denyBuys": true,
+          "pivotMode": "majority"
+        },
+        "personality": "last-2go",
+        "tier": "novice"
+      },
+      {
+        "id": "last-2go-intermediate",
+        "name": "Last2Go",
+        "style": "Reactive majority",
+        "profile": {
+          "version": 0,
+          "plan": "Most VP wins; destroying Servers awards VP and can end the game early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free from hand; there is no Draft Crypto shelf (Hacker/Crypto slots only). Shared early economy through Cycle 4, then deny the opponent's most-needed Draft buys with a mild Drain/Chaos/disrupt bias. Never play Runtime turn 1 — hold the hand, then contest Nodes on turns 2 and 3 for at least one more Location win than the enemy — ties are fine tools for that majority.",
+          "economyUntilCycle": 4,
+          "chaosFromCycle": 6,
+          "vpFromCycle": 10,
+          "handCryptoTarget": 8,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.6,
+          "dilution": 0.4,
+          "weights": {
+            "power": 1.3,
+            "draw": 1.4,
+            "crypto": 1,
+            "drain": 2.8,
+            "restore": 0.9,
+            "vp": 2,
+            "duration": 0.7,
+            "thin": 1,
+            "disrupt": 1.4,
+            "chaos": 2.2
+          },
+          "cardBias": {},
+          "holdUntilTurn": 2,
+          "denyBuys": true,
+          "pivotMode": "majority"
+        },
+        "personality": "last-2go",
+        "tier": "intermediate"
+      },
+      {
+        "id": "last-2go-expert",
+        "name": "Last2Go",
+        "style": "Reactive majority",
+        "profile": {
+          "version": 0,
+          "plan": "Most VP wins; destroying Servers awards VP and can end the game early. Location majority drives Circuit eligibility; trailing Circuit catch-up rewards are always on. Crypto deploys free from hand; there is no Draft Crypto shelf (Hacker/Crypto slots only). Shared early economy through Cycle 4, then deny the opponent's most-needed Draft buys with a mild Drain/Chaos/disrupt bias. Never play Runtime turn 1 — hold the hand, then contest Nodes on turns 2 and 3 for at least one more Location win than the enemy — ties are fine tools for that majority.",
+          "economyUntilCycle": 4,
+          "chaosFromCycle": 6,
+          "vpFromCycle": 10,
+          "handCryptoTarget": 8,
+          "minCryptoValue": 2,
+          "minBuyScore": 0.6,
+          "dilution": 0.4,
+          "weights": {
+            "power": 1.3,
+            "draw": 1.4,
+            "crypto": 1,
+            "drain": 2.8,
+            "restore": 0.9,
+            "vp": 2,
+            "duration": 0.7,
+            "thin": 1,
+            "disrupt": 1.4,
+            "chaos": 2.2
+          },
+          "cardBias": {},
+          "holdUntilTurn": 2,
+          "denyBuys": true,
+          "pivotMode": "majority"
+        },
+        "personality": "last-2go",
+        "tier": "expert"
       }
     ],
     "runtimeHacks": [
@@ -11098,7 +12587,7 @@
           "rezz-razor",
           "rezz-blade"
         ],
-        "formula": "Reveal Rezz Razor and Rezz Blade at the same Node during the same Cycle. You gain Ching Dai; your opponent gains It's a Good Knife.",
+        "formula": "Reveal Rezz Razor and Rezz Blade at the same Node during the same Cycle. You gain Ching Dai; your opponent gains A Good Knife.",
         "effects": [
           {
             "action": "gainCard",

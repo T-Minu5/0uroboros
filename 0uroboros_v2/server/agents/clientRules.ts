@@ -9,7 +9,7 @@ import { sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/
  */
 export type ClientRules = Pick<SelfPlayRules,
   'serverVP' | 'serverPower' | 'lastCycle' | 'nodeWinVP' | 'mostCircuitsBonusVP' | 'endGameAwards' | 'noCircuitRewards' | 'noTrailingRewards'
-  | 'endGameAwardsOn' | 'endGameAwardsPlayerChoice' | 'draftToDrawTop' | 'nodePowerVPTiers' | 'nodeWinMarginVP'
+  | 'endGameAwardsOn' | 'endGameAwardsPlayerChoice' | 'draftToDrawTop' | 'nodePowerVPTiers'
 >;
 export type ClientRulesFile = { appliedAt: string | null; epochId: number | null; rules: ClientRules | null };
 
@@ -17,13 +17,13 @@ export function clientRulesFor(epochId: number, rules: SelfPlayRules, appliedAt:
   const sanitized = sanitizeSelfPlayRules(rules);
   const {
     serverVP, serverPower, lastCycle, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
-    endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers, nodeWinMarginVP,
+    endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers,
   } = sanitized;
   return {
     appliedAt, epochId,
     rules: {
       serverVP, serverPower, lastCycle, nodeWinVP, mostCircuitsBonusVP, endGameAwards, noCircuitRewards, noTrailingRewards,
-      endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers, nodeWinMarginVP,
+      endGameAwardsOn, endGameAwardsPlayerChoice, draftToDrawTop, nodePowerVPTiers,
     },
   };
 }

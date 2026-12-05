@@ -87,7 +87,11 @@
 .au-field small { color: var(--au-dim); font-size: 12px; font-weight: 400; line-height: 1.4; }
 .au-field .au-field-warning { color: var(--au-warn); }
 .au-field-error { color: var(--au-danger) !important; }
-.au-toggle-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.au-toggle-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: flex-start; }
+.au-draft-cycles { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; flex: 1; min-width: 12rem; }
+.au-draft-cycles-label { font-size: 0.85rem; font-weight: 600; margin-right: 4px; }
+.au-draft-cycle { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; cursor: pointer; }
+.au-draft-cycle input { margin: 0; }
 .au-toggle { min-width: 0; display: inline-flex; align-items: flex-start; gap: 8px; padding: 7px 11px; border: 1px solid var(--au-line); border-radius: 7px; background: var(--au-surface-2); color: var(--au-text); font-size: 13px; cursor: pointer; }
 .au-toggle:hover { border-color: var(--au-line-strong); }
 .au-toggle.is-invalid { border-color: var(--au-danger); }

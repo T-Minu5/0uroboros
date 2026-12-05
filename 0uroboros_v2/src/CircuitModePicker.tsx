@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CIRCUIT_MODES, type CircuitMode } from './gameSetup';
 
-/** Landing-screen Circuit mode: Open, Closed (every Node No Man's Land) or Short (middle three Nodes). `trailing` sits on the tabs' row. */
+/** Landing-screen Circuit mode: Open or Closed (every Node No Man's Land). `trailing` sits on the tabs' row. */
 export function CircuitModePicker({ value, onChange, disabled, trailing }: { value: CircuitMode; onChange: (mode: CircuitMode) => void; disabled?: boolean; trailing?: ReactNode }) {
   const hint = CIRCUIT_MODES.find(mode => mode.id === value)!.hint;
   return <section className='circuit-mode' aria-labelledby='circuit-mode-title'>

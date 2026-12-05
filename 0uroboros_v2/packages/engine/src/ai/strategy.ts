@@ -1,46 +1,15 @@
 import { DEFAULT_LAST_CYCLE, serverMaximums, type Card, type CardTrigger } from '../game';
 import type { CardIf } from '../effects/cardIfs';
 import { migrateEffects } from '../effects/migrate';
+import type { ProtectScope } from '../effects/triggers';
 import type { AnyEffect, ChoiceOption, EffectStep, Who } from '../effects/types';
+import type { RuntimeHackDefinition } from '../runtimeHacks';
 
 const FULL_SERVERS = serverMaximums.primary + serverMaximums.backup;
 
 /** Agent versions read `v{release}.{revision}`; the revision counts changes to the playing profile since the release began. */
 export const STRATEGY_RELEASE = 2;
 export const versionLabel = (revision: number) => revision < 0 ? `before v${STRATEGY_RELEASE}.0` : `v${STRATEGY_RELEASE}.${Math.round(revision)}`;
-
-export type SkillTier = 'hardest' | 'hard';
-export type SkillPolicy = {
-  version: 1;
-  tier: SkillTier;
-  /** Number of ranked legal candidates that may be considered. */
-  candidateWindow: number;
-  /** Fraction below the best score that remains a credible candidate. */
-  scoreTolerance: number;
-  /** Chance to take a credible non-best candidate. */
-  suboptimalChoiceRate: number;
-};
-export const HARDEST_SKILL: SkillPolicy = { version: 1, tier: 'hardest', candidateWindow: 1, scoreTolerance: 0, suboptimalChoiceRate: 0 };
-export const HARD_SKILL: SkillPolicy = { version: 1, tier: 'hard', candidateWindow: 2, scoreTolerance: 0.12, suboptimalChoiceRate: 0.1 };
-
-export function sanitizeSkillPolicy(value: unknown, fallback: SkillPolicy = HARDEST_SKILL): SkillPolicy {
-  const source = value && typeof value === 'object' ? value as Partial<SkillPolicy> : {};
-  const tier: SkillTier = source.tier === 'hard' || source.tier === 'hardest' ? source.tier : fallback.tier;
-  const candidateWindow = Math.max(1, Math.min(4, Math.round(finite(source.candidateWindow, fallback.candidateWindow))));
-  const scoreTolerance = Math.max(0, Math.min(0.5, finite(source.scoreTolerance, fallback.scoreTolerance)));
-  const suboptimalChoiceRate = Math.max(0, Math.min(0.5, finite(source.suboptimalChoiceRate, fallback.suboptimalChoiceRate)));
-  return { version: 1, tier, candidateWindow, scoreTolerance, suboptimalChoiceRate };
-}
-
-/** Pick a ranked candidate without changing the RNG used for cards, boards or effects. */
-export function skillChoiceIndex(scores: readonly number[], policy: SkillPolicy, random: () => number): number {
-  if (scores.length < 2 || policy.suboptimalChoiceRate <= 0 || random() >= policy.suboptimalChoiceRate) return 0;
-  const best = scores[0];
-  const tolerance = Math.max(0.001, Math.abs(best) * policy.scoreTolerance);
-  const credible = scores.slice(0, policy.candidateWindow).map((score, index) => ({ score, index }))
-    .filter(item => item.index > 0 && best - item.score <= tolerance);
-  return credible.length ? credible[Math.floor(random() * credible.length)].index : 0;
-}
 
 /** Every AI player follows the shared money-and-thinning opener through this Cycle, then returns to its own objective. */
 export const EARLY_ECONOMY_THROUGH = 4;
@@ -113,8 +82,47 @@ export type StrategyProfile = {
    * where the opponent has already played. Other seats leave this unset.
    */
   holdUntilTurn?: number;
-  /** Prefer Draft cards the opponent already bought this Draft (or earlier this Cycle). */
-  mirrorBuys?: boolean;
+  /**
+   * Deny the other seat's buys: Draft cards that fit its buying style and its known deck score higher. Without an
+   * opponent read (board reading off) it falls back to copying this Draft's enemy buys.
+   */
+  denyBuys?: boolean;
+  /** False plays every playable card on Runtime turns 1-2; unset holds cards that take no lane until turn 3. */
+  laneFilter?: false;
+  /** How the race projection changes the plan (SPEC Section 8); unset follows the fixed phase Cycles only. */
+  pivotMode?: PivotMode;
+  /** First and last Draft Cycle a pivot may start (defaults 7 and 9). */
+  pivotFrom?: number;
+  pivotUntil?: number;
+  /** Projected final VP margin below which the race counts as lost; leaving a pivot needs the same margin the other way. */
+  pivotMargin?: number;
+};
+
+/**
+ * `full` (Strat-G): losing the race switches to Node control and VP while still finishing one Server.
+ * `attack` (T-5): never leaves attack; closes with VP once a double kill is out of reach.
+ * `reverse` (DV-8, VP-Dog): pivots into Drain against a VP pile it cannot outscore.
+ * `majority` (Last2Go): picks the kill when it wins the race, Node majority otherwise.
+ */
+export type PivotMode = 'full' | 'attack' | 'reverse' | 'majority';
+export const PIVOT_MODES: readonly PivotMode[] = ['full', 'attack', 'reverse', 'majority'];
+export type PivotStance = 'race' | 'control' | 'closeVP' | 'intoDrain' | 'kill';
+export const PIVOT_DEFAULTS = { from: 7, until: 9, margin: 3 } as const;
+
+export type BuyBucket = 'attack' | 'economy' | 'engine' | 'vp' | 'defense';
+/** Public read of the other seat (SPEC Section 7): pace, expected attempts per Cycle, buying style and estimated deck. */
+export type OpponentRead = {
+  /** Drain it is expected to deal this seat per Cycle. */
+  drainPerCycle: number;
+  /** Its own draws and its accesses to this seat's deck per Cycle. */
+  drawsPerCycle: number;
+  accessPerCycle: number;
+  /** Expected attempts per Cycle to cut Power, steal Crypto, destroy cards, or reach into this seat's deck. */
+  attempts: { power: number; crypto: number; destroy: number; deckAccess: number };
+  /** Share of its Draft buys in each bucket (sums to 1 once it has bought). */
+  buys: Record<BuyBucket, number>;
+  /** Cards it is known to own: starting deck plus public buys, minus public trashes. */
+  deck: readonly Card[];
 };
 
 export const DEFAULT_STRATEGY: StrategyProfile = {
@@ -134,10 +142,10 @@ export const DEFAULT_STRATEGY: StrategyProfile = {
 type Range = readonly [number, number];
 export const PROFILE_BOUNDS: {
   economyUntilCycle: Range; chaosFromCycle: Range; vpFromCycle: Range; handCryptoTarget: Range;
-  minCryptoValue: Range; minBuyScore: Range; dilution: Range; weight: Range; cardBias: Range; midgameMix: Range;
+  minCryptoValue: Range; minBuyScore: Range; dilution: Range; weight: Range; cardBias: Range; midgameMix: Range; pivotCycle: Range; pivotMargin: Range;
 } = {
   economyUntilCycle: [1, 12], chaosFromCycle: [3, 15], vpFromCycle: [4, 16], handCryptoTarget: [4, 16],
-  minCryptoValue: [1, 5], minBuyScore: [0, 4], dilution: [0, 1.5], weight: [0, 5], cardBias: [-6, 6], midgameMix: [0, 1],
+  minCryptoValue: [1, 5], minBuyScore: [0, 4], dilution: [0, 1.5], weight: [0, 5], cardBias: [-6, 6], midgameMix: [0, 1], pivotCycle: [2, 16], pivotMargin: [0, 30],
 };
 
 const clamp = (value: number, [min, max]: Range) => Math.min(max, Math.max(min, value));
@@ -158,7 +166,14 @@ export function sanitizeProfile(value: unknown, fallback: StrategyProfile = DEFA
   const midgameMix = clamp(finite(source.midgameMix, fallback.midgameMix ?? 0), PROFILE_BOUNDS.midgameMix);
   const holdRaw = finite(source.holdUntilTurn, fallback.holdUntilTurn ?? 0);
   const holdUntilTurn = holdRaw >= 2 && holdRaw <= 3 ? Math.round(holdRaw) : undefined;
-  const mirrorBuys = source.mirrorBuys === true || (source.mirrorBuys === undefined && fallback.mirrorBuys === true);
+  const legacyMirror = (source as { mirrorBuys?: unknown }).mirrorBuys;
+  const denyBuys = source.denyBuys === true || legacyMirror === true || (source.denyBuys === undefined && legacyMirror === undefined && fallback.denyBuys === true);
+  const noLaneFilter = (source.laneFilter as unknown) === false || (source.laneFilter === undefined && fallback.laneFilter === false);
+  const pivotMode = PIVOT_MODES.includes(source.pivotMode as PivotMode) ? source.pivotMode
+    : source.pivotMode === undefined ? fallback.pivotMode : undefined;
+  const pivotFrom = Math.round(clamp(finite(source.pivotFrom, fallback.pivotFrom ?? PIVOT_DEFAULTS.from), PROFILE_BOUNDS.pivotCycle));
+  const pivotUntil = Math.round(clamp(Math.max(finite(source.pivotUntil, fallback.pivotUntil ?? PIVOT_DEFAULTS.until), pivotFrom), PROFILE_BOUNDS.pivotCycle));
+  const pivotMargin = clamp(finite(source.pivotMargin, fallback.pivotMargin ?? PIVOT_DEFAULTS.margin), PROFILE_BOUNDS.pivotMargin);
   return {
     version: Math.max(0, Math.round(finite(source.version, fallback.version))),
     plan: typeof source.plan === 'string' && source.plan.trim() ? source.plan.trim().slice(0, 600) : fallback.plan,
@@ -173,7 +188,12 @@ export function sanitizeProfile(value: unknown, fallback: StrategyProfile = DEFA
     weights,
     cardBias,
     ...(holdUntilTurn ? { holdUntilTurn } : {}),
-    ...(mirrorBuys ? { mirrorBuys: true } : {}),
+    ...(denyBuys ? { denyBuys: true } : {}),
+    ...(noLaneFilter ? { laneFilter: false as const } : {}),
+    ...(pivotMode ? { pivotMode } : {}),
+    ...(pivotMode && pivotFrom !== PIVOT_DEFAULTS.from ? { pivotFrom } : {}),
+    ...(pivotMode && pivotUntil !== PIVOT_DEFAULTS.until ? { pivotUntil } : {}),
+    ...(pivotMode && pivotMargin !== PIVOT_DEFAULTS.margin ? { pivotMargin } : {}),
   };
 }
 
@@ -185,10 +205,17 @@ export type StrategyContext = {
   owned: readonly Card[];
   ownServers: number; ownServersMax: number;
   enemyServers: number; enemyServersMax: number;
-  /** Definition ids the other seat bought this Cycle's Draft (for mirrorBuys). */
+  /** Definition ids the other seat bought this Cycle's Draft (the denyBuys fallback without an opponent read). */
   opponentBoughtIds?: readonly string[];
+  /** Board reading (SPEC Sections 7-8); both unset when it is off. The stance's weight shift is in the profile itself. */
+  stance?: PivotStance;
+  opponent?: OpponentRead;
+  /** Tier blind spot `createdCards`: cards a play hands this seat are worth nothing (it does not plan for them). */
+  ignoreCreated?: boolean;
   /** Card definitions by id, so random morph forms can be valued; unset, morphs count for nothing. */
   lookup?: (id: string) => Card | undefined;
+  /** Public Runtime Hack recipes from the active content pack. */
+  runtimeHacks?: readonly RuntimeHackDefinition[];
 };
 
 export type Phase = 'economy' | 'build' | 'endgame';
@@ -196,7 +223,21 @@ export function strategyPhase(profile: StrategyProfile, cycle: number): Phase {
   return cycle <= profile.economyUntilCycle ? 'economy' : cycle < profile.chaosFromCycle ? 'build' : 'endgame';
 }
 
-type Multipliers = { econ: number; drain: number; restore: number; vp: number };
+/** Share of the other seat's Draft buys in attackers that reads as early pressure (in the opener, about one attacker). */
+const PRESSURE_ATTACK_SHARE = 0.1;
+
+/**
+ * Early pressure on the board read: the other seat buys attackers, or its Drain pace would take both own Servers by the
+ * Cycle limit. A seat under pressure leaves the shared opener and races with attackers of its own.
+ */
+export function underPressure(context: StrategyContext): boolean {
+  const foe = context.opponent;
+  if (!foe) return false;
+  const left = Math.max(1, context.finalCycle - context.cycle);
+  return foe.buys.attack >= PRESSURE_ATTACK_SHARE || (context.ownServers > 0 && foe.drainPerCycle * left >= context.ownServers);
+}
+
+type Multipliers = { econ: number; drain: number; restore: number; vp: number; power: number; created?: number; foe?: OpponentRead };
 
 /** How far the build phase leans toward the endgame (0 outside it). */
 const midgameShare = (profile: StrategyProfile, cycle: number) => strategyPhase(profile, cycle) === 'build' ? profile.midgameMix ?? 0 : 0;
@@ -212,10 +253,13 @@ function multipliers(profile: StrategyProfile, context: StrategyContext): Multip
   const damage = context.ownServersMax ? 1 - context.ownServers / context.ownServersMax : 0;
   const restore = Math.max(0.4 + 1.6 * damage, 0.4 + 0.6 * mix);
   const vp = context.cycle >= context.finalCycle - 1 ? 1.6 : context.cycle >= profile.vpFromCycle ? 1 : 0.25 + 0.75 * mix;
-  return { econ, drain, restore, vp };
+  // Past its phase Cycle a pivot already counts in full: the stance lifts VP or Drain to their endgame level.
+  const lifted = context.stance === 'control' || context.stance === 'closeVP' ? { vp: Math.max(vp, 1) }
+    : context.stance === 'intoDrain' || context.stance === 'kill' ? { drain: Math.max(drain, 1.35) } : {};
+  return { econ, drain, restore, vp, power: 1, ...lifted, ...(context.ignoreCreated ? { created: 0 } : {}), ...(context.opponent ? { foe: context.opponent } : {}) };
 }
 
-const NEUTRAL: Multipliers = { econ: 1, drain: 1, restore: 1, vp: 1 };
+const NEUTRAL: Multipliers = { econ: 1, drain: 1, restore: 1, vp: 1, power: 1 };
 const ENEMY = new Set<Who>(['opponent', 'loser', 'other']);
 /** Cards that only clog a deck when gained (Locations hand them out). */
 const JUNK_CARDS = new Set(['glitch', 'shyte-coin', 'crypto-shyte']);
@@ -240,7 +284,7 @@ function effectValue(step: EffectStep, w: StrategyWeights, m: Multipliers): numb
     case 'gainCard': {
       // Cards handed to the other player are junk (Glitch, Lesion): clutter for them, a win for the controller.
       const junk = [step.cardId, ...(step.cardIds ?? [])].some(id => !!id && JUNK_CARDS.has(id));
-      value = (foe ? w.thin : junk ? -w.thin : w.draw * 1.2) * amount;
+      value = (foe ? w.thin : junk ? -w.thin : w.draw * 1.2 * (m.created ?? 1)) * amount;
       break;
     }
     case 'gainVP': value = sign * w.vp * amount; break;
@@ -263,11 +307,11 @@ function effectValue(step: EffectStep, w: StrategyWeights, m: Multipliers): numb
       break;
     }
     case 'moveCard': case 'transferPower': value = w.power * 0.5; break;
-    case 'changePower': value = mixed ? w.power * 0.3 * Math.abs(amount) : sign * w.power * 0.6 * amount; break;
-    case 'healCard': value = (mixed ? 1 : sign) * w.power * 0.4 * amount; break;
+    case 'changePower': value = (mixed ? w.power * 0.3 * Math.abs(amount) : sign * w.power * 0.6 * amount) * m.power; break;
+    case 'healCard': value = (mixed ? 1 : sign) * w.power * 0.4 * amount * m.power; break;
     case 'restoreCard': value = w.power * 0.8; break;
     case 'recover': value = sign * w.draw * 0.8 * amount; break;
-    case 'attachModifier': value = sign * w.power * 1.5; break;
+    case 'attachModifier': value = sign * w.power * 1.5 * m.power; break;
     case 'removeModifier': value = (foe ? 1 : -0.5) * w.power; break;
     case 'choice': {
       const values = (step.options ?? []).map(option).sort((a, b) => b - a);
@@ -294,6 +338,8 @@ const stepsOf = (effects: readonly AnyEffect[] | undefined): EffectStep[] => {
   if (!steps) migrated.set(effects, steps = migrateEffects(effects, 'card'));
   return steps;
 };
+/** A card effect list as migrated steps (cached). */
+export const cardSteps = stepsOf;
 
 /** Sum of `amount` (1 when unset) over steps with this action aimed at the controller, or at the other player when `enemy`. */
 export function effectTotal(effects: readonly AnyEffect[] | undefined, action: EffectStep['action'], enemy = false): number {
@@ -317,18 +363,36 @@ export const hasAction = (effects: readonly AnyEffect[] | undefined, ...actions:
 
 const sumEffects = (effects: readonly AnyEffect[] | undefined, w: StrategyWeights, m: Multipliers) => listValue(stepsOf(effects), w, m);
 
-/** Expected firings of an Ongoing trigger while its card is on the board for a Cycle. */
-const triggerFirings = (trigger: CardTrigger) =>
-  trigger.kind === 'listenAccess' || (trigger.kind === 'whenPlayed' && trigger.scope === 'thisNode') ? 0.5 : 1;
+/** Expected firings of an Ongoing trigger while its card is on the board for a Cycle; the opponent read sets the enemy-driven ones. */
+const triggerFirings = (trigger: CardTrigger, foe?: OpponentRead) => {
+  if (foe && trigger.kind === 'listenAccess' && trigger.whose === 'enemyAccessesYours') return Math.min(2, Math.max(0.1, foe.accessPerCycle));
+  if (foe && trigger.kind === 'when' && trigger.event === 'enemyDraws') return Math.min(3, Math.max(0.2, foe.drawsPerCycle));
+  return trigger.kind === 'listenAccess' || (trigger.kind === 'whenPlayed' && trigger.scope === 'thisNode') ? 0.5 : 1;
+};
 /** Rough Crypto the enemy gains per Cycle, which a `mirrorCrypto` Ongoing copies. */
 const MIRRORED_CRYPTO = 2;
+/** Share of reflect value credited to the Drain the other seat holds back for fear of the bounce. */
+const REFLECT_DETERRENCE = 0.25;
+const scopeShare = (scope?: ProtectScope) => scope === 'self' ? 0.4 : scope === 'thisNode' ? 0.7 : 1;
+
+/** Counter Ongoings valued by what the other seat is expected to try (SPEC 6.3); null leaves the flat value. */
+function counterValue(trigger: CardTrigger, w: StrategyWeights, m: Multipliers, foe: OpponentRead): number | null {
+  switch (trigger.kind) {
+    case 'reflectDrain': return (trigger.percent / 100) * (foe.drainPerCycle / 100) * w.drain * m.drain * (1 + REFLECT_DETERRENCE);
+    case 'protectPower': return foe.attempts.power * w.power * 1.2 * m.power * scopeShare(trigger.scope);
+    case 'protectDestroy': return foe.attempts.destroy * w.disrupt * 1.5 * scopeShare(trigger.scope);
+    case 'protectCrypto': return foe.attempts.crypto * w.crypto * 2 * Math.max(m.econ, 0.3);
+    case 'protectDeckAccess': return foe.attempts.deckAccess * w.disrupt;
+    default: return null;
+  }
+}
 
 /** Worth of a card's Ongoing triggers over one Cycle on the board. */
 function triggerValue(card: Card, w: StrategyWeights, m: Multipliers): number {
   return (card.triggers ?? []).reduce((sum, trigger) => {
-    if ('then' in trigger) return sum + triggerFirings(trigger) * listValue(trigger.then, w, m);
+    if ('then' in trigger) return sum + triggerFirings(trigger, m.foe) * listValue(trigger.then, w, m);
     if (trigger.kind === 'mirrorCrypto') return sum + w.crypto * MIRRORED_CRYPTO * m.econ;
-    return sum + w.power * 0.5;
+    return sum + ((m.foe && counterValue(trigger, w, m, m.foe)) ?? w.power * 0.5);
   }, 0);
 }
 
@@ -342,7 +406,7 @@ function triggerCrypto(card: Card): number {
  * How often an If check is expected to match when this card (or its host moment) resolves.
  * Rough priors so Then and optional Else both count toward Draft / deploy value.
  */
-function ifMatchRate(rule: CardIf): number {
+export function ifMatchRate(rule: CardIf): number {
   switch (rule.kind) {
     case 'firstRevealed':
       return rule.scope === 'thisNode' ? 0.45 : rule.scope === 'turn' ? 0.4 : 0.35;
@@ -426,7 +490,7 @@ export function cryptoPayout(card: Card, context?: StrategyContext): number {
 function cryptoSupport(card: Card, w: StrategyWeights, m: Multipliers, context?: StrategyContext): number {
   if (!cryptoPlays(card, context)) return 0;
   const others = stepsOf(card.onReveal).filter(step => step.action !== 'gainCrypto' && step.action !== 'morph');
-  return w.power * printedPower(card) + listValue(others, w, m) + sumEffects(card.onCollapse, w, m)
+  return w.power * printedPower(card) * m.power + listValue(others, w, m) + sumEffects(card.onCollapse, w, m)
     + sumEffects(card.recurring, w, m) + triggerValue(card, w, m) + ifValue(card, w, m);
 }
 
@@ -439,6 +503,17 @@ export function isJunkCrypto(card: Card, profile: StrategyProfile, context: Stra
 /** Worth of a list of steps to the player who controls them; used to rank choice options. */
 export function optionValue(steps: readonly EffectStep[], profile: StrategyProfile, context?: StrategyContext): number {
   return listValue(steps, profile.weights, context ? multipliers(profile, context) : NEUTRAL);
+}
+
+const destroysSource = (step: EffectStep): boolean =>
+  ((step.action === 'destroyCard' || step.action === 'trashCard') && step.target?.type === 'card' && step.target.relation === 'self')
+  || (step.then ?? []).some(destroysSource);
+
+/** Worth of taking an optional step chain from `source`: a chain that destroys its own source also loses that card's printed VP. */
+export function optionalWorth(steps: readonly EffectStep[], profile: StrategyProfile, context?: StrategyContext, source?: Card): number {
+  const lost = source && steps.some(destroysSource) ? source.vp ?? 0 : 0;
+  const penalty = lost ? optionValue([{ action: 'gainVP', amount: -lost, target: { type: 'player', who: 'self' } } as EffectStep], profile, context) : 0;
+  return optionValue(steps, profile, context) + penalty;
 }
 
 /** Expected Crypto one draw of this card yields. Crypto cards pay on reveal or auto-pay at Draft; other cards' Crypto (net of any payment) depends on being deployed. */
@@ -487,7 +562,7 @@ export function handValue(card: Card, profile: StrategyProfile, context: Strateg
     return Math.max(held, played);
   }
   const lasting = card.duration ? Math.min(card.duration, 3) : 1;
-  return w.power * printedPower(card)
+  return w.power * printedPower(card) * m.power
     + sumEffects(card.onReveal, w, m)
     + sumEffects(card.onCollapse, w, m) * lasting
     + sumEffects(card.recurring, w, m) * lasting
@@ -501,6 +576,12 @@ const definition = (card: Card) => card.definitionId ?? card.id;
 
 /** Points gained by adding one copy of `card` to the deck; zero or below means skip it. */
 export function draftScore(card: Card, profile: StrategyProfile, context: StrategyContext, plannedCopies = 0): number {
+  // With an opponent read, denial only ranks cards worth buying anyway: pushing weak cards over the bar dilutes the deck.
+  if (profile.denyBuys && context.opponent) {
+    const own = draftScore(card, { ...profile, denyBuys: undefined }, context, plannedCopies);
+    const justBought = context.opponentBoughtIds?.includes(definition(card)) ? DENY_POINTS : 0;
+    return own + Math.max(justBought, own >= profile.minBuyScore ? denyValue(card, context) : 0);
+  }
   const m = multipliers(profile, context);
   const futureCycles = Math.max(0, context.finalCycle - context.cycle);
   const uses = Math.min(1, futureCycles / 3);
@@ -510,8 +591,10 @@ export function draftScore(card: Card, profile: StrategyProfile, context: Strate
   const copies = owned.filter(item => definition(item) === definition(card)).length + plannedCopies;
   const bias = profile.cardBias[definition(card)] ?? 0;
   const id = definition(card);
-  const opening = earlyEconomy(context.cycle);
-  const mirrorBonus = profile.mirrorBuys && context.opponentBoughtIds?.includes(id) ? 4.5 : 0;
+  // A profile whose economy ends before the shared opener leaves it early (T-5 buys attackers from Cycle 2).
+  const opening = earlyEconomy(context.cycle) && context.cycle <= profile.economyUntilCycle && !underPressure(context);
+  const denyBonus = profile.denyBuys ? denyValue(card, context) : 0;
+  const synergy = synergyBonus(card, context);
 
   if (card.type === 'Crypto') {
     if (isJunkCrypto(card, profile, context)) return -Infinity;
@@ -521,14 +604,14 @@ export function draftScore(card: Card, profile: StrategyProfile, context: Strate
     const decay = 1 / (1 + 0.25 * plannedCopies);
     const lean = consolidationValue(card, profile, context, m);
     // Shared opener: Crypto per draw is worth the most while the deck is short of its target, and every extra slot costs a draw.
-    if (opening) return OPENING_CRYPTO_POINTS * payout * (0.4 + need) * decay - OPENING_SLOT_COST + support + lean + bias + mirrorBonus;
-    return (profile.weights.crypto * payout * (0.4 + need) * m.econ + support * uses + lean) * decay - dilution + bias + mirrorBonus;
+    if (opening) return OPENING_CRYPTO_POINTS * payout * (0.4 + need) * decay - OPENING_SLOT_COST + support + lean + bias + denyBonus + synergy;
+    return (profile.weights.crypto * payout * (0.4 + need) * m.econ + support * uses + lean) * decay - dilution + bias + denyBonus + synergy;
   }
   if (card.type === 'VP') {
     if (opening && EARLY_JUNK_VP.has(id)) return -Infinity;
     if (opening) return -Infinity;
     const points = profile.weights.vp * (card.vp ?? 0) * m.vp;
-    return points + handValue(card, profile, context) * uses * 0.5 - dilution + bias + mirrorBonus;
+    return points + handValue(card, profile, context) * uses * 0.5 - dilution + bias + denyBonus + synergy;
   }
   if (opening && isChaos(card)) return -Infinity;
   const chaos = isChaos(card)
@@ -536,7 +619,55 @@ export function draftScore(card: Card, profile: StrategyProfile, context: Strate
     : 0;
   // Early opener still values draw, Actions and trash enablers (Night Scythe) once Crypto buys are scored above them.
   const value = (handValue(card, profile, context) + chaos + consolidationValue(card, profile, context, m) + cleanupValue(card, profile, context, m)) * uses;
-  return value / (1 + 0.5 * copies) - dilution + bias + mirrorBonus;
+  return value / (1 + 0.5 * copies) - dilution + bias + denyBonus + synergy;
+}
+
+function synergyBonus(card: Card, context: StrategyContext): number {
+  const id = definition(card);
+  const ownedIds = new Set(context.owned.map(definition));
+  const steps = stepsOf(card.onReveal);
+  const destroysOwnCard = steps.some(step => (step.action === 'destroyCard' || step.action === 'trashCard')
+    && step.target?.type === 'card' && step.target.who === 'self');
+  const gainsCards = (owner: Card) => stepsOf(owner.onReveal).some(step => step.action === 'gainCard');
+  const destroyHosts = context.owned.filter(owner => (owner.triggers ?? []).some(trigger => trigger.kind === 'when' && trigger.event === 'anyCardDestroyed')).length;
+  const createPartners = destroysOwnCard ? context.owned.filter(gainsCards).length : 0;
+  const hackPartners = (context.runtimeHacks ?? []).filter(hack => hack.cards.includes(id) && hack.cards.some(other => other !== id && ownedIds.has(other))).length;
+  const whenPlayed = (host: Card) => (host.triggers ?? []).filter((trigger): trigger is WhenPlayed => trigger.kind === 'whenPlayed' && trigger.actor !== 'opponent');
+  const hostedBy = context.owned.filter(host => whenPlayed(host).some(trigger => matchesWhenPlayed(trigger, card))).length;
+  const hosts = whenPlayed(card).length ? context.owned.filter(payoff => whenPlayed(card).some(trigger => matchesWhenPlayed(trigger, payoff))).length : 0;
+  return Math.min(8, destroyHosts * 2.5) + Math.min(4, createPartners * 1.5) + Math.min(6, hackPartners * 3)
+    + Math.min(3, hostedBy * 1) + Math.min(4, hosts * 0.5);
+}
+
+/** Which buying style a card belongs to, from its effect data. */
+export function buyBucket(card: Card): BuyBucket {
+  if (card.type === 'VP' || effectTotal(card.onReveal, 'gainVP') > 0) return 'vp';
+  const steps = stepsOf(card.onReveal);
+  const attack = effectTotal(card.onReveal, 'damageServer', true) > 0 || effectTotal(card.onReveal, 'changePower', true) > 0
+    || steps.some(step => (step.action === 'destroyCard' || step.action === 'stealCrypto') && ENEMY.has(targetWho(step) ?? 'self'));
+  if (attack) return 'attack';
+  const defense = effectTotal(card.onReveal, 'repairServer') > 0
+    || (card.triggers ?? []).some(trigger => trigger.kind === 'reflectDrain' || trigger.kind.startsWith('protect'));
+  if (defense) return 'defense';
+  if (card.type === 'Crypto' || effectTotal(card.onReveal, 'gainCrypto') > 0) return 'economy';
+  return 'engine';
+}
+
+const DENY_POINTS = 4.5;
+/** Most a style-and-fit read adds when the other seat has not bought the card yet: a tie-break, not a reason to buy. */
+const DENY_STYLE_POINTS = 1.5;
+/** Synergy (in `synergyBonus` points) at which a card fully fits the other seat's known deck. */
+const DENY_FIT_SCALE = 6;
+
+/** Worth of keeping a card from the other seat: it matches the style it buys most and links with cards it owns. */
+function denyValue(card: Card, context: StrategyContext): number {
+  const foe = context.opponent;
+  if (!foe) return context.opponentBoughtIds?.includes(definition(card)) ? DENY_POINTS : 0;
+  const top = Math.max(...Object.values(foe.buys));
+  if (top <= 0) return 0;
+  const style = foe.buys[buyBucket(card)] / top;
+  const fit = Math.min(1, synergyBonus(card, { ...context, owned: foe.deck }) / DENY_FIT_SCALE);
+  return DENY_STYLE_POINTS * style * (0.3 + 0.7 * fit);
 }
 
 /**
@@ -596,6 +727,16 @@ export function planDraft(options: readonly DraftOption[], wallet: number, profi
   return taken[budget].map(index => items[index]).sort((a, b) => b.cost - a.cost || b.value - a.value).map(item => item.id);
 }
 
+/** Unplanned buying: the single best-scoring affordable card that clears the buy bar, ignoring what the rest of the wallet could buy. */
+export function greedyDraft(options: readonly DraftOption[], wallet: number, profile: StrategyProfile, context: StrategyContext): string[] {
+  const best = options
+    .filter(option => option.available > 0 && option.card.cost <= wallet)
+    .map(option => ({ id: option.id, value: draftScore(option.card, profile, context) }))
+    .filter(option => option.value >= profile.minBuyScore)
+    .sort((a, b) => b.value - a.value)[0];
+  return best ? [best.id] : [];
+}
+
 /**
  * Higher plays first. A seat reveals in deploy order, so card Ongoing hosts lead (they must be live before the cards
  * they react to); then draw engines, which fuel later turns; Drain matters most in the endgame.
@@ -618,8 +759,12 @@ export function deployPriority(card: Card, profile: StrategyProfile, context: St
  * is revealed, and firstRevealed If cards want an early empty-window reveal. Everything else resolves the same on
  * turn 3, so it waits until it takes a lane.
  */
-export function playsEarly(card: Card): boolean {
-  return effectTotal(card.onReveal, 'draw') > 0 || Boolean(card.triggers?.length) || ifWantsEarly(card)
+export function playsEarly(card: Card, profile?: StrategyProfile, context?: StrategyContext): boolean {
+  const trashesOwnHand = stepsOf(card.onReveal).some(step => (step.action === 'trashCards' || step.action === 'trashCard')
+    && step.target?.type === 'card' && step.target.who === 'self' && step.target.where === 'hand');
+  // Junk Crypto (Shyte) pays nothing held at the Draft, so it is spent at once; real coins wait for a lane or turn 3.
+  const junkCoin = Boolean(profile && context && isJunkCrypto(card, profile, context));
+  return effectTotal(card.onReveal, 'draw') > 0 || trashesOwnHand || junkCoin || Boolean(card.triggers?.length) || ifWantsEarly(card)
     || (card.ifs ?? []).some(rule => effectTotal(rule.then, 'draw') > 0 || effectTotal(rule.else, 'draw') > 0);
 }
 

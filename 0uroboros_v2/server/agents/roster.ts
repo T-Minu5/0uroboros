@@ -1,4 +1,4 @@
-import { HARDEST_SKILL, HARD_SKILL, sanitizeProfile, type SkillPolicy, type StrategyProfile, type StrategyWeights } from '@0uroboros/engine/ai/strategy';
+import { sanitizeProfile, type StrategyProfile, type StrategyWeights } from '@0uroboros/engine/ai/strategy';
 import { STRAT_G_PHASES, opponentBaseline } from '@0uroboros/engine/ai/opponents';
 import type { ProfileChange } from '../aiStrategist';
 export { STRAT_G_PHASES };
@@ -15,8 +15,11 @@ type Range = readonly [number, number];
 export type StyleEnvelope = {
   economyUntilCycle?: Range; chaosFromCycle?: Range; vpFromCycle?: Range; handCryptoTarget?: Range;
   minBuyScore?: Range; dilution?: Range;
+  /** Pivot timing and margin; clamped only when the profile sets them. */
+  pivotFrom?: Range; pivotUntil?: Range; pivotMargin?: Range;
   weights?: Partial<Record<keyof StrategyWeights, Range>>;
 };
+const PIVOT_SCALARS = ['pivotFrom', 'pivotUntil', 'pivotMargin'] as const;
 export type LeagueAgentId = 'strat-g' | 't-5' | 'dv-8' | 'vp-dog' | 'last-2go';
 export type StrategistIdentity = {
   id: LeagueAgentId;
@@ -28,7 +31,6 @@ export type StrategistIdentity = {
   /** How the agent thinks of itself; goes into its own model prompt only. */
   persona: string;
   baseline: StrategyProfile;
-  skill?: SkillPolicy;
   /** Omitted for Strat-G, whose playbook lives with the strategist. */
   playbook?: string[];
   envelope: StyleEnvelope;
@@ -45,9 +47,25 @@ const clamp = (value: number, [min, max]: Range) => Math.min(max, Math.max(min, 
 export function clampToEnvelope(profile: StrategyProfile, envelope: StyleEnvelope): StrategyProfile {
   const shaped: StrategyProfile = { ...profile, weights: { ...profile.weights }, cardBias: { ...profile.cardBias } };
   for (const field of SCALARS) { const range = envelope[field]; if (range) shaped[field] = clamp(shaped[field], range); }
+  for (const field of PIVOT_SCALARS) { const range = envelope[field], value = shaped[field]; if (range && typeof value === 'number') shaped[field] = clamp(value, range); }
   for (const [key, range] of Object.entries(envelope.weights ?? {}) as [keyof StrategyWeights, Range][]) shaped.weights[key] = clamp(shaped.weights[key], range);
   if (envelope.chaosFromCycle) shaped.chaosFromCycle = clamp(Math.max(shaped.chaosFromCycle, shaped.economyUntilCycle + 1), envelope.chaosFromCycle);
   return sanitizeProfile(shaped, profile);
+}
+
+/**
+ * Difficulty knobs (SPEC Section 9) and the synergy realization table (SPEC Section 10). The between-game retuner and
+ * every hand-off must reject these if a model or tip proposes them; only style numbers move.
+ */
+export const FORBIDDEN_RETUNER_KEYS = [
+  'lookahead', 'beamWidth', 'determinizations', 'planCandidates', 'nearBestChance', 'nearBestWindow', 'tolerance',
+  'temperature', 'mistakeRate', 'blindSpots', 'opponentModel', 'skill', 'seatSkills', 'seatLookahead', 'seatTiers',
+  'synergyRealization', 'realization', 'realizationFactor', 'tier', 'tierKnobs',
+] as const;
+
+/** Keys a change object tried to set that the retuner must never touch. */
+export function forbiddenRetunerKeys(change: object): string[] {
+  return FORBIDDEN_RETUNER_KEYS.filter(key => key in change);
 }
 
 /** The part of a hand-off an agent accepts: only its tunable timing, buy-bar and weight fields; card biases never cross. */
@@ -63,7 +81,7 @@ export function restrictChange(change: ProfileChange, tunable: Tunable): Profile
 
 export function describeEnvelope(envelope: StyleEnvelope): string {
   const parts: string[] = [];
-  for (const field of SCALARS) { const range = envelope[field]; if (range) parts.push(`${field} ${range[0]}-${range[1]}`); }
+  for (const field of [...SCALARS, ...PIVOT_SCALARS]) { const range = envelope[field]; if (range) parts.push(`${field} ${range[0]}-${range[1]}`); }
   for (const [key, range] of Object.entries(envelope.weights ?? {}) as [string, Range][]) parts.push(`${key} weight ${range[0]}-${range[1]}`);
   return parts.join(', ');
 }
@@ -73,8 +91,8 @@ export const STRAT_G: StrategistIdentity = {
   style: 'Balanced in three phases: shared economy, a split midgame of attack, engine and VP, then VP and the kill on the weakest enemy Server.',
   persona: `The balanced reference deck. Cycles 1-${STRAT_G_PHASES.economyUntilCycle} build the shared economy; Cycles ${STRAT_G_PHASES.economyUntilCycle + 1}-${STRAT_G_PHASES.endgameFromCycle - 1} split every Draft between attack, engine and VP; from Cycle ${STRAT_G_PHASES.endgameFromCycle} you spend mostly on VP and Drain to finish the weakest enemy Server. The phase Cycles are fixed, so experiment on weights, the buy bar and card biases. You beat specialists by never being blank in any pillar.`,
   baseline: opponentBaseline('strat-g'),
-  skill: HARDEST_SKILL,
   envelope: {
+    pivotFrom: [6, 8], pivotUntil: [10, 12], pivotMargin: [2, 5],
     economyUntilCycle: [STRAT_G_PHASES.economyUntilCycle, STRAT_G_PHASES.economyUntilCycle],
     chaosFromCycle: [STRAT_G_PHASES.endgameFromCycle, STRAT_G_PHASES.endgameFromCycle],
     vpFromCycle: [STRAT_G_PHASES.endgameFromCycle, STRAT_G_PHASES.endgameFromCycle],
@@ -88,16 +106,15 @@ export const STRAT_G: StrategistIdentity = {
 export const T_5: StrategistIdentity = {
   id: 't-5', name: 'T-5', archetype: 'Pure aggression',
   style: 'Pure aggression: minimal economy, then Drain, Chaos and lane Power until both enemy Servers fall.',
-  persona: 'The countdown: you win by destroying both enemy Servers, and the destruction VP plus Node VP must leave you ahead. Every Draft after the shared economy buys Drain, Chaos or Power that flips a Node; economy and VP cards are only filler for a race already won.',
+  persona: 'The countdown: you win by destroying both enemy Servers, and the destruction VP plus Node VP must leave you ahead. Every Draft after Cycle 1 buys Drain, Chaos or Power that flips a Node alongside the Crypto it needs; economy and VP cards are only filler for a race already won.',
   baseline: opponentBaseline('t-5'),
-  skill: HARD_SKILL,
   playbook: [
-    'Draft from Cycle 5: Drain first, then Chaos and cheap Power; Crypto only when nothing aggressive is affordable. Never Crypto-Shyte, never pure engine.',
+    'Draft from Cycle 2: cheap attackers (Drain first, then Chaos and cheap Power) alongside Crypto, full Chaos from Cycle 3; Crypto only when nothing aggressive is affordable. Never Crypto-Shyte, never pure engine.',
     'Deploy: every Drain card out by turn 3 on the Server closest to death; draw first so more Drain lands. Spit Jackal opens empty Nodes; split Drain or silence an enemy reflectDrain host.',
     'Lanes: Power that flips a Node is worth VP and tempo; never pad a Node you already win.',
     'Arc: Primary down mid-game, Backup next, then buy VP only to stay ahead once the race is decided.',
   ],
-  envelope: { economyUntilCycle: [4, 4], chaosFromCycle: [5, 7], vpFromCycle: [9, 15], handCryptoTarget: [6, 10], minBuyScore: [0.3, 1.2], dilution: [0.1, 0.8], weights: { drain: [2.6, 5], chaos: [2, 5], power: [1, 3], restore: [0, 1], vp: [0.5, 2], crypto: [0.6, 1.6], draw: [0.6, 2.4], thin: [0.4, 2] } },
+  envelope: { pivotFrom: [9, 12], pivotUntil: [10, 12], economyUntilCycle: [1, 2], chaosFromCycle: [3, 5], vpFromCycle: [9, 15], handCryptoTarget: [6, 10], minBuyScore: [0.3, 1.2], dilution: [0.1, 0.8], weights: { drain: [2.6, 5], chaos: [2, 5], power: [1, 3], restore: [0, 1], vp: [0.5, 2], crypto: [0.6, 1.6], draw: [0.6, 2.4], thin: [0.4, 2] } },
   tunable: { scalars: ['chaosFromCycle', 'minBuyScore'], weights: ['drain', 'chaos', 'power', 'disrupt', 'draw'] },
   foundingNotes: ['Founding style: pure aggression. Minimal economy, then Drain, Chaos and lane Power until both enemy Servers fall. Learning may sharpen the attack; it may not turn it into an engine or a VP pile.'],
 };
@@ -153,7 +170,7 @@ export const LAST_2GO: StrategistIdentity = {
   foundingNotes: ['Founding style: reactive majority. Mirror opponent Draft buys with a destruction lean; hold Runtime turn 1, then win more Nodes on turns 2-3. Learning may sharpen the late flip and mirror weights; it may not dump the hand on turn 1.'],
 };
 
-/** Every playable learner (human opponents + mentors). Includes DV-8, which no longer rates in the league. */
+/** Every playable learner (human opponents + mentors). */
 export const LEAGUE_ROSTER: readonly StrategistIdentity[] = [STRAT_G, T_5, DV_8, VP_DOG, LAST_2GO];
-/** AI-vs-AI Elo competitors only. DV-8 stays playable as Novice but is not rated. */
-export const LEAGUE_COMPETITORS: readonly StrategistIdentity[] = [STRAT_G, T_5, VP_DOG, LAST_2GO];
+/** AI-vs-AI Elo competitors; all five play at Expert in the league. */
+export const LEAGUE_COMPETITORS: readonly StrategistIdentity[] = LEAGUE_ROSTER;

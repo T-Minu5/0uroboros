@@ -6,12 +6,13 @@ import { publishOpponent, type AgentsApi, type AgentsStatus, type LearnerStatus 
 import { Choice, Fold, Switch } from './leagueControls';
 
 const REPORT_CADENCE = [5, 10, 20] as const;
+/** Every agent plays you at the tier you pick on the landing screen and plays Expert in the league. */
 const LEARNERS = {
   'strat-g': { key: 'stratG', about: 'Plays you from the designer’s baseline and plays T-5, DV-8, VP-Dog and Last2Go in the league. It changes its play only through measured experiments and never sees the other agents’ strategies.' },
   't-5': { key: 't5', about: 'Almost no economy, Chaos and Drain from Cycle 3, aiming to destroy both enemy Servers by Cycles 10–13.' },
   'vp-dog': { key: 'vpDog', about: 'Big Crypto and draw first, then VP every Draft from the midgame, aiming to buy 25+ VP by Cycles 11–14.' },
   'last-2go': { key: 'last2go', about: 'Mirrors opponent Draft buys with a mild destruction bias, skips Runtime turn 1, then contests turns 2–3 for Location majority.' },
-  'dv-8': { key: 'dv8', about: 'A long, thin, draw-heavy economy, Restore for defense, then late heavy VP. Plays you as the Novice opponent and mentors the others; it is not Elo-rated.' },
+  'dv-8': { key: 'dv8', about: 'A long, thin, draw-heavy economy, Restore for defense, then late heavy VP, aiming to outscore the race from Cycle 10.' },
 } as const;
 type LearnerId = keyof typeof LEARNERS;
 const ORDER: AgentId[] = ['astra', 'eco-strat', 'strat-g', 't-5', 'vp-dog', 'last-2go', 'dv-8'];
@@ -127,7 +128,7 @@ export function LeagueSettingsPanel({ agents }: { agents: AgentsApi }) {
     const { key, about } = LEARNERS[agent as LearnerId];
     const learner = status[key];
     return <AgentCard key={agent} agent={agent} master={master} on={settings[key].enabled}
-      state={`${learnerState(status.effective[key], learner)}${agent === 'dv-8' ? '' : `. ${leagueLine(status, agent)}`}`}
+      state={`${learnerState(status.effective[key], learner)}. ${leagueLine(status, agent)}`}
       onToggle={enabled => void update({ [key]: { enabled } })} about={about}
       extra={<>
         {learner.experiment && <p className='lc-meta'>Testing {learner.experiment.id} ({learner.experiment.stage}): {learner.experiment.change}</p>}

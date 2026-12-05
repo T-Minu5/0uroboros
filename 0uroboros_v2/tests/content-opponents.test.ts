@@ -6,10 +6,13 @@ import { packHash } from '@0uroboros/content/hash';
 import { LEAGUE_ROSTER } from '../server/agents/roster';
 import { publishOpponent } from '../src/agentsApi';
 
+const SLUGS = ['strat-g', 't-5', 'dv-8', 'vp-dog', 'last-2go'].flatMap(id => ['novice', 'intermediate', 'expert'].map(tier => `${id}-${tier}`));
+
 describe('opponents in the content pack', () => {
-  it('ships the five opponent baselines by default, each already sanitized', () => {
+  it('ships the five opponent baselines at every tier by default, each already sanitized', () => {
     const doc = createDefaultContent();
-    expect(doc.opponents!.map(opponent => opponent.id)).toEqual(['strat-g', 't-5', 'dv-8', 'vp-dog', 'last-2go']);
+    expect(doc.opponents!.map(opponent => opponent.id)).toEqual(SLUGS);
+    for (const opponent of doc.opponents!) expect(opponent.profile).toEqual(opponentBaseline(opponent.personality));
     for (const opponent of doc.opponents!) expect(isCanonicalProfile(opponent.profile)).toBe(true);
     expect(validateContent(doc)).toEqual([]);
   });
@@ -20,8 +23,23 @@ describe('opponents in the content pack', () => {
     expect(upgraded.opponents).toEqual(defaultOpponents());
     expect(validateContent(upgraded)).toEqual([]);
     const compiled = compileContent(older as ContentDocument);
-    expect(compiled.opponents.map(opponent => opponent.name)).toEqual(['Strat-G', 'T-5', 'DV-8', 'VP-Dog', 'Last2Go']);
+    expect([...new Set(compiled.opponents.map(opponent => opponent.name))]).toEqual(['Strat-G', 'T-5', 'DV-8', 'VP-Dog', 'Last2Go']);
     expect(compiled.opponents[0].profile).toEqual(opponentBaseline('strat-g'));
+  });
+
+  it('expands an older pack\'s untiered opponents into all three tiers, keeping each profile', () => {
+    const doc = createDefaultContent();
+    const untiered = DEFAULT_OPPONENTS.map(({ id, name, style, profile }) => ({ id, name, style, profile: sanitizeProfile(profile), skill: { version: 1 } }));
+    const upgraded = upgradeDocument({ ...doc, opponents: untiered }) as ContentDocument;
+    expect(upgraded.opponents!.map(opponent => opponent.id)).toEqual(SLUGS);
+    expect(upgraded.opponents!.every(opponent => !('skill' in opponent))).toBe(true);
+    expect(validateContent(upgraded)).toEqual([]);
+  });
+
+  it('rejects an opponent whose id does not match its personality and tier', () => {
+    const doc = createDefaultContent();
+    doc.opponents = [{ ...doc.opponents![0], tier: 'expert' }];
+    expect(validateContent(doc)).toContain('opponents[0].id: expected strat-g-expert');
   });
 
   it('keeps the league roster on the same baselines the pack ships', () => {
@@ -53,9 +71,11 @@ describe('opponents in the content pack', () => {
 
   it('picks the saved opponent, falls back to the first, and plays the default brain without any', () => {
     const opponents = defaultOpponents();
-    expect(pickOpponent(opponents, 'dv-8')?.id).toBe('dv-8');
-    expect(pickOpponent(opponents, 'nobody')?.id).toBe('strat-g');
-    expect(pickOpponent(opponents, null)?.id).toBe('strat-g');
+    expect(pickOpponent(opponents, 'dv-8')?.id).toBe('dv-8-expert');
+    expect(pickOpponent(opponents, 'dv-8', 'novice')?.id).toBe('dv-8-novice');
+    expect(pickOpponent(opponents, 't-5-intermediate')?.tier).toBe('intermediate');
+    expect(pickOpponent(opponents, 'nobody')?.id).toBe('strat-g-novice');
+    expect(pickOpponent(opponents, null)?.id).toBe('strat-g-novice');
     expect(pickOpponent([], 'strat-g')).toBeNull();
     expect(pickOpponent(undefined, 'strat-g')).toBeNull();
     expect(opponentBaseline('nobody')).toEqual(sanitizeProfile(DEFAULT_STRATEGY));
@@ -65,7 +85,7 @@ describe('opponents in the content pack', () => {
 describe('publishing an agent to the pack', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('replaces the opponent entry with the agent\'s best, drops biases on disabled cards and saves at the loaded revision', async () => {
+  it('replaces every tier of the agent with its best, drops biases on disabled cards and saves at the loaded revision', async () => {
     const doc = createDefaultContent();
     const disabled = doc.cards.find(card => card.pool === 'Base')!;
     disabled.enabled = false;
@@ -81,11 +101,14 @@ describe('publishing an agent to the pack', () => {
     });
     const result = await publishOpponent('t-5');
     expect(saved!.revision).toBe(41);
-    const entry = saved!.document.opponents!.find(opponent => opponent.id === 't-5')!;
-    expect(entry).toMatchObject({ name: 'T-5', style: 'Pure aggression' });
-    expect(entry.profile.version).toBe(12);
-    expect(entry.profile.cardBias).toEqual({ [keptId]: 2 });
-    expect(saved!.document.opponents!.map(opponent => opponent.id)).toEqual(['strat-g', 't-5', 'dv-8', 'vp-dog', 'last-2go']);
+    const entries = saved!.document.opponents!.filter(opponent => opponent.personality === 't-5');
+    expect(entries.map(entry => entry.tier)).toEqual(['novice', 'intermediate', 'expert']);
+    for (const entry of entries) {
+      expect(entry).toMatchObject({ name: 'T-5', style: 'Pure aggression' });
+      expect(entry.profile.version).toBe(12);
+      expect(entry.profile.cardBias).toEqual({ [keptId]: 2 });
+    }
+    expect(saved!.document.opponents!.map(opponent => opponent.id)).toEqual(SLUGS);
     expect(validateContent(saved!.document)).toEqual([]);
     expect(result).toEqual({ label: 'v12', revision: 42, hash: packHash(saved!.document) });
   });

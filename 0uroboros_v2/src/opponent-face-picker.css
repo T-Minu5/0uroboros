@@ -82,6 +82,24 @@
 }
 .opponent-face.selected b{color:#e8fff6}
 .opponent-face.selected small{color:#9ff5d6}
-/* Difficulty label (Novice / Easy / …) goes white on hover, including the selected face. */
+/* Style label goes white on hover, including the selected face. */
 .opponent-face:hover:not(:disabled) small,
 .opponent-face.selected:hover small{color:#fff}
+
+/* Difficulty tier: one segmented row under the faces. */
+.opponent-tiers{
+  display:flex;justify-content:center;gap:4px;margin:-10px 0 18px;width:100%;
+}
+.opponent-tier{
+  flex:0 1 auto;min-width:0;padding:5px 10px;border:1px solid #2b3442;border-radius:0;
+  background:transparent;box-shadow:none;transform:none;cursor:pointer;
+  font:600 9px/1 Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#8b93a7;
+  transition:color .18s ease,border-color .18s ease,background .18s ease;
+}
+.opponent-tier:hover:not(:disabled){color:#fff;border-color:#4a5568;background:transparent;box-shadow:none;transform:none}
+.opponent-tier.selected{
+  color:#e8fff6;border-color:var(--green,#1fffb1);
+  background:color-mix(in srgb, var(--green,#1fffb1) 18%, transparent);
+}
+.opponent-tier:focus-visible{outline:none;border-color:#ffcc12}
+.opponent-tier:disabled{opacity:.45;cursor:not-allowed}

@@ -69,8 +69,6 @@ export const RoomSettingsSchema = z.object({
   midCycleDraw: z.boolean().default(true),
   /** @deprecated Crypto shelf removed; ignored if present on old clients/replays. */
   draftCrypto: z.boolean().default(false),
-  /** Only Nodes 2–4 are in play; one opens each Runtime turn. Nodes 1 and 5 stay closed. */
-  middleNodesOnly: z.boolean().default(false),
   /** When true, Draft offers 10 rotating cards; default is the 8-card offer. Configure no longer exposes this. */
   tenCardDraft: z.boolean().default(false),
   /** End-game Most Circuits VP is retired; kept for replay compat (always treated as 0). */
@@ -82,15 +80,8 @@ export const RoomSettingsSchema = z.object({
     exceedsPower: z.number().int().min(0).max(50),
     vp: z.number().int().min(0).max(50),
   })).max(2).default([]),
-  /** Extra Collapse VP when the winner's margin is at least minMargin. */
-  nodeWinMarginVP: z.object({
-    minMargin: z.number().int().min(1).max(50),
-    vp: z.number().int().min(0).max(50),
-  }).nullable().default(null),
   /** When true, Draft purchases go on top of the draw pile instead of Discard. Default false. */
   draftToDrawTop: z.boolean().default(false),
-  /** Immutable Draft offer policy; legacy rooms remain classic. */
-  draftPolicy: z.enum(["classic-v1", "astra-three-act-v1", "astra-three-act-v2"]).default("classic-v1"),
   /** VP for destroying each Server; absent → engine defaults. */
   serverVP: z.object({ primary: z.number().int().min(0).max(50), backup: z.number().int().min(0).max(50) }).optional(),
   /** Starting and maximum integrity for each Server; absent → 1500 / 1000. */

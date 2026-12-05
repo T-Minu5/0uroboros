@@ -11,6 +11,8 @@ import { clampToEnvelope, DV_8, STRAT_G, T_5, VP_DOG, type StrategistIdentity, t
 import type { GameEvidence } from "../server/agents/evidence";
 import type { SelfPlayResult } from "@0uroboros/engine/ai/selfPlay";
 
+/** Tiny Expert budget so league tests stay under the timeout (production uses 12 samples). */
+const FAST_EXPERT = { determinizations: 1, planCandidates: 1, capMs: 50 } as const;
 const onlineMember = (
   identity: { id: string; name: string },
   agent: { start: () => Promise<void>; leagueSnapshots: () => readonly { label: string; savedAt: string; profile: StrategyProfile }[]; leagueTrialArms: LeagueMember["trialArms"]; concludeLeagueTrial: LeagueMember["concludeTrial"] },
@@ -220,7 +222,7 @@ describe("league runs", () => {
       const members: LeagueMember[] = agents.map(({ identity, agent }) => onlineMember(identity, agent, {
         concludeTrial: (id, outcome) => { outcomes.push(structuredClone(outcome)); return agent.concludeLeagueTrial(id, outcome); },
       }));
-      const league = createLeague({
+      const league = createLeague({ lookaheadBudget: FAST_EXPERT, 
         root: join(root, "league"), members, blocksPerTrial: 1, log: () => undefined, autoResume: false,
         harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never,
         document: async () => (authored as unknown as { document: unknown }).document,
@@ -276,7 +278,7 @@ describe("league runs", () => {
         "t-5@v2.1": { agent: "t-5", elo: 1300, games: 50, wins: 40, losses: 10, ties: 0, since: "2026-10-08T00:00:00.000Z" },
       } }));
       const member: LeagueMember = { id: "t-5", name: "T-5", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [{ label: "t-5@v2.2", savedAt: "", profile: DEFAULT_STRATEGY }], trialArms: async () => ({ ok: false, reason: "unused" }), concludeTrial: async () => "" };
-      const league = createLeague({ root: join(root, "league"), members: [member], log: () => undefined, autoResume: false, harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never, document: async () => null, settings: () => ({ rounds: 1, seedsPerBlock: 1, ecoObserves: false }) });
+      const league = createLeague({ lookaheadBudget: FAST_EXPERT,  root: join(root, "league"), members: [member], log: () => undefined, autoResume: false, harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never, document: async () => null, settings: () => ({ rounds: 1, seedsPerBlock: 1, ecoObserves: false }) });
       await new Promise(done => setTimeout(done, 20));
       expect(league.status().table[0]).toMatchObject({ agent: "t-5", label: "t-5@v2.2", elo: 1300 });
       const cleared = await league.resetRatings();
@@ -296,7 +298,7 @@ describe("league runs", () => {
       const members: LeagueMember[] = agents.map(({ identity, agent }) => onlineMember(identity, agent, {
         concludeTrial: (id, outcome) => { concluded.push({ id, outcome }); return agent.concludeLeagueTrial(id, outcome); },
       }));
-      const league = createLeague({ root: join(root, "league"), members, log: () => undefined, autoResume: false, harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never, document: async () => (authored as unknown as { document: unknown }).document, settings: () => ({ rounds: 3, seedsPerBlock: 2, ecoObserves: false }) });
+      const league = createLeague({ lookaheadBudget: FAST_EXPERT,  root: join(root, "league"), members, log: () => undefined, autoResume: false, harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never, document: async () => (authored as unknown as { document: unknown }).document, settings: () => ({ rounds: 3, seedsPerBlock: 2, ecoObserves: false }) });
       league.run();
       // One pairing × 2 seeds × 2 seats of rating games, then stop two games into the first trial.
       while (!(league.status().phase === "trial" && league.status().games >= 6)) await new Promise(done => setTimeout(done, 10));
@@ -322,7 +324,7 @@ describe("league runs", () => {
       ];
       const settings = { rounds: 1, seedsPerBlock: 1, ecoObserves: false };
       const ratingOnly = 1 * 1 * 2; // one pair × seeds × seats
-      const league = createLeague({
+      const league = createLeague({ lookaheadBudget: FAST_EXPERT, 
         root: join(root, "league"), members, blocksPerTrial: 1, log: () => undefined, autoResume: false,
         harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never,
         document: async () => (authored as unknown as { document: unknown }).document,
@@ -348,7 +350,7 @@ describe("league runs", () => {
         { id: "a", name: "A", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [{ label: "a@v1", savedAt: "", profile: DEFAULT_STRATEGY }], trialArms: async () => ({ ok: false, reason: "skip" }), concludeTrial: async () => "" },
         { id: "b", name: "B", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [{ label: "b@v1", savedAt: "", profile: DEFAULT_STRATEGY }], trialArms: async () => ({ ok: false, reason: "skip" }), concludeTrial: async () => "" },
       ];
-      const league = createLeague({
+      const league = createLeague({ lookaheadBudget: FAST_EXPERT, 
         root: join(root, "league"), members, blocksPerTrial: 1, log: () => undefined, autoResume: false,
         harness: async () => ({
           compileForSelfPlay: real.compileForSelfPlay as never,
@@ -389,7 +391,7 @@ describe("league runs", () => {
         { id: "a", name: "A", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [{ label: "a@v1", savedAt: "", profile: DEFAULT_STRATEGY }], trialArms: async () => ({ ok: false, reason: "skip" }), concludeTrial: async () => "" },
         { id: "b", name: "B", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [{ label: "b@v1", savedAt: "", profile: DEFAULT_STRATEGY }], trialArms: async () => ({ ok: false, reason: "skip" }), concludeTrial: async () => "" },
       ];
-      const league = createLeague({
+      const league = createLeague({ lookaheadBudget: FAST_EXPERT, 
         root: join(root, "league"), members, blocksPerTrial: 1, log: () => undefined, autoResume: true,
         harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never,
         document: async () => (authored as unknown as { document: unknown }).document,
@@ -417,7 +419,7 @@ describe("league runs", () => {
         { id: "a", name: "A", active: () => true, online: () => true, start: async () => undefined, snapshots: () => [], trialArms: async () => ({ ok: false, reason: "" }), concludeTrial: async () => "" },
         { id: "b", name: "B", active: () => true, online: () => false, start: async () => undefined, snapshots: () => [], trialArms: async () => ({ ok: false, reason: "" }), concludeTrial: async () => "" },
       ];
-      const league = createLeague({ root: join(root, "league"), members, autoResume: false, log: () => undefined, harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never, document: async () => null, settings: () => ({ rounds: 1, seedsPerBlock: 1, ecoObserves: false }) });
+      const league = createLeague({ lookaheadBudget: FAST_EXPERT,  root: join(root, "league"), members, autoResume: false, log: () => undefined, harness: async () => await import("@0uroboros/engine/ai/selfPlay") as never, document: async () => null, settings: () => ({ rounds: 1, seedsPerBlock: 1, ecoObserves: false }) });
       expect(league.run()).toMatchObject({ ok: false, reason: expect.stringMatching(/online.*B/) });
     } finally { await rm(root, { recursive: true, force: true }); }
   });

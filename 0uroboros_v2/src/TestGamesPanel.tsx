@@ -237,7 +237,7 @@ function EpochEntry({ epoch, open, onRead, hasReport, onLoad, loadBlocked }: { e
 
 /**
  * League games: the ruleset, the Elo ladder with run controls, Eco-Strat's change log across rulesets, and the Eco study.
- * Strat-G, T-5, VP-Dog and Last2Go play each other; DV-8 is a Novice opponent and is not Elo-rated.
+ * All five personalities play each other at Expert.
  */
 export function LeagueGamesPanel({ agents }: { agents: AgentsApi }) {
   const { status, error, docs, epochs, update, act, applyRules, applyClientRules } = agents;

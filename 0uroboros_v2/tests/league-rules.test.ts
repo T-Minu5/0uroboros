@@ -72,25 +72,17 @@ describe("league ruleset", () => {
     ]));
   });
 
-  it("versions Draft policy while preserving legacy epoch hashes", () => {
+  it("ignores removed Draft policy / Short / margin fields when sanitizing", () => {
     const classic = rules();
-    expect(classic.draftPolicy).toBe("classic-v1");
-    const legacy = structuredClone(classic) as Partial<SelfPlayRules>;
-    delete legacy.draftPolicy;
-    expect(sanitizeSelfPlayRules(legacy).draftPolicy).toBe("classic-v1");
-    expect(sanitizeSelfPlayRules({ ...classic, draftPolicy: "unknown-policy" }).draftPolicy).toBe("classic-v1");
-    expect(selfPlayRulesHash(sanitizeSelfPlayRules(legacy))).toBe(selfPlayRulesHash(classic));
-
-    const astra = rules({ draftPolicy: "astra-three-act-v1" });
-    expect(selfPlayRulesHash(astra)).not.toBe(selfPlayRulesHash(classic));
-    expect(diffSelfPlayRules(classic, astra)).toEqual([
-      { key: "draftPolicy", label: "Draft offer policy", from: false, to: true },
-    ]);
-    const astraV2 = rules({ draftPolicy: "astra-three-act-v2" });
-    expect(selfPlayRulesHash(astraV2)).not.toBe(selfPlayRulesHash(astra));
-    expect(diffSelfPlayRules(astra, astraV2)).toEqual([
-      { key: "draftPolicy", label: "Draft offer policy", from: true, to: "astra-three-act-v2" },
-    ]);
+    expect(classic).not.toHaveProperty("draftPolicy");
+    expect(classic).not.toHaveProperty("middleNodesOnly");
+    expect(classic).not.toHaveProperty("nodeWinMarginVP");
+    expect(sanitizeSelfPlayRules({
+      ...classic,
+      draftPolicy: "astra-three-act-v1",
+      middleNodesOnly: true,
+      nodeWinMarginVP: { minMargin: 3, vp: 2 },
+    } as SelfPlayRules)).toEqual(classic);
   });
 
   it("plays self-play games under the ruleset", () => {
@@ -234,11 +226,13 @@ describe("league rules settings and routes", () => {
         epochId: 2,
         rules: {
           nodeWinVP: 3, serverVP: DEFAULT_SELF_PLAY_RULES.serverVP, noCircuitRewards: true, noTrailingRewards: true,
-          draftToDrawTop: false, nodePowerVPTiers: [], nodeWinMarginVP: null, mostCircuitsBonusVP: 0,
+          draftToDrawTop: false, nodePowerVPTiers: [], mostCircuitsBonusVP: 0,
         },
       });
       expect(written.rules).not.toHaveProperty("noLocations");
       expect(written.rules).not.toHaveProperty("middleNodesOnly");
+      expect(written.rules).not.toHaveProperty("nodeWinMarginVP");
+      expect(written.rules).not.toHaveProperty("draftPolicy");
       expect(written.rules).toHaveProperty("draftToDrawTop");
       expect(written.rules).toHaveProperty("nodePowerVPTiers");
       system.settings.write({ agentsEnabled: false });

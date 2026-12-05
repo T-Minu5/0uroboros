@@ -35,8 +35,8 @@ import { createAstraStudyStore } from './astraStudy';
  * evidence bus; Eco-Strat subscribes. Nothing flows the other way: Eco-Strat is created without any handle
  * to the agents, and the routes here only read their status.
  *
- * Strat-G is the default opponent; the human can pick T-5, DV-8 (Novice, not league-rated), VP-Dog or Last2Go
- * instead (`/api/ai/*?agent=`). The league referee runs AI-vs-AI games between Strat-G, T-5, VP-Dog and Last2Go
+ * Strat-G is the default opponent; the human can pick T-5, DV-8, VP-Dog or Last2Go
+ * instead (`/api/ai/*?agent=`), at the tier they pick. The league referee runs AI-vs-AI games between all five at Expert
  * and hands each one its own results only. Mentoring and coaching are the designer-run channels between agents:
  * VP-Dog's and DV-8's tips go into the baselines of T-5 and Strat-G, and coaching moves Strat-G's baseline a set
  * share toward its competitors' play.
@@ -118,8 +118,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
   });
   const t5Root = resolve(cwd, 'ai-agents/t-5'), dv8Root = resolve(cwd, 'ai-agents/dv-8'), vpDogRoot = resolve(cwd, 'ai-agents/vp-dog'), last2goRoot = resolve(cwd, 'ai-agents/last-2go');
   const t5 = createStrategist({ rules: leagueRules, root: t5Root, contentFile, identity: T_5, league: true, mentorTips: async () => baselineTips(await mentoringStore.read(), 't-5', T_5.tunable), apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => t5Active(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('t-5'), log: message => log(`T-5 ${message}`) });
-  // Novice human opponent only: still publishes games and receives content/rules updates, but does not rate in Elo trials.
-  const dv8 = createStrategist({ rules: leagueRules, root: dv8Root, contentFile, identity: DV_8, league: false, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => dv8Active(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('dv-8'), log: message => log(`DV-8 ${message}`) });
+  const dv8 = createStrategist({ rules: leagueRules, root: dv8Root, contentFile, identity: DV_8, league: true, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => dv8Active(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('dv-8'), log: message => log(`DV-8 ${message}`) });
   const vpDog = createStrategist({ rules: leagueRules, root: vpDogRoot, contentFile, identity: VP_DOG, league: true, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => vpDogActive(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('vp-dog'), log: message => log(`VP-Dog ${message}`) });
   const last2go = createStrategist({ rules: leagueRules, root: last2goRoot, contentFile, identity: LAST_2GO, league: true, apiKey: strategistKey, model: env.AI_STRATEGIST_MODEL, enabled: () => last2goActive(settings.read()), recordDecisions, onGameRecorded: publishHumanGame('last-2go'), log: message => log(`Last2Go ${message}`) });
 
@@ -136,11 +135,9 @@ export function createAgentSystem(options: AgentSystemOptions) {
     }
     const version = typeof memory.version === 'number' ? memory.version : 0;
     const source = memory.profile && typeof memory.profile === 'object' ? memory.profile : {};
-    const identity = [STRAT_G, T_5, DV_8, VP_DOG, LAST_2GO].find(item => item.id === id);
     return {
       agent: id, label: versionLabel(version),
       profile: sanitizeProfile({ ...source, version, plan: memory.plan }, opponentBaseline(id)),
-      ...(identity?.skill ? { skill: identity.skill } : {}),
     };
   }
 
@@ -152,6 +149,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
     members: [
       member('strat-g', 'Strat-G', strategist, () => stratGActive(settings.read())),
       member('t-5', 'T-5', t5, () => t5Active(settings.read())),
+      member('dv-8', 'DV-8', dv8, () => dv8Active(settings.read())),
       member('vp-dog', 'VP-Dog', vpDog, () => vpDogActive(settings.read())),
       member('last-2go', 'Last2Go', last2go, () => last2goActive(settings.read())),
     ],
@@ -289,14 +287,13 @@ export function createAgentSystem(options: AgentSystemOptions) {
         },
         rulesAndCards: facts,
         draft: {
-          activePolicy: currentEpoch.rules.draftPolicy,
-          policies: market.DRAFT_POLICIES,
           offerCount: market.DRAFT_OFFER_COUNT,
           slots: market.DRAFT_SLOTS,
           tenSlots: market.DRAFT_SLOTS_TEN,
           costBands: market.DRAFT_COST_BANDS,
           offerWeightBands: market.DRAFT_OFFER_WEIGHT_BANDS,
           summary: market.DRAFT_PHASE_SUMMARY,
+          policySummary: market.DRAFT_POLICY_SUMMARY,
         },
         cardBudget: {
           formula: 'E = V / B(cost) + cryptoFloorPenalty; B(c) = alpha + beta*c + gamma*c^1.35',
@@ -511,13 +508,13 @@ export function createAgentSystem(options: AgentSystemOptions) {
 
     const cleared = await league.resetRatings();
     if (!cleared.ok) throw new Error(cleared.reason);
-    const rules = sanitizeSelfPlayRules({ ...current.rules, draftPolicy: 'astra-three-act-v1' });
+    const rules = sanitizeSelfPlayRules({ ...current.rules });
     settings.write({ leagueRules: rules, league: { learning: false } });
     let epoch;
     try {
       epoch = await epochs.begin(rules, {
         eloWiped: true,
-        note: `Astra study ${study.id}; report ${reportId}; calibrated Strat-G hardest / T-5 hard; three-act Draft; learning frozen.`,
+        note: `Astra study ${study.id}; report ${reportId}; calibrated Strat-G hardest / T-5 hard; classic Draft; learning frozen.`,
       });
     } catch (error) {
       settings.write({ leagueRules: current.rules });
@@ -525,7 +522,7 @@ export function createAgentSystem(options: AgentSystemOptions) {
     }
     if (epoch.id !== 40) throw new Error(`Expected Epoch 40, created Epoch ${epoch.id}.`);
     await astraStudy.finishRollout(epoch.id);
-    log(`Astra rollout complete: Epoch ${epoch.id}, Draft ${rules.draftPolicy}, learning frozen.`);
+    log(`Astra rollout complete: Epoch ${epoch.id}, classic Draft, learning frozen.`);
     return epoch;
   }
 

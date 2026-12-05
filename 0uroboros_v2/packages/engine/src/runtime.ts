@@ -1,4 +1,4 @@
-import { DEFAULT_DRAFT_POLICY_ID, DRAFT_AVOID_ROUNDS, EVALUATION_ALL_CARDS, createStrategicMarket, draftOffer, draftSlots, type DraftPolicyId, type MarketPile } from "./evaluationMarket";
+import { DRAFT_AVOID_ROUNDS, EVALUATION_ALL_CARDS, createStrategicMarket, draftOffer, draftSlots, type MarketPile } from "./evaluationMarket";
 import {
   describeConditionPredicate, meetsLocationCondition, revealedHere, type LocationCondition,
 } from "./locationConditions";
@@ -16,7 +16,7 @@ import {
   type Card, type CardClass, type CardType, type CardModifier, type CardDeathrattle, type PlayerId, type RandomSource, type Deployment, type Servers,
   type OpeningSchedule,
   applyServerEffect, serverMaximums, defaultServerVP, DEFAULT_LAST_CYCLE, drawCards,
-  initialWeights, MIDDLE_NODES, legalNodes, playableNodes, mirroredOpening, nodeWinner, projectedEndGameAwardVP, TRAILING_REWARDS_FROM_CYCLE, trailingPlayer,
+  initialWeights, legalNodes, playableNodes, mirroredOpening, nodeWinner, projectedEndGameAwardVP, TRAILING_REWARDS_FROM_CYCLE, trailingPlayer,
   selectCircuitNode, revealOrder, starterEffects, canDeploy,
   shuffleCards, reshuffleDiscard, effectiveCardPower, cardPowerFloor, expandDeck, DEFAULT_STARTING_DECK, setPowerDelta, isCharacterCard,
 } from "./game";
@@ -27,7 +27,13 @@ import { DECK_ENDS, filterClasses, isBuiltinModifier, isStep, type ActionId, typ
 import { isUnsilenceableWhenTrigger, MULTIPLY_MAX, MULTIPLY_MIN, REFLECT_PERCENTS, type CardTrigger, type ListenWhose, type TriggerEvent } from "./effects/triggers";
 import type { CardIf } from "./effects/cardIfs";
 import { formatAmount, transferFlow, transferText } from "./transferText";
-import { comboValue, cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, effectTotal, handValue, HARDEST_SKILL, JUNK_KEEP_VALUE, keepValue, lanePowerSwing, locationStakes, optionValue, planDraft, playsEarly, rewardedRemovalPicks, sanitizeSkillPolicy, skillChoiceIndex, strategyPhase, thinningPicks, type SkillPolicy, type StrategyContext, type StrategyProfile } from "./ai/strategy";
+import { comboValue, cryptoPlays, DEFAULT_STRATEGY, deployPriority, draftScore, effectTotal, handValue, JUNK_KEEP_VALUE, keepValue, lanePowerSwing, locationStakes, optionalWorth, optionValue, greedyDraft, planDraft, playsEarly, rewardedRemovalPicks, strategyPhase, thinningPicks, type OpponentRead, type PivotMode, type PivotStance, type StrategyContext, type StrategyProfile } from "./ai/strategy";
+import { blind, nearBestIndex, tierKnobs, type Tier, type TierKnobs } from "./ai/brain/skill";
+import { createBotObservation, strategyContextFromObservation, visibleEnemyPowerFromObservation } from "./ai/brain/observe";
+import { planRuntimeTurn, terminalKillOrderHint, type PlanStep, type RuntimePlan } from "./ai/brain/planner";
+import { hiddenPool, readOpponent, sampleHidden } from "./ai/brain/opponentModel";
+import { decidePivot, PACE_WINDOW, projectRace, stanceProfile, type RaceProjection, type RaceSnapshot } from "./ai/brain/pivot";
+import { evaluateFork, type ForkOutcome } from "./ai/brain/simulate";
 import { TelemetryCollector, type GameTelemetry } from "./ai/telemetry";
 
 export type SessionPhase = "runtime" | "reveal" | "collapse" | "draft" | "gameover";
@@ -54,11 +60,8 @@ export type LocationDefinition = {
  */
 export const latestRevealSlot = (
   location: Pick<LocationDefinition, "startTurn2" | "startTurn3">,
-  schedule: OpeningSchedule = "standard",
-) => {
-  if (schedule === "middleThree") return location.startTurn2?.length ? 1 : 2;
-  return location.startTurn2?.length ? 2 : location.startTurn3?.length ? 3 : 4;
-};
+  _schedule: OpeningSchedule = "standard",
+) => location.startTurn2?.length ? 2 : location.startTurn3?.length ? 3 : 4;
 export type SessionConfig = {
   content?: CompiledContent;
   strategicMarket?: boolean;
@@ -79,21 +82,28 @@ export type SessionConfig = {
   strategy?: StrategyProfile;
   /** Per-seat overrides for self-play experiments; seats without one play `strategy`. */
   seatStrategies?: Partial<Record<PlayerId, StrategyProfile>>;
-  /** Decision precision is orthogonal to strategy identity. */
-  skill?: SkillPolicy;
-  seatSkills?: Partial<Record<PlayerId, SkillPolicy>>;
+  /**
+   * Difficulty tier per AI seat (SPEC Section 9), orthogonal to the profile's style. A seat without one plays the
+   * untiered baseline: the Level A plan with no noise and no blind spots (tests and tools).
+   */
+  seatTiers?: Partial<Record<PlayerId, Tier>>;
   /** Separate RNG stream: skill variation must never perturb cards, board, Draft or effects. */
   skillRandom?: RandomSource;
-  /** Separate Draft-offer RNG stream so policy comparisons preserve all non-Draft randomness. */
+  /** Separate Draft-offer RNG stream so offer comparisons preserve all non-Draft randomness. */
   draftRandom?: RandomSource;
-  /** Immutable Draft offer policy. Legacy callers use classic-v1. */
-  draftPolicy?: DraftPolicyId;
   /** The Strat-G experiment `strategy` belongs to, echoed in the match report; null for its current best profile. */
   strategyExperiment?: string | null;
   /** Seats played by the AI; every other seat is human. Defaults to [1]; `[]` seats two humans. */
   aiSeats?: PlayerId[];
   /** Keep a log of the AI's Draft, deploy and choice decisions for later review. Defaults to true. */
   recordDecisions?: boolean;
+  /** Expert search budget over the tier's: hidden-card samples per plan, plans sent to forks, and the wall-clock cap that falls back to Level A. */
+  lookaheadBudget?: { determinizations?: number; planCandidates?: number; capMs?: number };
+  /**
+   * Board reading for AI seats (default on): the race-projection pivot, opponent-aware counter values and Last2Go's
+   * buy denial. False keeps the fixed phase Cycles and flat values; the projection is still logged for comparison.
+   */
+  aiReadBoard?: boolean;
   /**
    * How the Log names the seats. Unset, events speak to seat 0 ("You acquire…", "Opponent acquires…"), as the solo
    * client expects. Set, events name both seats in the third person so one text serves every reader.
@@ -114,8 +124,6 @@ export type SessionConfig = {
   midCycleDraw?: boolean;
   /** @deprecated Crypto shelf removed; ignored. Crypto is offered in rotating Hacker/Crypto slots. */
   draftCrypto?: boolean;
-  /** Only Nodes 2–4 are in play; one opens each Runtime turn. Nodes 1 and 5 stay closed. */
-  middleNodesOnly?: boolean;
   /**
    * When true, Draft purchases go on top of the draw pile instead of Discard, so they can be drawn
    * before the current draw pile runs out. League / self-play toggle; default false (Discard).
@@ -140,10 +148,6 @@ export type SessionConfig = {
    * Only the highest matching tier awards VP (tiers do not stack).
    */
   nodePowerVPTiers?: readonly { exceedsPower: number; vp: number }[];
-  /**
-   * Extra Collapse VP when the winner's margin is at least `minMargin`.
-   */
-  nodeWinMarginVP?: { minMargin: number; vp: number } | null;
   /**
    * Seconds to answer a mandatory choice before auto-picking a legal option.
    * `null` or `0` disables; unset defaults to 50. Peek uses its own `autoResolveMs`.
@@ -253,7 +257,22 @@ export type DecisionRecord =
       offered?: { id: string; score: number | null }[] }
   | { kind: "draft-end"; cycle: number; owner: PlayerId; walletLeft: number; phase: string }
   | { kind: "circuit"; cycle: number; owner: PlayerId; rewardId: string; name: string }
-  | { kind: "choice"; cycle: number; turn: number; owner: PlayerId; source: string; prompt: string; picked: string[]; method: "strategy" | "random" }
+  | { kind: "choice"; cycle: number; turn: number; owner: PlayerId; source: string; prompt: string; picked: string[]; method: "brain" | "fallback-fast" | "fallback-first" | "random" }
+  | { kind: "ai-illegal"; cycle: number; turn: number; owner: PlayerId; source: string; prompt: string; attempted: string[]; reason: string }
+  | { kind: "relocate"; cycle: number; turn: number; owner: PlayerId; card: string; definitionId: string; from: number; node: number; gain: number }
+  | { kind: "activate"; cycle: number; turn: number; owner: PlayerId; card: string; definitionId: string; node: number }
+  /** Expert look-ahead: Level B ranked `candidates` turn plans in engine forks; plan 0 is Level A's best. */
+  | { kind: "lookahead"; cycle: number; turn: number; owner: PlayerId; candidates: number; chosen: number; levelARank: number; forks: number; ms: number; scores: number[]; method: "brain" | "fallback-fast";
+      /** How each candidate was built: `levelA`, `flip` (one Node pick to the runner-up), `all` (no lane filter), `hold` (one card held). */
+      kinds: string[];
+      /** When Level B overrules Level A: both plans as `Card @Node` lists, for the disagreement report. */
+      overruled?: { levelA: string[]; chosen: string[] } }
+  | { kind: "ai-timeout"; cycle: number; turn: number; owner: PlayerId; source: string; ms: number }
+  | { kind: "pivot"; cycle: number; owner: PlayerId; mode: PivotMode; previous: PivotStance; stance: PivotStance; applied: boolean; losing: boolean; inWindow: boolean;
+      projection: { kill: [number | null, number | null]; ender: RaceProjection["ender"]; endsAt: number; vp: [number, number]; margin: number; pace: [number, number] } }
+  /** Plan-level combo accounting: edges with both halves on hand (or board) versus edges the committed plan lines up. */
+  | { kind: "combo"; cycle: number; turn: number; owner: PlayerId; available: { hosts: number; feeds: number; completes: number }; realized: { hosts: number; feeds: number; completes: number }; edges?: string[]; realizedEdges?: string[]; missed?: string[]; holding?: boolean; plan?: string[]; hand?: string[] }
+  | { kind: "plan"; cycle: number; turn: number; owner: PlayerId; method: "brain" | "fallback-fast" | "fallback-first"; steps: number; reordered: boolean; terminal: "win" | "loss" | "tie" | null; kills: number }
   | { kind: "human-deploy"; cycle: number; turn: number; owner: PlayerId; card: string; definitionId: string; node: number; legalNodes: number[] }
   | { kind: "human-draft"; cycle: number; owner: PlayerId; wallet: number; bought: string; definitionId: string; cost: number; offers: { id: string; name: string; cost: number; stock: number; affordable: boolean }[]; affordable: { id: string; name: string; cost: number }[] }
   | { kind: "human-draft-end"; cycle: number; owner: PlayerId; walletLeft: number; reason: "pass" | "timeout"; offers: { id: string; name: string; cost: number; stock: number; affordable: boolean }[] }
@@ -262,7 +281,6 @@ export type DecisionRecord =
 /** Everything the strategist needs to learn from a session; the local deck is only revealed after the fact. */
 export type MatchReport = {
   strategyVersion: number; strategyExperiment?: string | null; cycle: number; phase: SessionPhase; winner: PlayerId | null; endedReason: string | null;
-  draftPolicy?: DraftPolicyId;
   /** Rules that define full Server integrity and a complete scheduled game. Absent on older reports. */
   serverPower?: Servers; lastCycle?: number;
   finalVP: [number, number]; servers: [number, number];
@@ -311,13 +329,15 @@ export type RuntimeChoice = {
   /** Absolute deadline (ms) for answering; client/server auto-resolve when reached. Peek uses `autoResolveMs` instead. */
   endsAt?: number;
 };
-/** `aiPick` returns a legal selection when the opponent chooses; without it the opponent picks at random. */
+/** `aiPick` returns a legal selection when the opponent chooses; without it the engine falls back deterministically. */
+type AiChoiceMethod = "brain" | "fallback-fast" | "fallback-first";
+type AiChoiceResult = string[] | { ids: string[]; method: AiChoiceMethod };
 type ChoiceRequest = {
   prompt: string; options: ChoiceOption[]; icon?: string; verb?: string;
   select?: { min: number; max: number }; groups?: ChoiceGroup[]; transfer?: TransferChoice;
   zone?: ChoiceZone; zoneOwner?: PlayerId; targetOwner?: PlayerId;
   mode?: "peek"; autoResolveMs?: number;
-  resolve: (ids: string[]) => RuntimeEvent; aiPick?: () => string[];
+  resolve: (ids: string[]) => RuntimeEvent; aiPick?: () => AiChoiceResult;
 };
 export type PlayerState = {
   bank: BankEntry[];
@@ -375,8 +395,6 @@ export type VisibleCard = Card | { id: string; hidden: true };
 export type VisiblePlacement = Omit<Deployment, "card"> & { card: VisibleCard };
 /** Node threshold bonuses shown under VP from achievements on the end screen. */
 export type AchievementVPDetail = {
-  /** VP from win-by-margin bonuses across all Collapses. */
-  margin: number;
   /** Per configured power threshold: VP awarded when that tier was the highest match. */
   powerTiers: { exceedsPower: number; vp: number }[];
 };
@@ -390,7 +408,7 @@ export type ScoreBreakdown = {
   ownedDeck: Card[];
   cardVP: number; locationVP: number; circuitVP: number; effectVP: number; destructionVP: number;
   /**
-   * Margin + node-power threshold VP (also included in `circuitVP`). Used by the end-screen
+   * Node-power threshold VP (also included in `circuitVP`). Used by the end-screen
    * achievements accordion; absent when no threshold rules were configured.
    */
   achievements?: AchievementVPDetail;
@@ -485,6 +503,19 @@ const ZONE_PLACE_TEXT: Partial<Record<CardWhere, string>> = { hand: "hand", wall
 type ZoneCard = { card: Card; owner: PlayerId };
 /** An Activate spent during planning: `order` shares the placement counter, so it reveals in sequence with cards. */
 type ArmedActivate = { owner: PlayerId; cardId: string; order: number; bodies: (() => RuntimeEvent)[] };
+/** Expert look-ahead defaults, human build (SPEC Sections 5 and 9); the league passes 12 samples and a 5 s cap. */
+const EXPERT_DETERMINIZATIONS = 8;
+const EXPERT_PLAN_CANDIDATES = 4;
+const EXPERT_CAP_MS = 1500;
+/** Level B ranks plans by mean fork score minus this share of its spread across samples. */
+const EXPERT_RISK = 0.1;
+/** Session fields a fork rebuilds instead of copying: closures, caches, logs and the fork's own script. */
+const FORK_FRESH = new Set(["queue", "config", "choiceResolver", "telemetry", "migrated", "lookupDefinition", "deferredMoves", "armedActivates", "decisions", "forkScript"]);
+/** A fork replays a fixed plan; combo accounting is not needed there. */
+const scriptedPlan = (steps: readonly PlanStep[]): RuntimePlan => ({
+  steps: [...steps], available: { hosts: 0, feeds: 0, completes: 0 }, realized: { hosts: 0, feeds: 0, completes: 0 },
+  missed: [], edges: [], realizedEdges: [], hand: [], sim: null, reordered: false, holding: false,
+});
 /** One enemy Server Drain the AI expects to land. */
 type DrainHit = { amount: number; slot: ServerSlot };
 const drainHits = (steps: readonly EffectStep[]): DrainHit[] => steps
@@ -669,9 +700,9 @@ export class RuntimeSession {
   private rewardSources: [{ location: number; circuit: number }, { location: number; circuit: number }] = [{ location: 0, circuit: 0 }, { location: 0, circuit: 0 }];
   /** Node threshold bonuses credited under achievements (`circuitVP`), not Locations. */
   private thresholdVP: [
-    { margin: number; power: Record<number, number> },
-    { margin: number; power: Record<number, number> },
-  ] = [{ margin: 0, power: {} }, { margin: 0, power: {} }];
+    { power: Record<number, number> },
+    { power: Record<number, number> },
+  ] = [{ power: {} }, { power: {} }];
   private purchases: PurchaseRecord[] = [];
   private cycleRecords: CycleRecord[] = [];
   private bankResolvedCycle = 0;
@@ -703,6 +734,15 @@ export class RuntimeSession {
   private collectingActivateChoices = false;
   /** This turn's armed Activates; each resolves in its seat's action sequence, after the cards placed before it. */
   private armedActivates: ArmedActivate[] = [];
+  /** Seats whose Runtime turn is already committed in the current `endTurn` (human seats, then AI seats as they plan). */
+  private turnCommitted: PlayerId[] = [];
+  /** Set only on an engine fork: the seat whose plan is under test, its steps, and seats that had already committed. */
+  private forkScript: { seat: PlayerId; steps: readonly PlanStep[]; committed: readonly PlayerId[] } | null = null;
+  /** Public scoreboard after each Collapse, Server by Server (seat order), for the race projection. */
+  private raceLog: { cycle: number; servers: [Servers, Servers]; vp: [number, number] }[] = [];
+  /** Each AI seat's pivot stance and the Draft Cycle it was last decided in. */
+  private pivotStance: [PivotStance, PivotStance] = ["race", "race"];
+  private pivotCycle: [number, number] = [0, 0];
 
   constructor(config: SessionConfig) {
     if (typeof config.carryover !== "boolean" || !["higher", "lower"].includes(config.priorityPreference)) throw new Error("Explicit Action carryover and priority policy are required.");
@@ -740,8 +780,15 @@ export class RuntimeSession {
   private get humanSeats(): PlayerId[] { return ([0, 1] as PlayerId[]).filter(seat => !this.aiSeats.includes(seat)); }
   private now(): number { return this.config.now?.() ?? Date.now(); }
   private assertHuman(owner: PlayerId) { if (this.aiSeats.includes(owner)) throw new Error("That seat is played by the AI."); }
-  private skillOf(owner: PlayerId): SkillPolicy {
-    return sanitizeSkillPolicy(this.config.seatSkills?.[owner] ?? this.config.skill ?? HARDEST_SKILL);
+  /** The seat's tier knobs; null for an untiered seat (Level A, no noise, no blind spots). */
+  private knobsOf(owner: PlayerId): TierKnobs | null {
+    const tier = this.config.seatTiers?.[owner];
+    return tier ? tierKnobs(tier) : null;
+  }
+  /** Ranked-candidate pick for the seat's tier: near-best noise from the skill stream, or the best. */
+  private pickFor(owner: PlayerId): (scores: readonly number[]) => number {
+    const knobs = this.knobsOf(owner);
+    return knobs ? scores => nearBestIndex(scores, knobs, () => this.skillRandom()) : () => 0;
   }
   private skillRandom(): number {
     if (this.config.skillRandom) return this.config.skillRandom();
@@ -801,7 +848,7 @@ export class RuntimeSession {
   }
 
   private openingSchedule(): OpeningSchedule {
-    return this.config.middleNodesOnly ? "middleThree" : "standard";
+    return "standard";
   }
 
   private openNodes(turn = this.state.turn): number[] {
@@ -821,10 +868,7 @@ export class RuntimeSession {
       return values;
     };
     // Weights follow open order: first three Nodes to open get 30/25/20, then 15 and 10.
-    // Middle-Nodes tables only use the first three buckets (30/25/20) on Nodes 2–4.
-    this.state.nodeOrder = this.config.middleNodesOnly
-      ? shuffled([...MIDDLE_NODES])
-      : shuffled([0, 1, 2, 3, 4]);
+    this.state.nodeOrder = shuffled([0, 1, 2, 3, 4]);
     const weights = [0, 0, 0, 0, 0];
     this.state.nodeOrder.forEach((node, i) => { weights[node] = initialWeights[i]; });
     this.state.weights = weights;
@@ -1009,12 +1053,10 @@ export class RuntimeSession {
     const ownedDeck = structuredClone([...active, ...holograms].map(card => this.shownCard(card)));
     const vpCards = structuredClone(active.filter(card => cardVP(card) !== 0).sort((a, b) => Number(cardVP(a) < 0) - Number(cardVP(b) < 0)));
     const tiers = this.config.nodePowerVPTiers ?? [];
-    const marginRule = this.config.nodeWinMarginVP;
     const tracked = this.thresholdVP[owner];
     const achievements: AchievementVPDetail | undefined =
-      tiers.length || marginRule
+      tiers.length
         ? {
-          margin: tracked.margin,
           powerTiers: tiers.map(tier => ({
             exceedsPower: tier.exceedsPower,
             vp: tracked.power[tier.exceedsPower] ?? 0,
@@ -1323,28 +1365,18 @@ export class RuntimeSession {
     this.armedActivates.at(-1)?.bodies.push(body);
   }
 
-  /**
-   * AI seats spend an Activate as a kill shot: a sacrifice-for-Drain Activate (Orobas Fulminate) goes off when its
-   * Drain, together with the cards the seat placed this turn, destroys an enemy Server. The AI acts as if it
-   * activated before placing them, so the Drain lands at its first slot, ahead of its own reveals.
-   * Partial Drain scores nothing, so it is not worth the cards.
-   */
-  private aiActivate(owner: PlayerId) {
-    for (const placement of this.state.nodes.flatMap(node => node.cards[owner])) {
-      if (!this.canActivate(placement, owner) || !this.activateKillsServer(placement, owner)) continue;
-      this.recordDecision({ kind: "choice", cycle: this.state.cycle, turn: this.state.turn, owner, source: placement.card.name, prompt: "Activate", picked: ["kill shot"], method: "strategy" });
-      const placed = this.state.nodes.flatMap(node => node.cards[owner]).filter(entry => !entry.revealed).map(entry => entry.order);
-      const order = placed.length ? Math.min(...placed) - 0.5 : ++this.order;
-      const announce = () => this.event("actions", `${placement.card.name}: Activate.`, {
-        owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 1,
-      });
-      const held = this.queue;
-      this.queue = [];
-      this.armActivate(placement, owner, order, [announce]);
-      for (let guard = 0; this.queue.length && guard < 1000; guard++) this.queue.shift()!();
-      this.queue = held;
-      this.collectingActivateChoices = false;
-    }
+  /** Arms an AI kill-shot Activate at `order` in the seat's reveal sequence and settles its choices at once. */
+  private fireAiActivate(placement: Deployment, owner: PlayerId, order: number) {
+    this.recordDecision({ kind: "choice", cycle: this.state.cycle, turn: this.state.turn, owner, source: placement.card.name, prompt: "Activate", picked: ["kill shot"], method: "brain" });
+    const announce = () => this.event("actions", `${placement.card.name}: Activate.`, {
+      owner, cardId: placement.card.id, node: placement.node, source: "card", sourceName: placement.card.name, amount: 1,
+    });
+    const held = this.queue;
+    this.queue = [];
+    this.armActivate(placement, owner, order, [announce]);
+    for (let guard = 0; this.queue.length && guard < 1000; guard++) this.queue.shift()!();
+    this.queue = held;
+    this.collectingActivateChoices = false;
   }
 
   /**
@@ -1577,7 +1609,17 @@ export class RuntimeSession {
   }
 
   private get strategy(): StrategyProfile { return this.config.strategy ?? DEFAULT_STRATEGY; }
-  private strategyOf(owner: PlayerId): StrategyProfile { return this.config.seatStrategies?.[owner] ?? this.strategy; }
+  private baseStrategyOf(owner: PlayerId): StrategyProfile { return this.config.seatStrategies?.[owner] ?? this.strategy; }
+  /** The seat's playing profile: its own, reweighted by its pivot stance while board reading is on. */
+  private strategyOf(owner: PlayerId): StrategyProfile {
+    const profile = this.baseStrategyOf(owner);
+    const stance = this.pivotStance[owner];
+    if (stance === "race" || !this.readsBoard(owner)) return profile;
+    return stanceProfile(profile, stance, {
+      enemyPrimaryDown: this.state.players[1 - owner].servers.primary <= 0,
+      theirKillProjected: this.raceProjection(owner).kill[1] !== null,
+    });
+  }
 
   /** Card definitions by id for the AI (morph forms); published content and built-in catalog are public. */
   private readonly lookupDefinition = (id: string): Card | undefined =>
@@ -1599,6 +1641,26 @@ export class RuntimeSession {
       enemyServers: enemy.servers.primary + enemy.servers.backup, enemyServersMax: max,
       opponentBoughtIds,
       lookup: this.lookupDefinition,
+      runtimeHacks: this.runtimeHacks(),
+      ...this.boardRead(owner),
+    };
+  }
+
+  /** Strategy context built from the seat's fog-safe view plus its own known deck contents. */
+  private observedStrategyContext(owner: PlayerId, extras?: { opponentBoughtIds?: readonly string[] }): StrategyContext {
+    const configuredPower = this.config.serverPower ?? serverMaximums;
+    return {
+      ...strategyContextFromObservation(
+        createBotObservation(this.view(owner), this.deckList(owner), {
+          serverPower: { ...(this.config.serverPower ?? serverMaximums) },
+          serverVP: { ...(this.config.serverVP ?? defaultServerVP) },
+        }),
+        configuredPower.primary + configuredPower.backup,
+        this.lookupDefinition,
+        extras?.opponentBoughtIds,
+        this.runtimeHacks(),
+      ),
+      ...this.boardRead(owner),
     };
   }
 
@@ -1610,74 +1672,360 @@ export class RuntimeSession {
     return revealed + faceDown;
   }
 
-  /** Plans one AI seat's deployments from public state and its own hand; it never inspects the other hand. */
-  private aiDeploy(owner: PlayerId) {
-    const player = this.state.players[owner], enemy = (1 - owner) as PlayerId;
-    const profile = this.strategyOf(owner), context = this.strategyContext(owner);
-    // Attack cards that bring a kill-shot Activate into reach go down this turn, ahead of every other plan.
-    const support = this.killShotSupport(owner, player.hand);
-    // Last2Go-style agents hold the hand until holdUntilTurn so they can react to opponent placements.
-    const holding = Boolean(profile.holdUntilTurn && this.state.turn < profile.holdUntilTurn);
-    if (holding && !support.size) return;
-    const priority = new Map(player.hand.map(card => [card.id, deployPriority(card, profile, context)]));
-    const hand = [...player.hand].sort((a, b) => Number(support.has(b.id)) - Number(support.has(a.id)) || priority.get(b.id)! - priority.get(a.id)!);
-    const stakes = new Map(this.state.nodes.map((state, node) => [node, state.location ? locationStakes(state.location, profile, context, this.state.turn) : null]));
-    const majorityBias = Boolean(profile.holdUntilTurn);
-    const winsBefore = this.locationWins();
-    const ownWins = winsBefore[owner], enemyWins = winsBefore[enemy];
-    // Turn 3 is the last deploy before Collapse; earlier, cards that neither draw nor host Ongoing wait for a lane.
-    const selective = Boolean(this.config.strategicMarket) && this.state.turn < 3;
-    for (const card of hand) {
-      // Plain coins stay in hand for Draft auto-resolve; Crypto with Power, Ongoing or a better reveal deploys.
-      const forced = support.has(card.id);
-      if (holding && !forced) continue;
-      if (!forced && !cryptoPlays(card, context)) continue;
-      const open = this.openNodes().filter(node => !canDeploy(card, this.state.turn, node, this.occupancy(node, owner), this.playableNodeList()) && !this.playsBlocked(node));
-      const locationScore = (node: number, swing: number) => {
-        const read = stakes.get(node);
-        return read ? Math.max(-LOCATION_SCORE_CAP, Math.min(LOCATION_SCORE_CAP, LOCATION_POINT * (swing * read.stake + read.reveal))) : 0;
-      };
-      const tactical = (node: number) => {
-        const state = this.state.nodes[node];
-        // Only the seat's own identities and the other seat's publicly revealed Power are used.
-        const own = state.cards[owner].reduce((sum, placement) => sum + this.cardPower(placement, false), 0);
-        const visibleEnemy = majorityBias ? this.visibleEnemyPower(node, enemy) : state.powers[enemy];
-        const after = own + lanePowerSwing(card, state.cards[owner].map(placement => placement.card), own);
-        const flips = own <= visibleEnemy && after > visibleEnemy, ties = own <= visibleEnemy && after === visibleEnemy;
-        const outcome = flips ? 3 : ties ? 1.5 : own < visibleEnemy ? .7 : .25;
-        // How much this card moves the chance of holding the Node when its Location fires.
-        const swing = flips ? 1 : ties ? .5 : own < visibleEnemy ? .15 : .05;
-        let score = 20 * outcome - state.cards[owner].length * 3 + locationScore(node, swing)
-          + LOCATION_POINT * comboValue(card, state.cards[owner].map(placement => placement.card), own, profile);
-        if (majorityBias) {
-          // Prefer flips that create or extend a Location-count lead; ties that do not hurt majority are acceptable.
-          const leadBefore = ownWins - enemyWins;
-          if (flips) {
-            const leadAfter = (ownWins + 1) - Math.max(0, enemyWins - (state.winner === enemy ? 1 : 0));
-            score += leadAfter > leadBefore ? 28 : leadAfter > 0 ? 18 : 10;
-          } else if (ties) {
-            score += leadBefore > 0 ? 8 : 4;
-          } else if (own < visibleEnemy) {
-            score -= 6;
-          }
-        }
-        // A lane worth taking now: the enemy is already there, or the Location pays whoever holds it (Location
-        // Ongoing pays the leader at the start of turns 2 and 3) or pays each card revealed there.
-        const read = stakes.get(node);
-        const worthHolding = this.visibleEnemyPower(node, enemy) > 0 || Boolean(read && (read.stake >= 0.5 || read.reveal >= 0.5));
-        const takesLane = majorityBias ? flips || ties : flips && worthHolding;
-        return { score, takesLane };
-      };
-      const reads = new Map(open.map(node => [node, tactical(node)]));
-      const candidates = selective && !forced && !playsEarly(card) ? open.filter(node => reads.get(node)!.takesLane) : open;
-      candidates.sort((a, b) => this.config.strategicMarket ? reads.get(b)!.score - reads.get(a)!.score || a - b : this.state.nodes[a].cards[owner].length - this.state.nodes[b].cards[owner].length || a - b);
-      if (!candidates.length) continue;
-      const choice = this.config.strategicMarket
-        ? skillChoiceIndex(candidates.map(candidate => reads.get(candidate)!.score), this.skillOf(owner), () => this.skillRandom())
-        : 0;
-      const node = candidates[choice] ?? candidates[0];
-      this.recordDecision({ kind: "deploy", cycle: this.state.cycle, turn: this.state.turn, owner, card: card.name, definitionId: card.definitionId ?? card.id, node, location: this.state.nodes[node].location?.name ?? null, priority: Math.round(priority.get(card.id)! * 100) / 100, nodeScore: Math.round(reads.get(node)!.score * 100) / 100, locationStake: stakes.get(node)?.stake ?? null, options: candidates.length });
-      this.place(owner, card.id, node);
+  /** Reward same-node deploys that complete a public Runtime Hack recipe with an ally already queued here. */
+  private runtimeHackPairBonus(card: Card, allies: readonly Card[]): number {
+    const id = card.definitionId ?? card.id;
+    const allyIds = new Set(allies.map(ally => ally.definitionId ?? ally.id));
+    return this.runtimeHacks().reduce((sum, hack) => sum + (hack.cards.includes(id) && hack.cards.some(other => other !== id && allyIds.has(other)) ? 18 : 0), 0);
+  }
+
+  private silencesEnemyOngoing(card: Card): boolean {
+    return this.steps(card.onReveal, "card").some(step => step.action === "silenceOngoing" && step.target?.type === "card" && step.target.who === "opponent");
+  }
+
+  private enemyOngoingAtNode(node: number, enemy: PlayerId): boolean {
+    return this.state.nodes[node].cards[enemy].some(placement => placement.revealed && !!(placement.card.triggers?.length || placement.card.recurring?.length));
+  }
+
+  /**
+   * One AI seat's Runtime turn: the brain's plan. If planning throws, the Level A plan stands in for an Expert plan;
+   * if that throws too, the seat places nothing this turn (SPEC Section 5 ladder, levels 2 and 4).
+   */
+  private aiRuntimeTurn(owner: PlayerId) {
+    const script = this.forkScript;
+    if (script?.committed.includes(owner)) return;
+    if (script?.seat === owner) { this.commitAiPlan(owner, scriptedPlan(script.steps)); return; }
+    const failed = (error: unknown) => this.recordDecision({ kind: "ai-illegal", cycle: this.state.cycle, turn: this.state.turn, owner, source: "planner", prompt: "Runtime turn", attempted: [], reason: error instanceof Error ? error.message : String(error) });
+    const expert = !script && this.knobsOf(owner)?.lookahead === 2;
+    let plan: RuntimePlan;
+    try {
+      plan = expert ? this.expertPlan(owner) : this.planAiTurn(owner);
+    } catch (error) {
+      failed(error);
+      try {
+        if (!expert) throw error;
+        plan = this.planAiTurn(owner);
+      } catch (inner) {
+        if (inner !== error) failed(inner);
+        this.recordDecision({ kind: "plan", cycle: this.state.cycle, turn: this.state.turn, owner, method: "fallback-first", steps: 0, reordered: false, terminal: null, kills: 0 });
+        return;
+      }
+      this.commitAiPlan(owner, plan, "fallback-fast");
+      return;
+    }
+    this.commitAiPlan(owner, plan);
+  }
+
+  private planAiTurn(owner: PlayerId, options: { pickIndex?: (scores: readonly number[]) => number; selective?: boolean } = {}): RuntimePlan {
+    const profile = this.strategyOf(owner);
+    const observation = createBotObservation(this.view(owner), this.deckList(owner), {
+      serverPower: { ...(this.config.serverPower ?? serverMaximums) },
+      serverVP: { ...(this.config.serverVP ?? defaultServerVP) },
+    });
+    const configuredPower = this.config.serverPower ?? serverMaximums;
+    const knobs = this.knobsOf(owner);
+    const context = {
+      ...strategyContextFromObservation(observation, configuredPower.primary + configuredPower.backup, this.lookupDefinition),
+      ...(blind(knobs, "createdCards") ? { ignoreCreated: true } : {}),
+    };
+    const wins = this.locationWins();
+    const activates = blind(knobs, "activate") ? [] : this.state.nodes.flatMap(node => node.cards[owner]).flatMap(placement => {
+      if (!this.canActivate(placement, owner)) return [];
+      const hits = this.killShotHits(placement, owner);
+      return hits ? [{ cardId: placement.card.id, card: placement.card, node: placement.node, hits }] : [];
+    });
+    return planRuntimeTurn({
+      observation, profile, context,
+      strategicMarket: Boolean(this.config.strategicMarket),
+      occupancy: [0, 1, 2, 3, 4].map(node => this.occupancy(node, owner)),
+      locationWins: [wins[owner], wins[1 - owner]],
+      forced: blind(knobs, "activate") ? new Set() : this.killShotSupport(owner, observation.me.hand),
+      activates,
+      hacks: this.runtimeHacks(),
+      pickIndex: options.pickIndex ?? this.pickFor(owner),
+      ...(options.selective === false ? { selective: false } : {}),
+      ...(knobs ? {
+        beamWidth: knobs.beamWidth,
+        relocate: !blind(knobs, "relocate"),
+        orderSearch: !blind(knobs, "revealOrder"),
+        combos: knobs.lookahead > 0,
+        enemyCounters: !blind(knobs, "enemyCounters") || knobs.opponentModel !== "none",
+        locations: !blind(knobs, "locations"),
+        ...(knobs.mistakeRate > 0 && !options.pickIndex ? { mistake: (legal: number) => this.skillRandom() < knobs.mistakeRate ? Math.floor(this.skillRandom() * legal) : null } : {}),
+      } : {}),
+    });
+  }
+
+  /**
+   * Expert turn plan: Level A's best plan plus its closest alternatives, scored in engine forks over the same
+   * hidden-card samples. Alternatives: flip the most near-tied Node pick to the runner-up, deploy every card on turns
+   * 1-2 (no lane filter), hold the lowest-priority card back (turns 1-2), then further Node flips. Noise is off:
+   * Level A's Node picks are argmax. Over the wall-clock cap with no complete sample, Level A's plan stands.
+   */
+  private expertPlan(owner: PlayerId): RuntimePlan {
+    const started = this.now();
+    const budget = this.config.lookaheadBudget ?? {};
+    const knobs = this.knobsOf(owner);
+    const samples = Math.max(1, budget.determinizations ?? (knobs?.determinizations || EXPERT_DETERMINIZATIONS));
+    const width = Math.max(1, budget.planCandidates ?? (knobs?.planCandidates || EXPERT_PLAN_CANDIDATES));
+    const cap = budget.capMs ?? EXPERT_CAP_MS;
+    const picks: number[][] = [];
+    const base = this.planAiTurn(owner, { pickIndex: scores => { picks.push([...scores]); return 0; } });
+    const signature = (plan: RuntimePlan) => plan.steps.map(step => `${step.kind}:${step.cardId}@${step.node}`).join("|");
+    const candidates = [base];
+    const kinds = ["levelA"];
+    const seen = new Set([signature(base)]);
+    const add = (plan: RuntimePlan | null, kind: string) => {
+      if (!plan || candidates.length >= width || seen.has(signature(plan))) return;
+      seen.add(signature(plan));
+      candidates.push(plan);
+      kinds.push(kind);
+    };
+    const close = picks
+      .map((scores, index) => ({ index, gap: scores.length > 1 ? (scores[0] - scores[1]) / Math.max(1, Math.abs(scores[0])) : Infinity }))
+      .filter(entry => Number.isFinite(entry.gap))
+      .sort((a, b) => a.gap - b.gap || a.index - b.index);
+    const flip = (index: number) => { let at = 0; return this.planAiTurn(owner, { pickIndex: () => (at++ === index ? 1 : 0) }); };
+    const early = this.state.turn < 3;
+    if (close[0]) add(flip(close[0].index), "flip");
+    if (early) add(this.planAiTurn(owner, { pickIndex: () => 0, selective: false }), "all");
+    if (early) {
+      const places = base.steps.filter((step): step is Extract<PlanStep, { kind: "place" }> => step.kind === "place");
+      const held = places.length > 1 ? places.reduce((low, step) => (step.priority < low.priority ? step : low)) : null;
+      if (held) add({ ...base, steps: base.steps.filter(step => step !== held) }, "hold");
+    }
+    for (const { index } of close.slice(1)) add(flip(index), "flip");
+    if (candidates.length < 2) return base;
+    const { cycle, turn } = this.state;
+    const pool = this.hiddenPoolFor(owner);
+    const salt = Math.floor(this.skillRandom() * 0x100000000) >>> 0;
+    const totals = candidates.map(() => [] as number[]);
+    sampling: for (let sample = 0; sample < samples; sample++) {
+      const seed = (salt ^ Math.imul(sample + 1, 0x9e3779b1)) >>> 0;
+      for (const [index, plan] of candidates.entries()) {
+        if (this.now() - started > cap) break sampling;
+        totals[index].push(this.forkScore(owner, plan, pool, seed));
+      }
+    }
+    const ms = this.now() - started;
+    const complete = Math.min(...totals.map(list => list.length));
+    const forks = totals.reduce((sum, list) => sum + list.length, 0);
+    if (complete < samples) this.recordDecision({ kind: "ai-timeout", cycle, turn, owner, source: "expert deploy plan", ms });
+    if (!complete) {
+      this.recordDecision({ kind: "lookahead", cycle, turn, owner, candidates: candidates.length, chosen: 0, levelARank: 0, forks, ms, scores: [], method: "fallback-fast", kinds });
+      return base;
+    }
+    const scores = totals.map(list => {
+      const used = list.slice(0, complete);
+      const mean = used.reduce((sum, value) => sum + value, 0) / used.length;
+      const spread = Math.sqrt(used.reduce((sum, value) => sum + (value - mean) ** 2, 0) / used.length);
+      return mean - EXPERT_RISK * spread;
+    });
+    const ranked = candidates.map((_, index) => index).sort((a, b) => scores[b] - scores[a] || a - b);
+    const describe = (plan: RuntimePlan) => plan.steps.map(step => step.kind === "relocate" ? `move ${step.card.name} ${step.from + 1}>${step.node + 1}` : step.kind === "activate" ? `activate ${step.card.name}` : `${step.card.name} @${step.node + 1}`);
+    this.recordDecision({
+      kind: "lookahead", cycle, turn, owner, candidates: candidates.length, chosen: ranked[0], levelARank: ranked.indexOf(0), forks, ms,
+      scores: scores.map(value => Math.round(value * 100) / 100), method: "brain", kinds,
+      ...(ranked[0] !== 0 ? { overruled: { levelA: describe(base), chosen: describe(candidates[ranked[0]]) } } : {}),
+    });
+    return candidates[ranked[0]];
+  }
+
+  /** Plays one candidate plan to the end of this turn (through Collapse on turn 3) in a determinized fork and scores it. */
+  private forkScore(owner: PlayerId, plan: RuntimePlan, pool: readonly Card[], seed: number): number {
+    const fork = this.fork(owner, pool, seed);
+    const before = fork.forkOutcome(owner);
+    fork.forkScript = { seat: owner, steps: plan.steps, committed: [...this.turnCommitted] };
+    fork.endTurn();
+    for (let guard = 0; fork.pendingCount; guard++) {
+      if (guard > 20_000) throw new Error("Fork resolution stalled.");
+      fork.advance();
+    }
+    return evaluateFork(before, fork.forkOutcome(owner), {
+      profile: this.strategyOf(owner),
+      placed: plan.steps.filter(step => step.kind === "place").length,
+      nodeWinVP: this.config.nodeWinVP ?? 0,
+      collapsed: this.state.turn === 3,
+    });
+  }
+
+  /** The other seat's hidden cards as the opponent model sees them: owned per public record, minus what is in sight. */
+  private hiddenPoolFor(owner: PlayerId): Card[] {
+    const enemy = (1 - owner) as PlayerId;
+    const player = this.state.players[enemy];
+    return hiddenPool({
+      starting: this.startingDeck(),
+      bought: this.purchases.filter(item => item.owner === enemy).flatMap(item => this.lookupDefinition(item.definitionId) ?? []),
+      visible: [...player.discard, ...player.destroyed, ...player.bank.map(entry => entry.card), ...this.state.nodes.flatMap(node => node.cards[enemy].filter(entry => entry.revealed).map(entry => entry.card))],
+      removed: this.state.trash.filter(card => card.id.startsWith(`${enemy}:`)),
+    });
+  }
+
+  private startingDeck(): Card[] {
+    return this.config.content?.startingDeck ?? expandDeck(DEFAULT_STARTING_DECK, EVALUATION_ALL_CARDS);
+  }
+
+  /** The race projection from `owner`'s side, from the public scoreboard history. */
+  private raceProjection(owner: PlayerId): RaceProjection {
+    const mine = (entry: { servers: [Servers, Servers]; vp: [number, number] }) => ({
+      servers: [entry.servers[owner], entry.servers[1 - owner]] as const,
+      vp: [entry.vp[owner], entry.vp[1 - owner]] as const,
+    });
+    const full = { ...(this.config.serverPower ?? serverMaximums) };
+    const start: RaceSnapshot = { cycle: 0, servers: [full, full], vp: [0, 0] };
+    const history: RaceSnapshot[] = this.raceLog.map(entry => ({ cycle: entry.cycle, ...mine(entry) }));
+    return projectRace(history, start, { serverVP: this.config.serverVP ?? defaultServerVP, finalCycle: this.config.lastCycle ?? DEFAULT_LAST_CYCLE });
+  }
+
+  /** Once per Draft for an AI seat with a pivot mode: project the race, decide the stance, log it. */
+  private updatePivot(owner: PlayerId): void {
+    const profile = this.baseStrategyOf(owner);
+    if (!profile.pivotMode || this.pivotCycle[owner] === this.state.cycle) return;
+    this.pivotCycle[owner] = this.state.cycle;
+    const projection = this.raceProjection(owner);
+    const previous = this.pivotStance[owner];
+    const decision = decidePivot(profile, projection, previous, this.state.cycle);
+    const applied = this.readsBoard(owner);
+    this.pivotStance[owner] = decision.stance;
+    const round = (value: number) => Math.round(value * 10) / 10;
+    this.recordDecision({
+      kind: "pivot", cycle: this.state.cycle, owner, mode: profile.pivotMode, previous, stance: decision.stance, applied, losing: decision.losing, inWindow: decision.inWindow,
+      projection: { kill: projection.kill, ender: projection.ender, endsAt: projection.endsAt, vp: [round(projection.vp[0]), round(projection.vp[1])], margin: round(projection.margin), pace: [round(projection.pace[0]), round(projection.pace[1])] },
+    });
+  }
+
+  /** What `owner` reads off the board for its values: pivot stance and the opponent read. Empty when board reading is off. */
+  private boardRead(owner: PlayerId): Pick<StrategyContext, "stance" | "opponent" | "ignoreCreated"> {
+    const knobs = this.knobsOf(owner);
+    const created = blind(knobs, "createdCards") ? { ignoreCreated: true } : {};
+    if (this.config.aiReadBoard === false || !this.aiSeats.includes(owner) || knobs?.opponentModel === "none") return created;
+    const stance = this.pivotStance[owner];
+    const opponent = this.opponentRead(owner, knobs?.opponentModel === "pace");
+    return { ...created, ...(stance !== "race" && this.readsBoard(owner) ? { stance } : {}), opponent };
+  }
+
+  /** Whether the seat's pivot stance applies: board reading on, an AI seat, and no `pivot` blind spot. */
+  private readsBoard(owner: PlayerId): boolean {
+    return this.config.aiReadBoard !== false && this.aiSeats.includes(owner) && !blind(this.knobsOf(owner), "pivot");
+  }
+
+  private opponentReadCache: { key: string; read: OpponentRead } | null = null;
+  /** The opponent read for `owner`, rebuilt when the public record changes (new Cycle, buy or trash). */
+  private opponentRead(owner: PlayerId, paceOnly = false): OpponentRead {
+    const enemy = (1 - owner) as PlayerId;
+    const key = `${owner}:${paceOnly}:${this.state.cycle}:${this.purchases.length}:${this.state.trash.length}:${this.raceLog.length}`;
+    if (this.opponentReadCache?.key === key) return this.opponentReadCache.read;
+    const bought = this.purchases.filter(item => item.owner === enemy).flatMap(item => this.lookupDefinition(item.definitionId) ?? []);
+    // The `pace` opponent model reads only the scoreboard and public buys; `full` also estimates the deck.
+    const deck = paceOnly ? [] : hiddenPool({ starting: this.startingDeck(), bought, visible: [], removed: this.state.trash.filter(card => card.id.startsWith(`${enemy}:`)) });
+    const recent = this.raceLog.slice(-(PACE_WINDOW + 1));
+    const full = this.config.serverPower ?? serverMaximums;
+    const integrity = (servers: Servers) => servers.primary + servers.backup;
+    const first = recent.length > 1 ? integrity(recent[0].servers[owner]) : full.primary + full.backup;
+    const last = recent.length ? integrity(recent[recent.length - 1].servers[owner]) : first;
+    const span = recent.length > 1 ? recent[recent.length - 1].cycle - recent[0].cycle : Math.max(1, recent.length);
+    const read = readOpponent({ deck, bought, drainPace: Math.max(0, (first - last) / Math.max(1, span)) });
+    this.opponentReadCache = { key, read };
+    return read;
+  }
+
+  /**
+   * A private copy for look-ahead, allowed only at a quiet planning point (nothing queued, no open choice). Every data
+   * field is deep-copied in one pass so shared references stay shared; RNGs are replaced by seeded copies, both seats
+   * become AI, and nothing is logged. The other seat's hidden cards are re-sampled and this seat's deck is reshuffled,
+   * so the copy holds nothing `owner` could not know. Closures the other seat queued while committing earlier in this
+   * `endTurn` (armed Activates, deferred move reactions) cannot be copied and are dropped.
+   */
+  fork(owner: PlayerId, pool: readonly Card[], seed: number): RuntimeSession {
+    if (this.queue.length || this.choiceResolver || this.state.choice) throw new Error("A fork needs a quiet planning point.");
+    const source = this as unknown as Record<string, unknown>;
+    const data: Record<string, unknown> = {};
+    for (const key of Object.keys(source)) if (!FORK_FRESH.has(key)) data[key] = source[key];
+    const copy = Object.assign(Object.create(RuntimeSession.prototype), structuredClone(data)) as RuntimeSession;
+    const random = seededRandom(seed);
+    const clock = this.now();
+    Object.assign(copy as unknown as Record<string, unknown>, {
+      config: {
+        ...this.config, random, draftRandom: seededRandom((seed ^ 0x27d4eb2d) >>> 0), skillRandom: seededRandom((seed ^ 0x5bd1e995) >>> 0),
+        now: () => clock, aiSeats: [0, 1], recordDecisions: false, seatTiers: undefined,
+      },
+      queue: [], choiceResolver: null, migrated: new WeakMap(), lookupDefinition: this.lookupDefinition,
+      deferredMoves: [[], []], armedActivates: [], decisions: [], forkScript: null,
+      telemetry: new TelemetryCollector(() => ({ cycle: copy.state.cycle, turn: copy.state.turn }), () => undefined),
+    });
+    copy.determinize(owner, pool, random);
+    return copy;
+  }
+
+  private determinize(owner: PlayerId, pool: readonly Card[], random: RandomSource) {
+    const enemy = (1 - owner) as PlayerId;
+    const player = this.state.players[enemy];
+    const faceDown = this.state.nodes.flatMap(node => node.cards[enemy].filter(entry => !entry.revealed));
+    const count = player.hand.length + player.draw.length + faceDown.length;
+    const cards = sampleHidden(pool, this.startingDeck(), count, random)
+      .map((card, index) => ({ ...card, definitionId: card.definitionId ?? card.id, id: `${enemy}:fork-${index}` }));
+    const handSize = player.hand.length;
+    player.hand = cards.slice(0, handSize);
+    faceDown.forEach((entry, index) => { entry.card = cards[handSize + index]; });
+    player.draw = cards.slice(handSize + faceDown.length);
+    // The seat knows its deck's contents, not their order: start the shuffle from a canonical order so none leaks in.
+    const own = this.state.players[owner];
+    own.draw = shuffleCards([...own.draw].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), random);
+  }
+
+  /** This seat's view of the scoreboard, Node Power and hand for Level B scoring. */
+  private forkOutcome(owner: PlayerId): ForkOutcome {
+    this.refreshScores();
+    const enemy = (1 - owner) as PlayerId;
+    const pair = <T,>(read: (seat: PlayerId) => T): [T, T] => [read(owner), read(enemy)];
+    const players = this.state.players;
+    return {
+      servers: pair(seat => ({ ...players[seat].servers })),
+      vp: pair(seat => players[seat].totalVP),
+      wallet: pair(seat => players[seat].wallet),
+      hand: pair(seat => players[seat].hand.length),
+      lanes: this.state.nodes.map(node => [node.powers[owner], node.powers[enemy]] as [number, number]),
+      gameOver: this.state.phase === "gameover",
+      winner: this.state.winner === null ? null : this.state.winner === owner ? 0 : 1,
+    };
+  }
+
+  /** Applies a turn plan step by step, re-checking each against live state; a step that no longer holds is logged and skipped. */
+  private commitAiPlan(owner: PlayerId, plan: RuntimePlan, method: "brain" | "fallback-fast" = "brain") {
+    const { cycle, turn } = this.state;
+    const illegal = (source: string, prompt: string, attempted: string[], reason: string) =>
+      this.recordDecision({ kind: "ai-illegal", cycle, turn, owner, source, prompt, attempted, reason });
+    let committed = 0;
+    for (const step of plan.steps) {
+      if (step.kind === "relocate") {
+        const placement = this.state.nodes.flatMap(node => node.cards[owner]).find(entry => entry.card.id === step.cardId);
+        const reason = !placement ? "Card is not on the board." : this.relocateBlocker(placement) ?? (this.moveDestinations(placement).includes(step.node) ? null : "Destination Node is unavailable.");
+        if (reason) { illegal(step.card.name, "Relocate", [String(step.node)], reason); continue; }
+        this.recordDecision({ kind: "relocate", cycle, turn, owner, card: step.card.name, definitionId: step.card.definitionId ?? step.card.id, from: step.from, node: step.node, gain: step.gain });
+        this.relocateCard(step.cardId, step.node, owner);
+        committed++;
+      } else if (step.kind === "activate") {
+        const placement = this.state.nodes.flatMap(node => node.cards[owner]).find(entry => entry.card.id === step.cardId);
+        if (!placement || !this.canActivate(placement, owner) || !this.killShotHits(placement, owner)) { illegal(step.card.name, "Activate", ["kill shot"], "Activate is no longer available."); continue; }
+        this.recordDecision({ kind: "activate", cycle, turn, owner, card: step.card.name, definitionId: step.card.definitionId ?? step.card.id, node: placement.node });
+        this.fireAiActivate(placement, owner, ++this.order);
+        committed++;
+      } else {
+        const card = this.state.players[owner].hand.find(entry => entry.id === step.cardId);
+        const reason = !card ? "Card is not in this player's hand."
+          : !this.openNodes().includes(step.node) ? "That Node is not open."
+            : this.playsBlocked(step.node) ? "Plays are blocked at that Node."
+              : canDeploy(card, this.state.turn, step.node, this.occupancy(step.node, owner), this.playableNodeList());
+        if (reason) { illegal(step.card.name, "Deploy", [String(step.node)], reason); continue; }
+        this.recordDecision({ kind: "deploy", cycle, turn, owner, card: step.card.name, definitionId: step.card.definitionId ?? step.card.id, node: step.node, location: this.state.nodes[step.node].location?.name ?? null, priority: step.priority, nodeScore: step.nodeScore, locationStake: step.locationStake, options: step.options });
+        this.place(owner, step.cardId, step.node);
+        committed++;
+      }
+    }
+    this.recordDecision({ kind: "plan", cycle, turn, owner, method, steps: committed, reordered: plan.reordered, terminal: plan.sim?.terminal ?? null, kills: plan.sim?.kills ?? 0 });
+    if (plan.available.hosts || plan.available.feeds || plan.available.completes) {
+      const planned = plan.steps.map(step => step.kind === "relocate" ? `move ${step.card.name} ${step.from + 1}>${step.node + 1}` : step.kind === "activate" ? `activate ${step.card.name}` : `${step.card.name} @${step.node + 1}`);
+      this.recordDecision({ kind: "combo", cycle, turn, owner, available: plan.available, realized: plan.realized, plan: planned, hand: plan.hand, edges: plan.edges, realizedEdges: plan.realizedEdges, ...(plan.missed.length ? { missed: plan.missed } : {}), ...(plan.holding ? { holding: true } : {}) });
     }
   }
 
@@ -1697,7 +2045,8 @@ export class RuntimeSession {
       if (waiting.length) return this.event("turn", `${this.say(owner, "You commit", "commits")} the turn; waiting for ${this.subject(waiting[0])}.`, { owner });
     }
     this.planningSnapshot = [null, null]; this.planningSteps = [[], []];
-    for (const seat of this.aiSeats) { this.aiDeploy(seat); this.aiActivate(seat); }
+    this.turnCommitted = [...this.humanSeats];
+    for (const seat of this.aiSeats) { this.aiRuntimeTurn(seat); this.turnCommitted.push(seat); }
     this.state.phase = "reveal";
     this.flushDeferredMoves();
     const armed = this.armedActivates;
@@ -1755,9 +2104,7 @@ export class RuntimeSession {
       this.state.phase = "collapse";
       this.collapseStartedNodes.clear(); this.collapseResolvedNodes.clear(); this.collapseEffectCards.clear();
       this.enqueueCollapse();
-      return this.event("collapse", this.config.middleNodesOnly
-        ? "Wave Collapse begins. Resolve the middle Nodes."
-        : "Wave Collapse begins. Resolve Nodes 1 through 5.");
+      return this.event("collapse", "Wave Collapse begins. Resolve Nodes 1 through 5.");
     });
     return null;
   }
@@ -2132,8 +2479,8 @@ export class RuntimeSession {
   }
 
   /** Whether an optional Accept/Resolve is worth taking for this seat (vs Skip/Decline). */
-  private aiWantsOptional(chooser: PlayerId, steps: readonly EffectStep[]): boolean {
-    return optionValue([...steps], this.strategyOf(chooser), this.strategyContext(chooser)) > 0.05;
+  private aiWantsOptional(chooser: PlayerId, steps: readonly EffectStep[], source?: Card): boolean {
+    return optionalWorth([...steps], this.strategyOf(chooser), this.strategyContext(chooser), source) > 0.05;
   }
 
   /** Rank Nodes by how much adding `power` helps this seat contest them (flips > ties > padding). */
@@ -2156,7 +2503,7 @@ export class RuntimeSession {
     const { prompt, options, icon, groups, resolve } = request;
     const select = request.select && !(request.select.min === 1 && request.select.max === 1) ? request.select : undefined;
     if (!options.length) return this.event("choice", `${placement.card.name}: No target.`, { node: placement.node, owner: placement.owner, source: "card", sourceName: placement.card.name, amount: 0 });
-    const shape = { options, ...(select ? { select } : {}), ...(groups?.length ? { groups } : {}) };
+    const shape = { options, ...(select ? { select } : {}), ...(groups?.length ? { groups } : {}), ...(request.mode ? { mode: request.mode } : {}) };
     // During Activate arming, lock the pick now and apply the effect body when both seats end turn.
     const apply = this.collectingActivateChoices
       ? (ids: string[]) => {
@@ -2168,10 +2515,23 @@ export class RuntimeSession {
         }
       : resolve;
     if (this.aiSeats.includes(placement.owner)) {
-      const ids = request.aiPick?.() ?? this.randomSelection(shape);
+      const choice = request.aiPick?.();
+      const picked = Array.isArray(choice) ? { ids: choice, method: "brain" as AiChoiceMethod } : choice ?? { ids: this.firstLegalSelection(shape), method: "fallback-first" as AiChoiceMethod };
+      let ids = picked.ids;
+      let method = picked.method;
+      try {
+        this.validateSelection(shape, ids);
+      } catch (error) {
+        this.recordDecision({
+          kind: "ai-illegal", cycle: this.state.cycle, turn: this.state.turn, owner: placement.owner,
+          source: placement.card.name, prompt, attempted: ids, reason: error instanceof Error ? error.message : String(error),
+        });
+        ids = this.firstLegalSelection(shape);
+        method = "fallback-first";
+      }
       this.queue.unshift(() => apply(ids));
       const labels = ids.map(id => options.find(option => option.id === id)!.label);
-      this.recordDecision({ kind: "choice", cycle: this.state.cycle, turn: this.state.turn, owner: placement.owner, source: placement.card.name, prompt, picked: labels, method: request.aiPick ? "strategy" : "random" });
+      this.recordDecision({ kind: "choice", cycle: this.state.cycle, turn: this.state.turn, owner: placement.owner, source: placement.card.name, prompt, picked: labels, method });
       return this.event("choice", `${this.config.seatNames ? this.subject(placement.owner) : placement.owner === 1 ? "Opponent" : "AI"} chooses: ${labels.join(", ") || "nothing"}.`, { node: placement.node, owner: placement.owner, source: "card", sourceName: placement.card.name });
     }
     this.choiceResolver = apply;
@@ -2219,11 +2579,22 @@ export class RuntimeSession {
     return Array.from({ length: Math.min(count, pool.length) }, () => pool.splice(Math.floor(this.config.random() * pool.length), 1)[0].id);
   }
 
-  /** A single option id, or the complete selection for a `select` / `groups` choice. */
-  choose(selection: string | readonly string[], owner: PlayerId = 0): RuntimeEvent {
-    const choice = this.state.choice;
-    if (!choice || choice.owner !== owner || !this.choiceResolver) throw new Error("No choice is pending for this player.");
-    const ids = typeof selection === "string" ? [selection] : [...selection];
+  /** Deterministic selection for AI fallback: first legal by engine order, with minimum required picks only. */
+  private firstLegalSelection(choice: Pick<RuntimeChoice, "options" | "select" | "groups" | "mode">): string[] {
+    const open = choice.options.filter(option => !option.disabled);
+    if (!open.length) throw new Error("Choice has no legal option.");
+    if (choice.mode === "peek") return [open[0].id];
+    if (choice.groups) return choice.groups.map(group => {
+      const pick = open.find(option => option.group === group.id);
+      if (!pick) throw new Error("Choice group has no legal option.");
+      return pick.id;
+    });
+    if (!choice.select) return [open[0].id];
+    return open.slice(0, choice.select.min).map(option => option.id);
+  }
+
+  /** Shared legality check for human and AI selections. Returns the chosen options on success. */
+  private validateSelection(choice: Pick<RuntimeChoice, "options" | "select" | "groups" | "mode">, ids: readonly string[]): ChoiceOption[] {
     const chosen = ids.map(id => choice.options.find(option => option.id === id));
     if (chosen.some(option => !option || option.disabled) || new Set(ids).size !== ids.length) throw new Error("Choose a legal option.");
     if (choice.mode === "peek") {
@@ -2233,6 +2604,15 @@ export class RuntimeSession {
     } else if (choice.select) {
       if (ids.length < choice.select.min || ids.length > choice.select.max) throw new Error(`Choose ${choice.select.min === choice.select.max ? choice.select.min : `${choice.select.min}–${choice.select.max}`} options.`);
     } else if (ids.length !== 1) throw new Error("Choose one option.");
+    return chosen as ChoiceOption[];
+  }
+
+  /** A single option id, or the complete selection for a `select` / `groups` choice. */
+  choose(selection: string | readonly string[], owner: PlayerId = 0): RuntimeEvent {
+    const choice = this.state.choice;
+    if (!choice || choice.owner !== owner || !this.choiceResolver) throw new Error("No choice is pending for this player.");
+    const ids = typeof selection === "string" ? [selection] : [...selection];
+    const chosen = this.validateSelection(choice, ids);
     if (!this.aiSeats.includes(owner)) this.recordDecision({
       kind: "human-choice", cycle: this.state.cycle, turn: this.state.turn, owner, prompt: choice.prompt,
       picked: chosen.map(option => option!.label), options: choice.options.filter(option => !option.disabled).map(option => option.label),
@@ -2699,7 +3079,7 @@ export class RuntimeSession {
         ];
         const scored = canAccept ? [head, ...follow] : [];
         return this.requestChoice({ ...acting.source, owner: recipient }, `${acting.source.card.name}: ${label}?`, options, undefined, undefined, undefined, undefined,
-          () => [canAccept && this.aiWantsOptional(recipient, scored) ? "resolve" : "skip"]);
+          () => [canAccept && this.aiWantsOptional(recipient, scored, acting.source.card) ? "resolve" : "skip"]);
       });
     }
     // Hand and Discard costs run their own `then` once paid; next-reveal targets carry it on the waiting trigger.
@@ -2716,7 +3096,7 @@ export class RuntimeSession {
         { id: "resolve", label: step.action === "payCrypto" ? label : "Resolve", resolve: () => this.resolveStep(ctx, required) },
         { id: "skip", label: step.action === "payCrypto" ? "Decline" : "Skip", resolve: () => this.event("choice", `${ctx.source.card.name}: optional ${ACTIONS[step.action].label.toLowerCase()} skipped.`, this.base(ctx)) },
       ], undefined, undefined, undefined, undefined,
-        () => [this.aiWantsOptional(chooser, [required]) ? "resolve" : "skip"]);
+        () => [this.aiWantsOptional(chooser, [required, ...(ctx.followUp ?? [])], ctx.source.card) ? "resolve" : "skip"]);
     }
     switch (step.action) {
       case "draw": case "gainCrypto": case "payCrypto": case "gainVP":
@@ -2865,7 +3245,7 @@ export class RuntimeSession {
     if (kind === "restore" && result.amount > 0) {
       this.emitCardTriggers("serverRepaired", { actor: owner, victim: targetOwner, amount: result.amount, sourcePlacement: this.triggerSource(ctx.source).triggerPlacement });
     }
-    if (kind === "drain" && this.state.phase !== "collapse" && targetPlayer.servers.primary === 0 && targetPlayer.servers.backup === 0) {
+    if (kind === "drain" && targetPlayer.servers.primary === 0 && targetPlayer.servers.backup === 0) {
       this.queue = [() => this.gameOver(targetOwner === owner ? "Both Servers destroyed by own effect." : "Both Servers destroyed.")];
     }
     return output;
@@ -2876,7 +3256,7 @@ export class RuntimeSession {
     const { card, owner } = ctx.source;
     const player = this.state.players[targetOwner], before = player.servers[slot];
     player.servers[slot] = 0;
-    if (player.servers.primary === 0 && player.servers.backup === 0 && this.state.phase !== "collapse") this.queue = [() => this.gameOver(targetOwner === owner ? "Both Servers destroyed by own effect." : "Both Servers destroyed.")];
+    if (player.servers.primary === 0 && player.servers.backup === 0) this.queue = [() => this.gameOver(targetOwner === owner ? "Both Servers destroyed by own effect." : "Both Servers destroyed.")];
     return this.event("drain", `${card.name}: destroy ${targetOwner === owner ? `${this.whose(owner)} own` : this.whose(targetOwner, owner, "opponent")} ${slot === "backup" ? "Backup" : "Primary"}; no destruction VP.`, { owner, targetOwner, target: slot, amount: before, before, after: 0, source: "card", sourceName: card.name, cardId: card.id });
   }
 
@@ -3508,7 +3888,7 @@ export class RuntimeSession {
   private aiRemovalPicks(step: EffectStep, followUp: readonly EffectStep[] | undefined, chooser: PlayerId, candidates: readonly ZoneCard[], count: number): ZoneCard[] | null {
     if (step.action !== "destroyCard" && step.action !== "trashCard") return null;
     if (candidates.some(entry => entry.owner !== chooser)) return null;
-    const profile = this.strategyOf(chooser), context = this.strategyContext(chooser);
+    const profile = this.strategyOf(chooser), context = this.observedStrategyContext(chooser);
     const reward = optionValue([...(followUp ?? [])], profile, context) / count;
     const rewardCrypto = effectTotal(followUp, "gainCrypto") / count;
     const chosen = rewardedRemovalPicks(candidates.map(entry => entry.card), profile, context, count, reward, rewardCrypto);
@@ -3556,8 +3936,11 @@ export class RuntimeSession {
       options, verb: CHOICE_VERBS[step.action],
       ...(count > 1 || step.optional ? { select: { min: step.optional ? 0 : count, max: count } } : {}),
       ...(drawerZone ? { zone: drawerZone, ...(discardOwner !== undefined ? { zoneOwner: discardOwner } : {}) } : {}),
-      aiPick: () => this.aiRemovalPicks(step, ctx.followUp ?? step.then, chooser, candidates, count)?.map(id)
-        ?? this.aiCardPicks(step, chooser, candidates.map(entry => ({ id: id(entry), owner: entry.owner, power: this.livePower(entry.card) })), count) ?? this.randomSelection({ options, ...(count > 1 || step.optional ? { select: { min: step.optional ? 0 : count, max: count } } : {}) }),
+      aiPick: () => {
+        const picked = this.aiRemovalPicks(step, ctx.followUp ?? step.then, chooser, candidates, count)?.map(id)
+          ?? this.aiCardPicks(step, chooser, candidates.map(entry => ({ id: id(entry), owner: entry.owner, power: this.livePower(entry.card) })), count);
+        return picked ? { ids: picked, method: "brain" } : { ids: this.firstLegalSelection({ options, ...(count > 1 || step.optional ? { select: { min: step.optional ? 0 : count, max: count } } : {}) }), method: "fallback-fast" };
+      },
       resolve: ids => ids.length ? apply(candidates.filter(entry => ids.includes(id(entry)))) : this.event("choice", `${card.name}: optional ${CARD_VERBS[step.action] ?? "effect"} skipped.`, this.base(ctx)),
     });
   }
@@ -3663,13 +4046,19 @@ export class RuntimeSession {
       const choices = [...options, ...(step.optional ? [{ id: "skip", label: "Skip" }] : [])];
       return this.openChoice({ ...ctx.source, owner: chooser }, {
         prompt, options: choices, verb: CHOICE_VERBS[step.action],
-        aiPick: () => strategic() ?? this.randomSelection({ options: choices }),
+        aiPick: () => {
+          const picked = strategic();
+          return picked ? { ids: picked, method: "brain" } : { ids: this.firstLegalSelection({ options: choices }), method: "fallback-fast" };
+        },
         resolve: ([id]) => { const target = candidates.find(entry => `card-${entry.card.id}` === id); return target ? this.applyCardStep(ctx, step, target, true) : skip(); },
       });
     }
     return this.openChoice({ ...ctx.source, owner: chooser }, {
       prompt, options, select: { min: step.optional ? 0 : count, max: count }, verb: CHOICE_VERBS[step.action],
-      aiPick: () => strategic() ?? this.randomSelection({ options, select: { min: step.optional ? 0 : count, max: count } }),
+      aiPick: () => {
+        const picked = strategic();
+        return picked ? { ids: picked, method: "brain" } : { ids: this.firstLegalSelection({ options, select: { min: step.optional ? 0 : count, max: count } }), method: "fallback-fast" };
+      },
       resolve: ids => ids.length ? apply(candidates.filter(target => ids.includes(`card-${target.card.id}`)), true) : skip(),
     });
   }
@@ -4231,7 +4620,7 @@ export class RuntimeSession {
       prompt: `${ctx.source.card.name}: Choose a card to receive ${modLabel}.`,
       options: choiceOptions,
       verb: CHOICE_VERBS.attachModifier ?? "Attach",
-      aiPick: () => [choiceOptions[0].id],
+      aiPick: () => ({ ids: [choiceOptions[0].id], method: "fallback-first" }),
       resolve: ([id]) => {
         const host = options.find(card => `card-${card.id}` === id) ?? options[0];
         return this.attachModifier(ctx, step, host);
@@ -4702,7 +5091,7 @@ export class RuntimeSession {
       prompt: `${business.card.name}: reclaim which stolen card?`,
       options: candidates.map(entry => ({ id: `card-${entry.card.id}`, label: entry.card.name, card: this.choiceCard(entry) })),
       verb: "Select",
-      aiPick: () => [`card-${candidates[0].card.id}`],
+      aiPick: () => ({ ids: [`card-${candidates[0].card.id}`], method: "fallback-first" }),
       resolve: ids => {
         const pick = candidates.find(entry => ids.includes(`card-${entry.card.id}`)) ?? candidates[0];
         return apply(pick);
@@ -5258,8 +5647,6 @@ export class RuntimeSession {
         // Control bonus: only a clear Power lead scores; tied Nodes award nothing.
         if (winner !== null) {
           const winPower = powers[winner];
-          const losePower = powers[1 - winner];
-          const margin = winPower - losePower;
           const control = nodeVP > 0 ? nodeVP : 0;
           const parts: string[] = [];
           if (control > 0) parts.push(`+${control} for control`);
@@ -5273,10 +5660,7 @@ export class RuntimeSession {
           }
           const powerBonus = bestTier?.vp ?? 0;
           if (bestTier) parts.push(`+${bestTier.vp} for Power over ${bestTier.exceedsPower}`);
-          const marginRule = this.config.nodeWinMarginVP;
-          const marginBonus = marginRule && margin >= marginRule.minMargin && marginRule.vp > 0 ? marginRule.vp : 0;
-          if (marginBonus > 0) parts.push(`+${marginBonus} for winning by ${marginRule!.minMargin}+`);
-          const awarded = control + powerBonus + marginBonus;
+          const awarded = control + powerBonus;
           if (awarded > 0) {
             const detail = parts.join(", ");
             const powerExceeds = bestTier?.exceedsPower ?? null;
@@ -5285,10 +5669,9 @@ export class RuntimeSession {
               this.refreshScores();
               const before = credited.totalVP;
               credited.rewardVP += awarded;
-              // Control stays under Locations; margin + power tiers under Achievements (circuitVP).
+              // Control stays under Locations; power tiers under Achievements (circuitVP).
               this.rewardSources[winner].location += control;
-              this.rewardSources[winner].circuit += powerBonus + marginBonus;
-              if (marginBonus > 0) this.thresholdVP[winner].margin += marginBonus;
+              this.rewardSources[winner].circuit += powerBonus;
               if (powerBonus > 0 && powerExceeds !== null) {
                 this.thresholdVP[winner].power[powerExceeds] = (this.thresholdVP[winner].power[powerExceeds] ?? 0) + powerBonus;
               }
@@ -5304,14 +5687,12 @@ export class RuntimeSession {
           const ctx = this.locationContext(node);
           for (const step of this.locationSteps(location, "effects")) events.push(() => this.resolveStep(ctx, step));
         }
-        // Finish every effect and award at this Node before applying the lethal
-        // Collapse barrier. Later Node, Bank and Circuit callbacks are discarded.
         events.push(() => {
           this.collapseResolvedNodes.add(node);
           const cleared = this.state.nodes[node].holograms.length;
           this.state.nodes[node].holograms = [];
           if (cleared) this.recalculate();
-          if (this.state.players.some(player => player.servers.primary === 0 && player.servers.backup === 0)) return {...this.gameOver(`Both Servers destroyed during Node ${node + 1}. Current Node awards complete.`),node,stage:"node-close"};
+          if (this.state.players.some(player => player.servers.primary === 0 && player.servers.backup === 0)) return {...this.gameOver(`Both Servers destroyed during Node ${node + 1}.`),node,stage:"node-close"};
           return this.event("reward", location?.effects ? `${location.name} resolved.` : "Location Reward unresolved: approved content required.", { node, source: "location", sourceName: location?.name, stage: "node-close" });
         });
         this.queue.unshift(...events);
@@ -5461,6 +5842,7 @@ export class RuntimeSession {
     this.refreshScores();
     const [local, opponent] = this.state.players;
     const particleNode = this.state.selectedNode;
+    this.raceLog.push({ cycle: this.state.cycle, servers: [{ ...local.servers }, { ...opponent.servers }], vp: [local.totalVP, opponent.totalVP] });
     this.cycleRecords.push({
       cycle: this.state.cycle,
       vp: [local.totalVP, opponent.totalVP],
@@ -5488,8 +5870,7 @@ export class RuntimeSession {
         new Set(persistent.map(identity)),
         avoid,
         this.state.cycle,
-        this.config.tenCardDraft ? draftSlots(this.config.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID, this.state.cycle, true) : undefined,
-        this.config.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID,
+        this.config.tenCardDraft ? draftSlots(true) : undefined,
       );
       this.recentDraftOffers = [...this.recentDraftOffers, rotating.map(identity)].slice(-DRAFT_AVOID_ROUNDS);
       this.state.market = [...rotating, ...persistent];
@@ -5508,6 +5889,13 @@ export class RuntimeSession {
     if (!next) return null;
     const event = next();
     return { event, view: this.view() };
+  }
+
+  /** `step()` without building a view, for headless callers (self-play, engine forks) that never read it. */
+  advance(): RuntimeEvent | null {
+    if (this.state.choice) return null;
+    const next = this.queue.shift();
+    return next ? next() : null;
   }
 
   claimCircuitReward(owner: PlayerId = 0, now = this.now()): RuntimeEvent {
@@ -5610,22 +5998,22 @@ export class RuntimeSession {
     if (!this.config.strategicMarket || this.state.phase !== "draft" || this.queue.length || this.state.choice || this.state.draftReady[owner] || now < this.botDraftAt[owner]) return null;
     const expired = this.expireDraft(now); if (expired) return expired;
     this.botDraftAt[owner] = now + 1400;
+    this.updatePivot(owner);
     const player = this.state.players[owner];
     const stock = (pile: MarketPile) => pile.remaining ? pile.remaining[owner] : pile.supply;
     const affordable = this.state.market.filter(pile => stock(pile) > 0 && pile.card.cost <= player.wallet);
-    const strategy = this.strategyOf(owner), context = this.strategyContext(owner), phase = strategyPhase(strategy, this.state.cycle);
+    const opponentBoughtIds = this.purchases
+      .filter(purchase => purchase.cycle === this.state.cycle && purchase.owner === ((1 - owner) as PlayerId))
+      .map(purchase => purchase.definitionId);
+    const strategy = this.strategyOf(owner), context = this.observedStrategyContext(owner, { opponentBoughtIds }), phase = strategyPhase(strategy, this.state.cycle);
     // Re-plan every purchase: the best affordable set changes as the wallet and deck change.
-    const plan = planDraft(affordable.map(pile => ({ id: pile.id, card: pile.card, available: stock(pile) })), player.wallet, strategy, context);
+    const plan = (blind(this.knobsOf(owner), "spendWallet") ? planDraft : greedyDraft)(affordable.map(pile => ({ id: pile.id, card: pile.card, available: stock(pile) })), player.wallet, strategy, context);
     if (!plan.length) {
       this.recordDecision({ kind: "draft-end", cycle: this.state.cycle, owner, walletLeft: player.wallet, phase });
       return this.endDraft(owner);
     }
     const plannedPiles = plan.map(id => this.state.market.find(pile => pile.id === id)).filter((pile): pile is MarketPile => !!pile);
-    const draftChoice = skillChoiceIndex(
-      plannedPiles.map(pile => draftScore(pile.card, strategy, context)),
-      this.skillOf(owner),
-      () => this.skillRandom(),
-    );
+    const draftChoice = this.pickFor(owner)(plannedPiles.map(pile => draftScore(pile.card, strategy, context)));
     const ready = plan[draftChoice] ?? plan[0];
     const pileName = (id: string) => this.state.market.find(pile => pile.id === id)?.card.name ?? id;
     const bought = this.state.market.find(pile => pile.id === ready)!;
@@ -5652,7 +6040,6 @@ export class RuntimeSession {
     const marketVp = (owner: PlayerId) => this.purchases.filter(item => item.owner === owner).reduce((total, item) => total + (item.vp ?? 0), 0);
     return {
       strategyVersion: this.strategy.version, strategyExperiment: this.config.strategyExperiment ?? null, cycle: this.state.cycle, phase: this.state.phase,
-      draftPolicy: this.config.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID,
       winner: this.state.winner, endedReason: this.state.endedReason,
       serverPower: { ...(this.config.serverPower ?? serverMaximums) }, lastCycle: this.config.lastCycle ?? DEFAULT_LAST_CYCLE,
       finalVP: [local.totalVP, opponent.totalVP],

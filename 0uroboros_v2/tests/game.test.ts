@@ -16,13 +16,6 @@ describe("Runtime V1 rules", () => {
     expect(legalNodes(3,order)).toEqual(order);
   });
 
-  it("opens one, then two, then three middle Nodes under the middleThree schedule", () => {
-    const order = [3, 1, 2];
-    expect(legalNodes(1, order, "middleThree")).toEqual([3]);
-    expect(legalNodes(2, order, "middleThree")).toEqual([3, 1]);
-    expect(legalNodes(3, order, "middleThree")).toEqual(order);
-  });
-
   it("lets Crypto deploy free and preserves the four-card capacity", () => {
     const crypto = starterCards.find(card => card.type === "Crypto")!;
     const character = starterCards.find(card => card.type === "Character")!;

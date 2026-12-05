@@ -6,31 +6,31 @@ How Strat-G learns: it plays the protected baseline below plus the changes its e
 
 Style: Balanced in three phases: shared economy, a split midgame of attack, engine and VP, then VP and the kill on the weakest enemy Server.
 
-Style envelope (every profile is clamped into it): economyUntilCycle 4-4, chaosFromCycle 9-9, vpFromCycle 9-9, handCryptoTarget 7-12, minBuyScore 0.3-1.2, dilution 0.2-0.9, vp weight 1.8-3.2, drain weight 1.6-3, draw weight 0.8-2.2, thin weight 0.5-2.
+Style envelope (every profile is clamped into it): economyUntilCycle 4-4, chaosFromCycle 9-9, vpFromCycle 9-9, handCryptoTarget 7-12, minBuyScore 0.3-1.2, dilution 0.2-0.9, pivotFrom 6-8, pivotUntil 10-12, pivotMargin 2-5, vp weight 1.8-3.2, drain weight 1.6-3, draw weight 0.8-2.2, thin weight 0.5-2.
 
-## Current agent: v2.60 (model-assisted)
+## Current agent: v2.63 (model-assisted)
 
 Record against the human (complete games only): 5 wins, 21 losses, 0 ties over 26 games. Ignored 28 sessions that were not complete games.
 
-League snapshots (newest first): strat-g@v2.60, strat-g@v2.59, strat-g@v1.59, strat-g@v1.58, strat-g@v1.57
+League snapshots (newest first): strat-g@v2.63, strat-g@v2.62, strat-g@v2.61, strat-g@v2.60, strat-g@v2.59
 
 ### Plan of play
 
 _Documentary only: the numeric profile below governs what is actually played. The plan must not invent settings the profile does not have._
 
-v2.60 continues to enhance the economy through Cycle 4, maintaining a Crypto hand size of approximately 10. From Cycle 5 to 8, purchases will be balanced among attack, engine, and VP cards to ensure versatility. In Cycles 9 to 14, the strategy will focus on aggressive VP collection and Drain pushes, targeting weakened enemy Servers. The introduction of cards like Dumpster Fire and Trashware will aid in deck thinning and Crypto generation, while also maintaining a lean hand. Defense strategies will remain crucial to protect Servers during critical phases. (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
+v2.63 focuses on building a robust early-game economy through Cycle 4 with a Crypto hand target of 10. I prioritize acquiring high-value Crypto cards like Crypto-Quant and Crypto-Cycle to enhance economic capabilities and draw efficiency. From Cycle 5 to 8, I adopt a balanced purchase strategy, splitting investments into attack, engine, and VP cards. In Cycles 9 to 14, I shift towards aggressive VP acquisition and Drain strategies, targeting the weakest enemy Server while managing defense effectively. I aim to improve my Draft wallet efficiency and incorporate new cards into my strategy, parti (Schedule: economy through Cycle 4, balanced midgame Cycles 5-8, Chaos from Cycle 9, VP from Cycle 9.)
 
 ### Profile in play (current best — executable)
 
-Economy through Cycle 4 · midgame mix 0.5 · Chaos from Cycle 9 · VP from Cycle 9 · Crypto target 10/hand · min Crypto value 2 · min buy score 0.9 · dilution 0.6
+Economy through Cycle 4 · midgame mix 0.5 · Chaos from Cycle 9 · VP from Cycle 9 · Crypto target 9.9/hand · min Crypto value 2 · min buy score 0.9 · dilution 0.6
 
-Weights: power 1.21, draw 1.75, crypto 1.25, drain 3, restore 1.25, vp 2.65, duration 0.95, thin 1.5, disrupt 0.88, chaos 1.44
+Weights: power 1.21, draw 1.75, crypto 1.2, drain 3, restore 1.25, vp 2.75, duration 0.95, thin 1.5, disrupt 0.88, chaos 1.44
 
 Card biases: none.
 
 ## Baseline strategy (protected)
 
-The designer's playbook, in force since 2026-12-04. Learning never edits it; changes are layered on top only when an experiment earns them.
+The designer's playbook, in force since 2026-12-05. Learning never edits it; changes are layered on top only when an experiment earns them.
 
 - Cycles 1-4 (enforced by the playing code for every agent): raise Crypto per hand with dense payers and Characters that print Crypto, trash Basic Encryption then Crypto-Shyte, skip Shyte, Chaos and VP. Your own route to VP or a Server kill starts in Cycle 5.
 - Cycles 5-8: split every Draft between attack (Drain, Chaos), engine (draw, thinning) and VP; no single pillar takes the whole Wallet. Restore only when a Server is genuinely threatened.
@@ -42,36 +42,34 @@ The designer's playbook, in force since 2026-12-04. Learning never edits it; cha
 - Tip from VP-Dog (#2): Focus on winning key Locations like 'Backup Failure' and 'Data Breach' for their strategic advantages and VP potential.
 - Tip from DV-8 (#2): Maintain a lean structure by aggressively trashing weak cards like Crypto-Shyte and Glitch, focusing on high-value Crypto cards.
 - Coaching from the designer: play 25% closer to my competitors (average of T-5 v1.24, DV-8 v1.3, VP-Dog v1.29): Crypto target 11→11.5, min buy score 2→1.9, dilution 0.9→0.86, power weight 1→1.21, draw weight 2.6→2.76, crypto weight 2.1→2.16, drain weight 3→2.66, restore weight 1.8→1.68, vp weight 2.6→2.62, duration weight 1→0.95, thin weight 1.68→1.84, disrupt weight 0.85→0.88, chaos weight 1.5→1.45. My three phases stay as they are.
-- Astra study: soft coaching from the designer's 4 completed human games.
-- Human tempo: soft coaching 35% toward the observed Draft tempo across 4 games — Soft coaching from human Draft tempo (4 games, 35% share): economy through Cycle 4, Chaos from 9, VP from 9. Not an experiment.
-- Human tempo band: Cycles 1–4: 22 buys (Crypto 32%, Base 23%, Chaos 36%, VP 9%; spend 106)
-- Human tempo band: Cycles 5–8: 26 buys (Crypto 15%, Base 31%, Chaos 42%, VP 12%; spend 131)
-- Human tempo band: Cycles 9–12: 19 buys (Base 16%, Chaos 47%, VP 37%; spend 104)
-- Human tempo band: Cycles 13–16: no buys yet
+- Human tempo: soft coaching 35% toward the observed Draft tempo across 6 games — Soft coaching from human Draft tempo (6 games, 35% share): economy through Cycle 4, Chaos from 9, VP from 9. Not an experiment.
+- Human tempo band: Cycles 1–4: 37 buys (Crypto 22%, Base 43%, Chaos 27%, VP 8%; spend 166)
+- Human tempo band: Cycles 5–8: 43 buys (Crypto 12%, Base 28%, Chaos 53%, VP 7%; spend 212)
+- Human tempo band: Cycles 9–12: 35 buys (Crypto 6%, Base 26%, Chaos 46%, VP 23%; spend 215)
+- Human tempo band: Cycles 13–16: 5 buys (Crypto 20%, Base 40%, VP 40%; spend 41)
 
-Baseline profile: Economy through Cycle 4 · midgame mix 0.5 · Chaos from Cycle 9 · VP from Cycle 9 · Crypto target 10/hand · min Crypto value 2 · min buy score 0.9 · dilution 0.6
+Baseline profile: Economy through Cycle 4 · midgame mix 0.5 · Chaos from Cycle 9 · VP from Cycle 9 · Crypto target 9.9/hand · min Crypto value 2 · min buy score 0.9 · dilution 0.6
 
-Baseline weights: power 1.21, draw 1.75, crypto 1.25, drain 3, restore 1.25, vp 2.65, duration 0.95, thin 1.5, disrupt 0.88, chaos 1.44
+Baseline weights: power 1.21, draw 1.75, crypto 1.2, drain 3, restore 1.25, vp 2.75, duration 0.95, thin 1.5, disrupt 0.88, chaos 1.44
 
 ## Human tempo
 
-Astra study coaching from 4 human games: Soft coaching from human Draft tempo (4 games, 35% share): economy through Cycle 4, Chaos from 9, VP from 9. Not an experiment.
+Soft coaching from human Draft tempo (6 games, 35% share): economy through Cycle 4, Chaos from 9, VP from 9. Not an experiment.
 
-Soft coaching: applied at 2026-12-02 01:39 (35% share). This is not an experiment and does not adopt into the versioned current best.
+Soft coaching: applied at 2026-12-05 09:14 (35% share). This is not an experiment and does not adopt into the versioned current best.
 
-- Cycles 1–4: 22 buys (Crypto 32%, Base 23%, Chaos 36%, VP 9%; spend 106)
-- Cycles 5–8: 26 buys (Crypto 15%, Base 31%, Chaos 42%, VP 12%; spend 131)
-- Cycles 9–12: 19 buys (Base 16%, Chaos 47%, VP 37%; spend 104)
-- Cycles 13–16: no buys yet
+- Cycles 1–4: 37 buys (Crypto 22%, Base 43%, Chaos 27%, VP 8%; spend 166)
+- Cycles 5–8: 43 buys (Crypto 12%, Base 28%, Chaos 53%, VP 7%; spend 212)
+- Cycles 9–12: 35 buys (Crypto 6%, Base 26%, Chaos 46%, VP 23%; spend 215)
+- Cycles 13–16: 5 buys (Crypto 20%, Base 40%, VP 40%; spend 41)
 
-Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2, card-55s9aexv×2, card-jr76r2hk×2, card-p2epw88t×2, card-qfsa1vey×2
+Repeated buys: card-txgs0kml×5, eval-hostile-reroute×5, card-p2epw88t×4, eval-forked-signal×4, card-93h8cciw×3, card-b6g3cr8i×3, card-jovdfv9n×3, card-jr76r2hk×3
 
-- Astra study: soft coaching from the designer's 4 completed human games.
-- Human tempo: soft coaching 35% toward the observed Draft tempo across 4 games — Soft coaching from human Draft tempo (4 games, 35% share): economy through Cycle 4, Chaos from 9, VP from 9. Not an experiment.
-- Human tempo band: Cycles 1–4: 22 buys (Crypto 32%, Base 23%, Chaos 36%, VP 9%; spend 106)
-- Human tempo band: Cycles 5–8: 26 buys (Crypto 15%, Base 31%, Chaos 42%, VP 12%; spend 131)
-- Human tempo band: Cycles 9–12: 19 buys (Base 16%, Chaos 47%, VP 37%; spend 104)
-- Human tempo band: Cycles 13–16: no buys yet
+- Human tempo: soft coaching 35% toward the observed Draft tempo across 6 games — Soft coaching from human Draft tempo (6 games, 35% share): economy through Cycle 4, Chaos from 9, VP from 9. Not an experiment.
+- Human tempo band: Cycles 1–4: 37 buys (Crypto 22%, Base 43%, Chaos 27%, VP 8%; spend 166)
+- Human tempo band: Cycles 5–8: 43 buys (Crypto 12%, Base 28%, Chaos 53%, VP 7%; spend 212)
+- Human tempo band: Cycles 9–12: 35 buys (Crypto 6%, Base 26%, Chaos 46%, VP 23%; spend 215)
+- Human tempo band: Cycles 13–16: 5 buys (Crypto 20%, Base 40%, VP 40%; spend 41)
 
 ## Adopted changes
 
@@ -114,15 +112,17 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - none yet
 
 ### Under test
-- **drain-push-opportunity** (untested · v2.57): A focused Drain push could capitalize on the human's vulnerable Servers.
+- **efficient-draft-strategy** (untested · v2.60): Improving Draft wallet efficiency could lead to higher overall VP acquisition.
+- **card-synergy-analysis** (untested · v2.63): Assessing new cards and their synergies is essential for optimizing strategies.
+- **new-card-assessment** (untested · v2.63): Evaluate the impact of newly introduced cards on existing strategies and synergies.
+- **opportunistic-drain-strategy** (untested · v2.63): Utilizing Drain cards effectively can lead to aggressive VP acquisition and server destruction.
+- **nightmare-night-terror-synergy** (untested · v2.63): Nightmare and Night Terror can synergize effectively in Drain strategies.
 
 ### Refuted
 - none yet
 
 ## Card and Location notes
 
-- **Glitch-D**: -1 VP finisher; est. hand value -1.1 early / -1.1 late at cost 0. Untested.
-- **Glitch-E**: -1 VP finisher; est. hand value -1.1 early / -1.1 late at cost 0. Untested.
 - **Mary Malice**: endgame Drain finisher; est. hand value 4 early / 7.5 late at cost 0. Untested.
 - **Mary Malware**: endgame Drain finisher; est. hand value 3.5 early / 10.4 late at cost 0. Untested.
 - **Typhoid Mary**: endgame Drain finisher; est. hand value 7 early / 20.9 late at cost 0. Untested.
@@ -152,15 +152,17 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - **Batz**: light Drain, If/Then/Else package; est. hand value 1.4 early / 1.8 late at cost 0. Untested.
 - **Lesion**: utility; est. hand value 2.1 early / 1.8 late at cost 0. Untested.
 - **Cerberus Bark**: deck-cycling draw engine; est. hand value 6.3 early / 6.3 late at cost 0. Untested.
-- **Cerberus Bite**: endgame Drain finisher; est. hand value 2.9 early / 6.4 late at cost 0. Untested.
-- **Reclaimed Parts**: utility; est. hand value 4.3 early / 4.3 late at cost 0. Untested.
+- **Cerberus Bite**: Endgame Drain finisher; est. hand value 2.9 early / 6.4 late at cost 0. Untested.
+- **Reclaimed Parts**: Nightmare is essential for Drain strategy, particularly when paired with Night Terror.
 - **Dama de Fénix**: 3 VP finisher, deck-cycling draw engine, high Power; est. hand value 16 early / 13.4 late at cost 0. Untested.
-- **Shyte-Scraper**: utility; est. hand value 3.7 early / 1.1 late at cost 0. Untested.
-- **Night Terror**: endgame Drain finisher; est. hand value 8.6 early / 19.1 late at cost 0. Untested.
-- **Paralysis Demon**: endgame Drain finisher, Ongoing host; est. hand value 8.1 early / 20.9 late at cost 0. Untested.
+- **Shyte-Scraper**: Trashware can generate Crypto and help thin the deck, synergizing with other cards that benefit from trashing.
+- **Night Terror**: Crypto-Quant is a high-value Crypto card that could significantly enhance my economy.
+- **Paralysis Demon**: Night Terror can serve as a powerful finisher in aggressive Drain strategies.
 - **SUN•SP0T**: 1 VP finisher, If/Then/Else package; est. hand value 6.4 early / 6.4 late at cost 0. Untested.
 - **Solar • Flare**: 1 VP finisher, lane-winning Power, If/Then/Else package; est. hand value 4.5 early / 4.5 late at cost 0. Untested.
 - **Queen Quasar**: 4 VP finisher, economy; est. hand value 11.3 early / 6.1 late at cost 11. Untested.
+- **Crypto-Quant**: Crypto-Quant is a high-value Crypto card that could significantly enhance my economy.
+- **Crypto-Tic 138**: Crypto-Tic 138 can provide additional Crypto generation when the enemy plays Crypto-Shyte, making it a useful defensive tool.
 
 ## Card results (complete games where a side bought it)
 
@@ -200,49 +202,52 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 
 ## Recent notes
 
-- v2.60 · 2026-12-04 04:42 · Both Servers destroyed during Node 2 was a significant turning point.
-- v2.60 · 2026-12-04 04:42 · Defensive play was critical in Cycles 9-11 to prevent Server destruction.
-- v2.60 · 2026-12-04 04:42 · Winning Nodes that pay VP was essential; focus on this in future games.
-- v2.60 · 2026-12-04 04:42 · Key cards: Tihkal Hound, Nightmare, and Neural Wetware were crucial for Drain and defense.
-- v2.60 · 2026-12-04 04:42 · Human consistently outpaced my Draft wallet, indicating a need for stronger early economy.
-- v2.60 · 2026-12-04 04:42 · Debrief: I won at Cycle 11 (Both Servers destroyed during Node 2. Current Node awards complete. Chrome Mitchell wins, 27 to 61 VP.). VP human 27 / me 61. Servers human 0 / me 1260. Human bought: Crypto-Drone x2, Solar Power Pack x2, Crypto-Cycle, Ghetto Blaster, Access Binding, card-tt87tnj7, The Tesseract Magi, Mel Anoma, Cowl Obscyra, Hack-ØN1, Dumpster Dive, Crimson Brujo, Skin Walker, Slash-Dot, Atomic Number, Kinich, Tihkal Hound, Dolly DoS, Marlie Murder, H3l3-iOS. I bought: Slash-Dot x2, Tihkal Hound x2, Time Slide x2, Crypto-Cycle, Killa-B, Bug Basher, The Tesseract Magi, Cowl Obscyra, The Inbetweener, H3X1-D3X1, The Tuathal Kill, Crimson Brujo, Atomic Number, The Azimuthal Kill, Surge Splitter, Nightmare, Neural Wetware.
-- v2.60 · 2026-12-04 02:45 · My focus should remain on winning Nodes that pay VP while keeping my Server intact.
-- v2.60 · 2026-12-04 02:45 · Leverage new cards like Dumpster Fire and Trashware to promote deck thinning and Crypto generation.
-- v2.60 · 2026-12-04 02:45 · Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v2.60 · 2026-12-04 02:45 · Warning: My Servers are critically low; defense (Restore) is crucial now.
-- v2.60 · 2026-12-04 02:45 · v2.60 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 4-21-0.
-- v2.60 · 2026-12-04 02:39 · Focus on winning Nodes that pay VP while keeping my Server intact.
-- v2.60 · 2026-12-04 02:39 · Human's Draft wallet consistently outpaces mine; need to enhance economy.
-- v2.60 · 2026-12-04 02:39 · Leverage new cards like Dumpster Fire and Trashware for deck thinning.
-- v2.60 · 2026-12-04 02:39 · Warning: Servers critically low; prioritize defense (Restore).
-- v2.60 · 2026-12-04 02:39 · v2.60 online (server start). Read the notebook: 3 active theories, 60 concluded experiments, record 4-21-0.
-- v2.60 · 2026-12-04 01:41 · My focus should remain on winning Nodes that pay VP while keeping my Server intact.
-- v2.60 · 2026-12-04 01:41 · Leverage new cards like Dumpster Fire and Trashware to promote deck thinning and Crypto generation.
-- v2.60 · 2026-12-04 01:41 · Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v2.60 · 2026-12-04 01:41 · Warning: My Servers are critically low; defense (Restore) is crucial now.
-- v2.60 · 2026-12-04 01:41 · v2.60 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 4-21-0.
-- v2.60 · 2026-12-04 01:41 · Now v2.60: the designer changed the baseline or style this profile is built on.
-- v2.59 · 2026-12-04 01:41 · The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4; a midgame split between attack, engine and VP; from Cycle 9 mostly VP and Drain on the weakest enemy Server. Most VP wins; destroying Servers pays VP and can end the game. It now includes 11 designer hand-offs (mentor tips or coaching). Adopted changes stay layered on top, clamped to my style.
-- v2.59 · 2026-12-04 01:38 · Leverage new cards like Dumpster Fire and Trashware to promote deck thinning and Crypto generation.
-- v2.59 · 2026-12-04 01:38 · Warning: My Servers are critically low; defense (Restore) is crucial now.
-- v2.59 · 2026-12-04 01:38 · Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v2.59 · 2026-12-04 01:38 · The new cards introduced enhance early game economy and thinning strategies.
-- v2.59 · 2026-12-04 01:38 · v2.59 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 4-21-0.
-- v2.59 · 2026-12-04 01:37 · Leverage new cards like Dumpster Fire and Trashware to promote deck thinning and Crypto generation.
-- v2.59 · 2026-12-04 01:37 · Warning: My Servers are critically low; defense (Restore) is crucial now.
-- v2.59 · 2026-12-04 01:37 · Observation: The human's Draft wallet consistently outpaces mine, indicating a need for enhanced economy.
-- v2.59 · 2026-12-04 01:37 · v2.59 online (server start). Read the notebook: 2 active theories, 60 concluded experiments, record 4-21-0.
-- v2.59 · 2026-12-04 01:36 · Warning: My Servers are critically low; defense (Restore) is crucial now.
-- v2.59 · 2026-12-04 01:36 · Leverage new cards like Dumpster Fire and Trashware to promote deck thinning and Crypto generation.
-- v2.59 · 2026-12-04 01:36 · Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
-- v2.59 · 2026-12-04 01:36 · v2.59 online (server start). Read the notebook: 3 active theories, 60 concluded experiments, record 4-21-0.
-- v2.59 · 2026-12-04 01:36 · The new cards introduced enhance early game economy and thinning strategies.
-- v2.59 · 2026-12-04 01:36 · Leverage new cards like Dumpster Fire and Trashware to promote deck thinning.
-- v2.59 · 2026-12-04 01:36 · Warning: My Servers are critically low; defense (Restore) is crucial now.
-- v2.59 · 2026-12-04 01:36 · Observation: The human's Draft wallet consistently outpaces mine; I need to enhance my economy.
+- v2.63 · 2026-12-05 09:33 · Nightmare and Night Terror have potential synergies in Drain strategies that should be assessed.
+- v2.63 · 2026-12-05 09:33 · Monitor the impact of high-value Crypto cards on economic advantage.
+- v2.63 · 2026-12-05 09:33 · The recent losses indicate a need for stronger defense management to protect my Servers during crucial phases.
+- v2.63 · 2026-12-05 09:33 · Evaluate the synergy of new cards like Nightmare and Night Terror with existing strategies.
+- v2.63 · 2026-12-05 09:33 · Focus on efficiently managing my Draft wallet to maintain deck sharpness.
+- v2.63 · 2026-12-05 09:33 · v2.63 online (server start). Read the notebook: 5 active theories, 60 concluded experiments, record 5-21-0.
+- v2.63 · 2026-12-05 09:33 · Evaluate the synergy of new cards like Nightmare and Night Terror with existing strategies.
+- v2.63 · 2026-12-05 09:33 · Focus on efficiently managing my Draft wallet to maintain deck sharpness.
+- v2.63 · 2026-12-05 09:33 · Monitor the impact of high-value Crypto cards on economic advantage.
+- v2.63 · 2026-12-05 09:32 · v2.63 online (server start). Read the notebook: 5 active theories, 60 concluded experiments, record 5-21-0.
+- v2.63 · 2026-12-05 09:31 · Nightmare and Night Terror have potential synergies in Drain strategies that should be assessed.
+- v2.63 · 2026-12-05 09:31 · Monitor the impact of high-value Crypto cards on economic advantage.
+- v2.63 · 2026-12-05 09:31 · The recent losses indicate a need for stronger defense management to protect my Servers during crucial phases.
+- v2.63 · 2026-12-05 09:31 · Evaluate the synergy of new cards like Nightmare and Night Terror with existing strategies.
+- v2.63 · 2026-12-05 09:31 · Focus on efficiently managing my Draft wallet to maintain deck sharpness.
+- v2.63 · 2026-12-05 09:31 · v2.63 online (server start). Read the notebook: 5 active theories, 60 concluded experiments, record 5-21-0.
+- v2.63 · 2026-12-05 09:14 · The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4; a midgame split between attack, engine and VP; from Cycle 9 mostly VP and Drain on the weakest enemy Server. Most VP wins; destroying Servers pays VP and can end the game. It now includes 10 designer hand-offs (mentor tips or coaching). Adopted changes stay layered on top, clamped to my style.
+- v2.63 · 2026-12-05 08:30 · The designer updated my baseline and playbook. New baseline plan: Shared early economy through Cycle 4; a midgame split between attack, engine and VP; from Cycle 9 mostly VP and Drain on the weakest enemy Server. Most VP wins; destroying Servers pays VP and can end the game. It now includes 10 designer hand-offs (mentor tips or coaching). Adopted changes stay layered on top, clamped to my style.
+- v2.63 · 2026-12-05 07:45 · Monitor the impact of high-value Crypto cards on economic advantage.
+- v2.63 · 2026-12-05 07:45 · The synergy of new cards with existing strategies will be critical for optimizing outcomes.
+- v2.63 · 2026-12-05 07:45 · Focus on efficient purchases in the Draft wallet to ensure a sharp deck.
+- v2.63 · 2026-12-05 07:45 · The recent losses underscore the need for better defense management to protect Servers during crucial phases.
+- v2.63 · 2026-12-05 07:45 · Evaluate the performance of new cards like Nightmare and Night Terror for their potential in Drain strategies.
+- v2.63 · 2026-12-05 07:45 · v2.63 online (server start). Read the notebook: 5 active theories, 60 concluded experiments, record 5-21-0.
+- v2.63 · 2026-12-05 06:55 · Nightmare and Night Terror can significantly bolster Drain strategies; assess their performance.
+- v2.63 · 2026-12-05 06:55 · Evaluate the efficiency of the Draft wallet; prioritize efficient purchases.
+- v2.63 · 2026-12-05 06:55 · Monitor the synergy of new cards with existing strategies for optimized outcomes.
+- v2.63 · 2026-12-05 06:55 · The introduction of high-value Crypto cards can help shift the economic advantage.
+- v2.63 · 2026-12-05 06:55 · Defense management remains crucial; ensure protection for my Servers during key phases.
+- v2.63 · 2026-12-05 06:55 · v2.63 online (server start). Read the notebook: 4 active theories, 60 concluded experiments, record 5-21-0.
+- v2.63 · 2026-12-05 06:54 · Evaluate the impact of the new cards on existing strategies; prioritize those enhancing Crypto generation.
+- v2.63 · 2026-12-05 06:54 · The recent losses highlight the need for improved defense management to protect Servers during key phases.
+- v2.63 · 2026-12-05 06:54 · Nightmare and Night Terror can significantly bolster Drain strategies; assess their performance in upcoming games.
+- v2.63 · 2026-12-05 06:54 · Monitor the synergy of new cards like Nightmare and Night Terror with Drain strategies for optimized outcomes.
+- v2.63 · 2026-12-05 06:54 · v2.63 online (server start). Read the notebook: 4 active theories, 60 concluded experiments, record 5-21-0.
+- v2.63 · 2026-12-05 06:53 · Evaluate the efficiency of the Draft wallet; prioritize efficient purchases.
+- v2.63 · 2026-12-05 06:53 · Monitor the synergy of new cards with existing strategies for optimized outcomes.
+- v2.63 · 2026-12-05 06:53 · The introduction of high-value Crypto cards can help shift the economic advantage.
+- v2.63 · 2026-12-05 06:53 · Defense management remains crucial; ensure protection for my Servers during key phases.
+- v2.63 · 2026-12-05 06:53 · New cards like Nightmare and Night Terror can enhance Drain strategies significantly.
 
 ## Version history
 
+- v2.63 (llm) since 2026-12-05 03:41 · 0/0 wins · v2.63 emphasizes a strong early-game economy through Cycle 4, targeting a Crypto hand value of 10. I focus on acquiring high-value Crypto cards early, such as C…
+- v2.62 (llm) since 2026-12-05 03:03 · 0/0 wins · v2.62 focuses on economic strength through Cycle 4, maintaining a hand Crypto target of 10. I prioritize high-value Crypto cards early and keep a lean deck stru…
+- v2.61 (llm) since 2026-12-05 02:55 · 0/0 wins · v2.61 maintains a focus on building economic strength through Cycle 4, increasing hand Crypto to a target of 10. From Cycle 5 to 8, I balance attack, engine, an…
 - v2.60 (llm) since 2026-12-04 01:41 · 1/1 wins · v2.60 focuses on maintaining a balanced economy through Cycle 4, targeting a Crypto hand size of 10. From Cycle 5 to 8, I will split purchases between attack, e…
 - v2.59 (llm) since 2026-12-04 01:32 · 0/0 wins · v1.59 continues to implement the designer's baseline, focusing on a balanced economy through Cycle 4 and transitioning to aggressive VP collection and Drain pus…
 - v2.58 (llm) since 2026-12-04 01:29 · 0/0 wins · v1.58 continues to implement the designer's baseline, focusing on a balanced economy through Cycle 4 and transitioning to aggressive VP collection and Drain pus…
@@ -260,6 +265,3 @@ Repeated buys: card-txgs0kml×5, card-93h8cciw×3, atomic-mass×2, byte-drone×2
 - v2.46 (llm) since 2026-11-25 20:33 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…
 - v2.45 (llm) since 2026-11-25 13:59 · 0/1 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…
 - v2.44 (llm) since 2026-11-24 23:10 · 0/3 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…
-- v2.43 (llm) since 2026-11-24 20:21 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…
-- v2.42 (llm) since 2026-11-24 15:15 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…
-- v2.41 (llm) since 2026-11-23 22:58 · 0/0 wins · I will maximize Wallet income in Cycles 1-4 by focusing on drafting Characters that generate Crypto and trashing weak cards, specifically Basic Encryption and C…

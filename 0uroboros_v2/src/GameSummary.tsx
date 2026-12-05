@@ -48,7 +48,6 @@ function PlayerTally({ owner, score, color, leading, showEffects, showDestructio
  const [achievementsOpen, setAchievementsOpen] = useState(false);
  const detail = score.achievements;
  const achievementLines = detail ? [
-  { key: 'margin', label: 'VP from Margin Wins', value: detail.margin },
   ...detail.powerTiers.map(tier => ({
    key: `power-${tier.exceedsPower}`,
    label: `VP from Node Power ≥ ${tier.exceedsPower}`,

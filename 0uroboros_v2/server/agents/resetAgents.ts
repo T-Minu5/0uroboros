@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { sanitizeProfile } from '@0uroboros/engine/ai/strategy';
+import { tieredOpponents } from '@0uroboros/engine/ai/opponents';
 import { resetStrategistMemory, type StrategistMemory } from '../aiStrategist';
 import { atomicSave, type StoredContent } from '../contentApi';
 import { coachingTips, combineTips, createCoachingStore, restrictTips } from './coaching';
@@ -59,9 +60,11 @@ async function publishOpponents(contentFile: string, results: readonly ResetResu
   const opponents = [...(stored.document.opponents ?? [])];
   for (const { agent, memory } of results) {
     const { identity } = AGENT_HOMES.find(home => home.identity.id === agent)!;
-    const entry = { id: identity.id, name: identity.name, style: identity.archetype, profile: sanitizeProfile({ ...memory.profile, version: 0, plan: memory.plan }), ...(identity.skill ? { skill: identity.skill } : {}) };
-    const index = opponents.findIndex(item => item.id === identity.id);
-    if (index >= 0) opponents[index] = entry; else opponents.push(entry);
+    const profile = sanitizeProfile({ ...memory.profile, version: 0, plan: memory.plan });
+    for (const entry of tieredOpponents([{ id: identity.id, name: identity.name, style: identity.archetype, profile }])) {
+      const index = opponents.findIndex(item => item.id === entry.id);
+      if (index >= 0) opponents[index] = entry; else opponents.push(entry);
+    }
   }
   const revision = stored.revision + 1;
   await atomicSave(contentFile, { revision, document: { ...stored.document, opponents } });

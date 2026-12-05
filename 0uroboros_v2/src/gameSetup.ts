@@ -5,8 +5,7 @@ import {
   type EndGameAwardId,
   type EndGameAwards,
 } from '@0uroboros/engine/runtime';
-import { LAST_CYCLE_MAX, SERVER_POWER_MAX, type NodePowerVPTier, type NodeWinMarginVP } from '@0uroboros/engine/ai/selfPlay';
-import { DEFAULT_DRAFT_POLICY_ID, isDraftPolicyId, type DraftPolicyId } from '@0uroboros/engine/evaluationMarket';
+import { LAST_CYCLE_MAX, SERVER_POWER_MAX, type NodePowerVPTier } from '@0uroboros/engine/ai/selfPlay';
 import clientRules from '../content/client-rules.json';
 
 /** Runtime turn countdown choices in seconds; null leaves turns untimed. */
@@ -30,8 +29,6 @@ export type GameSetup = {
   /** Draft-phase deadline in seconds; null = no Draft timer. */
   draftSeconds: number | null;
   noLocations: boolean;
-  /** Only Nodes 2–4 are in play; one opens each Runtime turn. Nodes 1 and 5 stay closed. */
-  middleNodesOnly: boolean;
   /**
    * When true, the per-Cycle Circuit Reward lottery runs (Draft privilege).
    * Maps to session `noCircuitRewards: !circuitRewards`. Default off.
@@ -53,8 +50,6 @@ export type GameSetup = {
   nodeWinVP: number;
   /** Extra Collapse VP when winning Power exceeds a threshold; highest matching tier only. */
   nodePowerVPTiers: NodePowerVPTier[];
-  /** Extra Collapse VP when the winner's margin is at least minMargin. */
-  nodeWinMarginVP: NodeWinMarginVP | null;
   /** Legacy End-game achievement slate; awards no longer grant VP. */
   endGameAwards: EndGameAwards;
   /** Legacy; always false. */
@@ -66,7 +61,6 @@ export type GameSetup = {
    * Not a Configure choice — Apply Epoch sets it for every client game.
    */
   draftToDrawTop: boolean;
-  draftPolicy: DraftPolicyId;
 };
 
 export { DEFAULT_END_GAME_AWARDS, END_GAME_AWARD_LABELS, type EndGameAwardId, type EndGameAwards };
@@ -104,23 +98,15 @@ function sanitizeNodePowerVPTiers(raw: unknown): NodePowerVPTier[] {
   return tiers.sort((a, b) => a.exceedsPower - b.exceedsPower);
 }
 
-function sanitizeNodeWinMarginVP(raw: unknown): NodeWinMarginVP | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const minMargin = clampInt((raw as { minMargin?: unknown }).minMargin, 1, NODE_WIN_VP_MAX, 0);
-  const vp = clampInt((raw as { vp?: unknown }).vp, 0, END_GAME_AWARD_VP_MAX, 0);
-  if (minMargin <= 0 || vp <= 0) return null;
-  return { minMargin, vp };
-}
-
 export function sanitizeGameSetup(raw: unknown): GameSetup {
   const value = (raw && typeof raw === 'object' ? raw : {}) as {
     serverVP?: Partial<Servers>; serverPower?: Partial<Servers>; lastCycle?: unknown;
     turnSeconds?: unknown; draftSeconds?: unknown; noLocations?: unknown;
-    middleNodesOnly?: unknown; circuitRewards?: unknown; noCircuitRewards?: unknown;
+    circuitRewards?: unknown; noCircuitRewards?: unknown;
     trailingRewards?: unknown; noTrailingRewards?: unknown; runtimeHacks?: unknown;
     mostCircuitsBonusVP?: unknown; nodeWinVP?: unknown; endGameAwards?: unknown;
-    endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown; draftToDrawTop?: unknown; draftPolicy?: unknown;
-    nodePowerVPTiers?: unknown; nodeWinMarginVP?: unknown;
+    endGameAwardsOn?: unknown; endGameAwardsPlayerChoice?: unknown; draftToDrawTop?: unknown;
+    nodePowerVPTiers?: unknown;
   };
   // Explicit true/false wins; missing keys default off (snowball tests start without Circuit privileges).
   const circuitRewards = value.circuitRewards === true || value.noCircuitRewards === false
@@ -147,19 +133,16 @@ export function sanitizeGameSetup(raw: unknown): GameSetup {
         ? null
         : DEFAULT_DRAFT_SECONDS,
     noLocations: value.noLocations === true,
-    middleNodesOnly: value.middleNodesOnly === true,
     circuitRewards,
     trailingRewards,
     runtimeHacks: value.runtimeHacks !== false,
     mostCircuitsBonusVP: 0,
     nodeWinVP: clampInt(value.nodeWinVP, 0, NODE_WIN_VP_MAX, defaultNodeWinVP),
     nodePowerVPTiers: sanitizeNodePowerVPTiers(value.nodePowerVPTiers),
-    nodeWinMarginVP: sanitizeNodeWinMarginVP(value.nodeWinMarginVP),
     endGameAwards: sanitizeEndGameAwards(value.endGameAwards),
     endGameAwardsOn: false,
     endGameAwardsPlayerChoice: false,
     draftToDrawTop: value.draftToDrawTop === true,
-    draftPolicy: isDraftPolicyId(value.draftPolicy) ? value.draftPolicy : DEFAULT_DRAFT_POLICY_ID,
   };
 }
 
@@ -177,20 +160,17 @@ export function playEndGameRules(setup: GameSetup): Pick<GameSetup, 'endGameAwar
   return { endGameAwards: disabledEndGameAwards(setup.endGameAwards), mostCircuitsBonusVP: 0 };
 }
 
-/** Landing-screen Circuit mode: which Nodes open and whether Location text is in play. */
-export type CircuitMode = 'open' | 'closed' | 'short';
+/** Landing-screen Circuit mode: Open (locations on) or Closed (locations off). */
+export type CircuitMode = 'open' | 'closed';
 export const CIRCUIT_MODES: readonly { id: CircuitMode; label: string; hint: string }[] = [
   { id: 'open', label: 'Open', hint: 'Location text on' },
   { id: 'closed', label: 'Closed', hint: 'Location text off' },
-  { id: 'short', label: 'Short', hint: '3 Locations, text on' },
 ];
-export function circuitModeOf(setup: Pick<GameSetup, 'noLocations' | 'middleNodesOnly'>): CircuitMode {
-  return setup.middleNodesOnly ? 'short' : setup.noLocations ? 'closed' : 'open';
+export function circuitModeOf(setup: Pick<GameSetup, 'noLocations'>): CircuitMode {
+  return setup.noLocations ? 'closed' : 'open';
 }
-export function circuitModeFlags(mode: CircuitMode): Pick<GameSetup, 'noLocations' | 'middleNodesOnly'> {
-  return mode === 'short' ? { noLocations: false, middleNodesOnly: true }
-    : mode === 'closed' ? { noLocations: true, middleNodesOnly: false }
-      : { noLocations: false, middleNodesOnly: false };
+export function circuitModeFlags(mode: CircuitMode): Pick<GameSetup, 'noLocations'> {
+  return mode === 'closed' ? { noLocations: true } : { noLocations: false };
 }
 export const circuitModeLabel = (mode: CircuitMode) => CIRCUIT_MODES.find(item => item.id === mode)!.label;
 
@@ -206,9 +186,8 @@ export type ClientRulesFile = {
     nodeWinVP: number; mostCircuitsBonusVP: number; endGameAwards: EndGameAwards;
     noCircuitRewards: boolean; noTrailingRewards: boolean;
     endGameAwardsOn?: boolean; endGameAwardsPlayerChoice?: boolean;
-    draftToDrawTop?: boolean; draftPolicy?: DraftPolicyId;
+    draftToDrawTop?: boolean;
     nodePowerVPTiers?: NodePowerVPTier[];
-    nodeWinMarginVP?: NodeWinMarginVP | null;
   } | null;
 };
 
@@ -224,9 +203,7 @@ export function withClientRules(setup: GameSetup, file: ClientRulesFile | null |
     endGameAwardsPlayerChoice: false,
     endGameAwardsOn: false,
     draftToDrawTop: rules.draftToDrawTop === true,
-    draftPolicy: rules.draftPolicy ?? DEFAULT_DRAFT_POLICY_ID,
     nodePowerVPTiers: rules.nodePowerVPTiers,
-    nodeWinMarginVP: rules.nodeWinMarginVP,
   });
 }
 
@@ -237,13 +214,13 @@ export function loadGameSetup(): GameSetup {
   const file = clientRules as ClientRulesFile;
   const own = sanitizeGameSetup({
     turnSeconds: value.turnSeconds, draftSeconds: value.draftSeconds,
-    noLocations: value.noLocations, middleNodesOnly: value.middleNodesOnly,
+    noLocations: value.noLocations,
     runtimeHacks: value.runtimeHacks,
   });
   return withClientRules(own, file);
 }
 
 export function saveGameSetup(setup: GameSetup) {
-  const { turnSeconds, draftSeconds, noLocations, middleNodesOnly, runtimeHacks } = setup;
-  localStorage.setItem(SETUP_KEY, JSON.stringify({ turnSeconds, draftSeconds, noLocations, middleNodesOnly, runtimeHacks }));
+  const { turnSeconds, draftSeconds, noLocations, runtimeHacks } = setup;
+  localStorage.setItem(SETUP_KEY, JSON.stringify({ turnSeconds, draftSeconds, noLocations, runtimeHacks }));
 }

@@ -5,13 +5,12 @@ import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, DEFAULT_END_GAME_AWARDS
 const retiredAwards = disabledEndGameAwards(DEFAULT_END_GAME_AWARDS);
 
 describe('Circuit mode', () => {
-  it('maps Open, Closed and Short to the board flags and back', () => {
+  it('maps Open and Closed to the board flags and back', () => {
     expect(CIRCUIT_MODES.map(mode => [mode.label, mode.hint])).toEqual([
-      ['Open', 'Location text on'], ['Closed', 'Location text off'], ['Short', '3 Locations, text on'],
+      ['Open', 'Location text on'], ['Closed', 'Location text off'],
     ]);
-    expect(circuitModeFlags('open')).toEqual({ noLocations: false, middleNodesOnly: false });
-    expect(circuitModeFlags('closed')).toEqual({ noLocations: true, middleNodesOnly: false });
-    expect(circuitModeFlags('short')).toEqual({ noLocations: false, middleNodesOnly: true });
+    expect(circuitModeFlags('open')).toEqual({ noLocations: false });
+    expect(circuitModeFlags('closed')).toEqual({ noLocations: true });
     for (const mode of CIRCUIT_MODES) expect(circuitModeOf(circuitModeFlags(mode.id))).toBe(mode.id);
   });
 });
@@ -28,16 +27,14 @@ describe('withClientRules', () => {
         nodeWinVP: 2, mostCircuitsBonusVP: 4, endGameAwards: DEFAULT_END_GAME_AWARDS,
         noCircuitRewards: false, noTrailingRewards: false,
         nodePowerVPTiers: [{ exceedsPower: 8, vp: 2 }],
-        nodeWinMarginVP: { minMargin: 3, vp: 1 },
       },
     });
     expect(applied).toMatchObject({
-      turnSeconds: 45, draftSeconds: null, noLocations: true, middleNodesOnly: false,
+      turnSeconds: 45, draftSeconds: null, noLocations: true,
       serverVP: { primary: 12, backup: 20 }, serverPower: { primary: 2400, backup: 900 }, lastCycle: 12,
       nodeWinVP: 2, mostCircuitsBonusVP: 0,
       circuitRewards: true, trailingRewards: true,
       nodePowerVPTiers: [{ exceedsPower: 8, vp: 2 }],
-      nodeWinMarginVP: { minMargin: 3, vp: 1 },
       endGameAwardsOn: false, endGameAwardsPlayerChoice: false,
     });
     expect(withClientRules(own, { appliedAt: 'x', epochId: 7, rules: { serverVP: { primary: 12, backup: 20 }, nodeWinVP: 2, mostCircuitsBonusVP: 4, endGameAwards: DEFAULT_END_GAME_AWARDS, noCircuitRewards: true, noTrailingRewards: false } }))
@@ -58,7 +55,6 @@ describe('withClientRules', () => {
     const rules = { serverVP: { primary: 12, backup: 22 }, nodeWinVP: 1, mostCircuitsBonusVP: 4, endGameAwards: DEFAULT_END_GAME_AWARDS, noCircuitRewards: true, noTrailingRewards: true };
     expect(withClientRules(own, { appliedAt: 'x', epochId: 20, rules: { ...rules, draftToDrawTop: true } })).toMatchObject({ draftToDrawTop: true });
     expect(withClientRules(own, { appliedAt: 'x', epochId: 19, rules })).toMatchObject({ draftToDrawTop: false });
-    expect(withClientRules(own, { appliedAt: 'x', epochId: 40, rules: { ...rules, draftPolicy: 'astra-three-act-v1' } })).toMatchObject({ draftPolicy: 'astra-three-act-v1' });
   });
 });
 
@@ -74,9 +70,9 @@ describe('sanitizeGameSetup', () => {
     expect(sanitizeGameSetup(null)).toEqual({
       serverVP: { primary: 16, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: null, draftSeconds: 300,
-      noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, runtimeHacks: true,
-      mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [], nodeWinMarginVP: null,
-      endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false, draftPolicy: 'classic-v1',
+      noLocations: false, circuitRewards: false, trailingRewards: false, runtimeHacks: true,
+      mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [],
+      endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
     });
     expect([...DRAFT_TIMER_CHOICES]).toEqual([60, 90, 120, 180, 240, 300, 600]);
   });
@@ -85,9 +81,9 @@ describe('sanitizeGameSetup', () => {
     expect(sanitizeGameSetup({ serverVP: { primary: 6.4, backup: -3 }, turnSeconds: 2, cryptoSwap: { enabled: true, cycle: 40 }, midCycleDraw: false })).toEqual({
       serverVP: { primary: 6, backup: 0 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: null, draftSeconds: 300,
-      noLocations: false, middleNodesOnly: false, circuitRewards: false, trailingRewards: false, runtimeHacks: true,
-      mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [], nodeWinMarginVP: null,
-      endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false, draftPolicy: 'classic-v1',
+      noLocations: false, circuitRewards: false, trailingRewards: false, runtimeHacks: true,
+      mostCircuitsBonusVP: 0, nodeWinVP: 1, nodePowerVPTiers: [],
+      endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
     });
     expect(sanitizeGameSetup({
       serverVP: { primary: 10 }, turnSeconds: 45, draftSeconds: 90, noTrailingRewards: true,
@@ -98,15 +94,17 @@ describe('sanitizeGameSetup', () => {
     })).toEqual({
       serverVP: { primary: 10, backup: 24 }, serverPower: { ...serverMaximums }, lastCycle: 16,
       turnSeconds: 45, draftSeconds: 90,
-      noLocations: false, middleNodesOnly: true, circuitRewards: true, trailingRewards: false, runtimeHacks: true,
+      noLocations: false, circuitRewards: true, trailingRewards: false, runtimeHacks: true,
       mostCircuitsBonusVP: 0, nodeWinVP: 50, nodePowerVPTiers: [{ exceedsPower: 12, vp: 3 }, { exceedsPower: 20, vp: 5 }],
-      nodeWinMarginVP: { minMargin: 4, vp: 2 },
-      endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: true, draftPolicy: 'classic-v1',
+      endGameAwards: retiredAwards, endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: true,
     });
     expect(sanitizeGameSetup({ draftSeconds: null }).draftSeconds).toBeNull();
     expect(sanitizeGameSetup({ noCircuitRewards: false })).toMatchObject({ circuitRewards: true });
     expect(sanitizeGameSetup(null)).not.toHaveProperty('draftCrypto');
     expect(sanitizeGameSetup(null)).not.toHaveProperty('tenCardDraft');
+    expect(sanitizeGameSetup(null)).not.toHaveProperty('middleNodesOnly');
+    expect(sanitizeGameSetup(null)).not.toHaveProperty('nodeWinMarginVP');
+    expect(sanitizeGameSetup(null)).not.toHaveProperty('draftPolicy');
   });
 });
 

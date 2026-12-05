@@ -50,6 +50,12 @@ for (const file of walk(resolve(root, 'packages/engine/src'))) {
   }
 }
 
+// AI brain must stay behind the observation boundary.
+for (const file of walk(resolve(root, 'packages/engine/src/ai/brain'))) {
+  const text = readFileSync(file, 'utf8');
+  if (/\b(RuntimeSession|SessionState)\b/.test(text)) fail(file, 'RuntimeSession/SessionState', 'ai/brain must not depend on raw runtime state');
+}
+
 // Protocol: zod and engine types only
 for (const file of walk(resolve(root, 'packages/protocol/src'))) {
   for (const spec of staticImports(readFileSync(file, 'utf8'))) {

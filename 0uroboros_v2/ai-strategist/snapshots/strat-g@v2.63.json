@@ -1,0 +1,33 @@
+{
+  "label": "strat-g@v2.63",
+  "savedAt": "2026-12-05T09:33:30.688Z",
+  "profile": {
+    "version": 63,
+    "plan": "",
+    "economyUntilCycle": 4,
+    "chaosFromCycle": 9,
+    "vpFromCycle": 9,
+    "midgameMix": 0.5,
+    "handCryptoTarget": 9.9,
+    "minCryptoValue": 2,
+    "minBuyScore": 0.9,
+    "dilution": 0.6,
+    "weights": {
+      "power": 1.21,
+      "draw": 1.75,
+      "crypto": 1.2,
+      "drain": 3,
+      "restore": 1.25,
+      "vp": 2.75,
+      "duration": 0.95,
+      "thin": 1.5,
+      "disrupt": 0.88,
+      "chaos": 1.44
+    },
+    "cardBias": {},
+    "laneFilter": false,
+    "pivotMode": "full",
+    "pivotFrom": 6,
+    "pivotUntil": 10
+  }
+}

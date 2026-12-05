@@ -1,12 +1,14 @@
 import type { CSSProperties } from 'react';
+import { TIERS, type Tier } from '@0uroboros/engine/ai/brain/skill';
 import type { OpponentId } from './ai/strategistClient';
 import './opponent-face-picker.css';
 
 export type PlayableFace = {
-  /** Internal agent id; never shown on the landing UI. */
+  /** Internal personality id; never shown on the landing UI. */
   id: OpponentId;
   name: string;
-  level: string;
+  /** One-word play style shown above the portrait. */
+  style: string;
   art: string;
   /** CSS object-position for a face-forward crop. */
   focus: string;
@@ -18,14 +20,16 @@ export type PlayableFace = {
   y?: number;
 };
 
-/** Landing AI choices in difficulty order. Labels are card names only. */
+/** Landing AI personalities. Labels are card names only; difficulty is the separate tier toggle. */
 export const PLAYABLE_FACES: readonly PlayableFace[] = [
-  { id: 'dv-8', name: 'The Hag', level: 'Novice', art: '/assets/library/card_art/base cards/utility/the-heisenberg-hag.png', focus: '50% 22%', zoom: 3, x: 10, y: 0 },
-  { id: 'last-2go', name: 'Cowl Obscyra', level: 'Easy', art: '/assets/card_art/base cards/action/cowl-obscyra.png', focus: '48% 18%', zoom: 2.1, x: 0, y: 0 },
-  { id: 'vp-dog', name: 'Kim Dracula', level: 'Medium', art: '/assets/card_art/chaos cards/hackers/kim-dracula.png', focus: '50% 20%', zoom: 3, x: -3, y: -3 },
-  { id: 't-5', name: 'Kinich', level: 'Hard', art: '/assets/card_art/uploads/kinich.png', focus: '50% 20%', zoom: 2.41, x: 5, y: -7 },
-  { id: 'strat-g', name: 'Chrome Mitchell', level: 'Xtra-hard', art: '/assets/card_art/chaos cards/attack/chrome-mitchell.png', focus: '52% 18%', zoom: 3, x: -17, y: 0 },
+  { id: 'dv-8', name: 'The Hag', style: 'Engine', art: '/assets/library/card_art/base cards/utility/the-heisenberg-hag.png', focus: '50% 22%', zoom: 3, x: 10, y: 0 },
+  { id: 'last-2go', name: 'Cowl Obscyra', style: 'Reactive', art: '/assets/card_art/base cards/action/cowl-obscyra.png', focus: '48% 18%', zoom: 2.1, x: 0, y: 0 },
+  { id: 'vp-dog', name: 'Kim Dracula', style: 'Economy', art: '/assets/card_art/chaos cards/hackers/kim-dracula.png', focus: '50% 20%', zoom: 3, x: -3, y: -3 },
+  { id: 't-5', name: 'Kinich', style: 'Aggro', art: '/assets/card_art/uploads/kinich.png', focus: '50% 20%', zoom: 2.41, x: 5, y: -7 },
+  { id: 'strat-g', name: 'Chrome Mitchell', style: 'Balanced', art: '/assets/card_art/chaos cards/attack/chrome-mitchell.png', focus: '52% 18%', zoom: 3, x: -17, y: 0 },
 ];
+
+export const TIER_LABELS: Record<Tier, string> = { novice: 'Novice', intermediate: 'Intermediate', expert: 'Expert' };
 
 const DEFAULT_ZOOM = 1.35;
 const BASE_TILE = 58;
@@ -73,12 +77,15 @@ const PORTRAIT_PATH = [
 type Props = {
   value: OpponentId;
   onChange: (id: OpponentId) => void;
+  tier: Tier;
+  onTierChange: (tier: Tier) => void;
   disabled?: boolean;
 };
 
-/** Face-cropped AI picker for the landing screen. Does not reveal underlying agent ids. */
-export function OpponentFacePicker({ value, onChange, disabled }: Props) {
+/** Face-cropped AI picker for the landing screen plus the difficulty tier. Does not reveal underlying agent ids. */
+export function OpponentFacePicker({ value, onChange, tier, onTierChange, disabled }: Props) {
   return (
+    <>
     <div className="opponent-faces" role="radiogroup" aria-label="Choose opponent">
       {PLAYABLE_FACES.map(face => {
         const selected = value === face.id;
@@ -88,7 +95,7 @@ export function OpponentFacePicker({ value, onChange, disabled }: Props) {
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={`${face.name}, ${face.level}`}
+            aria-label={`${face.name}, ${face.style}`}
             disabled={disabled}
             className={`opponent-face${selected ? ' selected' : ''}`}
             onClick={() => onChange(face.id)}
@@ -101,7 +108,7 @@ export function OpponentFacePicker({ value, onChange, disabled }: Props) {
             >
               <path d={TILE_PATH} />
             </svg>
-            <small>{face.level}</small>
+            <small>{face.style}</small>
             <span className="opponent-face-pic" aria-hidden="true">
               <svg className="opponent-face-ring" viewBox="0 0 58 58">
                 <path d={PORTRAIT_PATH} />
@@ -120,13 +127,25 @@ export function OpponentFacePicker({ value, onChange, disabled }: Props) {
         );
       })}
     </div>
+    <div className="opponent-tiers" role="radiogroup" aria-label="Choose difficulty">
+      {TIERS.map(option => (
+        <button
+          key={option}
+          type="button"
+          role="radio"
+          aria-checked={tier === option}
+          disabled={disabled}
+          className={`opponent-tier${tier === option ? ' selected' : ''}`}
+          onClick={() => onTierChange(option)}
+        >
+          {TIER_LABELS[option]}
+        </button>
+      ))}
+    </div>
+    </>
   );
 }
 
 export function faceNameFor(id: string): string {
   return PLAYABLE_FACES.find(face => face.id === id)?.name ?? id;
-}
-
-export function faceLevelFor(id: string): string | undefined {
-  return PLAYABLE_FACES.find(face => face.id === id)?.level;
 }

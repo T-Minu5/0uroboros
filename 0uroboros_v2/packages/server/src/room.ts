@@ -12,6 +12,7 @@ import type { PlayerId } from "@0uroboros/engine/game";
 import type { CompiledContent } from "@0uroboros/engine/authoring/contentModel";
 import { createSession, mergeEndGameAwards, mirrorEvent, redactEvent, seededRandom, type RuntimeEvent, type RuntimeSession, type SessionView } from "@0uroboros/engine/runtime";
 import type { StrategyProfile } from "@0uroboros/engine/ai/strategy";
+import { pickOpponent } from "@0uroboros/engine/ai/opponents";
 import type { Command, GameResult, RoomMode, RoomSettings, RoomStatus, SeatSummary, ServerMessage, Timers } from "@0uroboros/protocol/messages";
 import type { Scheduler } from "./scheduler";
 import type { CommandRecord, ReplayRecord, ResultRecord, Store, SystemCommand } from "./store";
@@ -193,22 +194,21 @@ export class Room {
   private start() {
     const names = [this.seats[0]!.name, this.seats[1]!.name] as [string, string];
     const aiSeats = this.aiSeats();
+    const tier = this.config.opponent ? pickOpponent(this.config.content.opponents, this.config.opponent)?.tier : undefined;
     this.session = createSession({
       content: this.config.content, strategicMarket: true, evaluationContent: true,
       carryover: this.settings.carryover, priorityPreference: this.settings.priorityPreference,
       noLocations: this.settings.noLocations,
       noCircuitRewards: this.settings.noCircuitRewards, noTrailingRewards: this.settings.noTrailingRewards,
       noRuntimeHacks: this.settings.noRuntimeHacks,
-      midCycleDraw: true, middleNodesOnly: this.settings.middleNodesOnly,
+      midCycleDraw: true,
       tenCardDraft: this.settings.tenCardDraft,
       draftSeconds: this.settings.draftSeconds > 0 ? this.settings.draftSeconds : null,
       choiceSeconds: this.settings.choiceSeconds,
       mostCircuitsBonusVP: 0,
       nodeWinVP: this.settings.nodeWinVP,
       nodePowerVPTiers: this.settings.nodePowerVPTiers ?? [],
-      nodeWinMarginVP: this.settings.nodeWinMarginVP ?? null,
       draftToDrawTop: this.settings.draftToDrawTop,
-      draftPolicy: this.settings.draftPolicy,
       ...(this.settings.serverVP ? { serverVP: { ...this.settings.serverVP } } : {}),
       ...(this.settings.serverPower ? { serverPower: { ...this.settings.serverPower } } : {}),
       lastCycle: this.settings.lastCycle,
@@ -218,6 +218,7 @@ export class Room {
       skillRandom: seededRandom((this.config.seed ^ 0x5bd1e995) >>> 0),
       aiSeats, seatNames: names, recordDecisions: false,
       ...(this.config.strategy ? { strategy: this.config.strategy } : {}),
+      ...(tier ? { seatTiers: Object.fromEntries(aiSeats.map(seat => [seat, tier])) } : {}),
       now: () => this.now,
     });
     this.status = "playing";

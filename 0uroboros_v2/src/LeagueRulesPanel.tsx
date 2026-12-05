@@ -1,12 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { DEFAULT_SELF_PLAY_RULES, LAST_CYCLE_MAX, SERVER_POWER_MAX, diffSelfPlayRules, sanitizeSelfPlayRules, type SelfPlayRules } from '@0uroboros/engine/ai/selfPlay';
-import { DRAFT_POLICIES, DRAFT_POLICY_IDS, type DraftPolicyId } from '@0uroboros/engine/evaluationMarket';
 import { CIRCUIT_MODES, circuitModeFlags, circuitModeOf, NODE_WIN_VP_MAX, SERVER_VP_MAX } from './gameSetup';
 import { Switch } from './leagueControls';
 
 const clamp = (value: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(value) || 0)));
 const emptyTier = () => ({ exceedsPower: 0, vp: 0 });
-const emptyMargin = () => ({ minMargin: 0, vp: 0 });
 
 function NumberRow({ label, hint, value, min = 0, max, base, disabled, onChange }: { label: string; hint?: string; value: number; min?: number; max: number; base: number; disabled: boolean; onChange: (value: number) => void }) {
   const changed = value !== base;
@@ -65,16 +63,11 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
   const tier1 = tiers[1] ?? emptyTier();
   const currentTier0 = currentTiers[0] ?? emptyTier();
   const currentTier1 = currentTiers[1] ?? emptyTier();
-  const margin = draft.nodeWinMarginVP ?? emptyMargin();
-  const currentMargin = current.nodeWinMarginVP ?? emptyMargin();
   // Keep incomplete threshold edits in the draft; sanitize on apply drops rows that still lack both fields.
   const setTier = (index: 0 | 1, patch: Partial<{ exceedsPower: number; vp: number }>) => {
     const next = [tiers[0] ?? emptyTier(), tiers[1] ?? emptyTier()];
     next[index] = { ...next[index]!, ...patch };
     set({ nodePowerVPTiers: next });
-  };
-  const setMargin = (patch: Partial<{ minMargin: number; vp: number }>) => {
-    set({ nodeWinMarginVP: { minMargin: margin.minMargin || 0, vp: margin.vp || 0, ...patch } });
   };
 
   return <section className='lc-panel lr-panel' aria-labelledby='league-rules-title'>
@@ -92,7 +85,7 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
     </header>
 
     <Group title='Board'>
-      <div className={`lr-row lr-segment${changedKeys.has('middleNodesOnly') || changedKeys.has('locations') ? ' is-changed' : ''}`} role='radiogroup' aria-label='Circuit mode'>
+      <div className={`lr-row lr-segment${changedKeys.has('locations') ? ' is-changed' : ''}`} role='radiogroup' aria-label='Circuit mode'>
         <span><b>Circuit mode</b><small>{CIRCUIT_MODES.find(mode => mode.id === circuitModeOf(draft))!.hint}</small></span>
         <span className='lc-segments'>
           {CIRCUIT_MODES.map(mode => <button key={mode.id} type='button' role='radio' aria-checked={circuitModeOf(draft) === mode.id} disabled={locked} onClick={() => set(circuitModeFlags(mode.id))}>{mode.label}</button>)}
@@ -107,12 +100,6 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
 
     <Group title='Draft'>
       <div className={`lr-row${flag('draftToDrawTop')}`}><Switch label='Draft to top of deck' hint='Bought cards go on top of the draw pile instead of Discard (seen sooner)' on={draft.draftToDrawTop} disabled={locked} onChange={draftToDrawTop => set({ draftToDrawTop })}/></div>
-      <label className={`lr-row${flag('draftPolicy')}`}>
-        <span><b>Offer arc</b><small>{DRAFT_POLICIES[draft.draftPolicy].phases.map(phase => `C${phase.from}–${Number.isFinite(phase.to) ? phase.to : '+'}: ${phase.summary}`).join(' ')}</small></span>
-        <select value={draft.draftPolicy} disabled={locked} onChange={event => set({ draftPolicy: event.target.value as DraftPolicyId })}>
-          {DRAFT_POLICY_IDS.map(id => <option key={id} value={id}>{DRAFT_POLICIES[id].label}</option>)}
-        </select>
-      </label>
     </Group>
 
     <Group title='Servers'>
@@ -135,8 +122,6 @@ export function LeagueRulesPanel({ current, epochId, draft, onDraft, onApply, bu
       <NumberRow label='Power over X VP' hint='VP when over X (or Y if that also matches)' value={tier0.vp} base={currentTier0.vp} max={NODE_WIN_VP_MAX} disabled={locked} onChange={vp => setTier(0, { vp })}/>
       <NumberRow label='Power over Y' hint='Winning Power must exceed (replaces X if both match)' value={tier1.exceedsPower} base={currentTier1.exceedsPower} max={NODE_WIN_VP_MAX} disabled={locked} onChange={exceedsPower => setTier(1, { exceedsPower })}/>
       <NumberRow label='Power over Y VP' hint='VP when over Y; does not stack with X' value={tier1.vp} base={currentTier1.vp} max={NODE_WIN_VP_MAX} disabled={locked} onChange={vp => setTier(1, { vp })}/>
-      <NumberRow label='Win by margin' hint='Winner Power − loser ≥ this' value={margin.minMargin} base={currentMargin.minMargin} max={NODE_WIN_VP_MAX} disabled={locked} onChange={minMargin => setMargin({ minMargin })}/>
-      <NumberRow label='Win-by VP' hint='Extra VP for that margin' value={margin.vp} base={currentMargin.vp} max={NODE_WIN_VP_MAX} disabled={locked} onChange={vp => setMargin({ vp })}/>
     </Group>
 
     <footer className='lr-apply'>

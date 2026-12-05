@@ -7,7 +7,7 @@ import type { StrategyProfile } from "@0uroboros/engine/ai/strategy";
 import { baselineOf, buildSystemPrompt, compactCatalog, MODEL_MEMORY_BUDGET, memoryForModel, RESET_KEEP, type StrategistMemory } from "../server/aiStrategist";
 import { restrictTips } from "../server/agents/coaching";
 import { agentServerUp, resetAgents } from "../server/agents/resetAgents";
-import { clampToEnvelope, DV_8, LAST_2GO, LEAGUE_ROSTER, restrictChange, STRAT_G, T_5, VP_DOG, type StrategistIdentity } from "../server/agents/roster";
+import { clampToEnvelope, DV_8, forbiddenRetunerKeys, LAST_2GO, LEAGUE_ROSTER, restrictChange, STRAT_G, T_5, VP_DOG, type StrategistIdentity } from "../server/agents/roster";
 import { winBrief } from "../server/agents/winBrief";
 
 const root = join(import.meta.dirname, "..");
@@ -89,6 +89,8 @@ describe("archetype baselines and hand-offs", () => {
     const change = { handCryptoTarget: 15, chaosFromCycle: 6, weights: { vp: 4.5, drain: 4 }, cardBias: { "crypto-cycle": 3 } };
     expect(restrictChange(change, T_5.tunable)).toEqual({ chaosFromCycle: 6, weights: { drain: 4 } });
     expect(restrictChange(change, VP_DOG.tunable)).toEqual({ handCryptoTarget: 15, weights: { vp: 4.5 } });
+    expect(forbiddenRetunerKeys({ lookahead: 2, mistakeRate: 0.5, weights: { drain: 4 } })).toEqual(["lookahead", "mistakeRate"]);
+    expect(forbiddenRetunerKeys({ synergyRealization: { hosts: 0.8 }, economyUntilCycle: 5 })).toEqual(["synergyRealization"]);
     expect(restrictTips({ change: { weights: { vp: 4 } }, lines: ["Buy VP."] }, T_5.tunable)).toBeNull();
     const coached = baselineOf(STRAT_G, { change: { economyUntilCycle: 7, weights: { vp: 3 } }, lines: ["Coach."] });
     expect(coached.profile.economyUntilCycle).toBe(STRAT_G.baseline.economyUntilCycle);
@@ -142,9 +144,10 @@ describe("agent reset", () => {
       const after = JSON.parse(await readFile(join(cwd, "content/authored-content.json"), "utf8"));
       expect(revision).toBe(before.revision + 1);
       expect(after.revision).toBe(revision);
-      const published = after.document.opponents.find((item: { id: string }) => item.id === "t-5");
-      expect(published.profile.weights).toEqual(memory.profile.weights);
-      expect(after.document.opponents.find((item: { id: string }) => item.id === "vp-dog")).toEqual(before.document.opponents.find((item: { id: string }) => item.id === "vp-dog"));
+      const published = after.document.opponents.filter((item: { personality: string }) => item.personality === "t-5");
+      expect(published.map((item: { id: string }) => item.id)).toEqual(["t-5-novice", "t-5-intermediate", "t-5-expert"]);
+      for (const entry of published) expect(entry.profile.weights).toEqual(memory.profile.weights);
+      expect(after.document.opponents.find((item: { id: string }) => item.id === "vp-dog-expert")).toEqual(before.document.opponents.find((item: { id: string }) => item.id === "vp-dog-expert"));
     } finally { await rm(cwd, { recursive: true, force: true }); }
   }, 30_000);
 });

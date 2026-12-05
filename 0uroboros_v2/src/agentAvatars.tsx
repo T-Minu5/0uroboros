@@ -6,7 +6,7 @@ export const AGENT_NAMES: Record<AgentId, string> = { astra: 'Astra', 'strat-g':
 /** One line on how each agent plays, so the portraits never hide which strategy is which. */
 export const AGENT_STYLES: Record<AgentId, string> = {
   'strat-g': 'Balanced', 't-5': 'Pure aggression', 'vp-dog': 'Pure economy', 'last-2go': 'Reactive Location control',
-  'dv-8': 'Engine and control (Novice)', 'eco-strat': 'Evaluates the economy',
+  'dv-8': 'Engine and control', 'eco-strat': 'Evaluates the economy',
   astra: 'Read-only balance advisor',
 };
 

@@ -11,7 +11,7 @@ import { validateLocationEvent, validateLocationPassives, type LocationEvent, ty
 import { validateLocationWhile, type LocationWhile } from '../locationWhiles';
 import { RUNTIME_HACK_WINDOWS, type AuthoredRuntimeHack, type RuntimeHackDefinition } from '../runtimeHacks';
 import { BUILTIN_MOD_FIELDS, BUILTIN_MOD_LIMITS, type BuiltinModOverrides } from '../builtinMods';
-import { defaultOpponents, isCanonicalProfile, isCanonicalSkillPolicy, type AuthoredOpponent } from '../ai/opponents';
+import { defaultOpponents, isCanonicalProfile, isTier, opponentSlug, upgradeOpponents, type AuthoredOpponent } from '../ai/opponents';
 export type { AuthoredOpponent } from '../ai/opponents';
 export type { AuthoredRuntimeHack, RuntimeHackDefinition, RuntimeHackWindow } from '../runtimeHacks';
 
@@ -33,6 +33,11 @@ export type AuthoredCard = Omit<Card, keyof CardHooks> & CardHooks & {
   cardClass?: CardClass;
   /** Created only by card effects; any type or class, never offered in Draft. */
   generated?: boolean;
+  /**
+   * Cycles (1–16) this card may be offered in Draft. Omit / empty = All cycles.
+   * Ignored when `generated` is true (never drafted).
+   */
+  availableDraftCycles?: readonly number[];
   storyText?: string;
 };
 type LocationHooks = {
@@ -63,7 +68,7 @@ export type ContentDocument = {
   opponents?: AuthoredOpponent[];
 };
 export type CompiledContent = {
-  cards: (Card & Pick<AuthoredCard,'cardClass'|'generated'>)[];
+  cards: (Card & Pick<AuthoredCard,'cardClass'|'generated'|'availableDraftCycles'>)[];
   baseCards: Card[];
   chaosCards: Card[];
   vpCards: Card[];
@@ -230,13 +235,15 @@ function validateOpponents(value: unknown, cardIds: ReadonlySet<unknown>, errors
   value.forEach((item, index) => {
     const p = `opponents[${index}]`;
     if (!record(item)) { errors.push(`${p}: expected an opponent object`); return; }
-    extraFields(item, ['id', 'name', 'style', 'profile', 'skill'], p, errors);
+    extraFields(item, ['id', 'personality', 'tier', 'name', 'style', 'profile'], p, errors);
     requiredId(item.id, `${p}.id`, errors);
+    requiredId(item.personality, `${p}.personality`, errors);
+    if (!isTier(item.tier)) errors.push(`${p}.tier: expected novice, intermediate or expert`);
+    else if (typeof item.personality === 'string' && item.id !== opponentSlug(item.personality, item.tier)) errors.push(`${p}.id: expected ${opponentSlug(item.personality, item.tier)}`);
     requiredText(item.name, `${p}.name`, errors, 40);
     requiredText(item.style, `${p}.style`, errors, 120);
     if (!record(item.profile)) { errors.push(`${p}.profile: expected a strategy profile`); return; }
     if (!isCanonicalProfile(item.profile)) errors.push(`${p}.profile: values outside the strategy bounds or malformed; publish a sanitized profile`);
-    if (item.skill !== undefined && !isCanonicalSkillPolicy(item.skill)) errors.push(`${p}.skill: values outside the skill bounds or malformed; publish a sanitized skill policy`);
     for (const cardId of Object.keys(record(item.profile.cardBias) ? item.profile.cardBias : {})) if (!cardIds.has(cardId)) errors.push(`${p}.profile.cardBias.${cardId}: unknown or disabled card`);
   });
 }
@@ -288,7 +295,7 @@ export function validateContent(value: unknown): string[] {
   cards.forEach((item, index) => {
     const p = `cards[${index}]`;
     if (!record(item)) { errors.push(`${p}: expected a card object`); return; }
-    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'activate', 'deathrattle', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'draftRoles', 'generated', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
+    extraFields(item, ['definitionId', 'vp', 'cryptoValue', 'duration', 'durationPeriod', 'foreignBank', 'schedule', 'recurring', 'triggers', 'ifs', 'activate', 'deathrattle', 'onReveal', 'onCollapse', 'id', 'name', 'type', 'power', 'cost', 'art', 'effect', 'storyText', 'pool', 'enabled', 'cardClass', 'draftRoles', 'generated', 'availableDraftCycles', 'ephemeral', 'modifiers', 'powerSource', 'aura', 'selfMove'], p, errors);
     requiredId(item.id, `${p}.id`, errors);
     if (item.definitionId !== undefined) requiredId(item.definitionId, `${p}.definitionId`, errors);
     requiredText(item.name, `${p}.name`, errors, 200);
@@ -300,6 +307,17 @@ export function validateContent(value: unknown): string[] {
     if (item.type === 'Character' && !['Base', 'Chaos'].includes(String(item.pool)) || item.type === 'VP' && item.pool !== 'VP' || item.type === 'Crypto' && item.pool !== 'Crypto') errors.push(`${p}.pool: incompatible with card type`);
     if (typeof item.enabled !== 'boolean') errors.push(`${p}.enabled: expected boolean`);
     if(item.generated!==undefined&&typeof item.generated!=='boolean')errors.push(`${p}.generated: expected boolean`);
+    if(item.availableDraftCycles!==undefined){
+      if(!Array.isArray(item.availableDraftCycles))errors.push(`${p}.availableDraftCycles: expected number[]`);
+      else{
+        const seen=new Set<number>();
+        for(const [i,cycle] of item.availableDraftCycles.entries()){
+          if(typeof cycle!=='number'||!Number.isInteger(cycle)||cycle<1||cycle>16)errors.push(`${p}.availableDraftCycles[${i}]: expected unique int 1–16`);
+          else if(seen.has(cycle))errors.push(`${p}.availableDraftCycles[${i}]: duplicate cycle ${cycle}`);
+          else seen.add(cycle);
+        }
+      }
+    }
     if(item.ephemeral!==undefined&&typeof item.ephemeral!=='boolean')errors.push(`${p}.ephemeral: expected boolean`);
     if(item.cardClass!==undefined&&!CARD_CLASSES.includes(item.cardClass as CardClass))errors.push(`${p}.cardClass: expected ${CARD_CLASSES.slice(0,-1).join(', ')} or ${CARD_CLASSES.at(-1)}`);
     else if(item.cardClass!==undefined&&item.type==='Crypto')errors.push(`${p}.cardClass: Crypto cards have no subtype`);
@@ -530,6 +548,7 @@ export function upgradeDocument(value: unknown): unknown {
   let upgraded = liftLocationSchedules(value.version === 1 ? upgradeVersion1(value) : value) as Record<string, unknown>;
   if (upgraded.runtimeHacks === undefined) upgraded = { ...upgraded, runtimeHacks: [] };
   if (upgraded.opponents === undefined) upgraded = { ...upgraded, opponents: defaultOpponents() };
+  else if (Array.isArray(upgraded.opponents) && upgraded.opponents.some(item => record(item) && !('tier' in item))) upgraded = { ...upgraded, opponents: upgradeOpponents(upgraded.opponents) };
   if (upgraded.version === 2 || upgraded.version === 1) upgraded = { ...upgraded, version: CONTENT_VERSION };
   return upgraded;
 }

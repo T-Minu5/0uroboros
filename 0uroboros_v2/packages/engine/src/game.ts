@@ -94,6 +94,11 @@ export type Card = {
   cardClass?: CardClass;
   /** Authored semantic membership used by Draft policies; order has no meaning. */
   draftRoles?: readonly DraftRole[];
+  /**
+   * Draft cycles (1–16) this non-generated card may appear in. Omit or empty = all cycles.
+   * Generated cards are never drafted regardless of this field.
+   */
+  availableDraftCycles?: readonly number[];
   generated?: boolean;
   /**
    * Cycle token: at cleanup (and when retired) the card is removed from the game instead of
@@ -198,21 +203,17 @@ export const market = [
 
 export const nodeNames = ["The Event Horizon", "Black-Sun Array", "Mirror of Mnemosyne", "The Root Temple", "CERN Serpent"];
 export const initialWeights = [30, 25, 20, 15, 10];
-/** Circuit weights for the three middle Nodes when Nodes 1 and 5 are out of play. */
-export const middleThreeWeights = [40, 35, 25] as const;
-/** Board indices for the middle-three opening schedule (player-facing Nodes 2–4). */
-export const MIDDLE_NODES = [1, 2, 3] as const;
-export type OpeningSchedule = "standard" | "middleThree";
+/** Opening schedule identifier; only the standard five-Node board remains. */
+export type OpeningSchedule = "standard";
 
-export function playableNodes(schedule: OpeningSchedule = "standard"): readonly number[] {
-  return schedule === "middleThree" ? MIDDLE_NODES : [0, 1, 2, 3, 4];
+export function playableNodes(_schedule: OpeningSchedule = "standard"): readonly number[] {
+  return [0, 1, 2, 3, 4];
 }
 
-/** Nodes open for the given Runtime turn. Standard opens 3/4/5; middleThree opens 1/2/3 from `order`. */
-export function legalNodes(turn: number, order: readonly number[] = [0, 1, 2, 3, 4], schedule: OpeningSchedule = "standard") {
+/** Nodes open for the given Runtime turn. Standard opens 3/4/5 from `order`. */
+export function legalNodes(turn: number, order: readonly number[] = [0, 1, 2, 3, 4], _schedule: OpeningSchedule = "standard") {
   if (turn < 1 || turn > 3) return [];
-  const count = schedule === "middleThree" ? turn : turn + 2;
-  return order.slice(0, count);
+  return order.slice(0, turn + 2);
 }
 
 export function canDeploy(

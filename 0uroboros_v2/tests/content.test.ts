@@ -97,7 +97,7 @@ describe("Evaluation Location content", () => {
     expect(session.state.players[0].destructionVP).toBe(defaultServerVP.primary);
   });
 
-  it("finishes lethal Node awards then stops later Nodes, Effect Bank, Circuit selection and Draft", () => {
+  it("ends the game the moment the last Server falls in Collapse: no later Nodes, Effect Bank, Circuit selection or Draft", () => {
     const session = make(17, NO_AWARDS); clear(session); locationOnly(session, "breach_relay", 1); winNode(session, 1, 0);
     session.state.players[1].servers = { primary: 0, backup: 150 };
     session.endTurn(); const result = drain(session);
@@ -110,7 +110,8 @@ describe("Evaluation Location content", () => {
     expect(result.some(step => ["circuit", "draft"].includes(step.event.kind))).toBe(false);
     expect(session.state.selectedNode).toBeNull();
     expect(session.state.circuitReward.definition).toBeNull();
-    expect(session.state.endedReason).toMatch(/Current Node awards complete/);
+    expect(session.state.endedReason).toMatch(/^Both Servers destroyed\./);
+    expect(result.some(step => step.event.stage === "node-close" && step.event.node === 1)).toBe(false);
   });
 });
 

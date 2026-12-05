@@ -221,9 +221,19 @@ export type GameMetrics = {
   cards: { definitionId: string; name: string; cost: number; type: string; cardClass?: string; bought: Pair; plays: Pair; drain: Pair; restore: Pair; draw: Pair; crypto: Pair; vp: Pair; actions: Pair }[];
   purchaseSimilarity: number;
   ux: { failedOutcomes: Pair; randomResults: number; choices: Pair; events: number; eventsPerCycle: number };
-  /** The AI player's behaviour, not the game's rules: `aiRandomPicks` are choices the AI has no strategic rule for. */
-  decisions: { deploys: Pair; drafts: Pair; choices: Pair; aiRandomPicks: number; avgDeployOptions: number };
+  /** The AI player's behaviour, not the game's rules. */
+  decisions: {
+    deploys: Pair; drafts: Pair; choices: Pair;
+    aiRandomPicks: number; aiFallbackPicks: number; aiIllegalPicks: number;
+    fallbackByMethod: { fast: number; first: number };
+    avgDeployOptions: number;
+    /** Plan-level combo edges (hosts / feeds / completes): offered by hand and board versus lined up by the committed plan. */
+    combos: { available: ComboCounts; realized: ComboCounts; misses: Record<string, number> };
+    /** Runtime turns where the brain planner failed and a fallback level (Level A plan or nothing placed) played instead. */
+    planFallbacks: number;
+  };
 };
+export type ComboCounts = { hosts: number; feeds: number; completes: number };
 
 export function endedBy(report: MatchReport): EndedBy {
   const reason = report.endedReason ?? '';
@@ -376,7 +386,31 @@ export function gameMetrics(report: MatchReport): GameMetrics {
       drafts: pair(seat => decisions.filter(item => item.kind === 'draft' && item.owner === seat).length),
       choices: pair(seat => choices.filter(item => item.owner === seat).length),
       aiRandomPicks: choices.filter(item => item.method === 'random').length,
+      aiFallbackPicks: choices.filter(item => item.method === 'fallback-fast' || item.method === 'fallback-first').length,
+      aiIllegalPicks: decisions.filter((item): item is Extract<DecisionRecord, { kind: 'ai-illegal' }> => item.kind === 'ai-illegal').length,
+      fallbackByMethod: {
+        fast: choices.filter(item => item.method === 'fallback-fast').length,
+        first: choices.filter(item => item.method === 'fallback-first').length,
+      },
       avgDeployOptions: round(mean(deploys.map(item => item.options))),
+      combos: (() => {
+        // One edge counts once per seat and Cycle: offered on any turn, realized if any turn's plan lines it up.
+        const records = decisions.filter((item): item is Extract<DecisionRecord, { kind: 'combo' }> => item.kind === 'combo');
+        const offered = new Map<string, keyof ComboCounts>(), done = new Set<string>();
+        const misses: Record<string, number> = {};
+        for (const item of records) {
+          for (const key of item.edges ?? []) offered.set(`${item.owner}|${item.cycle}|${key}`, key.split(':')[0] as keyof ComboCounts);
+          for (const key of item.realizedEdges ?? []) done.add(`${item.owner}|${item.cycle}|${key}`);
+          for (const text of item.missed ?? []) { const reason = (/\(([^)]+)\)$/.exec(text)?.[1] ?? 'other').replace(/:.*/, ''); misses[reason] = (misses[reason] ?? 0) + 1; }
+        }
+        const count = (keys: Iterable<string>): ComboCounts => {
+          const tally: ComboCounts = { hosts: 0, feeds: 0, completes: 0 };
+          for (const key of keys) { const kind = offered.get(key); if (kind) tally[kind]++; }
+          return tally;
+        };
+        return { available: count(offered.keys()), realized: count(done), misses };
+      })(),
+      planFallbacks: decisions.filter(item => item.kind === 'plan' && item.method !== 'brain').length,
     },
   };
   return { ...draft, achievements: gameAchievementHits(draft) };
@@ -786,7 +820,33 @@ export function cohortMetrics(games: { id: string; report: MatchReport }[]) {
     })(),
     ux: { failedOutcomesPerGame: avg(m => sum(m.ux.failedOutcomes)), randomResultsPerGame: avg(m => m.ux.randomResults), choicesPerGame: avg(m => sum(m.ux.choices)), eventsPerCycle: avg(m => m.ux.eventsPerCycle) },
     /** AI behaviour (Strat-G), not game rules. */
-    aiPlayer: { avgDeployOptions: avg(m => m.decisions.avgDeployOptions), choicesPickedAtRandomByAiPerGame: avg(m => m.decisions.aiRandomPicks) },
+    aiPlayer: {
+      avgDeployOptions: avg(m => m.decisions.avgDeployOptions),
+      choicesPickedAtRandomByAiPerGame: avg(m => m.decisions.aiRandomPicks),
+      fallbackPicksPerGame: avg(m => m.decisions.aiFallbackPicks),
+      illegalPicksPerGame: avg(m => m.decisions.aiIllegalPicks),
+      fallbackByMethodPerGame: {
+        fast: avg(m => m.decisions.fallbackByMethod.fast),
+        first: avg(m => m.decisions.fallbackByMethod.first),
+      },
+      planFallbacksPerGame: avg(m => m.decisions.planFallbacks),
+      comboRealization: comboRealization(rows.map(row => row.m)),
+    },
+  };
+}
+
+/** Share of available combo edges the committed plans lined up, per edge kind and overall; null when none were offered. */
+export function comboRealization(games: readonly Pick<GameMetrics, 'decisions'>[]) {
+  const kinds = ['hosts', 'feeds', 'completes'] as const;
+  const totals = (side: 'available' | 'realized') => Object.fromEntries(kinds.map(kind => [kind, sum(games.map(m => m.decisions.combos?.[side][kind] ?? 0))])) as ComboCounts;
+  const available = totals('available'), realized = totals('realized');
+  const rate = (done: number, offered: number) => offered ? round(done / offered) : null;
+  const misses: Record<string, number> = {};
+  for (const m of games) for (const [reason, n] of Object.entries(m.decisions.combos?.misses ?? {})) misses[reason] = (misses[reason] ?? 0) + n;
+  return {
+    available, realized, misses,
+    rate: Object.fromEntries(kinds.map(kind => [kind, rate(realized[kind], available[kind])])) as Record<keyof ComboCounts, number | null>,
+    overall: rate(sum(kinds.map(kind => realized[kind])), sum(kinds.map(kind => available[kind]))),
   };
 }
 

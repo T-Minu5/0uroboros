@@ -1,4 +1,4 @@
-import { isSolarMonk, type Card, type DraftRole, type RandomSource } from './game';
+import { isSolarMonk, type Card, type RandomSource } from './game';
 export { isSolarMonk };
 import { migrateCard, migrateEffects } from './effects/migrate';
 import type { AnyEffect } from './effects/types';
@@ -119,7 +119,7 @@ const describeBand=(band:DraftCostBand)=>{
  const cycles=Number.isFinite(band.to)?`Cycles ${band.from}–${band.to}`:`Cycles ${band.from}+`;
  return `${cycles}: ${rules.length?rules.join(', '):'any cost'}`;
 };
-export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Shared by classic and Astra policies`;
+export const DRAFT_COST_SUMMARY=`${DRAFT_COST_BANDS.map(describeBand).join('; ')}. Classic Draft cost guidance`;
 /**
  * Late-cycle offer bias shared by classic and Astra policies. Matching cards get weight `1 + boost`
  * (e.g. boost 0.35 → 35% more likely). Cycles after the last band are unweighted.
@@ -264,7 +264,7 @@ export function createStrategicMarket(_random:RandomSource,_content?:MarketConte
  return [];
 }
 
-/** Slot rules for rotating Draft offers, in UI order (top row then bottom row). */
+/** Slot rules for rotating Draft offers, in UI order (top row then bottom row). Classic subtype lanes only. */
 export type DraftSlot={
  id:string;
  label:string;
@@ -272,18 +272,7 @@ export type DraftSlot={
  matches:(entry:PoolEntry)=>boolean;
  /** Ordered, explicit relaxations used only when the primary matcher cannot fill this slot. */
  fallbacks?:readonly {label:string;matches:(entry:PoolEntry)=>boolean}[];
- /** Semantic role guaranteed by the primary matcher, when this is a role slot. */
- role?:DraftRole;
 };
-
-const roleMatch=(role:DraftRole)=>(entry:PoolEntry)=>entry.card.draftRoles?.includes(role)===true;
-const roleSlot=(
- id:string,
- label:string,
- role:DraftRole,
- fallbacks:readonly {label:string;matches:(entry:PoolEntry)=>boolean}[],
- matches:(entry:PoolEntry)=>boolean=roleMatch(role),
-):DraftSlot=>({id,label,role,category:entry=>entry.category,matches,fallbacks});
 
 /** Default 8-card Draft: Action/Utility ×2, Hacker/Crypto ×2, Attack, Horror, Solar Monk, VP. */
 export const DRAFT_SLOTS:readonly DraftSlot[]=[
@@ -308,101 +297,9 @@ export const DRAFT_SLOTS_TEN:readonly DraftSlot[]=[
 /** @deprecated Alias of DRAFT_SLOTS; 8-card Draft is the default for every table. */
 export const DRAFT_SLOTS_MIDDLE:readonly DraftSlot[]=DRAFT_SLOTS;
 
-const CLASSIC_CHAOS_FALLBACK={label:'any Chaos',matches:({category}:PoolEntry)=>category==='Chaos'};
-const CLASSIC_BASE_FALLBACK={label:'Action or Utility',matches:({card}:PoolEntry)=>card.cardClass==='Action'||card.cardClass==='Utility'};
-const CLASSIC_AGGRESSIVE_FALLBACK={label:'Attack or Horror',matches:({card,category}:PoolEntry)=>category==='Chaos'&&(chaosClassOf(card)==='Attack'||chaosClassOf(card)==='Horror')};
-const CLASSIC_BALANCED_FALLBACK={label:'VP or Solar Monk',matches:({card}:PoolEntry)=>card.type==='VP'};
-const CLASSIC_IMMEDIATE_FALLBACK={label:'Attack, Horror, or VP',matches:({card,category}:PoolEntry)=>card.type==='VP'||category==='Chaos'&&(chaosClassOf(card)==='Attack'||chaosClassOf(card)==='Horror')};
-
-/** Astra act 1: develop economy, draw, and thinning while retaining the classic conversion lanes. */
-export const ASTRA_EARLY_DRAFT_SLOTS:readonly DraftSlot[]=[
- roleSlot('development-1','Development','development',[CLASSIC_BASE_FALLBACK]),
- roleSlot('development-2','Development','development',[CLASSIC_BASE_FALLBACK]),
- ...DRAFT_SLOTS.slice(2),
-];
-/** Astra act 2: keep development available while exposing both commitment routes. */
-export const ASTRA_MIDDLE_DRAFT_SLOTS:readonly DraftSlot[]=[
- roleSlot('development-1','Development','development',[CLASSIC_BASE_FALLBACK]),
- DRAFT_SLOTS[2],
- DRAFT_SLOTS[3],
- roleSlot('aggressive-conversion','Aggressive conversion','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
- roleSlot('balanced-conversion','VP/Power conversion','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
- DRAFT_SLOTS[4],
- DRAFT_SLOTS[6],
- DRAFT_SLOTS[7],
-];
-/** Astra v2 act 2: trade one Hacker/Crypto lane for a second guaranteed Attack lane. */
-export const ASTRA_MIDDLE_DRAFT_SLOTS_V2:readonly DraftSlot[]=[
- roleSlot('development-1','Development','development',[CLASSIC_BASE_FALLBACK]),
- DRAFT_SLOTS[2],
- DRAFT_SLOTS[4],
- roleSlot('aggressive-conversion','Aggressive conversion','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
- roleSlot('balanced-conversion','VP/Power conversion','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
- DRAFT_SLOTS[4],
- DRAFT_SLOTS[6],
- DRAFT_SLOTS[7],
-];
-/** Astra act 3: guaranteed randomized access to both closing routes. */
-export const ASTRA_CLOSING_DRAFT_SLOTS:readonly DraftSlot[]=[
- roleSlot('immediate','Immediate impact','immediate',[CLASSIC_IMMEDIATE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
- DRAFT_SLOTS[2],
- DRAFT_SLOTS[3],
- roleSlot('aggressive-conversion','Aggressive closer','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
- roleSlot('balanced-conversion','VP/Power closer','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
- DRAFT_SLOTS[5],
- DRAFT_SLOTS[6],
- DRAFT_SLOTS[7],
-];
-/** Astra epilogue: bias immediate impact but retain one bounded development lane. */
-export const ASTRA_LATE_DRAFT_SLOTS:readonly DraftSlot[]=[
- roleSlot('immediate-1','Immediate impact','immediate',[CLASSIC_IMMEDIATE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
- roleSlot('immediate-2','Immediate impact','immediate',[CLASSIC_IMMEDIATE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
- roleSlot('development','Development (bounded)','development',[CLASSIC_BASE_FALLBACK],entry=>roleMatch('development')(entry)&&!entry.card.draftRoles?.includes('long-horizon')),
- roleSlot('aggressive-conversion','Aggressive closer','aggressive-conversion',[CLASSIC_AGGRESSIVE_FALLBACK,CLASSIC_CHAOS_FALLBACK]),
- roleSlot('balanced-conversion','VP/Power closer','balanced-conversion',[CLASSIC_BALANCED_FALLBACK]),
- DRAFT_SLOTS[5],
- DRAFT_SLOTS[6],
- DRAFT_SLOTS[7],
-];
-
-export const DRAFT_POLICY_IDS=['classic-v1','astra-three-act-v1','astra-three-act-v2'] as const;
-export type DraftPolicyId=typeof DRAFT_POLICY_IDS[number];
-export const DEFAULT_DRAFT_POLICY_ID:DraftPolicyId='classic-v1';
-export type DraftPolicyPhase={id:string;from:number;to:number;summary:string;slots:readonly DraftSlot[]};
-export type DraftPolicy={id:DraftPolicyId;label:string;phases:readonly DraftPolicyPhase[]};
-/** Code-owned presets are append-only: existing IDs must never change meaning. */
-export const DRAFT_POLICIES:Readonly<Record<DraftPolicyId,DraftPolicy>>={
- 'classic-v1':{
-  id:'classic-v1',label:'Classic v1',
-  phases:[{id:'classic',from:1,to:Number.POSITIVE_INFINITY,summary:'Eight fixed subtype slots.',slots:DRAFT_SLOTS}],
- },
- 'astra-three-act-v1':{
-  id:'astra-three-act-v1',label:'Astra three-act v1',
-  phases:[
-   {id:'development',from:1,to:4,summary:'Broad economy, draw, and thinning development.',slots:ASTRA_EARLY_DRAFT_SLOTS},
-   {id:'commitment',from:5,to:7,summary:'Mixed construction and strategy commitment.',slots:ASTRA_MIDDLE_DRAFT_SLOTS},
-   {id:'closing',from:8,to:10,summary:'Guaranteed aggressive and VP/Power closing access.',slots:ASTRA_CLOSING_DRAFT_SLOTS},
-   {id:'immediate',from:11,to:Number.POSITIVE_INFINITY,summary:'Immediate impact with bounded late development.',slots:ASTRA_LATE_DRAFT_SLOTS},
-  ],
- },
- 'astra-three-act-v2':{
-  id:'astra-three-act-v2',label:'Astra three-act v2',
-  phases:[
-   {id:'development',from:1,to:4,summary:'Broad economy, draw, and thinning development.',slots:ASTRA_EARLY_DRAFT_SLOTS},
-   {id:'commitment',from:5,to:7,summary:'Strategy commitment with an additional guaranteed Attack.',slots:ASTRA_MIDDLE_DRAFT_SLOTS_V2},
-   {id:'closing',from:8,to:10,summary:'Guaranteed aggressive and VP/Power closing access.',slots:ASTRA_CLOSING_DRAFT_SLOTS},
-   {id:'immediate',from:11,to:Number.POSITIVE_INFINITY,summary:'Immediate impact with bounded late development.',slots:ASTRA_LATE_DRAFT_SLOTS},
-  ],
- },
-};
-export const isDraftPolicyId=(value:unknown):value is DraftPolicyId=>typeof value==='string'&&(DRAFT_POLICY_IDS as readonly string[]).includes(value);
-export const draftPolicyPhase=(policy:DraftPolicyId,cycle:number):DraftPolicyPhase=>{
- const phases=DRAFT_POLICIES[policy].phases;
- return phases.find(phase=>cycle>=phase.from&&cycle<=phase.to)??phases[phases.length-1];
-};
-export function draftSlots(policy:DraftPolicyId=DEFAULT_DRAFT_POLICY_ID,cycle=1,tenCardDraft=false):readonly DraftSlot[]{
- const slots=draftPolicyPhase(policy,cycle).slots;
- return tenCardDraft?[...slots.slice(0,4),DRAFT_SLOTS_TEN[4],DRAFT_SLOTS_TEN[5],...slots.slice(4)]:slots;
+/** Classic offer slots for a Draft; `tenCardDraft` inserts two Chaos fills after the first four lanes. */
+export function draftSlots(tenCardDraft=false):readonly DraftSlot[]{
+ return tenCardDraft?DRAFT_SLOTS_TEN:DRAFT_SLOTS;
 }
 /** True when an entry satisfies a slot's primary role or one of its documented fallbacks. */
 export const acceptsDraftSlot=(slot:DraftSlot,entry:PoolEntry)=>slot.matches(entry)||(slot.fallbacks?.some(fallback=>fallback.matches(entry))??false);
@@ -414,10 +311,8 @@ export type DraftPhase={from:number;to:number;favours:string;share:number;matche
 export const DRAFT_PHASES:readonly DraftPhase[]=[];
 export const draftPhase=(_cycle:number):DraftPhase=>({from:1,to:16,favours:'slot rules',share:1,matches:()=>true});
 export const DRAFT_PHASE_SUMMARY=`Default ${DRAFT_OFFER_COUNT} slots: ${DRAFT_SLOT_SUMMARY}. Optional ${DRAFT_OFFER_COUNT_TEN}: ${DRAFT_SLOT_SUMMARY_TEN}. Prefer identities not offered in the last ${DRAFT_AVOID_ROUNDS} Drafts. Cost guidance — ${DRAFT_COST_SUMMARY}. Late closer weighting — ${DRAFT_OFFER_WEIGHT_SUMMARY}.`;
-/** Stable, serializable digest input for Epoch/content provenance. */
-export const DRAFT_POLICY_SUMMARY=Object.values(DRAFT_POLICIES).map(policy=>
- `${policy.id}:${policy.phases.map(phase=>`${phase.id}[${phase.from}-${phase.to}]=${phase.slots.map(slot=>`${slot.id}:${slot.role??slot.label}:${(slot.fallbacks??[]).map(item=>item.label).join('|')}`).join(',')}`).join(';')}`
-).join(' / ');
+/** Stable, serializable digest input for Epoch/content provenance (classic slots only). */
+export const DRAFT_POLICY_SUMMARY=`classic:${DRAFT_SLOTS.map(slot=>slot.id).join(',')}`;
 
 /** True when the card prints at least one Crypto-gain amount ≥ DRAFT_CRYPTO_GAIN_MIN (Crypto cards also count via cryptoValue). */
 export function cardGainsCryptoAtLeast(card:Card,min=DRAFT_CRYPTO_GAIN_MIN):boolean{
@@ -433,6 +328,14 @@ function allPool(content?:MarketContent):PoolEntry[]{
  return [...characters,...vp,...crypto];
 }
 
+/** True when the card may be offered in this Draft cycle (omit/empty availableDraftCycles = all). */
+export function availableInDraftCycle(card:Card,cycle?:number):boolean{
+ if(cycle===undefined)return true;
+ const cycles=card.availableDraftCycles;
+ if(!cycles?.length)return true;
+ return cycles.includes(cycle);
+}
+
 function pickForSlot(
  slot:DraftSlot,
  pool:readonly PoolEntry[],
@@ -444,7 +347,7 @@ function pickForSlot(
 ):PoolEntry|undefined{
  const matchers=[slot.matches,...(slot.fallbacks??[]).map(fallback=>fallback.matches)];
  for(const matches of matchers){
-  const unused=pool.filter(entry=>matches(entry)&&!taken.has(cardId(entry.card)));
+  const unused=pool.filter(entry=>matches(entry)&&!taken.has(cardId(entry.card))&&availableInDraftCycle(entry.card,cycle));
   if(!unused.length)continue;
   const withCost=unused.filter(({card,category})=>fitsDraftCost(card,cycle,category,context));
   const prefer=withCost.length?withCost:unused;
@@ -459,7 +362,8 @@ function pickForSlot(
  * One Draft round: ordered rotating offers (2 copies per player). Slot order is top row then
  * bottom row. Identities from the last DRAFT_AVOID_ROUNDS rounds are avoided while the pool allows.
  * `gameIds` is ignored (fixed piles removed). Pass `DRAFT_SLOTS_TEN` for the optional 10-card Draft.
- * Cost bands are shared across classic and Astra policies; the trailing four slots use bottom-row limits.
+ * Cost bands apply; the trailing four slots use bottom-row limits. Cards may be gated by
+ * `availableDraftCycles` when set on authored content.
  */
 export function draftOffer(
  random:RandomSource,
@@ -468,9 +372,8 @@ export function draftOffer(
  previousIds:ReadonlySet<string>=new Set(),
  cycle?:number,
  slots?:readonly DraftSlot[],
- policy:DraftPolicyId=DEFAULT_DRAFT_POLICY_ID,
 ):MarketPile[]{
- const selectedSlots=slots??draftSlots(policy,cycle??1);
+ const selectedSlots=slots??draftSlots(false);
  const pool=allPool(content);
  const taken=new Set<string>();
  const offered:{card:Card;category:MarketCategory}[]=[];

@@ -161,7 +161,7 @@ describe('moveDir', () => {
   it('emits blocked moveDir event at the left edge of playable Nodes', () => {
     const game = createSession({
       carryover: true, priorityPreference: 'higher', strategicMarket: true, evaluationContent: true,
-      random: seededRandom(11), aiSeats: [], midCycleDraw: false, middleNodesOnly: true,
+      random: seededRandom(11), aiSeats: [], midCycleDraw: false,
     });
     game.state.nodeOrder = [0, 1, 2, 3, 4];
     game.state.players.forEach((player, seat) => {
@@ -172,7 +172,7 @@ describe('moveDir', () => {
     });
     game.state.turn = 1;
     game.state.phase = 'runtime';
-    // Playable Nodes are 1–3; left from Node 1 is off the board.
+    // Left from Node 0 is off the board.
     game.state.players[0].hand = [pad('edge', {
       power: 1,
       onReveal: [{
@@ -180,7 +180,7 @@ describe('moveDir', () => {
         target: { type: 'card', who: 'self', where: 'thisNode', relation: 'self' },
       }],
     })];
-    game.deploy('edge', 1, 0);
+    game.deploy('edge', 0, 0);
     game.endTurn(0);
     try { game.endTurn(1); } catch { /* */ }
     const moves: { amount?: number; text: string }[] = [];
@@ -196,7 +196,7 @@ describe('moveDir', () => {
       }
       if (++n > 500) throw new Error('stalled');
     }
-    expect(game.state.nodes[1].cards[0].some(entry => entry.card.id === 'edge')).toBe(true);
+    expect(game.state.nodes[0].cards[0].some(entry => entry.card.id === 'edge')).toBe(true);
     expect(moves.some(entry => entry.amount === 0 || /can.?t move/i.test(entry.text))).toBe(true);
   });
 

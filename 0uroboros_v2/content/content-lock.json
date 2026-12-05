@@ -2,6 +2,7 @@
   "schema": 1,
   "entries": {
     "cards/1337_speaker": {
+      "availableDraftCycles": "775d93994f1ab176",
       "cardClass": "a631f04da1ddc28c",
       "cost": "300ca0d0dede593b",
       "definitionId": "0e6268091949a740",
@@ -15,6 +16,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/apollo-ascii": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cardClass": "631b231041637bd9",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "054ee476a09902a7",
@@ -30,6 +32,7 @@
       "vp": "360caa42e4de62ad"
     },
     "cards/astra-ascii": {
+      "availableDraftCycles": "dda82de66fa09987",
       "cardClass": "e80309279485db3e",
       "cost": "1beb2a44db10ad15",
       "definitionId": "7df5a68a5348220d",
@@ -89,6 +92,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/basic-encryption": {
+      "availableDraftCycles": "8df6f9cb862ac80a",
       "cost": "360caa42e4de62ad",
       "definitionId": "da1370512546cde8",
       "effect": "3b10c62968165b5a",
@@ -102,6 +106,7 @@
       "vp": "340ca71ce2de5f87"
     },
     "cards/bios-archive": {
+      "availableDraftCycles": "776353c7d00a43ac",
       "cost": "300ca0d0dede593b",
       "definitionId": "81f396214f0d4ccc",
       "duration": "14fea6f761fc66e2",
@@ -117,6 +122,7 @@
       "vp": "360caa42e4de62ad"
     },
     "cards/bloodlet-drone": {
+      "availableDraftCycles": "8aa26bc4bfaad64b",
       "cardClass": "a631f04da1ddc28c",
       "cost": "360caa42e4de62ad",
       "definitionId": "877b04e32281c7c2",
@@ -133,6 +139,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/bushido-io": {
+      "availableDraftCycles": "775d93994f1ab176",
       "cardClass": "a631f04da1ddc28c",
       "cost": "300ca0d0dede593b",
       "definitionId": "235cc5900fdfd369",
@@ -177,6 +184,7 @@
       "type": "95f905b65fe6938f"
     },
     "cards/card-0206lpse": {
+      "availableDraftCycles": "776353c7d00a43ac",
       "cardClass": "631b231041637bd9",
       "cost": "300ca0d0dede593b",
       "definitionId": "728b63dc2ef32673",
@@ -192,6 +200,7 @@
       "vp": "340ca71ce2de5f87"
     },
     "cards/card-099bvoal": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cardClass": "631b231041637bd9",
       "cost": "330ca589dfde5ace",
       "definitionId": "c84c9586825a8429",
@@ -210,6 +219,7 @@
       "vp": "340ca71ce2de5f87"
     },
     "cards/card-0br7ayao": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "c85829696a45d006",
@@ -239,6 +249,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-0nmbx3bt": {
+      "availableDraftCycles": "776353c7d00a43ac",
       "cardClass": "cb52b597a1cb143a",
       "cost": "300ca0d0dede593b",
       "deathrattle": "9b5a71c9ff78ff56",
@@ -255,6 +266,7 @@
       "vp": "370cabd5e3de611a"
     },
     "cards/card-20fn3o2h": {
+      "availableDraftCycles": "f3a1971d0aaa1bc6",
       "cardClass": "631b231041637bd9",
       "cost": "310ca263ddde57a8",
       "definitionId": "ad9438c64f569edd",
@@ -271,6 +283,7 @@
       "vp": "340ca71ce2de5f87"
     },
     "cards/card-2342noax": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "36731159b380684a",
@@ -285,6 +298,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-24pbfbzu": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "deaf2007093cbda4",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "3b2f89bbd91b7b9c",
@@ -299,6 +313,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-2mm5hacu": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "929d8da70514832e",
       "cost": "3d0cb547d9de515c",
       "definitionId": "4f021d885b5a535b",
@@ -343,6 +358,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-3t0karr1": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "e80309279485db3e",
       "cost": "3d0cb547d9de515c",
       "definitionId": "58905ae4aeaf28c7",
@@ -372,6 +388,7 @@
       "vp": "14cd0a2b51cab0e6"
     },
     "cards/card-3xd9rr8e": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "631b231041637bd9",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "9e5468c9dbeb124a",
@@ -387,6 +404,7 @@
       "vp": "370cabd5e3de611a"
     },
     "cards/card-3xh1uc8u": {
+      "availableDraftCycles": "5473f6faa04e3785",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "310ca263ddde57a8",
       "definitionId": "e2990b89d8066a16",
@@ -401,6 +419,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-42c9sm1i": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cost": "320ca3f6e0de5c61",
       "cryptoValue": "340ca71ce2de5f87",
       "definitionId": "f78e8a24ae2c4517",
@@ -459,6 +478,7 @@
       "type": "95f905b65fe6938f"
     },
     "cards/card-55s9aexv": {
+      "availableDraftCycles": "f3a1971d0aaa1bc6",
       "cardClass": "631b231041637bd9",
       "cost": "310ca263ddde57a8",
       "definitionId": "ad09963a912171ed",
@@ -489,6 +509,7 @@
       "vp": "14cd0a2b51cab0e6"
     },
     "cards/card-5c66j961": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "a631f04da1ddc28c",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "98b3a980936e9587",
@@ -504,6 +525,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-5dex4abw": {
+      "availableDraftCycles": "cc79f8c6760786df",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "1beb2a44db10ad15",
       "definitionId": "202617a81fea36bf",
@@ -533,6 +555,7 @@
       "vp": "14cd0a2b51cab0e6"
     },
     "cards/card-6iyioksi": {
+      "availableDraftCycles": "55c86e650bd9bdc8",
       "cardClass": "631b231041637bd9",
       "cost": "3d0cb547d9de515c",
       "definitionId": "2f4d02a7495f3a48",
@@ -576,6 +599,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-6sa9o5zj": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "3c0cb3b4dade52ef",
       "deathrattle": "61586578945c467b",
@@ -591,6 +615,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-7nro1nwm": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cardClass": "a631f04da1ddc28c",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "e0ecd04fefda9568",
@@ -647,6 +672,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-93h8cciw": {
+      "availableDraftCycles": "8df6f9cb862ac80a",
       "cardClass": "631b231041637bd9",
       "cost": "360caa42e4de62ad",
       "definitionId": "d8226d6a65b20605",
@@ -664,6 +690,7 @@
       "vp": "340ca71ce2de5f87"
     },
     "cards/card-93nlm9tl": {
+      "availableDraftCycles": "8aa26bc4bfaad64b",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "360caa42e4de62ad",
       "definitionId": "bce3e7c05e0c7b9f",
@@ -693,6 +720,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-9hm5qt11": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cost": "3d0cb547d9de515c",
       "cryptoValue": "350ca8afe1de5df4",
       "definitionId": "d300fdb8c30e109b",
@@ -707,6 +735,7 @@
       "type": "95f905b65fe6938f"
     },
     "cards/card-9shxkmw9": {
+      "availableDraftCycles": "8df6f9cb862ac80a",
       "cardClass": "631b231041637bd9",
       "cost": "370cabd5e3de611a",
       "definitionId": "d8eda0a89fda7693",
@@ -738,6 +767,7 @@
     },
     "cards/card-a2qeb5kn": {
       "aura": "370cabd5e3de611a",
+      "availableDraftCycles": "cc79f8c6760786df",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "1beb2a44db10ad15",
       "definitionId": "72887a1fa363bdac",
@@ -796,6 +826,7 @@
       "type": "95f905b65fe6938f"
     },
     "cards/card-b4fjznmc": {
+      "availableDraftCycles": "d3ef9d38cd4a78cf",
       "cardClass": "a631f04da1ddc28c",
       "cost": "330ca589dfde5ace",
       "definitionId": "827cd0aad8153d75",
@@ -811,6 +842,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-b4ovua84": {
+      "availableDraftCycles": "cd376eb22f98b093",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "1ceb2bd7da10ab82",
       "definitionId": "ab07a073689a0508",
@@ -857,6 +889,7 @@
     },
     "cards/card-bdk9d9h3": {
       "aura": "340ca71ce2de5f87",
+      "availableDraftCycles": "775d93994f1ab176",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "300ca0d0dede593b",
       "definitionId": "2a549b004c57a1e3",
@@ -871,6 +904,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-bm3an39o": {
+      "availableDraftCycles": "775d93994f1ab176",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "300ca0d0dede593b",
       "definitionId": "2c3c18263b961e11",
@@ -886,6 +920,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-bsg56g48": {
+      "availableDraftCycles": "5473f6faa04e3785",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "310ca263ddde57a8",
       "definitionId": "1810a1c81b9af61f",
@@ -929,6 +964,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-dr79o1is": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "cb52b597a1cb143a",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "de0df122e10ce589",
@@ -946,6 +982,7 @@
       "vp": "360caa42e4de62ad"
     },
     "cards/card-drqkc1mo": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "e80309279485db3e",
       "cost": "3d0cb547d9de515c",
       "definitionId": "84b30b52d594e3e5",
@@ -975,6 +1012,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-eaiximbv": {
+      "availableDraftCycles": "8aa26bc4bfaad64b",
       "cardClass": "a631f04da1ddc28c",
       "cost": "370cabd5e3de611a",
       "definitionId": "0e756ae3009fc93c",
@@ -991,6 +1029,7 @@
     },
     "cards/card-ehyvaykh": {
       "aura": "340ca71ce2de5f87",
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "23056b3db041b3a2",
@@ -1048,6 +1087,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-fhn5ikg2": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cost": "1eeb2efdd810a85c",
       "cryptoValue": "350ca8afe1de5df4",
       "definitionId": "49391fc2262fb2ad",
@@ -1077,6 +1117,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-g9cls82n": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "b930abf03d1ff73b",
@@ -1104,6 +1145,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-guf9sth0": {
+      "availableDraftCycles": "cd376eb22f98b093",
       "cardClass": "631b231041637bd9",
       "cost": "1ceb2bd7da10ab82",
       "definitionId": "cf838e2e7f5c8539",
@@ -1120,6 +1162,7 @@
       "vp": "310ca263ddde57a8"
     },
     "cards/card-h4njgiff": {
+      "availableDraftCycles": "55c86e650bd9bdc8",
       "cardClass": "631b231041637bd9",
       "cost": "3d0cb547d9de515c",
       "definitionId": "4031de24b355af2b",
@@ -1180,6 +1223,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-jbl0nbsu": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "121635c47cf5b19b",
@@ -1209,6 +1253,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-jovdfv9n": {
+      "availableDraftCycles": "55c86e650bd9bdc8",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "3d0cb547d9de515c",
       "definitionId": "2932ef5e84cd0f51",
@@ -1223,6 +1268,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-jr76r2hk": {
+      "availableDraftCycles": "55c86e650bd9bdc8",
       "cardClass": "a631f04da1ddc28c",
       "cost": "3d0cb547d9de515c",
       "definitionId": "2dd1f7dc1e29ef6b",
@@ -1298,6 +1344,7 @@
     },
     "cards/card-l13tqu63": {
       "activate": "a1943d1ef6e93083",
+      "availableDraftCycles": "cc79f8c6760786df",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "1beb2a44db10ad15",
       "definitionId": "3a77e7cf741dddc4",
@@ -1340,6 +1387,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-ln5eh8hf": {
+      "availableDraftCycles": "5473f6faa04e3785",
       "cardClass": "a631f04da1ddc28c",
       "cost": "310ca263ddde57a8",
       "definitionId": "0ad3699a47443ad1",
@@ -1396,6 +1444,7 @@
       "type": "95f905b65fe6938f"
     },
     "cards/card-ofxi9tfh": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "deaf2007093cbda4",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "ea80ac2f553ff3dc",
@@ -1410,6 +1459,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-onop6y4d": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "a6dbc61982944afe",
@@ -1438,6 +1488,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-p2epw88t": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "34b598d44df49c6b",
@@ -1482,6 +1533,7 @@
       "vp": "340ca71ce2de5f87"
     },
     "cards/card-q6u1qrf2": {
+      "availableDraftCycles": "d3ef9d38cd4a78cf",
       "cardClass": "a631f04da1ddc28c",
       "cost": "330ca589dfde5ace",
       "definitionId": "6af65bbe71594591",
@@ -1542,6 +1594,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-qvwrh5kf": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "a631f04da1ddc28c",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "83ca8264b9f1fe7f",
@@ -1603,6 +1656,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-rkztivvr": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "0d64a1b644f40ce9",
@@ -1663,6 +1717,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-soulvmyc": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "cb52b597a1cb143a",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "8bbf3b9e6c6d25b5",
@@ -1694,6 +1749,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-t8s915o7": {
+      "availableDraftCycles": "5473f6faa04e3785",
       "cardClass": "a631f04da1ddc28c",
       "cost": "310ca263ddde57a8",
       "definitionId": "ac1d95a48e81562f",
@@ -1724,6 +1780,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-tgyg8mea": {
+      "availableDraftCycles": "776353c7d00a43ac",
       "cardClass": "631b231041637bd9",
       "cost": "300ca0d0dede593b",
       "definitionId": "1f1da6e475da519f",
@@ -1754,6 +1811,7 @@
     },
     "cards/card-tr1upqhw": {
       "aura": "340ca71ce2de5f87",
+      "availableDraftCycles": "cc79f8c6760786df",
       "cardClass": "a631f04da1ddc28c",
       "cost": "1beb2a44db10ad15",
       "definitionId": "af579e2a13d803a1",
@@ -1812,6 +1870,7 @@
       "type": "95f905b65fe6938f"
     },
     "cards/card-tyhihejn": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cardClass": "cb52b597a1cb143a",
       "cost": "330ca589dfde5ace",
       "definitionId": "92f8121dd8d3b712",
@@ -1901,6 +1960,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-vvtftu3v": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "929d8da70514832e",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "5e528b541473d147",
@@ -1929,6 +1989,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-vxsgip56": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cardClass": "631b231041637bd9",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "15f82d3a465d54a9",
@@ -1991,6 +2052,7 @@
       "vp": "340ca71ce2de5f87"
     },
     "cards/card-x43vk3s0": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "a1423c4c59f1596b",
@@ -2005,6 +2067,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-xfjyn66m": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cardClass": "631b231041637bd9",
       "cost": "330ca589dfde5ace",
       "definitionId": "888116a6f82a00b1",
@@ -2034,6 +2097,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-xwyz1ked": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cardClass": "631b231041637bd9",
       "cost": "330ca589dfde5ace",
       "definitionId": "05a07621756d83a2",
@@ -2066,6 +2130,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/card-y2pvqyqx": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cardClass": "631b231041637bd9",
       "cost": "330ca589dfde5ace",
       "definitionId": "8b7e72f2f0d3b311",
@@ -2155,6 +2220,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/chrome-mitchell": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cardClass": "a631f04da1ddc28c",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "c033a700909099cf",
@@ -2168,6 +2234,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/chronos-cache": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cost": "3c0cb3b4dade52ef",
       "cryptoValue": "350ca8afe1de5df4",
       "definitionId": "f7c082423a00f7f1",
@@ -2182,6 +2249,7 @@
       "type": "95f905b65fe6938f"
     },
     "cards/cicada-3301": {
+      "availableDraftCycles": "d3ef9d38cd4a78cf",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "330ca589dfde5ace",
       "definitionId": "d870fb32b979a2f5",
@@ -2277,6 +2345,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/delta-wave": {
+      "availableDraftCycles": "cd376eb22f98b093",
       "cardClass": "a631f04da1ddc28c",
       "cost": "1ceb2bd7da10ab82",
       "definitionId": "f6bcfb4deca39290",
@@ -2319,6 +2388,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/esoteric-encryption": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "974f5579f7fe46ee",
       "duration": "310ca263ddde57a8",
@@ -2333,6 +2403,7 @@
       "vp": "300ca0d0dede593b"
     },
     "cards/eval-burn-ledger": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "38296137668aebf2",
@@ -2373,6 +2444,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/eval-persistent-leech": {
+      "availableDraftCycles": "d3ef9d38cd4a78cf",
       "cardClass": "a631f04da1ddc28c",
       "cost": "330ca589dfde5ace",
       "definitionId": "7a013e73b4d95070",
@@ -2431,6 +2503,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/foder-fox": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "badb329574f171f6",
@@ -2470,6 +2543,7 @@
       "vp": "14cd0a2b51cab0e6"
     },
     "cards/h3x1-d3x1": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "a631f04da1ddc28c",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "3e22677255a0a68d",
@@ -2483,6 +2557,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/hack-attack": {
+      "availableDraftCycles": "741638a53a5056f8",
       "cardClass": "5688946b1ea45120",
       "cost": "350ca8afe1de5df4",
       "definitionId": "2e21686f95c911a4",
@@ -2496,6 +2571,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/holly-hedge": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "deaf2007093cbda4",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "0e6483efc62b08bc",
@@ -2536,6 +2612,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/iterative-incubus": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "e2421b7c619448fb",
@@ -2594,6 +2671,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/koppy-kat": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "929d8da70514832e",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "633b1aa7c6b1d618",
@@ -2607,6 +2685,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/lana-lune": {
+      "availableDraftCycles": "55c86e650bd9bdc8",
       "cardClass": "631b231041637bd9",
       "cost": "3d0cb547d9de515c",
       "definitionId": "a48ad2ba3eb7e355",
@@ -2625,7 +2704,7 @@
       "cardClass": "929d8da70514832e",
       "cost": "310ca263ddde57a8",
       "definitionId": "84125db33a53b2e8",
-      "effect": "aa61bd5f0cb1bce4",
+      "effect": "d8b8ad9fd64a7cb2",
       "enabled": "4db211e5d956356c",
       "id": "84125db33a53b2e8",
       "name": "9dbb605679c42cfb",
@@ -2636,6 +2715,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/neural-wetware": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "9b0bbe64f0eee539",
       "duration": "14fea6f761fc66e2",
@@ -2664,6 +2744,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/node-feratu": {
+      "availableDraftCycles": "f2cffa5ea5f2c9bf",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "8186f6df6df13f00",
@@ -2677,6 +2758,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/nyx-luna": {
+      "availableDraftCycles": "8aa26bc4bfaad64b",
       "cardClass": "a631f04da1ddc28c",
       "cost": "370cabd5e3de611a",
       "definitionId": "2feb01d5f99551b8",
@@ -2731,6 +2813,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/quantum-archive": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cost": "330ca589dfde5ace",
       "definitionId": "21b1c99d23e91492",
       "duration": "310ca263ddde57a8",
@@ -2776,7 +2859,7 @@
       "cardClass": "deaf2007093cbda4",
       "cost": "350ca8afe1de5df4",
       "definitionId": "069682f5c839259c",
-      "effect": "688b421ae3144d3b",
+      "effect": "cdbadea67918f829",
       "enabled": "4db211e5d956356c",
       "generated": "4db211e5d956356c",
       "id": "069682f5c839259c",
@@ -2787,6 +2870,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/recursive-seance": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "e80309279485db3e",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "3702f7117f2d6b28",
@@ -2802,6 +2886,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/rezz-blade": {
+      "availableDraftCycles": "5473f6faa04e3785",
       "cardClass": "a631f04da1ddc28c",
       "cost": "310ca263ddde57a8",
       "definitionId": "626b0bf7e4926f4e",
@@ -2815,6 +2900,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/rezz-razor": {
+      "availableDraftCycles": "8aa26bc4bfaad64b",
       "cardClass": "a631f04da1ddc28c",
       "cost": "360caa42e4de62ad",
       "definitionId": "c0c2aaa181e63a3c",
@@ -2842,6 +2928,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/root-rune": {
+      "availableDraftCycles": "04f3b9575ca7ca66",
       "cardClass": "e80309279485db3e",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "ec24726e8aac39d1",
@@ -2881,6 +2968,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/shiva-of-cern": {
+      "availableDraftCycles": "55c86e650bd9bdc8",
       "cardClass": "e80309279485db3e",
       "cost": "1deb2d6ad910a9ef",
       "definitionId": "047948a13a190952",
@@ -2908,6 +2996,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/subroutine_succubus": {
+      "availableDraftCycles": "d3ef9d38cd4a78cf",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "330ca589dfde5ace",
       "definitionId": "201e19953530d792",
@@ -2921,6 +3010,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/sudo-demiurge": {
+      "availableDraftCycles": "775d93994f1ab176",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "300ca0d0dede593b",
       "definitionId": "b352a6e1e3cbbec2",
@@ -2948,6 +3038,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/system-seppuku": {
+      "availableDraftCycles": "cd376eb22f98b093",
       "cardClass": "a631f04da1ddc28c",
       "cost": "17eb23f8d710a6c9",
       "definitionId": "98377f5c533cec15",
@@ -2976,6 +3067,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/the-azimuthal-kill": {
+      "availableDraftCycles": "55c86e650bd9bdc8",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "3d0cb547d9de515c",
       "definitionId": "507c112f99e45d72",
@@ -3006,6 +3098,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/the-tesseract-magi": {
+      "availableDraftCycles": "724b933d05c44f48",
       "cardClass": "e80309279485db3e",
       "cost": "320ca3f6e0de5c61",
       "definitionId": "83cfa90219e24bef",
@@ -3038,6 +3131,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/tihkal-hound": {
+      "availableDraftCycles": "a68e679306b626b2",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "3c0cb3b4dade52ef",
       "definitionId": "cdaadb09d7ba9780",
@@ -3082,6 +3176,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/vault-encryption": {
+      "availableDraftCycles": "f3a1971d0aaa1bc6",
       "cost": "310ca263ddde57a8",
       "definitionId": "93a8b10b3cf63396",
       "effect": "6f4e9025c4cec26e",
@@ -3095,6 +3190,7 @@
       "vp": "370cabd5e3de611a"
     },
     "cards/veil-of-cthulhu": {
+      "availableDraftCycles": "cd376eb22f98b093",
       "cardClass": "bf8efb51086b1aa8",
       "cost": "1deb2d6ad910a9ef",
       "definitionId": "0c5d6f33e4388284",
@@ -3122,6 +3218,7 @@
       "type": "3ea6b3f649a1b48d"
     },
     "cards/zenith-wetware": {
+      "availableDraftCycles": "cd376eb22f98b093",
       "cost": "1deb2d6ad910a9ef",
       "definitionId": "2bf10e999ad54c18",
       "duration": "14fea6f761fc66e2",
@@ -3137,6 +3234,7 @@
       "vp": "320ca3f6e0de5c61"
     },
     "cards/zenith-worx": {
+      "availableDraftCycles": "cd376eb22f98b093",
       "cost": "1ceb2bd7da10ab82",
       "definitionId": "6405dc6a514869e9",
       "duration": "360caa42e4de62ad",
@@ -4196,7 +4294,7 @@
       "cards": "109f81276216018c",
       "effects": "96f2ffa2bc4f10e7",
       "enabled": "4db211e5d956356c",
-      "formula": "e760169ddc96cc22",
+      "formula": "14967b025cc1d5d7",
       "id": "fbec13a9ae5aa0b8",
       "name": "6c7117b165123112",
       "window": "1517677edc90006d"

@@ -1,5 +1,6 @@
 import { sanitizeProfile, type StrategyProfile } from '@0uroboros/engine/ai/strategy';
 import { pickOpponent, type AuthoredOpponent } from '@0uroboros/engine/ai/opponents';
+import type { Tier } from '@0uroboros/engine/ai/brain/skill';
 import type { MatchReport } from '@0uroboros/engine/runtime';
 import { STUDIO_TOOLS } from '../studioTools';
 
@@ -24,7 +25,7 @@ export type HumanStudySession = HumanStudyTag & {
   slot: number; total: number; seed: number; opponent: 'strat-g'; profile: StrategyProfile; version: number; instruction: string;
 };
 /** The pack's first opponent is the default; a saved choice that the pack no longer offers falls back to it. */
-export const resolveOpponent = (opponents: readonly AuthoredOpponent[], id: string | null | undefined): AuthoredOpponent | null => pickOpponent(opponents, id);
+export const resolveOpponent = (opponents: readonly AuthoredOpponent[], id: string | null | undefined, tier?: Tier): AuthoredOpponent | null => pickOpponent(opponents, id, tier);
 export const opponentName = (opponents: readonly AuthoredOpponent[], id: OpponentId) => resolveOpponent(opponents, id)?.name ?? id;
 
 /** The agents status field that carries each league agent's on/off switch (studio build only). */

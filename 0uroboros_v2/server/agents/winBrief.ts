@@ -10,7 +10,6 @@ export function winBrief(input: SelfPlayRules | null | undefined): string {
   const nodeVP = [
     rules.nodeWinVP > 0 ? `each Node you win at Collapse (strict Power lead) pays ${rules.nodeWinVP} VP` : '',
     ...rules.nodePowerVPTiers.map(tier => `+${tier.vp} VP when your winning Power exceeds ${tier.exceedsPower}`),
-    rules.nodeWinMarginVP ? `+${rules.nodeWinMarginVP.vp} VP for winning a Node by ${rules.nodeWinMarginVP.minMargin}+ Power` : '',
   ].filter(Boolean);
   const off = [
     rules.noLocations ? 'Location text' : '',

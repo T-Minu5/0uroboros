@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cryptoPayout, cryptoPerDraw, cryptoPerHand, cryptoPlays, DEFAULT_STRATEGY, draftScore, effectTotal, handValue, HARD_SKILL, HARDEST_SKILL, isJunkCrypto, lanePowerSwing, optionValue, planDraft, sanitizeProfile, skillChoiceIndex, thinningPicks, type StrategyContext } from "@0uroboros/engine/ai/strategy";
+import { buyBucket, type BuyBucket, cryptoPayout, cryptoPerDraw, cryptoPerHand, cryptoPlays, DEFAULT_STRATEGY, draftScore, effectTotal, greedyDraft, handValue, isJunkCrypto, lanePowerSwing, optionValue, planDraft, sanitizeProfile, thinningPicks, type StrategyContext } from "@0uroboros/engine/ai/strategy";
+import { nearBestIndex, TIERS, tierKnobs, type TierKnobs } from "@0uroboros/engine/ai/brain/skill";
 import { createSession, firstLegalSelection, seededRandom, type MatchReport, type RuntimeSession } from "@0uroboros/engine/runtime";
 import { canDeploy, legalNodes, type Card } from "@0uroboros/engine/game";
 import { createStrategist } from "../server/aiStrategist";
@@ -11,6 +12,7 @@ import { emptyTelemetry } from "@0uroboros/engine/ai/telemetry";
 import { HISTORIC_CARDS } from "@0uroboros/engine/historicCatalog";
 import { compileContent, type ContentDocument } from "@0uroboros/engine/authoring/contentModel";
 import authored from "../content/authored-content.json";
+import { opponentBaseline } from "@0uroboros/engine/ai/opponents";
 
 const live = (authored as unknown as { document: { cards: (Card & { pool: string })[] } }).document.cards;
 // The older tests below use the Byte/Kilo/Mega/Shyte coins, which now live only in the historic catalog.
@@ -21,10 +23,22 @@ const context = (cycle: number, owned: Card[] = starter, extra: Partial<Strategy
 const option = (id: string, available = 8) => ({ id, card: byId(id), available });
 
 describe("AI execution skill", () => {
-  it("keeps Strat-G optimal and allows only bounded near-best T-5 variation", () => {
-    expect(skillChoiceIndex([10, 9.5, 2], HARDEST_SKILL, () => 0)).toBe(0);
-    expect(skillChoiceIndex([10, 9.5, 2], { ...HARD_SKILL, suboptimalChoiceRate: 1 }, () => 0)).toBe(1);
-    expect(skillChoiceIndex([10, 5], { ...HARD_SKILL, suboptimalChoiceRate: 1 }, () => 0)).toBe(0);
+  it("keeps Expert on the best candidate and lets lower tiers take only bounded near-best ones", () => {
+    const always = (knobs: TierKnobs) => ({ ...knobs, nearBestChance: 1 });
+    expect(nearBestIndex([10, 9.5, 2], tierKnobs("expert"), () => 0)).toBe(0);
+    expect(nearBestIndex([10, 9.5, 2], always(tierKnobs("intermediate")), () => 0)).toBe(1);
+    expect(nearBestIndex([10, 5], always(tierKnobs("intermediate")), () => 0)).toBe(0);
+    expect(nearBestIndex([10, 9, 8, 7.5, 1], always(tierKnobs("novice")), () => 0.999)).toBe(3);
+    expect(nearBestIndex([10, 9, 8, 7.5, 1], always(tierKnobs("novice")), () => 0)).toBe(1);
+  });
+
+  it("orders tiers by difficulty knobs only", () => {
+    const [novice, intermediate, expert] = TIERS.map(tierKnobs);
+    expect([novice.lookahead, intermediate.lookahead, expert.lookahead]).toEqual([0, 1, 2]);
+    expect(novice.mistakeRate).toBeGreaterThan(intermediate.mistakeRate);
+    expect(expert.mistakeRate).toBe(0);
+    expect(expert.blindSpots).toEqual([]);
+    expect(intermediate.blindSpots.every(spot => novice.blindSpots.includes(spot))).toBe(true);
   });
 });
 
@@ -34,6 +48,14 @@ describe("opponent draft strategy", () => {
     const plan = planDraft([option("shyte-coin", 16), option("byte-coin", 16), option("mega-cache", 16)], 9, DEFAULT_STRATEGY, context(2));
     expect(plan).not.toContain("shyte-coin");
     expect(plan).toContain("mega-cache");
+  });
+
+  it("greedy Draft buys only the single best affordable card, and nothing below the buy bar", () => {
+    const options = [option("shyte-coin", 16), option("byte-coin", 16), option("mega-cache", 16)];
+    const best = [...options].filter(entry => entry.card.cost <= 9).sort((a, b) => draftScore(b.card, DEFAULT_STRATEGY, context(2)) - draftScore(a.card, DEFAULT_STRATEGY, context(2)))[0];
+    expect(greedyDraft(options, 9, DEFAULT_STRATEGY, context(2))).toEqual([best.id]);
+    expect(greedyDraft([option("shyte-coin", 16)], 9, DEFAULT_STRATEGY, context(2))).toEqual([]);
+    expect(greedyDraft([option("mega-cache", 16)], 1, DEFAULT_STRATEGY, context(2))).toEqual([]);
   });
 
   it("values deck-cycling Characters over low Crypto after the shared early economy", () => {
@@ -516,20 +538,60 @@ describe("Last2Go brain hooks", () => {
     weights: { ...DEFAULT_STRATEGY.weights, drain: 2.8, chaos: 2.2, disrupt: 1.4, power: 1.3, vp: 2 },
   });
 
-  it("sanitizes holdUntilTurn and mirrorBuys, leaving other agents unchanged", () => {
+  it("sanitizes holdUntilTurn and migrates mirrorBuys to denyBuys, leaving other agents unchanged", () => {
     expect(sanitizeProfile(DEFAULT_STRATEGY).holdUntilTurn).toBeUndefined();
-    expect(sanitizeProfile(DEFAULT_STRATEGY).mirrorBuys).toBeUndefined();
+    expect(sanitizeProfile(DEFAULT_STRATEGY).denyBuys).toBeUndefined();
     expect(last2go.holdUntilTurn).toBe(2);
-    expect(last2go.mirrorBuys).toBe(true);
+    expect(last2go.denyBuys).toBe(true);
+    expect("mirrorBuys" in last2go).toBe(false);
     expect(sanitizeProfile({ holdUntilTurn: 1 }).holdUntilTurn).toBeUndefined();
     expect(sanitizeProfile({ holdUntilTurn: 99 }).holdUntilTurn).toBeUndefined();
   });
 
-  it("boosts draftScore for cards the opponent already bought when mirrorBuys is on", () => {
+  it("lets a profile whose economy ends before Cycle 4 buy attackers early, and keeps everyone else on the shared opener", () => {
+    const attacker = starter.find(card => card.cardClass === "Attack" || card.cardClass === "Horror") ?? byId("rezz-razor");
+    expect(draftScore(attacker, DEFAULT_STRATEGY, context(2))).toBe(-Infinity);
+    expect(draftScore(attacker, opponentBaseline("t-5"), context(2))).toBeGreaterThan(-Infinity);
+    expect(draftScore(attacker, opponentBaseline("strat-g"), context(2))).toBe(-Infinity);
+  });
+
+  it("leaves the shared opener when the board read shows early pressure", () => {
+    const attacker = starter.find(card => card.cardClass === "Attack" || card.cardClass === "Horror") ?? byId("rezz-razor");
+    const read = (attack: number, drainPerCycle = 0) => ({
+      drainPerCycle, drawsPerCycle: 0, accessPerCycle: 0, attempts: { power: 0, crypto: 0, destroy: 0, deckAccess: 0 },
+      buys: { attack, economy: 1 - attack, engine: 0, vp: 0, defense: 0 }, deck: starter,
+    });
+    expect(draftScore(attacker, DEFAULT_STRATEGY, context(2, starter, { opponent: read(0) }))).toBe(-Infinity);
+    expect(draftScore(attacker, DEFAULT_STRATEGY, context(2, starter, { opponent: read(0.5) }))).toBeGreaterThan(-Infinity);
+    expect(draftScore(attacker, DEFAULT_STRATEGY, context(2, starter, { opponent: read(0, 400) }))).toBeGreaterThan(-Infinity);
+  });
+
+  it("keeps laneFilter: false and drops any other laneFilter value", () => {
+    expect(sanitizeProfile({ laneFilter: false }).laneFilter).toBe(false);
+    expect(sanitizeProfile({ laneFilter: true }).laneFilter).toBeUndefined();
+    expect(sanitizeProfile(DEFAULT_STRATEGY).laneFilter).toBeUndefined();
+    for (const id of ['strat-g', 't-5', 'dv-8']) expect(opponentBaseline(id).laneFilter).toBe(false);
+    for (const id of ['vp-dog', 'last-2go']) expect(opponentBaseline(id).laneFilter).toBeUndefined();
+  });
+
+  it("without an opponent read, denyBuys falls back to boosting this Draft's enemy buys", () => {
     const base = context(6);
     const mirrored = context(6, starter, { opponentBoughtIds: ["slash-dot"] });
     expect(draftScore(byId("slash-dot"), last2go, mirrored)).toBeGreaterThan(draftScore(byId("slash-dot"), last2go, base));
     expect(draftScore(byId("slash-dot"), DEFAULT_STRATEGY, mirrored)).toBe(draftScore(byId("slash-dot"), DEFAULT_STRATEGY, base));
+  });
+
+  it("with an opponent read, denyBuys boosts cards in the style the other seat buys most", () => {
+    const card = byId("slash-dot");
+    const read = (bucket: BuyBucket) => ({
+      drainPerCycle: 0, drawsPerCycle: 0, accessPerCycle: 0, attempts: { power: 0, crypto: 0, destroy: 0, deckAccess: 0 },
+      buys: { attack: 0, economy: 0, engine: 0, vp: 0, defense: 0, [bucket]: 1 }, deck: starter,
+    });
+    const other: BuyBucket = buyBucket(card) === "vp" ? "economy" : "vp";
+    const matching = draftScore(card, last2go, context(6, starter, { opponent: read(buyBucket(card)) }));
+    const offStyle = draftScore(card, last2go, context(6, starter, { opponent: read(other) }));
+    expect(matching).toBeGreaterThan(offStyle);
+    expect(offStyle).toBe(draftScore(card, { ...last2go, denyBuys: undefined }, context(6, starter, { opponent: read(other) })));
   });
 
   it("skips Runtime turn 1, then deploys on turns 2 and 3", () => {
@@ -568,7 +630,7 @@ describe("AI strategic in-game choices", () => {
     expect(lanePowerSwing(boost, [multiplier], 1)).toBe(8);
   });
 
-  it("resolves transferPower with a strategy pick instead of logging random", () => {
+  it("resolves transferPower with a deterministic AI pick instead of logging random", () => {
     const session = createSession({
       carryover: true, priorityPreference: "higher", strategicMarket: true, evaluationContent: true,
       random: seededRandom(3), aiSeats: [1], recordDecisions: true, midCycleDraw: false,
@@ -592,6 +654,6 @@ describe("AI strategic in-game choices", () => {
     expect(events.some(event => event.kind === "power")).toBe(true);
     const choices = session.matchReport().decisions.filter(item => item.kind === "choice" && item.source === "AI Shifter");
     expect(choices.length).toBeGreaterThan(0);
-    expect(choices.every(item => item.kind === "choice" && item.method === "strategy")).toBe(true);
+    expect(choices.every(item => item.kind === "choice" && item.method === "brain")).toBe(true);
   });
 });

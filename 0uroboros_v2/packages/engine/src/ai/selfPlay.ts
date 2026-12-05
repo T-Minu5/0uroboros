@@ -3,15 +3,13 @@
  * (`aiSeats: [0, 1]`). Cards and costs are untouched; the optional `SelfPlayRules` set the Configure options.
  */
 import { compileContent, type CompiledContent, type ContentDocument } from "../authoring/contentModel";
-import { DEFAULT_DRAFT_POLICY_ID, isDraftPolicyId, type DraftPolicyId } from "../evaluationMarket";
 import { DEFAULT_LAST_CYCLE, defaultNodeWinVP, defaultServerVP, serverMaximums, type Servers } from "../game";
-import { createSession, DEFAULT_END_GAME_AWARDS, seededRandom, type EndGameAwardId, type EndGameAwards, type MatchReport, type RuntimeSession } from "../runtime";
-import type { SkillPolicy, StrategyProfile } from "./strategy";
+import { createSession, DEFAULT_END_GAME_AWARDS, seededRandom, type EndGameAwardId, type EndGameAwards, type MatchReport, type RuntimeSession, type SessionConfig } from "../runtime";
+import type { StrategyProfile } from "./strategy";
+import type { Tier } from "./brain/skill";
 
 /** Extra Collapse VP when the winner's Power strictly exceeds a threshold. */
 export type NodePowerVPTier = { exceedsPower: number; vp: number };
-/** Extra Collapse VP when the winner's margin is at least `minMargin`. */
-export type NodeWinMarginVP = { minMargin: number; vp: number };
 
 /** The Configure options that change the game itself (no timers, no opponent); shared by every AI self-play run. */
 export type SelfPlayRules = {
@@ -21,7 +19,6 @@ export type SelfPlayRules = {
   /** The final Cycle; its Draft completes before game-over scoring. */
   lastCycle: number;
   noLocations: boolean;
-  middleNodesOnly: boolean;
   noCircuitRewards: boolean;
   noTrailingRewards: boolean;
   /**
@@ -32,8 +29,6 @@ export type SelfPlayRules = {
   nodeWinVP: number;
   /** Up to two power tiers: winning Power > exceedsPower; only the highest matching tier awards VP. */
   nodePowerVPTiers: NodePowerVPTier[];
-  /** When set, winner margin ≥ minMargin awards vp. */
-  nodeWinMarginVP: NodeWinMarginVP | null;
   /**
    * Legacy End-game achievement slate. Awards no longer grant VP; kept for older epoch JSON and
    * season-stat metric labels. Sanitize forces every award disabled.
@@ -48,8 +43,6 @@ export type SelfPlayRules = {
    * Default off matches the normal game.
    */
   draftToDrawTop: boolean;
-  /** Immutable code-owned Draft offer policy. Missing legacy values sanitize to classic-v1. */
-  draftPolicy: DraftPolicyId;
 };
 
 const RULE_VP_MAX = 50;
@@ -72,14 +65,6 @@ function sanitizeNodePowerVPTiers(raw: unknown): NodePowerVPTier[] {
   return tiers.sort((a, b) => a.exceedsPower - b.exceedsPower);
 }
 
-function sanitizeNodeWinMarginVP(raw: unknown): NodeWinMarginVP | null {
-  if (!raw || typeof raw !== "object") return null;
-  const minMargin = clampInt((raw as { minMargin?: unknown }).minMargin, 0);
-  const vp = clampInt((raw as { vp?: unknown }).vp, 0);
-  if (minMargin <= 0 || vp <= 0) return null;
-  return { minMargin, vp };
-}
-
 /** Disabled awards preserving stored VP amounts for older clients. */
 function retiredEndGameAwards(raw: unknown): EndGameAwards {
   const awardsIn = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<EndGameAwardId, { enabled?: unknown; vp?: unknown }>>;
@@ -95,11 +80,10 @@ function retiredEndGameAwards(raw: unknown): EndGameAwards {
 /** Circuit and Trailing rewards default off, matching the Configure defaults. */
 export const DEFAULT_SELF_PLAY_RULES: SelfPlayRules = {
   serverVP: { ...defaultServerVP }, serverPower: { ...serverMaximums }, lastCycle: DEFAULT_LAST_CYCLE,
-  noLocations: false, middleNodesOnly: false, noCircuitRewards: true, noTrailingRewards: true,
-  mostCircuitsBonusVP: 0, nodeWinVP: defaultNodeWinVP, nodePowerVPTiers: [], nodeWinMarginVP: null,
+  noLocations: false, noCircuitRewards: true, noTrailingRewards: true,
+  mostCircuitsBonusVP: 0, nodeWinVP: defaultNodeWinVP, nodePowerVPTiers: [],
   endGameAwards: retiredEndGameAwards(DEFAULT_END_GAME_AWARDS),
   endGameAwardsOn: false, endGameAwardsPlayerChoice: false, draftToDrawTop: false,
-  draftPolicy: DEFAULT_DRAFT_POLICY_ID,
 };
 
 export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
@@ -115,26 +99,23 @@ export function sanitizeSelfPlayRules(raw: unknown): SelfPlayRules {
       backup: clampRuleInt(power.backup, 1, SERVER_POWER_MAX, serverMaximums.backup),
     },
     lastCycle: clampRuleInt(value.lastCycle, 1, LAST_CYCLE_MAX, DEFAULT_LAST_CYCLE),
-    noLocations: flag("noLocations"), middleNodesOnly: flag("middleNodesOnly"),
+    noLocations: flag("noLocations"),
     // Trailing rewards are a subset of Circuit rewards, so they cannot be on while Circuits are off.
     noCircuitRewards, noTrailingRewards: noCircuitRewards || flag("noTrailingRewards"),
     // End-game VP retired: always 0 / awards disabled regardless of legacy JSON.
     mostCircuitsBonusVP: 0,
     nodeWinVP: clampInt(value.nodeWinVP, defaultNodeWinVP),
     nodePowerVPTiers: sanitizeNodePowerVPTiers(value.nodePowerVPTiers),
-    nodeWinMarginVP: sanitizeNodeWinMarginVP(value.nodeWinMarginVP),
     endGameAwards: retiredEndGameAwards(value.endGameAwards),
     endGameAwardsOn: false,
     endGameAwardsPlayerChoice: false,
     draftToDrawTop: flag("draftToDrawTop"),
-    draftPolicy: isDraftPolicyId(value.draftPolicy) ? value.draftPolicy : DEFAULT_DRAFT_POLICY_ID,
   };
 }
 
 /** Keys left out of the hash while at their default so older hashes still match when possible. */
 const HASH_OPTIONAL: Record<string, number | boolean | string> = {
   draftToDrawTop: false,
-  draftPolicy: false,
   "serverPower.primary": serverMaximums.primary,
   "serverPower.backup": serverMaximums.backup,
   lastCycle: DEFAULT_LAST_CYCLE,
@@ -148,7 +129,6 @@ export function effectiveEndGameRules(_rules: SelfPlayRules): Pick<SelfPlayRules
 /** Flat, labelled view of a ruleset; the basis for hashes and diffs. */
 export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label: string; value: number | boolean | string }[] {
   const tiers = rules.nodePowerVPTiers ?? [];
-  const margin = rules.nodeWinMarginVP;
   return [
     { key: "serverVP.primary", label: "Primary Server VP", value: rules.serverVP.primary },
     { key: "serverVP.backup", label: "Backup Server VP", value: rules.serverVP.backup },
@@ -156,7 +136,6 @@ export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label
     { key: "serverPower.backup", label: "Backup Server Power", value: rules.serverPower.backup },
     { key: "lastCycle", label: "Last Cycle", value: rules.lastCycle },
     { key: "locations", label: "Locations", value: !rules.noLocations },
-    { key: "middleNodesOnly", label: "Middle Nodes only", value: rules.middleNodesOnly },
     { key: "circuitRewards", label: "Circuit rewards", value: !rules.noCircuitRewards },
     { key: "trailingRewards", label: "Trailing rewards", value: !rules.noTrailingRewards },
     { key: "nodeWinVP", label: "Node win VP", value: rules.nodeWinVP },
@@ -164,15 +143,7 @@ export function flattenSelfPlayRules(rules: SelfPlayRules): { key: string; label
     { key: "nodePowerVPTiers.0.vp", label: "Node power tier 1 VP", value: tiers[0]?.vp ?? 0 },
     { key: "nodePowerVPTiers.1.exceedsPower", label: "Node power tier 2 threshold", value: tiers[1]?.exceedsPower ?? 0 },
     { key: "nodePowerVPTiers.1.vp", label: "Node power tier 2 VP", value: tiers[1]?.vp ?? 0 },
-    { key: "nodeWinMarginVP.minMargin", label: "Node win-by margin", value: margin?.minMargin ?? 0 },
-    { key: "nodeWinMarginVP.vp", label: "Node win-by VP", value: margin?.vp ?? 0 },
     { key: "draftToDrawTop", label: "Draft to top of deck", value: rules.draftToDrawTop },
-    {
-      key: "draftPolicy",
-      label: "Draft offer policy",
-      // Preserve classic/v1 hash compatibility while giving later immutable versions distinct hashes.
-      value: rules.draftPolicy === "astra-three-act-v1" ? true : rules.draftPolicy === DEFAULT_DRAFT_POLICY_ID ? false : rules.draftPolicy,
-    },
   ];
 }
 
@@ -209,7 +180,7 @@ export function compileForSelfPlay(document: ContentDocument): CompiledContent {
  * `seatStrategies` gives each seat its own profile (Strat-G's experiments); otherwise both play `strategy`.
  * `rules` applies the league ruleset; without it the engine defaults apply.
  */
-export function playSelfPlayGame(options: { content: CompiledContent; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; seatSkills?: [SkillPolicy, SkillPolicy]; recordDecisions?: boolean; rules?: SelfPlayRules }): SelfPlayResult {
+export function playSelfPlayGame(options: { content: CompiledContent; seed: number; strategy: StrategyProfile; seatStrategies?: [StrategyProfile, StrategyProfile]; seatTiers?: [Tier | null, Tier | null]; recordDecisions?: boolean; rules?: SelfPlayRules; lookaheadBudget?: SessionConfig["lookaheadBudget"]; aiReadBoard?: boolean }): SelfPlayResult {
   const started = Date.now();
   let session: RuntimeSession | null = null;
   try {
@@ -220,14 +191,11 @@ export function playSelfPlayGame(options: { content: CompiledContent; seed: numb
         serverPower: { ...rules.serverPower },
         lastCycle: rules.lastCycle,
         noLocations: rules.noLocations,
-        middleNodesOnly: rules.middleNodesOnly,
         noCircuitRewards: rules.noCircuitRewards,
         noTrailingRewards: rules.noTrailingRewards,
         draftToDrawTop: rules.draftToDrawTop,
-        draftPolicy: rules.draftPolicy,
         nodeWinVP: rules.nodeWinVP,
         nodePowerVPTiers: rules.nodePowerVPTiers,
-        nodeWinMarginVP: rules.nodeWinMarginVP,
         ...effectiveEndGameRules(rules),
       } : {}),
       carryover: true, priorityPreference: "higher", random: seededRandom(options.seed),
@@ -235,8 +203,10 @@ export function playSelfPlayGame(options: { content: CompiledContent; seed: numb
       skillRandom: seededRandom((options.seed ^ 0x5bd1e995) >>> 0),
       strategicMarket: true, evaluationContent: true, content: options.content,
       strategy: structuredClone(options.strategy), aiSeats: [0, 1], recordDecisions: options.recordDecisions ?? true,
+      ...(options.seatTiers ? { seatTiers: Object.fromEntries(options.seatTiers.flatMap((tier, seat) => tier ? [[seat, tier]] : [])) as SessionConfig["seatTiers"] } : {}),
+      ...(options.lookaheadBudget ? { lookaheadBudget: { ...options.lookaheadBudget } } : {}),
+      ...(options.aiReadBoard === false ? { aiReadBoard: false } : {}),
       ...(options.seatStrategies ? { seatStrategies: { 0: structuredClone(options.seatStrategies[0]), 1: structuredClone(options.seatStrategies[1]) } } : {}),
-      ...(options.seatSkills ? { seatSkills: { 0: structuredClone(options.seatSkills[0]), 1: structuredClone(options.seatSkills[1]) } } : {}),
     });
     runToEnd(session);
     const report = session.matchReport();
@@ -261,7 +231,7 @@ function runToEnd(session: RuntimeSession) {
     for (let guard = 0; session.pendingCount || session.state.choice; guard++) {
       if (guard > 20_000) throw new Error("Resolution stalled.");
       if (session.state.choice) throw new Error(`Unexpected open choice for seat ${session.state.choice.owner}.`);
-      session.step();
+      session.advance();
     }
   };
   // Read through a function: the phase changes inside session calls, out of the type checker's sight.

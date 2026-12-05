@@ -1,5 +1,5 @@
 {
-  "appliedAt": "2026-12-04T00:52:37.574Z",
+  "appliedAt": "2026-12-04T07:46:08.297Z",
   "epochId": 48,
   "rules": {
     "serverVP": {
@@ -61,7 +61,6 @@
         "exceedsPower": 14,
         "vp": 2
       }
-    ],
-    "nodeWinMarginVP": null
+    ]
   }
 }
